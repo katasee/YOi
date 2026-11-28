@@ -102,7 +102,9 @@
   then runs for every popup, so anything it does must check its own pending state first.
   A confirmation after a popup's action is a **toast**, `.toast(_:)` (`Assets/UICommons/View+Toast.swift`,
   Y-54): a `ToastMessage` (text + `.success`/`.failure`, whose style also picks the haptic) shown
-  at the top of the screen for 2 s, touches passing through. The popup only reports what happened
+  at the top of the screen for 2 s, touches passing through. Each `ToastMessage` carries its own
+  `id`: two equal toasts in a row would otherwise be no change, so the second one played no
+  haptic and did not restart the 2 s. The popup only reports what happened
   (`AddedNotice` in Розклад, built by the view model that did the write, never by the view); the
   screen hands it to `ToastCenter`. A failed write shows a failure toast — never a success one.
   **Every toast goes through one `ToastCenter`** (`Assets/UICommons/`, Y-79), owned by
@@ -113,8 +115,11 @@
   success. A user-initiated write that throws calls `reportSaveFailure()`
   (`ToastMessage.saveFailed`) from the view model that did the write — no `try?` on a write the
   master started, and no per-popup failure flags: they spread one rule over every popup. A write
-  whose result is an `AddedNotice` reports through the notice instead (a failed follow-up write
-  turns it into `.failed`), so one action never shows two toasts. Silent on purpose, because a
+  whose result is an `AddedNotice` reports through the notice instead, so one action never shows
+  two toasts. A failed follow-up write names the step that failed — `.windowsKept` ("Не вдалося
+  видалити вільне вікно") when "Замінити" added the plan but kept the window, `.plansUncut`
+  ("Не вдалося обрізати план") when the windows or booking landed but a plan was not cut — never
+  `.failed`, which says the first write did not land and would send the master to repeat it. Silent on purpose, because a
   retry happens by itself or the master cannot act on it: token refresh, `reloadUser`, the
   sign-out cache wipe, the onboarding step `save`, the `monthlyStats` archive, decode `try?` inside
   repositories. Server rejections of fire-and-forget writes stay invisible (`data-layer.md`).

@@ -2968,8 +2968,8 @@ this file is just "what's done, what's next," not a design doc.
   as empty data or swallowed: a failed listener shows the screen's load-failed state, a
   user-initiated write that throws shows a failure toast.
   - Reads: `observeServices()` is an `AsyncThrowingStream` through `.listening`, the last plain
-    `AsyncStream` listener; Мої послуги shows `services.loadFailed`. Статистика shows a
-    `stats.loadFailed` card instead of zeros when its slots or summaries listener fails. Розклад
+    `AsyncStream` listener; Мої послуги shows `services.loadFailed`. Статистика shows
+    `stats.loadFailed` instead of zeros when its slots or summaries listener fails. Розклад
     treats a failure of any of its six listeners as a schedule failure — a `Set` of failed
     listeners, so a re-attached one clears only its own — and shows no day at all
     ("Не вдалося завантажити розклад", was "…вікна"): a day that lost its plans invites a double
@@ -2982,7 +2982,9 @@ this file is just "what's done, what's next," not a design doc.
     update / delete / move / cuts, "Записати", "Змінити послугу", "Скасувати запис",
     "Перенести", the service reorder in both popups, the message template `save` (a failed one is
     retried on the next exit from the step) and the cabinet currency. Fill month and quick add keep
-    their `AddedNotice`, which turns `.failed` when the follow-up window delete or plan cut fails.
+    their `AddedNotice`; a failed follow-up write names the step instead of `.failed`, because the
+    first write already landed: `.windowsKept` ("Не вдалося видалити вільне вікно") after
+    "Замінити", `.plansUncut` ("Не вдалося обрізати план") after a plan cut.
     Розклад's own "Додано…" toasts moved to `ToastCenter` too, so a success and a failure never
     overlap; their haptic now plays when the popup closes, not on the tap.
   - Rejected: per-popup `hasWriteFailed` flags read by `ScheduleView` (built first, replaced in
@@ -2990,7 +2992,14 @@ this file is just "what's done, what's next," not a design doc.
     server rejections of fire-and-forget writes (completion handlers for a case the forms already
     prevent). Silent on purpose: token refresh, `reloadUser`, the sign-out cache wipe, the
     onboarding step `save`, the `monthlyStats` archive, decode `try?` in repositories.
-  - Verified: `xcodebuild` after each task.
+  - Review fixes (2026-11-28): `ToastMessage` got an `id`, so a second equal toast replays the
+    haptic and restarts the 2 s; every load-failed state got a red `wifi.exclamationmark`
+    (`ListStatusOverlay(hasFailed:)`, Статистика moved onto it); Мої послуги's
+    `ServiceReorderList` took `.frame(maxWidth: .infinity)` — with no services it shrank to its
+    padding (~32 pt) and hid both the empty and the failed state, already on `main`.
+  - Verified: `xcodebuild` after each task; on the simulator, every load-failed state and failure
+    toast (forced with temporary env switches, removed), the repeated toast, a failure toast
+    waiting for the booking popup to close, and one `.windowsKept` toast on a failed "Замінити".
 
 ## Screens (in order)
 

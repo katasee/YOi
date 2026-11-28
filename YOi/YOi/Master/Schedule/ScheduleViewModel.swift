@@ -90,13 +90,13 @@ final class ScheduleViewModel {
 
         guard let notice, notice.isSaved else { return notice }
 
-        return saved(notice) { try deleteWindows(windowIds) }
+        return saved(notice, orElse: .windowsKept) { try deleteWindows(windowIds) }
     }
 
     func applyingCuts(_ replacement: WindowReplacement, to notice: AddedNotice?) -> AddedNotice? {
         guard let notice, notice.isSaved else { return notice }
 
-        return saved(notice) { try cut(replacement) }
+        return saved(notice, orElse: .plansUncut) { try cut(replacement) }
     }
 
     func cutPlans(_ replacement: WindowReplacement) {
@@ -128,12 +128,16 @@ final class ScheduleViewModel {
         }
     }
 
-    private func saved(_ notice: AddedNotice, after write: () throws -> Void) -> AddedNotice {
+    private func saved(
+        _ notice: AddedNotice,
+        orElse failure: AddedNotice.Outcome,
+        after write: () throws -> Void
+    ) -> AddedNotice {
         do {
             try write()
             return notice
         } catch {
-            return AddedNotice(kind: notice.kind, outcome: .failed)
+            return AddedNotice(kind: notice.kind, outcome: failure)
         }
     }
 

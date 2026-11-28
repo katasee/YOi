@@ -3667,6 +3667,23 @@
         }
       }
     },
+    "schedule.replace.plansUncut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't trim the plan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося обрізати план"
+          }
+        }
+      }
+    },
     "schedule.replace.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3680,6 +3697,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Замінити?"
+          }
+        }
+      }
+    },
+    "schedule.replace.windowsKept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't remove the free window"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося видалити вільне вікно"
           }
         }
       }

@@ -32,7 +32,8 @@ struct PlanHistoryView: View {
                 hasLoaded: viewModel.template != nil || viewModel.hasFailed,
                 isEmpty: viewModel.template == nil,
                 titleKey: "plans.loadFailed.title",
-                messageKey: "plans.loadFailed.message"
+                messageKey: "plans.loadFailed.message",
+                hasFailed: viewModel.hasFailed
             )
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

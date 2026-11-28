@@ -13,6 +13,7 @@ struct ToastMessage: Equatable {
         }
     }
 
+    let id = UUID()
     let text: String
     let style: Style
 }

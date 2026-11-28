@@ -10,6 +10,8 @@ struct AddedNotice: Equatable {
     enum Outcome: Equatable {
         case saved(dates: [String])
         case failed
+        case windowsKept
+        case plansUncut
     }
 
     let kind: Kind
@@ -29,6 +31,8 @@ struct AddedNotice: Equatable {
         switch outcome {
         case .saved(let dates): ToastMessage(text: savedText(dates.count), style: .success)
         case .failed: ToastMessage(text: failedText, style: .failure)
+        case .windowsKept: ToastMessage(text: String(localized: "schedule.replace.windowsKept"), style: .failure)
+        case .plansUncut: ToastMessage(text: String(localized: "schedule.replace.plansUncut"), style: .failure)
         }
     }
 

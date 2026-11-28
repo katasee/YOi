@@ -96,15 +96,13 @@ struct StatsView: View {
         ScrollView {
             VStack(spacing: StatsMetrics.Spacing.cardSpacing) {
                 if viewModel.hasFailed {
-                    ContentUnavailableView {
-                        Text("stats.loadFailed.title")
-                            .font(.elmsSans(.bold, 18))
-                            .foregroundStyle(Color.ink)
-                    } description: {
-                        Text("stats.loadFailed.message")
-                            .font(.elmsSans(.regular, 14))
-                            .foregroundStyle(Color.textSecondary)
-                    }
+                    ListStatusOverlay(
+                        hasLoaded: true,
+                        isEmpty: true,
+                        titleKey: "stats.loadFailed.title",
+                        messageKey: "stats.loadFailed.message",
+                        hasFailed: true
+                    )
                 } else if let stats = viewModel.stats(currency: currency) {
                     MonthStatsCards(stats: stats)
                 } else {

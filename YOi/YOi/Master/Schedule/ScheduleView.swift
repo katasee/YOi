@@ -211,7 +211,8 @@ struct ScheduleView: View {
             hasLoaded: viewModel.hasLoaded,
             isEmpty: isEmpty,
             titleKey: emptyTitleKey,
-            messageKey: emptyMessageKey
+            messageKey: emptyMessageKey,
+            hasFailed: viewModel.hasFailed
         )
     }
 

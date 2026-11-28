@@ -83,7 +83,8 @@ struct MyPlansView: View {
                 hasLoaded: viewModel.hasLoaded,
                 isEmpty: viewModel.templates.isEmpty,
                 titleKey: emptyTitleKey,
-                messageKey: emptyMessageKey
+                messageKey: emptyMessageKey,
+                hasFailed: viewModel.hasFailed
             )
         }
     }

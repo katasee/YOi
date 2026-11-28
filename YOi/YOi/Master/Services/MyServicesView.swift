@@ -112,12 +112,14 @@ struct MyServicesView: View {
             onToggleActive: toggleActive,
             onDelete: delete
         )
+        .frame(maxWidth: .infinity)
         .overlay {
             ListStatusOverlay(
                 hasLoaded: viewModel.hasLoaded,
                 isEmpty: viewModel.services.isEmpty,
                 titleKey: emptyTitleKey,
-                messageKey: emptyMessageKey
+                messageKey: emptyMessageKey,
+                hasFailed: viewModel.hasFailed
             )
         }
     }

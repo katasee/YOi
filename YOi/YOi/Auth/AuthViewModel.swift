@@ -110,6 +110,8 @@ final class AuthViewModel {
     }
 
     func signInWithGoogle() async -> Bool {
+        guard pending == nil else { return false }
+
         failure = nil
         pending = .google
         defer { pending = nil }

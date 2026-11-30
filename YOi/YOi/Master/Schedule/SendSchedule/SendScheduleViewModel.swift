@@ -25,11 +25,13 @@ final class SendScheduleViewModel: Identifiable {
     private let now: Date
     private let fallbackLanguage: MessageLanguage
     private let repository: MessageTemplateRepository
+    private let toastCenter: ToastCenter
 
     init(
         slots: [Slot],
         clients: [Client],
         now: Date,
+        toastCenter: ToastCenter,
         template: MessageTemplate = MessageTemplate(),
         fallbackLanguage: MessageLanguage = .standard(for: .current),
         repository: MessageTemplateRepository = FirestoreMessageTemplateRepository()
@@ -41,6 +43,7 @@ final class SendScheduleViewModel: Identifiable {
         storedTemplate = template
         self.fallbackLanguage = fallbackLanguage
         self.repository = repository
+        self.toastCenter = toastCenter
         pager = MonthPager(showing: now, earliest: now)
         updateText()
     }
@@ -172,8 +175,12 @@ final class SendScheduleViewModel: Identifiable {
     private func save() {
         guard template != storedTemplate else { return }
 
-        try? repository.save(template)
-        storedTemplate = template
+        do {
+            try repository.save(template)
+            storedTemplate = template
+        } catch {
+            toastCenter.reportSaveFailure()
+        }
     }
 
     private func updateText() {

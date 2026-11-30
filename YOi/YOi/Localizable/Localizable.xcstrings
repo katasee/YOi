@@ -1603,6 +1603,22 @@
         }
       }
     },
+    "common.failure.save" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the changes. Try again."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти зміни. Спробуйте ще раз."
+          }
+        }
+      }
+    },
     "myBookings.cancel.confirm" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3364,13 +3380,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't load windows"
+            "value" : "Couldn't load the schedule"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося завантажити вікна"
+            "value" : "Не вдалося завантажити розклад"
           }
         }
       }
@@ -3651,6 +3667,23 @@
         }
       }
     },
+    "schedule.replace.plansUncut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't trim the plan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося обрізати план"
+          }
+        }
+      }
+    },
     "schedule.replace.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3664,6 +3697,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Замінити?"
+          }
+        }
+      }
+    },
+    "schedule.replace.windowsKept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't remove the free window"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося видалити вільне вікно"
           }
         }
       }
@@ -4398,6 +4448,38 @@
         }
       }
     },
+    "services.loadFailed.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your connection and open this screen again."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте з'єднання й відкрийте екран ще раз."
+          }
+        }
+      }
+    },
+    "services.loadFailed.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load your services"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося завантажити послуги"
+          }
+        }
+      }
+    },
     "services.section.all" : {
       "localizations" : {
         "en" : {
@@ -4522,6 +4604,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Візити"
+          }
+        }
+      }
+    },
+    "stats.loadFailed.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your connection and come back to this tab."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте з'єднання й поверніться на цю вкладку."
+          }
+        }
+      }
+    },
+    "stats.loadFailed.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load statistics"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося завантажити статистику"
           }
         }
       }

@@ -81,7 +81,8 @@ struct ClientsView: View {
                 hasLoaded: viewModel.hasLoaded,
                 isEmpty: items.isEmpty,
                 titleKey: emptyTitleKey,
-                messageKey: emptyMessageKey
+                messageKey: emptyMessageKey,
+                hasFailed: viewModel.hasFailed
             )
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

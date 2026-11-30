@@ -4,10 +4,14 @@ import Observation
 @MainActor
 @Observable
 final class ScheduleViewModel {
+    private enum Listener {
+        case slots, plans, templates, clients, services, messageTemplate
+    }
+
     var selectedDate = Date.now
 
     private(set) var hasLoaded = false
-    private(set) var hasFailed = false
+    private var failedListeners: Set<Listener> = []
     private var slots: [Slot] = []
     private var directory = ClientDirectory(clients: [], isLoaded: false)
     private var services: [Service] = []
@@ -21,9 +25,14 @@ final class ScheduleViewModel {
     private let templateRepository: EventTemplateRepository
     private let eventRepository: EventRepository
     private let messageTemplateRepository: MessageTemplateRepository
+    private let toastCenter: ToastCenter
 
     var monthTitle: String {
         DateFormat.monthYear.string(from: selectedDate).capitalized
+    }
+
+    var hasFailed: Bool {
+        failedListeners.isEmpty == false
     }
 
     var areSlotsReady: Bool {
@@ -35,6 +44,7 @@ final class ScheduleViewModel {
     }
 
     init(
+        toastCenter: ToastCenter,
         slotRepository: SlotRepository = FirestoreSlotRepository(),
         clientRepository: ClientRepository = FirestoreClientRepository(),
         serviceRepository: ServiceRepository = FirestoreServiceRepository(),
@@ -48,10 +58,13 @@ final class ScheduleViewModel {
         self.templateRepository = templateRepository
         self.eventRepository = eventRepository
         self.messageTemplateRepository = messageTemplateRepository
+        self.toastCenter = toastCenter
     }
 
     func items(now: Date, currency: Currency) -> [ScheduleItem] {
-        ScheduleDayItems.make(
+        guard hasFailed == false else { return [] }
+
+        return ScheduleDayItems.make(
             day: selectedDayId,
             slots: slots,
             plans: plans,
@@ -75,47 +88,69 @@ final class ScheduleViewModel {
     func replaceWindows(_ windowIds: [String], with newPlans: [PlanEvent]) -> AddedNotice? {
         let notice = addPlans(newPlans)
 
-        if notice?.isSaved == true {
-            deleteWindows(windowIds)
-        }
+        guard let notice, notice.isSaved else { return notice }
 
-        return notice
+        return saved(notice, orElse: .windowsKept) { try deleteWindows(windowIds) }
     }
 
     func applyingCuts(_ replacement: WindowReplacement, to notice: AddedNotice?) -> AddedNotice? {
-        if notice?.isSaved == true {
-            cutPlans(replacement)
-        }
+        guard let notice, notice.isSaved else { return notice }
 
-        return notice
+        return saved(notice, orElse: .plansUncut) { try cut(replacement) }
     }
 
     func cutPlans(_ replacement: WindowReplacement) {
-        for plan in replacement.trimmedPlans {
-            updatePlan(plan)
-        }
-
-        for id in replacement.deletedPlanIds {
-            deletePlan(id: id)
-        }
+        reportingFailure { try cut(replacement) }
     }
 
     func updatePlan(_ plan: PlanEvent) {
-        try? eventRepository.update(plan)
+        reportingFailure { try eventRepository.update(plan) }
     }
 
     func replaceWindows(_ windowIds: [String], moving plan: PlanEvent) {
-        guard (try? eventRepository.update(plan)) != nil else { return }
-
-        deleteWindows(windowIds)
+        reportingFailure {
+            try eventRepository.update(plan)
+            try deleteWindows(windowIds)
+        }
     }
 
     func deletePlan(id: String) {
-        try? eventRepository.delete(id: id)
+        reportingFailure { try eventRepository.delete(id: id) }
+    }
+
+    private func cut(_ replacement: WindowReplacement) throws {
+        for plan in replacement.trimmedPlans {
+            try eventRepository.update(plan)
+        }
+
+        for id in replacement.deletedPlanIds {
+            try eventRepository.delete(id: id)
+        }
+    }
+
+    private func saved(
+        _ notice: AddedNotice,
+        orElse failure: AddedNotice.Outcome,
+        after write: () throws -> Void
+    ) -> AddedNotice {
+        do {
+            try write()
+            return notice
+        } catch {
+            return AddedNotice(kind: notice.kind, outcome: failure)
+        }
+    }
+
+    private func reportingFailure(of write: () throws -> Void) {
+        do {
+            try write()
+        } catch {
+            toastCenter.reportSaveFailure()
+        }
     }
 
     func observeSlots() async {
-        hasFailed = false
+        failedListeners.remove(.slots)
 
         do {
             for try await updatedSlots in slotRepository.observeSlots() {
@@ -124,52 +159,73 @@ final class ScheduleViewModel {
             }
         } catch {
             slots = []
-            hasFailed = true
+            failedListeners.insert(.slots)
             hasLoaded = true
         }
     }
 
     func observePlans() async {
+        failedListeners.remove(.plans)
+
         do {
             for try await updatedPlans in eventRepository.observeEvents() {
                 plans = updatedPlans
             }
         } catch {
             plans = []
+            failedListeners.insert(.plans)
         }
     }
 
     func observeTemplates() async {
+        failedListeners.remove(.templates)
+
         do {
             for try await updatedTemplates in templateRepository.observeTemplates() {
                 templates = updatedTemplates
             }
         } catch {
             templates = []
+            failedListeners.insert(.templates)
         }
     }
 
     func observeClients() async {
+        failedListeners.remove(.clients)
+
         do {
             for try await clients in clientRepository.observeClients() {
                 directory = ClientDirectory(clients: clients, isLoaded: true)
             }
         } catch {
             directory = ClientDirectory(clients: [], isLoaded: false)
+            failedListeners.insert(.clients)
         }
     }
 
     func observeMessageTemplate() async {
+        failedListeners.remove(.messageTemplate)
+
         do {
             for try await template in messageTemplateRepository.observe() {
                 messageTemplate = template
             }
-        } catch {}
+        } catch {
+            messageTemplate = MessageTemplate()
+            failedListeners.insert(.messageTemplate)
+        }
     }
 
     func observeServices() async {
-        for await updatedServices in serviceRepository.observeServices() {
-            services = updatedServices
+        failedListeners.remove(.services)
+
+        do {
+            for try await updatedServices in serviceRepository.observeServices() {
+                services = updatedServices
+            }
+        } catch {
+            services = []
+            failedListeners.insert(.services)
         }
     }
 
@@ -221,12 +277,12 @@ final class ScheduleViewModel {
     }
 
     func delete(id: String) {
-        try? slotRepository.delete(id: id)
+        reportingFailure { try slotRepository.delete(id: id) }
     }
 
-    private func deleteWindows(_ ids: [String]) {
+    private func deleteWindows(_ ids: [String]) throws {
         for id in ids {
-            delete(id: id)
+            try slotRepository.delete(id: id)
         }
     }
 
@@ -266,7 +322,8 @@ final class ScheduleViewModel {
             now: now,
             slotRepository: slotRepository,
             clientRepository: clientRepository,
-            serviceRepository: serviceRepository
+            serviceRepository: serviceRepository,
+            toastCenter: toastCenter
         )
     }
 
@@ -293,7 +350,8 @@ final class ScheduleViewModel {
             services: services,
             slotRepository: slotRepository,
             clientRepository: clientRepository,
-            serviceRepository: serviceRepository
+            serviceRepository: serviceRepository,
+            toastCenter: toastCenter
         )
     }
 
@@ -312,7 +370,8 @@ final class ScheduleViewModel {
             plans: plans,
             now: now,
             slotRepository: slotRepository,
-            serviceRepository: serviceRepository
+            serviceRepository: serviceRepository,
+            toastCenter: toastCenter
         )
     }
 
@@ -348,6 +407,7 @@ final class ScheduleViewModel {
             slots: slots,
             clients: directory.clients,
             now: now,
+            toastCenter: toastCenter,
             template: messageTemplate,
             repository: messageTemplateRepository
         )

@@ -13,8 +13,15 @@ struct ToastMessage: Equatable {
         }
     }
 
+    let id = UUID()
     let text: String
     let style: Style
+}
+
+extension ToastMessage {
+    static var saveFailed: ToastMessage {
+        ToastMessage(text: String(localized: "common.failure.save"), style: .failure)
+    }
 }
 
 private struct ToastLabel: View {

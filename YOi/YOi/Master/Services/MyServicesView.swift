@@ -112,14 +112,24 @@ struct MyServicesView: View {
             onToggleActive: toggleActive,
             onDelete: delete
         )
+        .frame(maxWidth: .infinity)
         .overlay {
             ListStatusOverlay(
                 hasLoaded: viewModel.hasLoaded,
                 isEmpty: viewModel.services.isEmpty,
-                titleKey: "services.empty.title",
-                messageKey: "services.empty.message"
+                titleKey: emptyTitleKey,
+                messageKey: emptyMessageKey,
+                hasFailed: viewModel.hasFailed
             )
         }
+    }
+
+    private var emptyTitleKey: LocalizedStringKey {
+        viewModel.hasFailed ? "services.loadFailed.title" : "services.empty.title"
+    }
+
+    private var emptyMessageKey: LocalizedStringKey {
+        viewModel.hasFailed ? "services.loadFailed.message" : "services.empty.message"
     }
 
     private func delete(_ service: Service) {

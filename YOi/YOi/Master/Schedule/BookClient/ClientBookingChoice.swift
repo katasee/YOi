@@ -10,17 +10,20 @@ final class ClientBookingChoice {
 
     private let clientRepository: ClientRepository
     private let serviceRepository: ServiceRepository
+    private let toastCenter: ToastCenter
 
     init(
         clients: [Client],
         services: [Service],
         clientRepository: ClientRepository,
-        serviceRepository: ServiceRepository
+        serviceRepository: ServiceRepository,
+        toastCenter: ToastCenter
     ) {
         self.clients = clients
         serviceChoice = ServiceChoice(services: services)
         self.clientRepository = clientRepository
         self.serviceRepository = serviceRepository
+        self.toastCenter = toastCenter
     }
 
     var searchText: String {
@@ -57,7 +60,11 @@ final class ClientBookingChoice {
     }
 
     func commitServiceOrder() {
-        try? serviceRepository.reorder(ids: serviceChoice.orderedIds)
+        do {
+            try serviceRepository.reorder(ids: serviceChoice.orderedIds)
+        } catch {
+            toastCenter.reportSaveFailure()
+        }
     }
 
     func makeNewClientForm() -> ClientFormViewModel {

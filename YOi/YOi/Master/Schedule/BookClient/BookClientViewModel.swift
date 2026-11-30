@@ -9,6 +9,7 @@ final class BookClientViewModel: Identifiable {
 
     private let slot: Slot
     private let slotRepository: SlotRepository
+    private let toastCenter: ToastCenter
 
     init(
         slot: Slot,
@@ -16,16 +17,19 @@ final class BookClientViewModel: Identifiable {
         services: [Service],
         slotRepository: SlotRepository,
         clientRepository: ClientRepository,
-        serviceRepository: ServiceRepository
+        serviceRepository: ServiceRepository,
+        toastCenter: ToastCenter
     ) {
         self.slot = slot
         choice = ClientBookingChoice(
             clients: clients,
             services: services,
             clientRepository: clientRepository,
-            serviceRepository: serviceRepository
+            serviceRepository: serviceRepository,
+            toastCenter: toastCenter
         )
         self.slotRepository = slotRepository
+        self.toastCenter = toastCenter
     }
 
     var subtitle: String {
@@ -41,6 +45,10 @@ final class BookClientViewModel: Identifiable {
 
         let booking = SlotBooking(clientId: clientId, service: choice.selectedService)
 
-        try? slotRepository.book(slotId: slotId, booking)
+        do {
+            try slotRepository.book(slotId: slotId, booking)
+        } catch {
+            toastCenter.reportSaveFailure()
+        }
     }
 }

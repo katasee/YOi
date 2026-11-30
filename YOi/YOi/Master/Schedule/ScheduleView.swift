@@ -29,12 +29,11 @@ struct ScheduleView: View {
     @State private var popup: SchedulePopup?
     @State private var pendingCardClientId: String?
     @State private var pendingDayId: String?
-    @State private var pendingNotice: AddedNotice?
-    @State private var toast: ToastMessage?
     @State private var openCardClientId: String?
     @State private var pendingDelete: SlotItem?
     @State private var isConfirmingDelete = false
     @Environment(OnboardingTour.self) private var tour: OnboardingTour?
+    @Environment(ToastCenter.self) private var toastCenter: ToastCenter?
 
     init(viewModel: ScheduleViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -75,7 +74,6 @@ struct ScheduleView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.background)
-            .toast($toast)
             .weekSwipe(selectedDate: $viewModel.selectedDate)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $openCardClientId) { clientId in
@@ -213,7 +211,8 @@ struct ScheduleView: View {
             hasLoaded: viewModel.hasLoaded,
             isEmpty: isEmpty,
             titleKey: emptyTitleKey,
-            messageKey: emptyMessageKey
+            messageKey: emptyMessageKey,
+            hasFailed: viewModel.hasFailed
         )
     }
 
@@ -362,22 +361,16 @@ struct ScheduleView: View {
             openCardClientId = pendingCardClientId
             self.pendingCardClientId = nil
         }
-
-        if let pendingNotice {
-            if let dayId = pendingNotice.dayId {
-                viewModel.select(dayId: dayId)
-            }
-
-            toast = pendingNotice.toast
-            self.pendingNotice = nil
-        }
     }
 
     private func noteAdded(_ notice: AddedNotice?) {
         guard let notice else { return }
 
-        UINotificationFeedbackGenerator().notificationOccurred(notice.toast.style.feedback)
-        pendingNotice = notice
+        toastCenter?.show(notice.toast)
+
+        if let dayId = notice.dayId {
+            pendingDayId = dayId
+        }
     }
 
     private func requestDelete(_ item: SlotItem) {

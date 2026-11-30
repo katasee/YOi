@@ -26,6 +26,7 @@ final class BookingActionsViewModel: Identifiable {
     private let now: Date
     private let slotRepository: SlotRepository
     private let serviceRepository: ServiceRepository
+    private let toastCenter: ToastCenter
 
     init(
         slot: Slot,
@@ -35,7 +36,8 @@ final class BookingActionsViewModel: Identifiable {
         plans: [PlanEvent],
         now: Date,
         slotRepository: SlotRepository,
-        serviceRepository: ServiceRepository
+        serviceRepository: ServiceRepository,
+        toastCenter: ToastCenter
     ) {
         self.slot = slot
         self.plans = plans
@@ -43,6 +45,7 @@ final class BookingActionsViewModel: Identifiable {
         self.client = client
         self.slotRepository = slotRepository
         self.serviceRepository = serviceRepository
+        self.toastCenter = toastCenter
         let choice = ServiceChoice(services: services, pinning: slot)
         initialChoice = choice
         serviceChoice = choice
@@ -105,7 +108,11 @@ final class BookingActionsViewModel: Identifiable {
     }
 
     func commitServiceOrder() {
-        try? serviceRepository.reorder(ids: serviceChoice.orderedIds)
+        do {
+            try serviceRepository.reorder(ids: serviceChoice.orderedIds)
+        } catch {
+            toastCenter.reportSaveFailure()
+        }
     }
 
     func makeNewServiceForm() -> ServiceFormViewModel {
@@ -122,7 +129,11 @@ final class BookingActionsViewModel: Identifiable {
 
         let booking = SlotBooking(clientId: clientId, service: serviceChoice.selectedService)
 
-        try? slotRepository.book(slotId: slotId, booking)
+        do {
+            try slotRepository.book(slotId: slotId, booking)
+        } catch {
+            toastCenter.reportSaveFailure()
+        }
     }
 
     var rescheduleDay: Date {
@@ -212,6 +223,7 @@ final class BookingActionsViewModel: Identifiable {
                 time: target.time
             )
         } catch {
+            toastCenter.reportSaveFailure()
             return nil
         }
 
@@ -233,7 +245,11 @@ final class BookingActionsViewModel: Identifiable {
     func cancelBooking() {
         guard let slotId = slot.id else { return }
 
-        try? slotRepository.clearBooking(slotId: slotId)
+        do {
+            try slotRepository.clearBooking(slotId: slotId)
+        } catch {
+            toastCenter.reportSaveFailure()
+        }
     }
 
     private var clientName: String {

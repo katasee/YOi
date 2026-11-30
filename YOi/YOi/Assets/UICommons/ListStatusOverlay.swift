@@ -5,10 +5,13 @@ struct ListStatusOverlay: View {
     let isEmpty: Bool
     let titleKey: LocalizedStringKey
     let messageKey: LocalizedStringKey
+    var hasFailed = false
 
     private enum Layout {
         static let title: CGFloat = 18
         static let message: CGFloat = 14
+        static let icon: CGFloat = 40
+        static let iconSpacing: CGFloat = 12
     }
 
     var body: some View {
@@ -17,9 +20,17 @@ struct ListStatusOverlay: View {
                 .tint(Color.ink)
         } else if isEmpty {
             ContentUnavailableView {
-                Text(titleKey)
-                    .font(.elmsSans(.bold, Layout.title))
-                    .foregroundStyle(Color.ink)
+                VStack(spacing: Layout.iconSpacing) {
+                    if hasFailed {
+                        Image(systemName: "wifi.exclamationmark")
+                            .font(.elmsSans(.medium, Layout.icon))
+                            .foregroundStyle(Color.destructive)
+                    }
+
+                    Text(titleKey)
+                        .font(.elmsSans(.bold, Layout.title))
+                        .foregroundStyle(Color.ink)
+                }
             } description: {
                 Text(messageKey)
                     .font(.elmsSans(.regular, Layout.message))

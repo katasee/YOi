@@ -54,7 +54,8 @@ final class FirebaseAuthRepository: AuthRepository {
         do {
             result = try await Auth.auth().signIn(with: firebaseCredential)
         } catch {
-            throw Self.accountError(from: error)
+            let accountError = Self.accountError(from: error)
+            throw accountError == .wrongPassword ? AccountError.generic : accountError
         }
 
         guard let name = credential.fullName?.formatted(), name.isEmpty == false,

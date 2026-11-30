@@ -1,3 +1,4 @@
+import AuthenticationServices
 import Foundation
 import Observation
 
@@ -7,6 +8,11 @@ final class AuthViewModel {
     enum Mode {
         case signIn
         case signUp
+    }
+
+    enum PendingMethod {
+        case email
+        case apple
     }
 
     var mode: Mode = .signIn
@@ -20,9 +26,10 @@ final class AuthViewModel {
         didSet { failure = nil }
     }
     private(set) var failure: AuthFailure?
-    var isLoading = false
+    private(set) var pending: PendingMethod?
 
     private let repository: AuthRepository
+    private var appleRequest = AppleSignInRequest()
 
     init(repository: AuthRepository = FirebaseAuthRepository()) {
         self.repository = repository
@@ -33,7 +40,9 @@ final class AuthViewModel {
     }
 
     var canSubmit: Bool {
-        switch mode {
+        guard pending == nil else { return false }
+
+        return switch mode {
         case .signIn: hasCredentials
         case .signUp: hasCredentials && !name.isEmpty
         }
@@ -45,9 +54,9 @@ final class AuthViewModel {
             return false
         }
 
-        isLoading = true
+        pending = .email
         failure = nil
-        defer { isLoading = false }
+        defer { pending = nil }
 
         do {
             switch mode {
@@ -60,6 +69,44 @@ final class AuthViewModel {
                     name: name
                 )
             }
+            return true
+        } catch let error as AccountError {
+            failure = AuthFailure(error)
+            return false
+        } catch {
+            failure = .generic
+            return false
+        }
+    }
+
+    func prepareAppleRequest(_ request: ASAuthorizationAppleIDRequest) {
+        failure = nil
+        pending = .apple
+        appleRequest.configure(request)
+    }
+
+    func completeAppleSignIn(_ result: Result<ASAuthorization, Error>) async -> Bool {
+        defer { pending = nil }
+
+        switch result {
+        case .success(let authorization):
+            guard let credential = appleRequest.credential(from: authorization) else {
+                failure = .generic
+                return false
+            }
+
+            return await signInWithApple(credential)
+        case .failure(let error as ASAuthorizationError) where error.code == .canceled:
+            return false
+        case .failure:
+            failure = .generic
+            return false
+        }
+    }
+
+    private func signInWithApple(_ credential: AppleIDCredential) async -> Bool {
+        do {
+            try await repository.signInWithApple(credential)
             return true
         } catch let error as AccountError {
             failure = AuthFailure(error)

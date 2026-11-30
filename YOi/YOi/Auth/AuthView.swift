@@ -166,7 +166,7 @@ struct AuthView: View {
         CapsuleButton(
             titleKey: viewModel.mode == .signIn ? "auth.mode.signIn" : "auth.action.signUp",
             role: .primary,
-            isLoading: viewModel.isLoading,
+            isLoading: viewModel.pending == .email,
             isEnabled: viewModel.canSubmit,
             fillsWidth: true,
             action: handleSubmit

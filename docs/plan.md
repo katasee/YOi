@@ -3037,7 +3037,9 @@ this file is just "what's done, what's next," not a design doc.
     a time, every button disabled while one runs, the spinner only on the email button. A canceled
     Apple sheet shows no error.
   - `accountExistsWithDifferentCredential` → `AccountError.accountExistsWithDifferentMethod` →
-    "Цей email уже зареєстрований. Увійдіть способом, яким реєструвалися."
+    "Цей email уже зареєстрований. Увійдіть способом, яким реєструвалися." A rejected Apple token
+    (`invalidCredential`, mapped to `.wrongPassword` for email) shows the generic error instead of
+    "wrong email or password" (final review).
   - Found on a device: an Apple ID whose email (`ukr.net`) matched an email/password account with
     an **unverified** email signed into that same uid — no second cabinet — and Firebase removed
     the password provider (its takeover protection; not configurable). "Забули пароль?" brings the

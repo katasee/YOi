@@ -89,10 +89,7 @@ struct DeleteAccountPopup: View {
         .overlay {
             DeleteAccountPopup(
                 viewModel: DeleteAccountViewModel(
-                    authRepository: FakeAuthRepository(
-                        profile: ProfilePreviewData.profile,
-                        password: ProfilePreviewData.password
-                    ),
+                    accountRepository: FakeAccountRepository(password: ProfilePreviewData.password),
                     userDataRepository: FakeUserDataRepository()
                 ),
                 onDeleted: {},
@@ -106,10 +103,7 @@ struct DeleteAccountPopup: View {
         .overlay {
             DeleteAccountPopup(
                 viewModel: DeleteAccountViewModel(
-                    authRepository: FakeAuthRepository(
-                        profile: ProfilePreviewData.profile,
-                        password: ProfilePreviewData.password
-                    ),
+                    accountRepository: FakeAccountRepository(password: ProfilePreviewData.password),
                     userDataRepository: FakeUserDataRepository(error: AccountError.network)
                 ),
                 onDeleted: {},

@@ -135,7 +135,6 @@ struct VerifyEmailView: View {
                     name: "Марія",
                     email: "maria@example.com"
                 ),
-                password: "secret1",
                 isEmailVerified: false
             )
         ),

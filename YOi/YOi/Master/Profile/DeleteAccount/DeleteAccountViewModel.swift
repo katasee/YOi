@@ -9,14 +9,14 @@ final class DeleteAccountViewModel {
     private(set) var isDeleting = false
     private(set) var failure: PasswordFailure?
 
-    private let authRepository: AuthRepository
+    private let accountRepository: AccountRepository
     private let userDataRepository: UserDataRepository
 
     init(
-        authRepository: AuthRepository = FirebaseAuthRepository(),
+        accountRepository: AccountRepository = FirebaseAccountRepository(),
         userDataRepository: UserDataRepository = FirestoreUserDataRepository()
     ) {
-        self.authRepository = authRepository
+        self.accountRepository = accountRepository
         self.userDataRepository = userDataRepository
     }
 
@@ -32,9 +32,9 @@ final class DeleteAccountViewModel {
         defer { isDeleting = false }
 
         do {
-            try await authRepository.reauthenticate(password: password)
+            try await accountRepository.reauthenticate(password: password)
             try await userDataRepository.deleteAllData()
-            try await authRepository.deleteAccount()
+            try await accountRepository.deleteAccount()
 
             return true
         } catch let error as AccountError {

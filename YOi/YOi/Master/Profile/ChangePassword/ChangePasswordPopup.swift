@@ -139,10 +139,7 @@ struct ChangePasswordPopup: View {
         .overlay {
             ChangePasswordPopup(
                 viewModel: ChangePasswordViewModel(
-                    authRepository: FakeAuthRepository(
-                        profile: ProfilePreviewData.profile,
-                        password: ProfilePreviewData.password
-                    )
+                    accountRepository: FakeAccountRepository(password: ProfilePreviewData.password)
                 ),
                 onDismiss: {}
             )
@@ -154,7 +151,7 @@ struct ChangePasswordPopup: View {
         .overlay {
             ChangePasswordPopup(
                 viewModel: ChangePasswordViewModel(
-                    authRepository: FailingAuthRepository(error: .wrongPassword)
+                    accountRepository: FailingAccountRepository(error: .wrongPassword)
                 ),
                 onDismiss: {}
             )

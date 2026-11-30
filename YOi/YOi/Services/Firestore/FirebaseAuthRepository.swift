@@ -22,7 +22,7 @@ final class FirebaseAuthRepository: AuthRepository {
         do {
             result = try await Auth.auth().createUser(withEmail: email, password: password)
         } catch {
-            throw Self.accountError(from: error)
+            throw AccountError(firebase: error)
         }
 
         try await writeProfile(
@@ -39,7 +39,7 @@ final class FirebaseAuthRepository: AuthRepository {
         do {
             _ = try await Auth.auth().signIn(withEmail: email, password: password)
         } catch {
-            throw Self.accountError(from: error)
+            throw AccountError(firebase: error)
         }
     }
 
@@ -54,7 +54,7 @@ final class FirebaseAuthRepository: AuthRepository {
         do {
             result = try await Auth.auth().signIn(with: firebaseCredential)
         } catch {
-            throw Self.providerSignInError(from: error)
+            throw AccountError(providerSignIn: error)
         }
 
         guard let name = credential.fullName?.formatted(), name.isEmpty == false,
@@ -74,7 +74,7 @@ final class FirebaseAuthRepository: AuthRepository {
         do {
             _ = try await Auth.auth().signIn(with: firebaseCredential)
         } catch {
-            throw Self.providerSignInError(from: error)
+            throw AccountError(providerSignIn: error)
         }
     }
 
@@ -112,7 +112,7 @@ final class FirebaseAuthRepository: AuthRepository {
         do {
             try await user.reload()
         } catch {
-            throw Self.accountError(from: error)
+            throw AccountError(firebase: error)
         }
     }
 
@@ -122,7 +122,7 @@ final class FirebaseAuthRepository: AuthRepository {
         do {
             _ = try await user.getIDTokenResult(forcingRefresh: true)
         } catch {
-            throw Self.accountError(from: error)
+            throw AccountError(firebase: error)
         }
     }
 
@@ -133,7 +133,7 @@ final class FirebaseAuthRepository: AuthRepository {
         do {
             try await user.sendEmailVerification()
         } catch {
-            throw Self.accountError(from: error)
+            throw AccountError(firebase: error)
         }
     }
 
@@ -145,41 +145,7 @@ final class FirebaseAuthRepository: AuthRepository {
         } catch let error as NSError where error.domain == AuthErrors.domain
             && error.code == AuthErrorCode.userNotFound.rawValue {
         } catch {
-            throw Self.accountError(from: error)
-        }
-    }
-
-    func reauthenticate(password: String) async throws {
-        let user = try currentUser()
-
-        guard let email = user.email else { throw AccountError.generic }
-
-        let credential = EmailAuthProvider.credential(withEmail: email, password: password)
-
-        do {
-            _ = try await user.reauthenticate(with: credential)
-        } catch {
-            throw Self.accountError(from: error)
-        }
-    }
-
-    func updatePassword(to newPassword: String) async throws {
-        let user = try currentUser()
-
-        do {
-            try await user.updatePassword(to: newPassword)
-        } catch {
-            throw Self.accountError(from: error)
-        }
-    }
-
-    func deleteAccount() async throws {
-        let user = try currentUser()
-
-        do {
-            try await user.delete()
-        } catch {
-            throw Self.accountError(from: error)
+            throw AccountError(firebase: error)
         }
     }
 
@@ -205,38 +171,5 @@ final class FirebaseAuthRepository: AuthRepository {
         try await db.collection("users")
             .document(uid)
             .setData(encoded)
-    }
-
-    private static func providerSignInError(from error: Error) -> AccountError {
-        let accountError = accountError(from: error)
-        return accountError == .wrongPassword ? .generic : accountError
-    }
-
-    private static func accountError(from error: Error) -> AccountError {
-        let error = error as NSError
-
-        guard error.domain == AuthErrors.domain,
-              let code = AuthErrorCode(rawValue: error.code) else { return .generic }
-
-        switch code {
-        case .wrongPassword, .invalidCredential, .userMismatch:
-            return .wrongPassword
-        case .weakPassword, .passwordDoesNotMeetRequirements:
-            return .weakPassword
-        case .requiresRecentLogin:
-            return .requiresRecentLogin
-        case .invalidEmail:
-            return .invalidEmail
-        case .emailAlreadyInUse:
-            return .emailAlreadyInUse
-        case .accountExistsWithDifferentCredential:
-            return .accountExistsWithDifferentMethod
-        case .tooManyRequests:
-            return .tooManyRequests
-        case .networkError:
-            return .network
-        default:
-            return .generic
-        }
     }
 }

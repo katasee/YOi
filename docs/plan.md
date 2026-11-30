@@ -3112,6 +3112,18 @@ this file is just "what's done, what's next," not a design doc.
     both, a different Google account, password change and deletion unchanged, Profile rows per
     method.
 
+- **Y-84 — Currency on the onboarding welcome card** (user, 2026-11-30). A new master confirms or
+  fixes the regional currency guess before her first price: the welcome card shows «Крок 1:
+  оберіть валюту» and a «Валюта» row whose `Menu` lists the four codes.
+  - Picked over a separate tour step (a new `OnboardingStep`, a `firestore.rules` edit, and
+    «Пропустити» would skip it). The pick saves at once through `CurrencySetting.select`, so it
+    survives either button. No new step, no rules change.
+  - `OnboardingCurrencyRow` (private, in `OnboardingWelcomeCard.swift`) keeps its own `@State` and
+    reports through `onChange`, like Profile's `CurrencyPicker`; `OnboardingOverlay` passes
+    `currency` / `onSelectCurrency` from `MasterRootView`. The welcome message lost "It takes a
+    few minutes".
+  - Verified: `xcodebuild`; `swiftui-pro` on the plan and the branch diff, a SOLID pass.
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data
@@ -3388,6 +3400,7 @@ those items are referred to by name, so the list can grow without renumbering an
        ~~Y-80 buttons (UI)~~ — **done** (under "Done"); ~~Y-81 Apple sign-in~~ — **done** (under
        "Done"); ~~Y-82 Google sign-in~~ — **done** (under "Done"); ~~Y-83 Profile without a
        password~~ — **done** (under "Done"). `main` can go to TestFlight again.
+   32. ~~**Y-84 Currency on the onboarding welcome card**~~ — **done** (under "Done").
 
 ## Backlog and tech debt (unordered)
 

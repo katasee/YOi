@@ -42,6 +42,9 @@ enum OnboardingMetrics {
         static let action: CGFloat = 13
         static let centeredTitle: CGFloat = 18
         static let centeredSpacing: CGFloat = 10
+        static let rowPadding: CGFloat = 14
+        static let rowCornerRadius: CGFloat = 12
+        static let chevron: CGFloat = 12
     }
 
     enum Dots {

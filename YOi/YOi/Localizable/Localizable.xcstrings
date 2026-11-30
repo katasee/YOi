@@ -1781,18 +1781,34 @@
         }
       }
     },
-    "onboarding.welcome.message" : {
+    "onboarding.welcome.currencyStep" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shall we set the app up together? It takes a few minutes."
+            "value" : "Step 1: choose your currency"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Допомогти вам налаштувати застосунок? Це займе кілька хвилин."
+            "value" : "Крок 1: оберіть валюту"
+          }
+        }
+      }
+    },
+    "onboarding.welcome.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shall we set the app up together?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Допомогти вам налаштувати застосунок?"
           }
         }
       }

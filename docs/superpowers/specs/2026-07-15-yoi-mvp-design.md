@@ -32,7 +32,8 @@ the master books them herself.
 - An onboarding tour, once, for new accounts only (Y-67/Y-68): welcome → a service → a client →
   free windows → send the schedule → a booking → «Все готово!». Each step waits for its data,
   steps already done are skipped, and it resumes where it stopped on any device. No way to replay
-  it.
+  it. The welcome card also shows the cabinet currency (the regional guess) and changes it
+  (Y-84).
 
 ## Data model (Firestore)
 

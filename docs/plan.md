@@ -3136,6 +3136,11 @@ this file is just "what's done, what's next," not a design doc.
   - Written for sense, not word for word (user, after a tautology in the tour's last step): e.g.
     "Usługi, baza i wolne okienka już są. Czas na pierwsze wizyty!".
   - "Записати" is "Umów" ("Umów klientkę"), not "Zapisz", which is already "Зберегти" (Save).
+  - Rebased onto Y-83/Y-84, whose five new keys were translated too. Git's text merge of the
+    catalog conflicted nowhere but put the old `pl` welcome message onto Y-84's
+    `onboarding.welcome.currencyStep`; the `pl` values were re-applied by key. The rule — every
+    key carries `uk`/`en`/`pl`, check `pl` after a merge — and the Polish terms are in
+    `code-style.md`; the MVP spec lists the three interface languages.
   - Verified: `xcodebuild` (`pl.lproj` and the plural `.stringsdict` in the bundle); the catalog
     compared to `main` with the `pl` entries removed — identical; format specifiers match the
     `uk` values; every key the code reads is in the catalog; all four ElmsSans weights carry the

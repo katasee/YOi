@@ -12,6 +12,8 @@ final class FailingAuthRepository: AuthRepository {
 
     var currentEmail: String? { "failing@example.com" }
 
+    var currentDisplayName: String? { nil }
+
     var isEmailVerified: Bool { false }
 
     func signUp(
@@ -23,6 +25,10 @@ final class FailingAuthRepository: AuthRepository {
     }
 
     func signIn(email: String, password: String) async throws {
+        throw error
+    }
+
+    func signInWithApple(_ credential: AppleIDCredential) async throws {
         throw error
     }
 

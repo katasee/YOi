@@ -567,6 +567,22 @@
         }
       }
     },
+    "auth.error.useOtherMethod" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This email is already registered. Sign in the way you signed up."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей email уже зареєстрований. Увійдіть способом, яким реєструвалися."
+          }
+        }
+      }
+    },
     "auth.error.wrongCredentials" : {
       "localizations" : {
         "en" : {

@@ -8,6 +8,8 @@ final class FirebaseAuthRepository: AuthRepository {
 
     var currentEmail: String? { Auth.auth().currentUser?.email }
 
+    var currentDisplayName: String? { Auth.auth().currentUser?.displayName }
+
     var isEmailVerified: Bool { Auth.auth().currentUser?.isEmailVerified ?? false }
 
     func signUp(
@@ -39,6 +41,28 @@ final class FirebaseAuthRepository: AuthRepository {
         } catch {
             throw Self.accountError(from: error)
         }
+    }
+
+    func signInWithApple(_ credential: AppleIDCredential) async throws {
+        let firebaseCredential = OAuthProvider.appleCredential(
+            withIDToken: credential.idToken,
+            rawNonce: credential.rawNonce,
+            fullName: credential.fullName
+        )
+        let result: AuthDataResult
+
+        do {
+            result = try await Auth.auth().signIn(with: firebaseCredential)
+        } catch {
+            throw Self.accountError(from: error)
+        }
+
+        guard let name = credential.fullName?.formatted(), name.isEmpty == false,
+              result.user.displayName == nil else { return }
+
+        let change = result.user.createProfileChangeRequest()
+        change.displayName = name
+        try? await change.commitChanges()
     }
 
     func signOut() async throws {
@@ -187,6 +211,8 @@ final class FirebaseAuthRepository: AuthRepository {
             return .invalidEmail
         case .emailAlreadyInUse:
             return .emailAlreadyInUse
+        case .accountExistsWithDifferentCredential:
+            return .accountExistsWithDifferentMethod
         case .tooManyRequests:
             return .tooManyRequests
         case .networkError:

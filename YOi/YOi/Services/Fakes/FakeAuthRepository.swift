@@ -22,6 +22,8 @@ final class FakeAuthRepository: AuthRepository {
 
     var currentEmail: String? { isDeleted ? nil : profile.email }
 
+    var currentDisplayName: String? { isDeleted ? nil : profile.name }
+
     func signUp(
         email: String,
         password: String,
@@ -29,6 +31,8 @@ final class FakeAuthRepository: AuthRepository {
     ) async throws {}
 
     func signIn(email: String, password: String) async throws {}
+
+    func signInWithApple(_ credential: AppleIDCredential) async throws {}
 
     func signOut() async throws {}
 

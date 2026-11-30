@@ -3,6 +3,7 @@ import SwiftUI
 enum AuthFailure {
     case wrongCredentials
     case emailAlreadyInUse
+    case useOtherMethod
     case weakPassword
     case invalidEmail
     case tooManyRequests
@@ -15,6 +16,8 @@ enum AuthFailure {
             self = .wrongCredentials
         case .emailAlreadyInUse:
             self = .emailAlreadyInUse
+        case .accountExistsWithDifferentMethod:
+            self = .useOtherMethod
         case .weakPassword:
             self = .weakPassword
         case .invalidEmail:
@@ -32,6 +35,7 @@ enum AuthFailure {
         switch self {
         case .wrongCredentials: "auth.error.wrongCredentials"
         case .emailAlreadyInUse: "auth.error.emailAlreadyInUse"
+        case .useOtherMethod: "auth.error.useOtherMethod"
         case .weakPassword: "account.error.weakPassword"
         case .invalidEmail: "auth.error.invalidEmail"
         case .tooManyRequests: "auth.error.tooManyRequests"

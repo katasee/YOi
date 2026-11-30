@@ -1,9 +1,8 @@
 import GoogleSignIn
 import UIKit
 
-@MainActor
-struct GoogleSignInRequest {
-    func credential() async throws -> GoogleIDCredential? {
+struct GoogleSignInRequest: GoogleCredentialProvider {
+    @MainActor func credential() async throws -> GoogleIDCredential? {
         guard GIDSignIn.sharedInstance.configuration != nil,
               let presenter = Self.topViewController() else { throw AccountError.generic }
 
@@ -22,7 +21,7 @@ struct GoogleSignInRequest {
         return GoogleIDCredential(idToken: idToken, accessToken: result.user.accessToken.tokenString)
     }
 
-    private static func topViewController() -> UIViewController? {
+    @MainActor private static func topViewController() -> UIViewController? {
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive }

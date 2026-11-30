@@ -126,8 +126,7 @@ struct ResetPasswordPopup: View {
                             uid: "preview-master",
                             name: "Марія",
                             email: "maria@example.com"
-                        ),
-                        password: "secret1"
+                        )
                     )
                 ),
                 onDismiss: {}

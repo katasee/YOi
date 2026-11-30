@@ -3076,6 +3076,42 @@ this file is just "what's done, what's next," not a design doc.
     tap, sign-out then Google again (account picker shown), the Gmail-with-password case above,
     Firestore reads and writes.
 
+- **Y-83 — Profile without a password** (user, 2026-11-30). An Apple or Google master sees no
+  "Змінити пароль" and deletes her account by signing in with her provider again; an Apple
+  account's token is revoked first.
+  - `AccountRepository` (re-authentication, password change, deletion, and now `signInMethod`,
+    `reauthenticateWithApple/Google`, `revokeAppleToken`) split out of `AuthRepository`, which
+    Profile used 3 of 18 methods of. `FirebaseAccountRepository`; the Firebase error mapping moved
+    to `AccountError(firebase:)` / `(providerSignIn:)` / `(providerReauthentication:)` in
+    `Services/Firestore/AccountError+Firebase.swift`, the Firebase credentials to
+    `AuthCredential.apple(_:)` / `.google(_:)`, shared by sign-in and re-authentication.
+  - `SignInMethod` (`Models/`) with `preferred(among:)`: `password`, then `apple`, then `google`
+    (an explicit `priority` list, not the case order). Read from `providerData`; signed out or
+    unknown is `.password`.
+  - Sign-in prompts moved to `Services/SignIn/` behind `GoogleCredentialProvider` /
+    `AppleCredentialProvider` (`@MainActor` on the method, not the type: a default argument
+    `= GoogleSignInRequest()` is evaluated outside the main actor). `AppleSignInRequest` now asks
+    Apple from code through SwiftUI's `AuthorizationController.performRequest` (no delegate, no
+    continuation, no UIKit), so `ProfileView` reads `@Environment(\.authorizationController)` and
+    passes it in; the nonce helper became `AppleRequestNonce`. `AuthViewModel` takes the Google
+    protocol too.
+  - `ProfileViewModel.showsChangePassword` hides the row and its divider.
+  - `DeleteAccountViewModel.delete()`: `confirmIdentity()` → `deleteAllData()` → `deleteAccount()`.
+    For Apple, `confirmIdentity()` re-authenticates and then revokes, so a failed revocation
+    deletes nothing; a missing `authorizationCode` fails before any write. A canceled sheet returns
+    without an error and keeps the popup open. A different account in the sheet (`userMismatch`) →
+    `account.error.accountMismatch` "Це інший акаунт. Оберіть той, яким ви входили."
+    `PasswordFailure` → `AccountFailure` (`Master/Profile/`).
+  - Setup: an Apple "Sign in with Apple" key (`3Y83XYRNY3`) and a Services ID
+    `app.yoi.kate.signin` (return URL `https://yoi-fb372.firebaseapp.com/__/auth/handler`) in Apple
+    Developer; Firebase → Authentication → Apple has the Services ID, team ID, key ID and private
+    key (see `firebase.md`).
+  - Verified: `xcodebuild`; a `swiftc` check of `preferred(among:)`; `swiftui-pro` on the plan,
+    `swiftui-pro`, `swift-concurrency-pro` and a SOLID pass on the branch diff; on a device —
+    Apple and Google deletion (YOi gone from the Apple ID's "Sign in with Apple" list), cancel in
+    both, a different Google account, password change and deletion unchanged, Profile rows per
+    method.
+
 - **Y-84 — Currency on the onboarding welcome card** (user, 2026-11-30). A new master confirms or
   fixes the regional currency guess before her first price: the welcome card shows «Крок 1:
   оберіть валюту» and a «Валюта» row whose `Menu` lists the four codes.
@@ -3362,10 +3398,8 @@ those items are referred to by name, so the list can grow without renumbering an
    31. **Sign in with Apple and Google** (user, 2026-11-30) — before the App Store release, since
        it changes the first screen a reviewer and every new master sees. Four PRs:
        ~~Y-80 buttons (UI)~~ — **done** (under "Done"); ~~Y-81 Apple sign-in~~ — **done** (under
-       "Done"); ~~Y-82 Google sign-in~~ — **done** (under "Done");
-       **Y-83** Profile for accounts without a password (no "Змінити пароль", deletion confirmed
-       through the provider, Apple token revocation). No TestFlight build between Y-81 and Y-83:
-       an Apple or Google account could not be deleted.
+       "Done"); ~~Y-82 Google sign-in~~ — **done** (under "Done"); ~~Y-83 Profile without a
+       password~~ — **done** (under "Done"). `main` can go to TestFlight again.
    32. ~~**Y-84 Currency on the onboarding welcome card**~~ — **done** (under "Done").
 
 ## Backlog and tech debt (unordered)

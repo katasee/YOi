@@ -1,10 +1,11 @@
 import SwiftUI
 
-enum PasswordFailure {
+enum AccountFailure {
     case mismatch
     case weak
     case wrongPassword
     case requiresRecentLogin
+    case accountMismatch
     case generic
 
     init(_ error: AccountError) {
@@ -15,6 +16,8 @@ enum PasswordFailure {
             self = .weak
         case .requiresRecentLogin:
             self = .requiresRecentLogin
+        case .accountMismatch:
+            self = .accountMismatch
         case .profileNotFound,
              .invalidEmail,
              .emailAlreadyInUse,
@@ -32,6 +35,7 @@ enum PasswordFailure {
         case .weak: "account.error.weakPassword"
         case .wrongPassword: "account.error.wrongPassword"
         case .requiresRecentLogin: "account.error.requiresRecentLogin"
+        case .accountMismatch: "account.error.accountMismatch"
         case .generic: "account.error.generic"
         }
     }

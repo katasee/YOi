@@ -35,14 +35,30 @@ struct ProfileView: View {
         var id: String { rawValue }
     }
 
+    @State private var viewModel: ProfileViewModel
     @State private var popup: Popup?
     @Environment(\.openURL) private var openURL
     @Environment(\.currency) private var currency
+    @Environment(\.authorizationController) private var authorizationController
 
-    let profile: UserProfile
-    let onSelectCurrency: (Currency) -> Void
-    let onSignOut: () -> Void
-    let onAccountDeleted: () -> Void
+    private let profile: UserProfile
+    private let onSelectCurrency: (Currency) -> Void
+    private let onSignOut: () -> Void
+    private let onAccountDeleted: () -> Void
+
+    init(
+        viewModel: ProfileViewModel,
+        profile: UserProfile,
+        onSelectCurrency: @escaping (Currency) -> Void,
+        onSignOut: @escaping () -> Void,
+        onAccountDeleted: @escaping () -> Void
+    ) {
+        _viewModel = State(initialValue: viewModel)
+        self.profile = profile
+        self.onSelectCurrency = onSelectCurrency
+        self.onSignOut = onSignOut
+        self.onAccountDeleted = onAccountDeleted
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -129,13 +145,15 @@ struct ProfileView: View {
             SectionLabel(titleKey: "profile.section.account")
 
             VStack(spacing: 0) {
-                ProfileActionRow(
-                    titleKey: "account.action.changePassword",
-                    systemImage: "key",
-                    action: showChangePassword
-                )
+                if viewModel.showsChangePassword {
+                    ProfileActionRow(
+                        titleKey: "account.action.changePassword",
+                        systemImage: "key",
+                        action: showChangePassword
+                    )
 
-                divider
+                    divider
+                }
 
                 ProfileActionRow(
                     titleKey: "common.action.signOut",
@@ -185,7 +203,9 @@ struct ProfileView: View {
             ChangePasswordPopup(viewModel: ChangePasswordViewModel(), onDismiss: hidePopup)
         case .deleteAccount:
             DeleteAccountPopup(
-                viewModel: DeleteAccountViewModel(),
+                viewModel: DeleteAccountViewModel(
+                    appleProvider: AppleSignInRequest(controller: authorizationController)
+                ),
                 onDeleted: onAccountDeleted,
                 onDismiss: hidePopup
             )
@@ -221,6 +241,12 @@ struct ProfileView: View {
 #Preview("Профіль") {
     NavigationStack {
         ProfileView(
+            viewModel: ProfileViewModel(
+                accountRepository: FakeAccountRepository(
+                    password: ProfilePreviewData.password,
+                    signInMethod: .apple
+                )
+            ),
             profile: ProfilePreviewData.profile,
             onSelectCurrency: { _ in },
             onSignOut: {},

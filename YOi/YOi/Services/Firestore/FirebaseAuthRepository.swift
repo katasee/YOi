@@ -54,8 +54,7 @@ final class FirebaseAuthRepository: AuthRepository {
         do {
             result = try await Auth.auth().signIn(with: firebaseCredential)
         } catch {
-            let accountError = Self.accountError(from: error)
-            throw accountError == .wrongPassword ? AccountError.generic : accountError
+            throw Self.providerSignInError(from: error)
         }
 
         guard let name = credential.fullName?.formatted(), name.isEmpty == false,
@@ -64,6 +63,19 @@ final class FirebaseAuthRepository: AuthRepository {
         let change = result.user.createProfileChangeRequest()
         change.displayName = name
         try? await change.commitChanges()
+    }
+
+    func signInWithGoogle(_ credential: GoogleIDCredential) async throws {
+        let firebaseCredential = GoogleAuthProvider.credential(
+            withIDToken: credential.idToken,
+            accessToken: credential.accessToken
+        )
+
+        do {
+            _ = try await Auth.auth().signIn(with: firebaseCredential)
+        } catch {
+            throw Self.providerSignInError(from: error)
+        }
     }
 
     func signOut() async throws {
@@ -193,6 +205,11 @@ final class FirebaseAuthRepository: AuthRepository {
         try await db.collection("users")
             .document(uid)
             .setData(encoded)
+    }
+
+    private static func providerSignInError(from error: Error) -> AccountError {
+        let accountError = accountError(from: error)
+        return accountError == .wrongPassword ? .generic : accountError
     }
 
     private static func accountError(from error: Error) -> AccountError {

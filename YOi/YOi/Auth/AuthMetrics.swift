@@ -10,6 +10,8 @@ enum AuthMetrics {
         static let labelTracking: CGFloat = 0.5
         static let verifyTitle: CGFloat = 32
         static let verifyBody: CGFloat = 15
+        static let socialButton: CGFloat = 16
+        static let divider: CGFloat = 13
     }
 
     enum Spacing {
@@ -27,6 +29,17 @@ enum AuthMetrics {
         static let verifyMessageTop: CGFloat = 10
         static let verifyButtonsTop: CGFloat = 28
         static let verifyButtons: CGFloat = 12
+        static let socialButtons: CGFloat = 12
+        static let dividerVertical: CGFloat = 20
+        static let dividerLabel: CGFloat = 10
+        static let googleLogoToTitle: CGFloat = 10
+    }
+
+    enum Size {
+        static let socialButtonHeight: CGFloat = 50
+        static let googleLogo: CGFloat = 18
+        static let googleOutline: CGFloat = 1
+        static let dividerLine: CGFloat = 1
     }
 
     enum AnimationStyle {
@@ -35,4 +48,5 @@ enum AuthMetrics {
 
     static let successIcon: CGFloat = 44
     static let swapTapHeight: CGFloat = 44
+    static let socialButtonTitleScale: CGFloat = 0.8
 }

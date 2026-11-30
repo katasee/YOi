@@ -12,6 +12,10 @@ struct AuthView: View {
             VStack(alignment: .leading, spacing: 0) {
                 title
 
+                SocialSignInButtons(onGoogle: {})
+
+                EmailDivider()
+
                 VStack(spacing: AuthMetrics.Spacing.fieldStack) {
                     if viewModel.mode == .signUp {
                         AuthFieldView(
@@ -68,9 +72,6 @@ struct AuthView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color.background)
-        .onAppear {
-            focusedField = .email
-        }
         .fullScreenCover(isPresented: $isShowingReset) {
             ResetPasswordPopup(
                 viewModel: ResetPasswordViewModel(email: viewModel.email),

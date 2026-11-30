@@ -75,6 +75,19 @@ having to ask for it:
    `swiftc` script in the scratchpad, or the build). After each task Claude explains the one or two
    decisions in it worth remembering — briefly, not a lesson — then asks 2–3 questions about it and
    waits for all the answers before the next task.
+5. Code review — after the last task and before the PR description, review the **branch diff**
+   against `main`, not the whole codebase:
+   1. The same skills as step 3, run again because the code drifts from the plan during
+      implementation: `swiftui-pro` when the diff has SwiftUI views or view models,
+      `swift-concurrency-pro` when it has async code, streams, tasks, actors or a timer, both when
+      it touches both.
+   2. A SOLID and clean-code pass: one responsibility per type; dependencies through protocols,
+      not concrete repositories; no type that has to change for a reason that is not its own;
+      small functions at one level of abstraction; names that say what the code does; no
+      duplication and no dead code; every rule in `.claude/conventions/` (`architecture.md`,
+      `code-style.md`) followed.
+
+   Fix everything the review finds, then write the PR description.
 
 ## Git
 

@@ -391,6 +391,22 @@
         }
       }
     },
+    "auth.action.continueWithGoogle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with Google"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продовжити з Google"
+          }
+        }
+      }
+    },
     "auth.action.forgotPassword" : {
       "localizations" : {
         "en" : {
@@ -451,6 +467,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Політикою конфіденційності"
+          }
+        }
+      }
+    },
+    "auth.divider.email" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "or with email"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "або через email"
           }
         }
       }

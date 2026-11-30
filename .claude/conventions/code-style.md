@@ -132,7 +132,9 @@ the system font; don't try to force ElmsSans onto them through `UITabBarAppearan
 Dark on the Profile screen (`AppearancePicker` in `Appearance/`); the choice is `AppAppearance` in `@AppStorage("appearance")`,
 applied once with `.preferredColorScheme` on `RootView`. There is no light lock any more — don't
 reintroduce `INFOPLIST_KEY_UIUserInterfaceStyle`, and don't branch on `colorScheme` in views: a
-colour that differs between themes is a colorset, not an `if`.
+colour that differs between themes is a colorset, not an `if`. The one exception is a system
+control styled by an enum rather than a colour: `SignInWithAppleButton`'s `.black` / `.white`
+(`SocialSignInButtons`, Y-80), which also needs `.id(colorScheme)` to follow a theme switch.
 
 Each token has **one role**, because one colour cannot serve two roles in both themes (that is
 what broke when `Ink` was text *and* fill *and* shadow):

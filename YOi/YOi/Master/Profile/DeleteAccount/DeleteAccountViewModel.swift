@@ -7,7 +7,7 @@ final class DeleteAccountViewModel {
     var password = ""
 
     private(set) var isDeleting = false
-    private(set) var failure: PasswordFailure?
+    private(set) var failure: AccountFailure?
 
     private let accountRepository: AccountRepository
     private let userDataRepository: UserDataRepository
@@ -38,7 +38,7 @@ final class DeleteAccountViewModel {
 
             return true
         } catch let error as AccountError {
-            failure = PasswordFailure(error)
+            failure = AccountFailure(error)
 
             return false
         } catch {

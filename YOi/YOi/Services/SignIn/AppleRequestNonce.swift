@@ -25,7 +25,8 @@ struct AppleRequestNonce {
         return AppleIDCredential(
             idToken: idToken,
             rawNonce: rawNonce,
-            fullName: appleID.fullName
+            fullName: appleID.fullName,
+            authorizationCode: appleID.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
         )
     }
 

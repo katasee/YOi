@@ -27,4 +27,11 @@ extension AccountError {
         let accountError = AccountError(firebase: error)
         self = accountError == .wrongPassword ? .generic : accountError
     }
+
+    init(providerReauthentication error: Error) {
+        let error = error as NSError
+        let isMismatch = error.domain == AuthErrors.domain
+            && error.code == AuthErrorCode.userMismatch.rawValue
+        self = isMismatch ? .accountMismatch : AccountError(providerSignIn: error)
+    }
 }

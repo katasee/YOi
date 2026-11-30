@@ -10,7 +10,7 @@ final class ChangePasswordViewModel {
 
     private(set) var isSaving = false
     private(set) var isChanged = false
-    private(set) var failure: PasswordFailure?
+    private(set) var failure: AccountFailure?
 
     private let accountRepository: AccountRepository
 
@@ -48,7 +48,7 @@ final class ChangePasswordViewModel {
             try await accountRepository.updatePassword(to: newPassword)
             isChanged = true
         } catch let error as AccountError {
-            failure = PasswordFailure(error)
+            failure = AccountFailure(error)
         } catch {
             failure = .generic
         }

@@ -84,6 +84,22 @@
         }
       }
     },
+    "account.error.accountMismatch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's a different account. Choose the one you signed in with."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це інший акаунт. Оберіть той, яким ви входили."
+          }
+        }
+      }
+    },
     "account.error.generic" : {
       "localizations" : {
         "en" : {

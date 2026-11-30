@@ -6,7 +6,21 @@ final class FailingAccountRepository: AccountRepository {
         self.error = error
     }
 
+    var signInMethod: SignInMethod { .password }
+
     func reauthenticate(password: String) async throws {
+        throw error
+    }
+
+    func reauthenticateWithApple(_ credential: AppleIDCredential) async throws {
+        throw error
+    }
+
+    func reauthenticateWithGoogle(_ credential: GoogleIDCredential) async throws {
+        throw error
+    }
+
+    func revokeAppleToken(authorizationCode: String) async throws {
         throw error
     }
 

@@ -2,13 +2,22 @@
 final class FakeAccountRepository: AccountRepository {
     private var password: String
 
-    init(password: String) {
+    let signInMethod: SignInMethod
+
+    init(password: String, signInMethod: SignInMethod = .password) {
         self.password = password
+        self.signInMethod = signInMethod
     }
 
     func reauthenticate(password: String) async throws {
         guard password == self.password else { throw AccountError.wrongPassword }
     }
+
+    func reauthenticateWithApple(_ credential: AppleIDCredential) async throws {}
+
+    func reauthenticateWithGoogle(_ credential: GoogleIDCredential) async throws {}
+
+    func revokeAppleToken(authorizationCode: String) async throws {}
 
     func updatePassword(to newPassword: String) async throws {
         password = newPassword

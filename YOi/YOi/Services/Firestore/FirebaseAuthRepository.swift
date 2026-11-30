@@ -44,15 +44,10 @@ final class FirebaseAuthRepository: AuthRepository {
     }
 
     func signInWithApple(_ credential: AppleIDCredential) async throws {
-        let firebaseCredential = OAuthProvider.appleCredential(
-            withIDToken: credential.idToken,
-            rawNonce: credential.rawNonce,
-            fullName: credential.fullName
-        )
         let result: AuthDataResult
 
         do {
-            result = try await Auth.auth().signIn(with: firebaseCredential)
+            result = try await Auth.auth().signIn(with: .apple(credential))
         } catch {
             throw AccountError(providerSignIn: error)
         }
@@ -66,13 +61,8 @@ final class FirebaseAuthRepository: AuthRepository {
     }
 
     func signInWithGoogle(_ credential: GoogleIDCredential) async throws {
-        let firebaseCredential = GoogleAuthProvider.credential(
-            withIDToken: credential.idToken,
-            accessToken: credential.accessToken
-        )
-
         do {
-            _ = try await Auth.auth().signIn(with: firebaseCredential)
+            _ = try await Auth.auth().signIn(with: .google(credential))
         } catch {
             throw AccountError(providerSignIn: error)
         }

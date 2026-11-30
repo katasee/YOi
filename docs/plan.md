@@ -3021,6 +3021,33 @@ this file is just "what's done, what's next," not a design doc.
   - Verified: `xcodebuild`; on the iPhone SE simulator (iOS 18.6), light and dark with a live
     theme switch.
 
+- **Y-81 — Sign in with Apple** (user, 2026-11-30). "Continue with Apple" now creates a cabinet
+  or opens an existing one, with no email-verification step.
+  - `AuthRepository.signInWithApple(_:)` takes an `AppleIDCredential` (id token, raw nonce, full
+    name — no Firebase types); `FirebaseAuthRepository` signs in with
+    `OAuthProvider.appleCredential(withIDToken:rawNonce:fullName:)`. Apple sends the name only on
+    the first authorization: the SDK forwards it to the backend, and the repository also writes it
+    to `displayName` when the user has none (`try?`, awaited before returning).
+    `RootViewModel.defaultName` reads `currentDisplayName` first, then the email's local part, so
+    a "Hide my email" cabinet is not named after the relay address.
+  - `Auth/AppleSignInRequest` owns the nonce (32 random bytes, hex; Apple gets its SHA-256, Firebase
+    the raw one) and turns an `ASAuthorization` into the credential. It moves out of `Auth/` when
+    Y-83's delete-account reauthentication needs it.
+  - `AuthViewModel.isLoading` became `pending: PendingMethod?` (`.email` / `.apple`): one sign-in at
+    a time, every button disabled while one runs, the spinner only on the email button. A canceled
+    Apple sheet shows no error.
+  - `accountExistsWithDifferentCredential` → `AccountError.accountExistsWithDifferentMethod` →
+    "Цей email уже зареєстрований. Увійдіть способом, яким реєструвалися."
+  - Found on a device: an Apple ID whose email (`ukr.net`) matched an email/password account with
+    an **unverified** email signed into that same uid — no second cabinet — and Firebase removed
+    the password provider (its takeover protection; not configurable). "Забули пароль?" brings the
+    password back. The error above is for a *verified* email account; not yet seen on a device.
+  - Entitlement `com.apple.developer.applesignin`; Apple enabled in Firebase Console →
+    Authentication (no Services ID or key until Y-83's token revocation).
+  - Verified: `xcodebuild`; a `swiftc` check of the nonce; on a device — new account with "Hide my
+    email" (cabinet at the tour's first step, Apple name in `users/{uid}.name`), repeat sign-in
+    (same cabinet), cancel, double tap, and the unverified-email case above.
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data
@@ -3294,9 +3321,8 @@ those items are referred to by name, so the list can grow without renumbering an
    30. ~~**Y-79 Error handling pass**~~ — **done** (under "Done").
    31. **Sign in with Apple and Google** (user, 2026-11-30) — before the App Store release, since
        it changes the first screen a reviewer and every new master sees. Four PRs:
-       ~~Y-80 buttons (UI)~~ — **done** (under "Done"); **Y-81** Apple sign-in (nonce,
-       `OAuthProvider.appleCredential`, entitlement, name from the first authorization,
-       `accountExistsWithDifferentCredential` → "Цей email уже зареєстрований…"); **Y-82** Google
+       ~~Y-80 buttons (UI)~~ — **done** (under "Done"); ~~Y-81 Apple sign-in~~ — **done** (under
+       "Done"); **Y-82** Google
        sign-in (`GoogleSignIn-iOS`, URL scheme, re-downloaded `GoogleService-Info.plist`);
        **Y-83** Profile for accounts without a password (no "Змінити пароль", deletion confirmed
        through the provider, Apple token revocation). No TestFlight build between Y-81 and Y-83:

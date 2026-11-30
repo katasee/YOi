@@ -34,6 +34,8 @@ final class FakeAuthRepository: AuthRepository {
 
     func signInWithApple(_ credential: AppleIDCredential) async throws {}
 
+    func signInWithGoogle(_ credential: GoogleIDCredential) async throws {}
+
     func signOut() async throws {}
 
     func fetchProfile() async throws -> UserProfile {

@@ -13,6 +13,25 @@ must exist on disk in `YOi/YOi/` for the app to run — Xcode's synchronized-fol
 format (`PBXFileSystemSynchronizedRootGroup`) means any file dropped into that directory tree is
 picked up automatically, no manual "Add Files" step needed.
 
+## Google Sign-In
+
+`GoogleSignIn-iOS` (`https://github.com/google/GoogleSignIn-iOS`, up to next major from 10.1.0,
+product `GoogleSignIn` only) is the second remote package (Y-82). It and UIKit are imported only
+in `Auth/GoogleSignInRequest.swift` (the presenting controller lookup) and `YOiApp.swift`, which
+sets `GIDSignIn.sharedInstance.configuration` from `FirebaseApp.app()?.options.clientID` after
+`configure()` and forwards `.onOpenURL` to `GIDSignIn.sharedInstance.handle(_:)`.
+
+- The plist must carry `CLIENT_ID` / `REVERSED_CLIENT_ID`: it is generated *after* Google is
+  enabled in Authentication, so an older download has neither. `Info.plist`'s `CFBundleURLTypes`
+  holds the literal `REVERSED_CLIENT_ID` and must change with the plist.
+- **The SDK throws an `NSException`, not an error**, when it has no configuration or the URL scheme
+  is missing — the app crashes on the tap. `GoogleSignInRequest` checks the configuration; the
+  scheme is a build setting, found on the first tap.
+- A browser saves a second download as `GoogleService-Info-5.plist`, which `.gitignore` does not
+  match — rename it before `git add`, or it is committed with the API key (caught in Y-82).
+- `GoogleSignInRequest` calls `GIDSignIn.sharedInstance.signOut()` once it has the tokens: the SDK
+  keeps the Google session in the keychain, and YOi needs it only to sign in to Firebase.
+
 ## App Check
 
 `YOiApp.init()` installs `AppCheckFactory` (private, in `YOiApp.swift`) **before**

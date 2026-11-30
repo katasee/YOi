@@ -3037,7 +3037,9 @@ this file is just "what's done, what's next," not a design doc.
     a time, every button disabled while one runs, the spinner only on the email button. A canceled
     Apple sheet shows no error.
   - `accountExistsWithDifferentCredential` → `AccountError.accountExistsWithDifferentMethod` →
-    "Цей email уже зареєстрований. Увійдіть способом, яким реєструвалися."
+    "Цей email уже зареєстрований. Увійдіть способом, яким реєструвалися." A rejected Apple token
+    (`invalidCredential`, mapped to `.wrongPassword` for email) shows the generic error instead of
+    "wrong email or password" (final review).
   - Found on a device: an Apple ID whose email (`ukr.net`) matched an email/password account with
     an **unverified** email signed into that same uid — no second cabinet — and Firebase removed
     the password provider (its takeover protection; not configurable). "Забули пароль?" brings the
@@ -3047,6 +3049,32 @@ this file is just "what's done, what's next," not a design doc.
   - Verified: `xcodebuild`; a `swiftc` check of the nonce; on a device — new account with "Hide my
     email" (cabinet at the tour's first step, Apple name in `users/{uid}.name`), repeat sign-in
     (same cabinet), cancel, double tap, and the unverified-email case above.
+
+- **Y-82 — Sign in with Google** (user, 2026-11-30). "Продовжити з Google" now creates a cabinet or
+  opens an existing one, with no email-verification step.
+  - `GoogleSignIn-iOS` 10.x (product `GoogleSignIn`). Picked over our own OAuth 2 + PKCE through
+    SwiftUI's `webAuthenticationSession` (no package, no UIKit, but OAuth code we would own) and
+    Firebase's generic `OAuthProvider("google.com")` (documented for other providers): the SDK is
+    the safest. The user prefers no UIKit, so the SDK and UIKit live only in
+    `Auth/GoogleSignInRequest` (finds the active scene's top controller) and `YOiApp`
+    (configuration from the Firebase plist's `clientID`, `.onOpenURL`).
+  - `GoogleSignInRequest` returns `GoogleIDCredential` (`idToken`, `accessToken`) or `nil` on
+    cancel, and signs out of the SDK right after: its keychain session would outlive YOi's
+    sign-out. It throws `AccountError.generic` without a configuration — the SDK would raise an
+    `NSException` (so does a missing URL scheme; see `firebase.md`).
+  - `AuthRepository.signInWithGoogle(_:)` → `GoogleAuthProvider.credential`; Apple and Google share
+    `providerSignInError(from:)` (`invalidCredential` → generic). `AuthViewModel` folds both into
+    `performSignIn`, and `signInWithGoogle()` returns early while another sign-in runs.
+  - Setup: Google enabled in Firebase Console → Authentication, the plist re-downloaded (now with
+    `CLIENT_ID` / `REVERSED_CLIENT_ID`), `CFBundleURLTypes` in `Info.plist`.
+  - Found on a device: a Gmail address with a verified email/password account signs into the same
+    uid, and Firebase links Google **and keeps the password** (both providers in the Console) —
+    unlike Y-81's unverified case, where the password was dropped.
+  - Verified: `xcodebuild`; `swiftui-pro` on the plan and on the branch diff,
+    `swift-concurrency-pro` and a SOLID pass on it; on the simulator and a device — new account
+    (tour at the first step, Google name in `users/{uid}.name`), repeat sign-in, cancel, double
+    tap, sign-out then Google again (account picker shown), the Gmail-with-password case above,
+    Firestore reads and writes.
 
 ## Screens (in order)
 
@@ -3322,11 +3350,10 @@ those items are referred to by name, so the list can grow without renumbering an
    31. **Sign in with Apple and Google** (user, 2026-11-30) — before the App Store release, since
        it changes the first screen a reviewer and every new master sees. Four PRs:
        ~~Y-80 buttons (UI)~~ — **done** (under "Done"); ~~Y-81 Apple sign-in~~ — **done** (under
-       "Done"); **Y-82** Google
-       sign-in (`GoogleSignIn-iOS`, URL scheme, re-downloaded `GoogleService-Info.plist`);
+       "Done"); ~~Y-82 Google sign-in~~ — **done** (under "Done");
        **Y-83** Profile for accounts without a password (no "Змінити пароль", deletion confirmed
        through the provider, Apple token revocation). No TestFlight build between Y-81 and Y-83:
-       an Apple account could not be deleted.
+       an Apple or Google account could not be deleted.
 
 ## Backlog and tech debt (unordered)
 

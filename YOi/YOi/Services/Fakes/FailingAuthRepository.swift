@@ -32,6 +32,10 @@ final class FailingAuthRepository: AuthRepository {
         throw error
     }
 
+    func signInWithGoogle(_ credential: GoogleIDCredential) async throws {
+        throw error
+    }
+
     func signOut() async throws {
         throw error
     }

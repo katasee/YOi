@@ -6,6 +6,7 @@ protocol AuthRepository {
     func signUp(email: String, password: String, name: String) async throws
     func signIn(email: String, password: String) async throws
     func signInWithApple(_ credential: AppleIDCredential) async throws
+    func signInWithGoogle(_ credential: GoogleIDCredential) async throws
     func signOut() async throws
     func fetchProfile() async throws -> UserProfile
     func createProfile(name: String) async throws

@@ -17,7 +17,7 @@ struct AuthView: View {
                     isEnabled: viewModel.pending == nil,
                     onAppleRequest: { viewModel.prepareAppleRequest($0) },
                     onAppleCompletion: handleAppleCompletion,
-                    onGoogle: {}
+                    onGoogle: handleGoogle
                 )
 
                 EmailDivider()
@@ -171,6 +171,14 @@ struct AuthView: View {
     private func handleAppleCompletion(_ result: Result<ASAuthorization, Error>) {
         Task { @MainActor in
             if await viewModel.completeAppleSignIn(result) {
+                await onAuthenticated()
+            }
+        }
+    }
+
+    private func handleGoogle() {
+        Task { @MainActor in
+            if await viewModel.signInWithGoogle() {
                 await onAuthenticated()
             }
         }

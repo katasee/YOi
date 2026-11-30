@@ -52,6 +52,38 @@
         }
       }
     },
+    "account.delete.confirmWithApple" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To confirm, sign in with Apple again."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб підтвердити, увійдіть ще раз через Apple."
+          }
+        }
+      }
+    },
+    "account.delete.confirmWithGoogle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To confirm, sign in with Google again."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб підтвердити, увійдіть ще раз через Google."
+          }
+        }
+      }
+    },
     "account.delete.note" : {
       "localizations" : {
         "en" : {

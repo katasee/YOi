@@ -39,6 +39,7 @@ struct ProfileView: View {
     @State private var popup: Popup?
     @Environment(\.openURL) private var openURL
     @Environment(\.currency) private var currency
+    @Environment(\.authorizationController) private var authorizationController
 
     private let profile: UserProfile
     private let onSelectCurrency: (Currency) -> Void
@@ -202,7 +203,9 @@ struct ProfileView: View {
             ChangePasswordPopup(viewModel: ChangePasswordViewModel(), onDismiss: hidePopup)
         case .deleteAccount:
             DeleteAccountPopup(
-                viewModel: DeleteAccountViewModel(),
+                viewModel: DeleteAccountViewModel(
+                    appleProvider: AppleSignInRequest(controller: authorizationController)
+                ),
                 onDeleted: onAccountDeleted,
                 onDismiss: hidePopup
             )

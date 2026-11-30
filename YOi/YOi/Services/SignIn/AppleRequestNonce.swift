@@ -1,7 +1,7 @@
 import AuthenticationServices
 import CryptoKit
 
-struct AppleSignInRequest {
+struct AppleRequestNonce {
     private var rawNonce: String?
 
     mutating func configure(_ request: ASAuthorizationAppleIDRequest) {
@@ -12,15 +12,21 @@ struct AppleSignInRequest {
     }
 
     func credential(from authorization: ASAuthorization) -> AppleIDCredential? {
-        guard let appleID = authorization.credential as? ASAuthorizationAppleIDCredential,
-              let tokenData = appleID.identityToken,
+        guard let appleID = authorization.credential as? ASAuthorizationAppleIDCredential else { return nil }
+
+        return credential(from: appleID)
+    }
+
+    func credential(from appleID: ASAuthorizationAppleIDCredential) -> AppleIDCredential? {
+        guard let tokenData = appleID.identityToken,
               let idToken = String(data: tokenData, encoding: .utf8),
               let rawNonce else { return nil }
 
         return AppleIDCredential(
             idToken: idToken,
             rawNonce: rawNonce,
-            fullName: appleID.fullName
+            fullName: appleID.fullName,
+            authorizationCode: appleID.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
         )
     }
 

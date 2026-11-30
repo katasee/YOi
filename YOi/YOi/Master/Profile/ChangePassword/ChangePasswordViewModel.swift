@@ -10,12 +10,12 @@ final class ChangePasswordViewModel {
 
     private(set) var isSaving = false
     private(set) var isChanged = false
-    private(set) var failure: PasswordFailure?
+    private(set) var failure: AccountFailure?
 
-    private let authRepository: AuthRepository
+    private let accountRepository: AccountRepository
 
-    init(authRepository: AuthRepository = FirebaseAuthRepository()) {
-        self.authRepository = authRepository
+    init(accountRepository: AccountRepository = FirebaseAccountRepository()) {
+        self.accountRepository = accountRepository
     }
 
     var canSubmit: Bool {
@@ -44,11 +44,11 @@ final class ChangePasswordViewModel {
         defer { isSaving = false }
 
         do {
-            try await authRepository.reauthenticate(password: currentPassword)
-            try await authRepository.updatePassword(to: newPassword)
+            try await accountRepository.reauthenticate(password: currentPassword)
+            try await accountRepository.updatePassword(to: newPassword)
             isChanged = true
         } catch let error as AccountError {
-            failure = PasswordFailure(error)
+            failure = AccountFailure(error)
         } catch {
             failure = .generic
         }

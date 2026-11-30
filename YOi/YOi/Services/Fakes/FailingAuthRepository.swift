@@ -63,17 +63,5 @@ final class FailingAuthRepository: AuthRepository {
     func sendPasswordReset(email: String) async throws {
         throw error
     }
-
-    func reauthenticate(password: String) async throws {
-        throw error
-    }
-
-    func updatePassword(to newPassword: String) async throws {
-        throw error
-    }
-
-    func deleteAccount() async throws {
-        throw error
-    }
 }
 #endif

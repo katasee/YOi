@@ -1,5 +1,15 @@
 import SwiftUI
 
+private extension SignInMethod {
+    var confirmationKey: LocalizedStringKey? {
+        switch self {
+        case .password: nil
+        case .apple: "account.delete.confirmWithApple"
+        case .google: "account.delete.confirmWithGoogle"
+        }
+    }
+}
+
 struct DeleteAccountPopup: View {
     @State private var viewModel: DeleteAccountViewModel
     @FocusState private var isPasswordFocused: Bool
@@ -28,7 +38,7 @@ struct DeleteAccountPopup: View {
                 .foregroundStyle(Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            passwordField
+            confirmation
             failureText
 
             HStack {
@@ -47,6 +57,18 @@ struct DeleteAccountPopup: View {
             }
         }
         .animation(PopupContainerLayout.fade, value: viewModel.failure != nil)
+    }
+
+    @ViewBuilder
+    private var confirmation: some View {
+        if let key = viewModel.signInMethod.confirmationKey {
+            Text(key)
+                .font(.elmsSans(.regular, 14))
+                .foregroundStyle(Color.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            passwordField
+        }
     }
 
     private var passwordField: some View {
@@ -89,11 +111,12 @@ struct DeleteAccountPopup: View {
         .overlay {
             DeleteAccountPopup(
                 viewModel: DeleteAccountViewModel(
-                    authRepository: FakeAuthRepository(
-                        profile: ProfilePreviewData.profile,
-                        password: ProfilePreviewData.password
+                    accountRepository: FakeAccountRepository(
+                        password: ProfilePreviewData.password,
+                        signInMethod: .apple
                     ),
-                    userDataRepository: FakeUserDataRepository()
+                    userDataRepository: FakeUserDataRepository(),
+                    appleProvider: FakeAppleCredentialProvider(result: ProfilePreviewData.appleCredential)
                 ),
                 onDeleted: {},
                 onDismiss: {}
@@ -106,11 +129,9 @@ struct DeleteAccountPopup: View {
         .overlay {
             DeleteAccountPopup(
                 viewModel: DeleteAccountViewModel(
-                    authRepository: FakeAuthRepository(
-                        profile: ProfilePreviewData.profile,
-                        password: ProfilePreviewData.password
-                    ),
-                    userDataRepository: FakeUserDataRepository(error: AccountError.network)
+                    accountRepository: FakeAccountRepository(password: ProfilePreviewData.password),
+                    userDataRepository: FakeUserDataRepository(error: AccountError.network),
+                    appleProvider: FakeAppleCredentialProvider(result: nil)
                 ),
                 onDeleted: {},
                 onDismiss: {}

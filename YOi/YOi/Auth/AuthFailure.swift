@@ -26,7 +26,7 @@ enum AuthFailure {
             self = .tooManyRequests
         case .network:
             self = .network
-        case .profileNotFound, .requiresRecentLogin, .generic:
+        case .profileNotFound, .requiresRecentLogin, .accountMismatch, .generic:
             self = .generic
         }
     }

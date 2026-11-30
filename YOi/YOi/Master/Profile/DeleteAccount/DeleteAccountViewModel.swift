@@ -6,22 +6,31 @@ import Observation
 final class DeleteAccountViewModel {
     var password = ""
 
-    private(set) var isDeleting = false
-    private(set) var failure: PasswordFailure?
+    let signInMethod: SignInMethod
 
-    private let authRepository: AuthRepository
+    private(set) var isDeleting = false
+    private(set) var failure: AccountFailure?
+
+    private let accountRepository: AccountRepository
     private let userDataRepository: UserDataRepository
+    private let appleProvider: AppleCredentialProvider
+    private let googleProvider: GoogleCredentialProvider
 
     init(
-        authRepository: AuthRepository = FirebaseAuthRepository(),
-        userDataRepository: UserDataRepository = FirestoreUserDataRepository()
+        accountRepository: AccountRepository = FirebaseAccountRepository(),
+        userDataRepository: UserDataRepository = FirestoreUserDataRepository(),
+        appleProvider: AppleCredentialProvider,
+        googleProvider: GoogleCredentialProvider = GoogleSignInRequest()
     ) {
-        self.authRepository = authRepository
+        self.accountRepository = accountRepository
         self.userDataRepository = userDataRepository
+        self.appleProvider = appleProvider
+        self.googleProvider = googleProvider
+        signInMethod = accountRepository.signInMethod
     }
 
     var canSubmit: Bool {
-        password.isEmpty == false
+        signInMethod != .password || password.isEmpty == false
     }
 
     func delete() async -> Bool {
@@ -32,13 +41,14 @@ final class DeleteAccountViewModel {
         defer { isDeleting = false }
 
         do {
-            try await authRepository.reauthenticate(password: password)
+            guard try await confirmIdentity() else { return false }
+
             try await userDataRepository.deleteAllData()
-            try await authRepository.deleteAccount()
+            try await accountRepository.deleteAccount()
 
             return true
         } catch let error as AccountError {
-            failure = PasswordFailure(error)
+            failure = AccountFailure(error)
 
             return false
         } catch {
@@ -46,5 +56,24 @@ final class DeleteAccountViewModel {
 
             return false
         }
+    }
+
+    private func confirmIdentity() async throws -> Bool {
+        switch signInMethod {
+        case .password:
+            try await accountRepository.reauthenticate(password: password)
+        case .apple:
+            guard let credential = try await appleProvider.credential() else { return false }
+            guard let code = credential.authorizationCode else { throw AccountError.generic }
+
+            try await accountRepository.reauthenticateWithApple(credential)
+            try await accountRepository.revokeAppleToken(authorizationCode: code)
+        case .google:
+            guard let credential = try await googleProvider.credential() else { return false }
+
+            try await accountRepository.reauthenticateWithGoogle(credential)
+        }
+
+        return true
     }
 }

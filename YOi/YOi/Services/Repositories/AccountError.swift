@@ -3,6 +3,7 @@ enum AccountError: Error {
     case wrongPassword
     case weakPassword
     case requiresRecentLogin
+    case accountMismatch
     case invalidEmail
     case emailAlreadyInUse
     case accountExistsWithDifferentMethod

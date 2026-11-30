@@ -15,10 +15,11 @@ the master books them herself.
 
 ## Scope
 
-- One SwiftUI app; every user is a master. Sign-up and sign-in (email + password) with email
-  verification before the cabinet opens, forgot password, change password, delete account with all
-  her data (App Store requires in-app deletion) — the last two on a Profile screen. No roles, no
-  salons.
+- One SwiftUI app; every user is a master. Sign-up and sign-in with Apple, Google, or email +
+  password (email verification before the cabinet opens), forgot password, change password (email
+  accounts only), delete account with all her data (App Store requires in-app deletion; Apple and
+  Google accounts confirm it through their provider, and Apple's token is revoked) — the last two on
+  a Profile screen. No roles, no salons.
 - Firebase Auth + Cloud Firestore; all of a master's data lives under `users/{uid}/`, readable and
   writable only by her.
   Kept behind repository protocols so it can be swapped for SwiftData + CloudKit later.

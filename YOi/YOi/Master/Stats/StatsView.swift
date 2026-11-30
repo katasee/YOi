@@ -50,6 +50,7 @@ struct StatsView: View {
                     MyPlansView(viewModel: MyPlansViewModel())
                 case .profile:
                     ProfileView(
+                        viewModel: ProfileViewModel(),
                         profile: profile,
                         onSelectCurrency: onSelectCurrency,
                         onSignOut: onSignOut,

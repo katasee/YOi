@@ -14,7 +14,4 @@ protocol AuthRepository {
     func refreshIdToken() async throws
     func sendEmailVerification() async throws
     func sendPasswordReset(email: String) async throws
-    func reauthenticate(password: String) async throws
-    func updatePassword(to newPassword: String) async throws
-    func deleteAccount() async throws
 }

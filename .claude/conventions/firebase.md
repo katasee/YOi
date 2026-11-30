@@ -17,7 +17,7 @@ picked up automatically, no manual "Add Files" step needed.
 
 `GoogleSignIn-iOS` (`https://github.com/google/GoogleSignIn-iOS`, up to next major from 10.1.0,
 product `GoogleSignIn` only) is the second remote package (Y-82). It and UIKit are imported only
-in `Auth/GoogleSignInRequest.swift` (the presenting controller lookup) and `YOiApp.swift`, which
+in `Services/SignIn/GoogleSignInRequest.swift` (the presenting controller lookup) and `YOiApp.swift`, which
 sets `GIDSignIn.sharedInstance.configuration` from `FirebaseApp.app()?.options.clientID` after
 `configure()` and forwards `.onOpenURL` to `GIDSignIn.sharedInstance.handle(_:)`.
 
@@ -31,6 +31,21 @@ sets `GIDSignIn.sharedInstance.configuration` from `FirebaseApp.app()?.options.c
   match — rename it before `git add`, or it is committed with the API key (caught in Y-82).
 - `GoogleSignInRequest` calls `GIDSignIn.sharedInstance.signOut()` once it has the tokens: the SDK
   keeps the Google session in the keychain, and YOi needs it only to sign in to Firebase.
+
+## Sign in with Apple
+
+Apple needs no package (AuthenticationServices). Firebase → Authentication → Apple holds the
+"OAuth code flow configuration" that `revokeAppleToken` (account deletion, Y-83) depends on:
+Services ID `app.yoi.kate.signin`, team ID `78HWZYA4DR`, key ID `3Y83XYRNY3` and that key's
+private key. The Console requires a Services ID once the code flow is set, though the iOS sign-in
+itself does not use it; the Services ID's return URL is
+`https://yoi-fb372.firebaseapp.com/__/auth/handler`.
+
+- The `.p8` key downloads once and lives only in the Console. If it is lost or leaked, revoke it in
+  Apple Developer → Keys, create a new "Sign in with Apple" key for `app.yoi.kate`, and replace the
+  key ID and private key in the Console; no code changes.
+- Without the code flow configuration, deleting an Apple account fails at revocation and deletes
+  nothing.
 
 ## App Check
 

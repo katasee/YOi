@@ -30,11 +30,15 @@ final class AuthViewModel {
     private(set) var pending: PendingMethod?
 
     private let repository: AuthRepository
-    private var appleRequest = AppleSignInRequest()
-    private let googleRequest = GoogleSignInRequest()
+    private let googleProvider: GoogleCredentialProvider
+    private var appleNonce = AppleRequestNonce()
 
-    init(repository: AuthRepository = FirebaseAuthRepository()) {
+    init(
+        repository: AuthRepository = FirebaseAuthRepository(),
+        googleProvider: GoogleCredentialProvider = GoogleSignInRequest()
+    ) {
         self.repository = repository
+        self.googleProvider = googleProvider
     }
 
     private var hasCredentials: Bool {
@@ -84,7 +88,7 @@ final class AuthViewModel {
     func prepareAppleRequest(_ request: ASAuthorizationAppleIDRequest) {
         failure = nil
         pending = .apple
-        appleRequest.configure(request)
+        appleNonce.configure(request)
     }
 
     func completeAppleSignIn(_ result: Result<ASAuthorization, Error>) async -> Bool {
@@ -92,7 +96,7 @@ final class AuthViewModel {
 
         switch result {
         case .success(let authorization):
-            guard let credential = appleRequest.credential(from: authorization) else {
+            guard let credential = appleNonce.credential(from: authorization) else {
                 failure = .generic
                 return false
             }
@@ -117,7 +121,7 @@ final class AuthViewModel {
         defer { pending = nil }
 
         return await performSignIn {
-            guard let credential = try await googleRequest.credential() else { return false }
+            guard let credential = try await googleProvider.credential() else { return false }
 
             try await repository.signInWithGoogle(credential)
             return true

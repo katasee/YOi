@@ -304,12 +304,12 @@
   `Service`/`Slot` use `@DocumentID var id: String?` (Firestore assigns it, don't encode it
   yourself). `UserProfile.id` is `uid`, since that collection is keyed by the Firebase Auth uid
   rather than an auto-generated document ID.
-- `YOi/YOi/Services/Repositories/` — protocols only (`AuthRepository`, `ServiceRepository`,
+- `YOi/YOi/Services/Repositories/` — protocols only (`AuthRepository`, `AccountRepository`, `ServiceRepository`,
   `ClientRepository`, `SlotRepository`, `EventTemplateRepository`,
   `EventRepository`, `MessageTemplateRepository`, `UserDataRepository`). These files must **not** import Firebase — that's the whole point: ViewModels
   depend on these contracts, not on Firestore/Auth directly, so a fake implementation can stand in
   for SwiftUI previews or tests without touching the network.
-- `YOi/YOi/Services/Firestore/` — concrete implementations (`FirebaseAuthRepository`,
+- `YOi/YOi/Services/Firestore/` — concrete implementations (`FirebaseAuthRepository`, `FirebaseAccountRepository`,
   `FirestoreServiceRepository`, `FirestoreClientRepository`,
   `FirestoreSlotRepository`, `FirestoreEventTemplateRepository`, `FirestoreEventRepository`,
   `FirestoreMessageTemplateRepository`, `FirestoreUserDataRepository`).
@@ -320,6 +320,13 @@
   Every master's data lives under her own `users/{uid}/`; the Firestore repositories reach it
   through `Firestore.userCollection(_:)` (`Firestore+UserCollection.swift`), never a hard-coded
   top-level `collection(...)`, so protocols and view models never see the uid.
+- `YOi/YOi/Services/SignIn/` (Y-83) — the Apple and Google sign-in prompts, behind
+  `AppleCredentialProvider` / `GoogleCredentialProvider` so the Auth screen and account deletion
+  take them through `init` and previews use fakes. A prompt returns our credential type or `nil`
+  for a cancel. `@MainActor` sits on the protocol's method, not the type: a default argument
+  (`= GoogleSignInRequest()`) is evaluated outside the main actor. `AppleSignInRequest` needs
+  SwiftUI's `AuthorizationController`, which only a view can read from the environment, so it has
+  no default and the presenting view builds it.
 - **The launch screen and `RootView`'s `.loading` draw one picture** (Y-75): `LaunchWordmark` on
   `Background`, centred on the full screen, so the system frame hands off to `LaunchView` without a
   jump. The asset is a baked copy of the wordmark in `Wine` — a launch screen takes only a colorset

@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 
 struct AuthView: View {
@@ -12,7 +13,12 @@ struct AuthView: View {
             VStack(alignment: .leading, spacing: 0) {
                 title
 
-                SocialSignInButtons(onGoogle: {})
+                SocialSignInButtons(
+                    isEnabled: viewModel.pending == nil,
+                    onAppleRequest: { viewModel.prepareAppleRequest($0) },
+                    onAppleCompletion: handleAppleCompletion,
+                    onGoogle: {}
+                )
 
                 EmailDivider()
 
@@ -162,11 +168,19 @@ struct AuthView: View {
         }
     }
 
+    private func handleAppleCompletion(_ result: Result<ASAuthorization, Error>) {
+        Task { @MainActor in
+            if await viewModel.completeAppleSignIn(result) {
+                await onAuthenticated()
+            }
+        }
+    }
+
     private var submitButton: some View {
         CapsuleButton(
             titleKey: viewModel.mode == .signIn ? "auth.mode.signIn" : "auth.action.signUp",
             role: .primary,
-            isLoading: viewModel.isLoading,
+            isLoading: viewModel.pending == .email,
             isEnabled: viewModel.canSubmit,
             fillsWidth: true,
             action: handleSubmit

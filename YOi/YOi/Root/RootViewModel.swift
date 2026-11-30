@@ -77,6 +77,10 @@ final class RootViewModel {
     }
 
     private var defaultName: String {
+        let displayName = repository.currentDisplayName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
+        guard displayName.isEmpty else { return displayName }
+
         let email = repository.currentEmail ?? ""
         return email.split(separator: "@").first.map(String.init) ?? email
     }

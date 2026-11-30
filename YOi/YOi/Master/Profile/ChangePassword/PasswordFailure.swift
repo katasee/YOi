@@ -15,7 +15,13 @@ enum PasswordFailure {
             self = .weak
         case .requiresRecentLogin:
             self = .requiresRecentLogin
-        case .profileNotFound, .invalidEmail, .emailAlreadyInUse, .tooManyRequests, .network, .generic:
+        case .profileNotFound,
+             .invalidEmail,
+             .emailAlreadyInUse,
+             .accountExistsWithDifferentMethod,
+             .tooManyRequests,
+             .network,
+             .generic:
             self = .generic
         }
     }

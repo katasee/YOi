@@ -5,6 +5,7 @@ enum AccountError: Error {
     case requiresRecentLogin
     case invalidEmail
     case emailAlreadyInUse
+    case accountExistsWithDifferentMethod
     case tooManyRequests
     case network
     case generic

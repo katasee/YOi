@@ -3001,6 +3001,25 @@ this file is just "what's done, what's next," not a design doc.
     toast (forced with temporary env switches, removed), the repeated toast, a failure toast
     waiting for the booking popup to close, and one `.windowsKept` toast on a failed "Замінити".
 
+- **Y-80 — Apple and Google buttons on the auth screen (UI)** (user, 2026-11-30). First PR of
+  social sign-in: the user wants registration without leaving the app, and Apple / Google accounts
+  arrive verified, so they skip the email link. Email + password stays as it is, link verification
+  included (user: the code-by-email and no-verification options were parked).
+  - `Auth/SocialSignInButtons.swift` sits between the tagline and the fields in both modes
+    (layout B of three mockups — buttons above the form, as most UX guides and Booksy Biz /
+    Fresha do; a separate welcome screen was the other common pattern). Apple is the system
+    `SignInWithAppleButton(.continue)` clipped to a capsule, `.black` / `.white` by `colorScheme`
+    with `.id(colorScheme)`, which it needs to follow a theme switch; Google is our capsule with the
+    "G" SVG (`GoogleLogo`, vector) and `GoogleFill` / `GoogleStroke` / `GoogleText` from Google's
+    branding, "Продовжити з Google". Neither is glass on iOS 26: brand fills are prescribed. Then
+    "або через email" and the old form.
+  - The email field no longer takes focus on appear: the keyboard covered the buttons.
+  - `PressableButtonStyle` moved out of `CapsuleButton.swift` into its own file (second user).
+  - Both actions are empty; Y-81 (Apple), Y-82 (Google) and Y-83 (Profile without a password)
+    wire them.
+  - Verified: `xcodebuild`; on the iPhone SE simulator (iOS 18.6), light and dark with a live
+    theme switch.
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data
@@ -3272,6 +3291,15 @@ those items are referred to by name, so the list can grow without renumbering an
        Y-77 are no longer in use: they send no token, so they stop working the moment it is on.
        Before that, delete the simulator debug tokens used so far and register fresh ones.
    30. ~~**Y-79 Error handling pass**~~ — **done** (under "Done").
+   31. **Sign in with Apple and Google** (user, 2026-11-30) — before the App Store release, since
+       it changes the first screen a reviewer and every new master sees. Four PRs:
+       ~~Y-80 buttons (UI)~~ — **done** (under "Done"); **Y-81** Apple sign-in (nonce,
+       `OAuthProvider.appleCredential`, entitlement, name from the first authorization,
+       `accountExistsWithDifferentCredential` → "Цей email уже зареєстрований…"); **Y-82** Google
+       sign-in (`GoogleSignIn-iOS`, URL scheme, re-downloaded `GoogleService-Info.plist`);
+       **Y-83** Profile for accounts without a password (no "Змінити пароль", deletion confirmed
+       through the provider, Apple token revocation). No TestFlight build between Y-81 and Y-83:
+       an Apple account could not be deleted.
 
 ## Backlog and tech debt (unordered)
 

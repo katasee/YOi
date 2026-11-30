@@ -97,7 +97,7 @@ final class AuthViewModel {
                 return false
             }
 
-            return await finishSignIn {
+            return await performSignIn {
                 try await repository.signInWithApple(credential)
                 return true
             }
@@ -116,7 +116,7 @@ final class AuthViewModel {
         pending = .google
         defer { pending = nil }
 
-        return await finishSignIn {
+        return await performSignIn {
             guard let credential = try await googleRequest.credential() else { return false }
 
             try await repository.signInWithGoogle(credential)
@@ -124,7 +124,7 @@ final class AuthViewModel {
         }
     }
 
-    private func finishSignIn(_ signIn: () async throws -> Bool) async -> Bool {
+    private func performSignIn(_ signIn: () async throws -> Bool) async -> Bool {
         do {
             return try await signIn()
         } catch let error as AccountError {

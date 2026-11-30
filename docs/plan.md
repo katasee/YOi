@@ -3064,16 +3064,17 @@ this file is just "what's done, what's next," not a design doc.
     `NSException` (so does a missing URL scheme; see `firebase.md`).
   - `AuthRepository.signInWithGoogle(_:)` → `GoogleAuthProvider.credential`; Apple and Google share
     `providerSignInError(from:)` (`invalidCredential` → generic). `AuthViewModel` folds both into
-    `finishSignIn`, and `signInWithGoogle()` returns early while another sign-in runs.
+    `performSignIn`, and `signInWithGoogle()` returns early while another sign-in runs.
   - Setup: Google enabled in Firebase Console → Authentication, the plist re-downloaded (now with
     `CLIENT_ID` / `REVERSED_CLIENT_ID`), `CFBundleURLTypes` in `Info.plist`.
   - Found on a device: a Gmail address with a verified email/password account signs into the same
     uid, and Firebase links Google **and keeps the password** (both providers in the Console) —
     unlike Y-81's unverified case, where the password was dropped.
-  - Verified: `xcodebuild`; `swiftui-pro` on the plan, `swiftui-pro` + `swift-concurrency-pro` on
-    the branch diff; on the simulator and a device — new account (tour at the first step, Google
-    name in `users/{uid}.name`), repeat sign-in, cancel, double tap, sign-out then Google again
-    (account picker shown), the Gmail-with-password case above, Firestore reads and writes.
+  - Verified: `xcodebuild`; `swiftui-pro` on the plan and on the branch diff,
+    `swift-concurrency-pro` and a SOLID pass on it; on the simulator and a device — new account
+    (tour at the first step, Google name in `users/{uid}.name`), repeat sign-in, cancel, double
+    tap, sign-out then Google again (account picker shown), the Gmail-with-password case above,
+    Firestore reads and writes.
 
 ## Screens (in order)
 

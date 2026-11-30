@@ -13,6 +13,7 @@ final class AuthViewModel {
     enum PendingMethod {
         case email
         case apple
+        case google
     }
 
     var mode: Mode = .signIn
@@ -30,6 +31,7 @@ final class AuthViewModel {
 
     private let repository: AuthRepository
     private var appleRequest = AppleSignInRequest()
+    private let googleRequest = GoogleSignInRequest()
 
     init(repository: AuthRepository = FirebaseAuthRepository()) {
         self.repository = repository
@@ -95,7 +97,10 @@ final class AuthViewModel {
                 return false
             }
 
-            return await signInWithApple(credential)
+            return await finishSignIn {
+                try await repository.signInWithApple(credential)
+                return true
+            }
         case .failure(let error as ASAuthorizationError) where error.code == .canceled:
             return false
         case .failure:
@@ -104,10 +109,22 @@ final class AuthViewModel {
         }
     }
 
-    private func signInWithApple(_ credential: AppleIDCredential) async -> Bool {
-        do {
-            try await repository.signInWithApple(credential)
+    func signInWithGoogle() async -> Bool {
+        failure = nil
+        pending = .google
+        defer { pending = nil }
+
+        return await finishSignIn {
+            guard let credential = try await googleRequest.credential() else { return false }
+
+            try await repository.signInWithGoogle(credential)
             return true
+        }
+    }
+
+    private func finishSignIn(_ signIn: () async throws -> Bool) async -> Bool {
+        do {
+            return try await signIn()
         } catch let error as AccountError {
             failure = AuthFailure(error)
             return false

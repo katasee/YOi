@@ -100,18 +100,28 @@ found on a device:
   `.raisedSurface`: glass is the control layer, and text on glass reads worse.
 
 User-facing strings never sit as bare literals in a View — they go in
-`YOi/YOi/Localizable.xcstrings` (String Catalog) under a `feature.kind.name` key
+`YOi/YOi/Localizable/Localizable.xcstrings` (String Catalog) under a `feature.kind.name` key
 (e.g. `auth.field.email`, `auth.action.signUp`) and get pulled in via `String(localized: "key")`.
 Exception: the "YOi" wordmark/brand name — it's not translated, leave it as a literal. Second
 exception: the default header and sign-off of the "Надіслати графік" message live in
 `MessageLanguage` (Y-70) — the message is in the language picked per send, and the catalog only
 answers in the app's language. They are data the master sends, not UI. Add the
 key to the catalog in the same change that introduces the string; don't leave it dangling for a
-later pass.
+later pass. **Every key carries `uk` (the source), `en` and `pl`** (Y-85) — a key without `pl`
+shows English on a Polish iPhone, with no warning. Plural keys carry Polish
+`one`/`few`/`many`/`other`. After merging `main` into a branch that touched the catalog, check
+every key's `pl` against its `uk`, not just the conflict markers: git merges the JSON as text, and
+in Y-85 it silently moved a `pl` block onto a neighbouring key added on `main`.
 
 **Ukrainian copy addresses the master formally** («Спробуйте ще раз», «Додайте нік або телефон»,
 «Або впишіть свою справу»), never «ти». The catalog was checked in Y-57: one string was on «ти»
 (`plans.empty.message`) and was brought in line.
+
+**Polish copy uses the informal «ty», written for sense, not word for word** (Y-85): «Spróbuj
+ponownie», «Stuknij +», «twój» lowercase mid-sentence, as in Apple's Polish UI, and no gendered
+verb forms («Już potwierdzono», never «Potwierdziłam»). The fixed terms: a window is «okienko», a
+booking «wizyta», a plan «plan» (not «sprawa», which reads as an official matter), a client
+«klientka», Розклад «Grafik», and booking is «Umów» — «Zapisz» is already Save.
 
 Text never uses the system font — always go through `Font.elmsSans(_:_:)`
 (`YOi/YOi/Assets/UICommons/Extension+ElmsSans.swift`), e.g. `.font(.elmsSans(.bold, 32))`, never

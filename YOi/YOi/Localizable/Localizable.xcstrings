@@ -12,6 +12,12 @@
             "value" : "Change password"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień hasło"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +32,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete account"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń konto"
           }
         },
         "uk" : {
@@ -44,6 +56,12 @@
             "value" : "Delete forever"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń na zawsze"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -58,6 +76,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To confirm, sign in with Apple again."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby potwierdzić, zaloguj się ponownie przez Apple."
           }
         },
         "uk" : {
@@ -76,6 +100,12 @@
             "value" : "To confirm, sign in with Google again."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby potwierdzić, zaloguj się ponownie przez Google."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -90,6 +120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All your data — services, schedule, bookings — will be deleted. This can't be undone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuniemy wszystkie twoje dane: usługi, grafik i wizyty. Tego nie da się cofnąć."
           }
         },
         "uk" : {
@@ -108,6 +144,12 @@
             "value" : "Delete account?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć konto?"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -122,6 +164,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "That's a different account. Choose the one you signed in with."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To inne konto. Wybierz to, którego używasz do logowania."
           }
         },
         "uk" : {
@@ -140,6 +188,12 @@
             "value" : "Couldn't save. Please try again."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać. Spróbuj ponownie."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -154,6 +208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passwords don't match."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasła się nie zgadzają."
           }
         },
         "uk" : {
@@ -172,6 +232,12 @@
             "value" : "Sign in again to continue."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaloguj się ponownie, aby kontynuować."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -186,6 +252,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Password must be at least 8 characters."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasło musi mieć co najmniej 8 znaków."
           }
         },
         "uk" : {
@@ -204,6 +276,12 @@
             "value" : "Wrong current password."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obecne hasło jest nieprawidłowe."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -218,6 +296,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz"
           }
         },
         "uk" : {
@@ -236,6 +320,12 @@
             "value" : "Current password"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obecne hasło"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -250,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New password"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe hasło"
           }
         },
         "uk" : {
@@ -268,6 +364,12 @@
             "value" : "password"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasło"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -282,6 +384,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeat password"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powtórz hasło"
           }
         },
         "uk" : {
@@ -300,6 +408,12 @@
             "value" : "Use your new password the next time you sign in."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy następnym logowaniu użyj nowego hasła."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -316,6 +430,12 @@
             "value" : "Password changed"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasło zmienione"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -330,6 +450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change password"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana hasła"
           }
         },
         "uk" : {
@@ -349,6 +475,12 @@
             "value" : "Favorite service"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulubiona usługa"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -364,6 +496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
           }
         },
         "uk" : {
@@ -382,6 +520,12 @@
             "value" : "Dark"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciemny"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -396,6 +540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Light"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jasny"
           }
         },
         "uk" : {
@@ -414,6 +564,12 @@
             "value" : "System"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemowy"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -426,6 +582,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOi"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "YOi"
@@ -447,6 +609,12 @@
             "value" : "Continue with Google"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontynuuj z Google"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -461,6 +629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forgot password?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pamiętasz hasła?"
           }
         },
         "uk" : {
@@ -479,6 +653,12 @@
             "value" : "Sign Up"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarejestruj się"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -493,6 +673,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "By signing up, you agree to the %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejestrując się, akceptujesz %@"
           }
         },
         "uk" : {
@@ -511,6 +697,12 @@
             "value" : "Privacy Policy"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politykę prywatności"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "or with email"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lub e-mailem"
           }
         },
         "uk" : {
@@ -543,6 +741,12 @@
             "value" : "An account with this email already exists. Sign in or reset your password."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto z tym adresem e-mail już istnieje. Zaloguj się lub zresetuj hasło."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -557,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Something went wrong. Please try again."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coś poszło nie tak. Spróbuj ponownie."
           }
         },
         "uk" : {
@@ -575,6 +785,12 @@
             "value" : "That email address isn't valid."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie wygląda na poprawny adres e-mail."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -589,6 +805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No internet connection."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak połączenia z internetem."
           }
         },
         "uk" : {
@@ -607,6 +829,12 @@
             "value" : "Too many attempts. Try again in a few minutes."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbyt wiele prób. Spróbuj ponownie za kilka minut."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -621,6 +849,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This email is already registered. Sign in the way you signed up."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten e-mail jest już zarejestrowany. Zaloguj się tak, jak przy rejestracji."
           }
         },
         "uk" : {
@@ -639,6 +873,12 @@
             "value" : "Wrong email or password."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieprawidłowy e-mail lub hasło."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Email"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail"
           }
         },
         "uk" : {
@@ -671,6 +917,12 @@
             "value" : "Name"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imię"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +937,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Password"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasło"
           }
         },
         "uk" : {
@@ -703,6 +961,12 @@
             "value" : "Sign In"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaloguj się"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -717,6 +981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter your email and we'll send a link to set a new password."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podaj e-mail — wyślemy link do ustawienia nowego hasła."
           }
         },
         "uk" : {
@@ -735,6 +1005,12 @@
             "value" : "If an account with this address exists, we've sent a password reset link."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli konto z tym adresem istnieje, link do zmiany hasła jest już w drodze."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -749,6 +1025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check your email"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź pocztę"
           }
         },
         "uk" : {
@@ -767,6 +1049,12 @@
             "value" : "Send email"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij link"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -781,6 +1069,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset password"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resetowanie hasła"
           }
         },
         "uk" : {
@@ -799,6 +1093,12 @@
             "value" : "Already have an account?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz już konto?"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -813,6 +1113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Don't have an account?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie masz konta?"
           }
         },
         "uk" : {
@@ -831,6 +1137,12 @@
             "value" : "Your bookings calendar"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalendarz twoich wizyt"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -845,6 +1157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I've verified"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Już potwierdzono"
           }
         },
         "uk" : {
@@ -863,6 +1181,12 @@
             "value" : "We sent an email to %@. Follow the link in it, then come back here."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysłaliśmy link na adres %@. Kliknij go i wróć tutaj."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -877,6 +1201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your email isn't verified yet. Check the email, including the spam folder."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres e-mail nie jest jeszcze potwierdzony. Zajrzyj do skrzynki, także do folderu „Spam”."
           }
         },
         "uk" : {
@@ -895,6 +1225,12 @@
             "value" : "Send again"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij ponownie"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +1245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send again (%lld)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij ponownie (%lld)"
           }
         },
         "uk" : {
@@ -927,6 +1269,12 @@
             "value" : "Email sent again."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link wysłany ponownie."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verify your email"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potwierdź e-mail"
           }
         },
         "uk" : {
@@ -959,6 +1313,12 @@
             "value" : "Close"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -973,6 +1333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next month"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny miesiąc"
           }
         },
         "uk" : {
@@ -991,6 +1357,12 @@
             "value" : "Previous month"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzedni miesiąc"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1005,6 +1377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add client"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj klientkę"
           }
         },
         "uk" : {
@@ -1023,6 +1401,12 @@
             "value" : "Edit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1037,6 +1421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj"
           }
         },
         "uk" : {
@@ -1055,6 +1445,12 @@
             "value" : "New client"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowa klientka"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1069,6 +1465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a handle or phone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj nick lub telefon"
           }
         },
         "uk" : {
@@ -1087,6 +1489,12 @@
             "value" : "Contact"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skontaktuj się"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1101,6 +1509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Call"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadzwoń"
           }
         },
         "uk" : {
@@ -1119,6 +1533,12 @@
             "value" : "Instagram profile"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil na Instagramie"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1130,6 +1550,12 @@
     "clients.contact.sms" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SMS"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "SMS"
@@ -1163,6 +1589,12 @@
             }
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld w bazie"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1177,6 +1609,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
           }
         },
         "uk" : {
@@ -1195,6 +1633,12 @@
             "value" : "This cannot be undone."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego nie da się cofnąć."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1209,6 +1653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete this client?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć klientkę?"
           }
         },
         "uk" : {
@@ -1227,6 +1677,12 @@
             "value" : "Delete client"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń klientkę"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1241,6 +1697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz"
           }
         },
         "uk" : {
@@ -1259,6 +1721,12 @@
             "value" : "Edit client"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj klientkę"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1273,6 +1741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap + to add your first one."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij +, aby dodać pierwszą."
           }
         },
         "uk" : {
@@ -1291,6 +1765,12 @@
             "value" : "No clients yet"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma jeszcze klientek"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1305,6 +1785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A client with this handle already exists"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz już klientkę z tym nickiem"
           }
         },
         "uk" : {
@@ -1323,6 +1809,12 @@
             "value" : "The number must have 9 digits"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numer musi mieć 9 cyfr"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1337,6 +1829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter a handle or a name"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podaj nick lub imię"
           }
         },
         "uk" : {
@@ -1355,6 +1853,12 @@
             "value" : "Couldn't save. Try again."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać. Spróbuj ponownie."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1369,6 +1873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instagram handle"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nick na Instagramie"
           }
         },
         "uk" : {
@@ -1387,6 +1897,12 @@
             "value" : "handle"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nick"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1401,6 +1917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name · optional"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imię · opcjonalnie"
           }
         },
         "uk" : {
@@ -1419,6 +1941,12 @@
             "value" : "Name"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imię"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1433,6 +1961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Phone · optional"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon · opcjonalnie"
           }
         },
         "uk" : {
@@ -1451,6 +1985,12 @@
             "value" : "Check your connection and come back to this tab."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź połączenie i wróć do tej karty."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1465,6 +2005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't load clients"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać klientek"
           }
         },
         "uk" : {
@@ -1483,6 +2029,12 @@
             "value" : "Try another name, handle or phone."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spróbuj wpisać inne imię, nick lub numer."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1497,6 +2049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No one found"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikogo nie znaleziono"
           }
         },
         "uk" : {
@@ -1515,6 +2073,12 @@
             "value" : "Handle, name or phone"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nick, imię lub telefon"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1529,6 +2093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Booking history"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historia wizyt"
           }
         },
         "uk" : {
@@ -1547,6 +2117,12 @@
             "value" : "Upcoming"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadchodzące"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1561,6 +2137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recently added"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnio dodane"
           }
         },
         "uk" : {
@@ -1579,6 +2161,12 @@
             "value" : "Clients"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klientki"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1593,6 +2181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No bookings yet"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma jeszcze wizyt"
           }
         },
         "uk" : {
@@ -1611,6 +2205,12 @@
             "value" : "Back"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstecz"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +2225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
           }
         },
         "uk" : {
@@ -1643,6 +2249,12 @@
             "value" : "Clear"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1659,6 +2271,12 @@
             "value" : "Done"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1670,6 +2288,12 @@
     "common.action.ok" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -1691,6 +2315,12 @@
             "value" : "Sign Out"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyloguj się"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1705,6 +2335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't save the changes. Try again."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać zmian. Spróbuj ponownie."
           }
         },
         "uk" : {
@@ -1724,6 +2360,12 @@
             "value" : "Yes, cancel"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tak, anuluj"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1739,6 +2381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My bookings"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje wizyty"
           }
         },
         "uk" : {
@@ -1757,6 +2405,12 @@
             "value" : "Yes, help me"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tak, poproszę"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1771,6 +2425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skip"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń"
           }
         },
         "uk" : {
@@ -1789,6 +2449,12 @@
             "value" : "Step 1: choose your currency"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krok 1: wybierz walutę"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1803,6 +2469,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shall we set the app up together?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomóc ci przygotować aplikację do pracy?"
           }
         },
         "uk" : {
@@ -1821,6 +2493,12 @@
             "value" : "Welcome to YOi!"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Witaj w YOi!"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1835,6 +2513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "End tour"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ przewodnik"
           }
         },
         "uk" : {
@@ -1853,6 +2537,12 @@
             "value" : "Skip step"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń krok"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1867,6 +2557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij"
           }
         },
         "uk" : {
@@ -1885,6 +2581,12 @@
             "value" : "Tap a free window, then pick your client and the service."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij wolne okienko i wybierz klientkę oraz usługę."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1899,6 +2601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Book your client"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umów klientkę"
           }
         },
         "uk" : {
@@ -1917,6 +2625,12 @@
             "value" : "Your client base: name, phone, Instagram. Add one client."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu trzymasz kontakty: imię, telefon, Instagram. Dodaj pierwszą klientkę."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1931,6 +2645,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now, your clients"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz klientki"
           }
         },
         "uk" : {
@@ -1949,6 +2669,12 @@
             "value" : "Services, clients and windows are in place. You can take bookings."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usługi, baza i wolne okienka już są. Czas na pierwsze wizyty!"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1963,6 +2689,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All set!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystko gotowe!"
           }
         },
         "uk" : {
@@ -1981,6 +2713,12 @@
             "value" : "A ready text with your windows, for Instagram or a client."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowa lista wolnych okienek — na Instagram albo dla klientki."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1995,6 +2733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send your schedule"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij grafik"
           }
         },
         "uk" : {
@@ -2013,6 +2757,12 @@
             "value" : "Tap the “%@” tab below"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij kartę „%@” na dole"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2027,6 +2777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add what you do, with a price."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj swoje usługi z cenami."
           }
         },
         "uk" : {
@@ -2045,6 +2801,12 @@
             "value" : "Let's start with your services"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznijmy od twoich usług"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2059,6 +2821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick the days and hours you work."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz dni i godziny, w których przyjmujesz."
           }
         },
         "uk" : {
@@ -2077,6 +2845,12 @@
             "value" : "Open free windows"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj wolne okienka"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2091,6 +2865,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy plan"
           }
         },
         "uk" : {
@@ -2109,6 +2889,12 @@
             "value" : "Edit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2123,6 +2909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My Plans"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje plany"
           }
         },
         "uk" : {
@@ -2141,6 +2933,12 @@
             "value" : "New plan"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy plan"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2155,6 +2953,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not delete the plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się usunąć planu"
           }
         },
         "uk" : {
@@ -2173,6 +2977,12 @@
             "value" : "Could not save the plan"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać planu"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2187,6 +2997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj plan"
           }
         },
         "uk" : {
@@ -2205,6 +3021,12 @@
             "value" : "Tap + to add your first one — boxing, the gym or the dentist"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij +, aby dodać pierwszy — np. boks, siłownia czy dentysta"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2219,6 +3041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No plans yet"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma jeszcze planów"
           }
         },
         "uk" : {
@@ -2237,6 +3065,12 @@
             "value" : "Name"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2251,6 +3085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boxing"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boks"
           }
         },
         "uk" : {
@@ -2269,6 +3109,12 @@
             "value" : "Save"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2283,6 +3129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "An emoji and a name — you'll pick the time in the calendar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emoji i nazwa — czas wybierzesz w kalendarzu"
           }
         },
         "uk" : {
@@ -2301,6 +3153,12 @@
             "value" : "Nothing here yet"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic tu jeszcze nie ma"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2315,6 +3173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check your connection and open this screen again."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź połączenie i otwórz ten ekran ponownie."
           }
         },
         "uk" : {
@@ -2333,6 +3197,12 @@
             "value" : "Couldn't load your plans"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać planów"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2347,6 +3217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All plans"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie plany"
           }
         },
         "uk" : {
@@ -2365,6 +3241,12 @@
             "value" : "History"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historia"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2379,6 +3261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcoming"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadchodzące"
           }
         },
         "uk" : {
@@ -2397,6 +3285,12 @@
             "value" : "Templates for your calendar — tap one to see its history"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szablony do kalendarza — stuknij, aby zobaczyć historię"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2411,6 +3305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My Plans"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje plany"
           }
         },
         "uk" : {
@@ -2429,6 +3329,12 @@
             "value" : "Profile"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2443,6 +3349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy Policy"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polityka prywatności"
           }
         },
         "uk" : {
@@ -2461,6 +3373,12 @@
             "value" : "Currency"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waluta"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2475,6 +3393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "About"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O aplikacji"
           }
         },
         "uk" : {
@@ -2493,6 +3417,12 @@
             "value" : "Account"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2509,6 +3439,12 @@
             "value" : "Theme"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motyw"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2523,6 +3459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profile"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
           }
         },
         "uk" : {
@@ -2542,6 +3484,12 @@
             "value" : "Requests"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgłoszenia"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2557,6 +3505,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add slots"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj okienka"
           }
         },
         "uk" : {
@@ -2575,6 +3529,12 @@
             "value" : "Delete window"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń okienko"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2589,6 +3549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń plan"
           }
         },
         "uk" : {
@@ -2608,6 +3574,12 @@
             "value" : "Send schedule"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij grafik"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2622,6 +3594,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The window will be free again."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okienko znów będzie wolne."
           }
         },
         "uk" : {
@@ -2640,6 +3618,12 @@
             "value" : "Cancel this booking?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulować wizytę?"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2654,6 +3638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel booking"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj wizytę"
           }
         },
         "uk" : {
@@ -2672,6 +3662,12 @@
             "value" : "Change service"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień usługę"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2688,6 +3684,12 @@
             "value" : "Client card"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karta klientki"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2702,6 +3704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Booking actions"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcje wizyty"
           }
         },
         "uk" : {
@@ -2721,6 +3729,12 @@
             "value" : "Reschedule"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełóż"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2737,6 +3751,12 @@
             "value" : "Save"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2751,6 +3771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Message"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napisz"
           }
         },
         "uk" : {
@@ -2770,6 +3796,12 @@
             "value" : "Booking added"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wizyta umówiona"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2785,6 +3817,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't add the booking"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się umówić wizyty"
           }
         },
         "uk" : {
@@ -2811,6 +3849,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld plans added"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodano %lld plany"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodano %lld planów"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodano %lld plan"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodano %lld planu"
                 }
               }
             }
@@ -2869,6 +3937,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodano %lld okienka"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodano %lld okienek"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodano %lld okienko"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodano %lld okienka"
+                }
+              }
+            }
+          }
+        },
         "uk" : {
           "variations" : {
             "plural" : {
@@ -2910,6 +4008,12 @@
             "value" : "Couldn't add the plans"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się dodać planów"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2925,6 +4029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't add the windows"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się dodać okienek"
           }
         },
         "uk" : {
@@ -2943,6 +4053,12 @@
             "value" : "Opens booking"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera umawianie wizyty"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2957,6 +4073,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New client"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowa klientka"
           }
         },
         "uk" : {
@@ -2975,6 +4097,12 @@
             "value" : "New service"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowa usługa"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2989,6 +4117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Handle, name or phone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nick, imię lub telefon"
           }
         },
         "uk" : {
@@ -3007,6 +4141,12 @@
             "value" : "Service · optional"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usługa · opcjonalnie"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3023,6 +4163,12 @@
             "value" : "Book"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umów"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3037,6 +4183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Book a client"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umów klientkę"
           }
         },
         "uk" : {
@@ -3056,6 +4208,12 @@
             "value" : "%1$@ at %2$@ — a booking"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ o %2$@ — wizyta"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3073,6 +4231,12 @@
             "value" : "%1$@ at %2$@ — a booking right before the plan"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ o %2$@ — wizyta tuż przed planem"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3087,48 +4251,78 @@
         "en" : {
           "variations" : {
             "plural" : {
-                "one" : {
-                  "stringUnit" : {
-                    "state" : "translated",
-                    "value" : "%lld window close to a plan"
-                  }
-                },
-                "other" : {
-                  "stringUnit" : {
-                    "state" : "translated",
-                    "value" : "%lld windows close to plans"
-                  }
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld window close to a plan"
                 }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld windows close to plans"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld okienka tuż przed planami"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld okienek tuż przed planami"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld okienko tuż przed planami"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld okienka tuż przed planami"
+                }
+              }
             }
           }
         },
         "uk" : {
           "variations" : {
             "plural" : {
-                "few" : {
-                  "stringUnit" : {
-                    "state" : "translated",
-                    "value" : "%lld вікна впритул до справ"
-                  }
-                },
-                "many" : {
-                  "stringUnit" : {
-                    "state" : "translated",
-                    "value" : "%lld вікон впритул до справ"
-                  }
-                },
-                "one" : {
-                  "stringUnit" : {
-                    "state" : "translated",
-                    "value" : "%lld вікно впритул до справ"
-                  }
-                },
-                "other" : {
-                  "stringUnit" : {
-                    "state" : "translated",
-                    "value" : "%lld вікна впритул до справ"
-                  }
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld вікна впритул до справ"
                 }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld вікон впритул до справ"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld вікно впритул до справ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld вікна впритул до справ"
+                }
+              }
             }
           }
         }
@@ -3141,6 +4335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ at %2$@ · %3$@ at %4$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ o %2$@ · %3$@ o %4$@"
           }
         },
         "uk" : {
@@ -3160,6 +4360,12 @@
             "value" : "%1$@ at %2$@ — a window right before the plan"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ o %2$@ — okienko tuż przed planem"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3175,6 +4381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ at %2$@ · %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ o %2$@ · %3$@"
           }
         },
         "uk" : {
@@ -3194,6 +4406,12 @@
             "value" : "%1$@ at %2$@ — a work window"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ o %2$@ — okienko"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3208,6 +4426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
           }
         },
         "uk" : {
@@ -3226,6 +4450,12 @@
             "value" : "The booking for %@ will be removed too."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Razem z okienkiem zniknie wizyta: %@."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3240,6 +4470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete a booked window?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć okienko z wizytą?"
           }
         },
         "uk" : {
@@ -3259,6 +4495,12 @@
             "value" : "Tap + to add free slots"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij +, aby dodać wolne okienka"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3274,6 +4516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No free slots"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak okienek"
           }
         },
         "uk" : {
@@ -3293,6 +4541,12 @@
             "value" : "Add time"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj godzinę"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3308,6 +4562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Removes this time"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuwa tę godzinę"
           }
         },
         "uk" : {
@@ -3334,6 +4594,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Add %lld windows"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodaj %lld okienka"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodaj %lld okienek"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodaj %lld okienko"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dodaj %lld okienka"
                 }
               }
             }
@@ -3380,6 +4670,12 @@
             "value" : "Custom"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inna godzina"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3395,6 +4691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has windows"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Są okienka"
           }
         },
         "uk" : {
@@ -3414,6 +4716,12 @@
             "value" : "Hours"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godziny"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3429,6 +4737,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie: %@"
           }
         },
         "uk" : {
@@ -3447,6 +4761,12 @@
             "value" : "Opens the month calendar"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera kalendarz miesiąca"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3461,6 +4781,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Go to date"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do daty"
           }
         },
         "uk" : {
@@ -3479,6 +4805,12 @@
             "value" : "Check your connection and come back to this tab."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź połączenie i wróć do tej karty."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3493,6 +4825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't load the schedule"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać grafiku"
           }
         },
         "uk" : {
@@ -3511,6 +4849,12 @@
             "value" : "Change"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3525,6 +4869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
           }
         },
         "uk" : {
@@ -3543,6 +4893,12 @@
             "value" : "Add"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3557,6 +4913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "End"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koniec"
           }
         },
         "uk" : {
@@ -3575,6 +4937,12 @@
             "value" : "Or type your own plan"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Albo wpisz własny plan"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3589,6 +4957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełóż plan"
           }
         },
         "uk" : {
@@ -3607,6 +4981,12 @@
             "value" : "Start"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Początek"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3618,6 +4998,12 @@
     "schedule.plan.template" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan"
@@ -3639,6 +5025,12 @@
             "value" : "Time"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3653,6 +5045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "until %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "do %@"
           }
         },
         "uk" : {
@@ -3671,6 +5069,12 @@
             "value" : "Quick add"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybko dodaj"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3685,6 +5089,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Own plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własny plan"
           }
         },
         "uk" : {
@@ -3704,6 +5114,12 @@
             "value" : "%@ is already booked"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ jest już wizyta"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3718,6 +5134,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replace"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastąp"
           }
         },
         "uk" : {
@@ -3737,6 +5159,12 @@
             "value" : "free window"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wolne okienko"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3752,6 +5180,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@ — will be deleted"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ — do usunięcia"
           }
         },
         "uk" : {
@@ -3771,6 +5205,12 @@
             "value" : "These plans will be shortened or deleted"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te plany zostaną skrócone lub usunięte"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3786,6 +5226,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't trim the plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się skrócić planu"
           }
         },
         "uk" : {
@@ -3805,6 +5251,12 @@
             "value" : "Replace?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastąpić?"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3820,6 +5272,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't remove the free window"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się usunąć wolnego okienka"
           }
         },
         "uk" : {
@@ -3839,6 +5297,12 @@
             "value" : "The plan will take the place of these windows"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan zajmie miejsce tych okienek"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3854,6 +5318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reschedule"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełóż"
           }
         },
         "uk" : {
@@ -3873,6 +5343,12 @@
             "value" : "Message copied"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomość skopiowana"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3888,6 +5364,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Free windows · %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolne okienka · %@"
           }
         },
         "uk" : {
@@ -3907,6 +5389,12 @@
             "value" : "Your appointment is moved to %1$@, %2$@. See you!"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wizyta przełożona na %1$@, godz. %2$@. Do zobaczenia!"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3922,6 +5410,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No free windows"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak wolnych okienek"
           }
         },
         "uk" : {
@@ -3941,6 +5435,12 @@
             "value" : "Reschedule booking"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełóż wizytę"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3955,6 +5455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schedule copied"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafik skopiowany"
           }
         },
         "uk" : {
@@ -3973,6 +5479,12 @@
             "value" : "Copied"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skopiowano"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3987,6 +5499,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj"
           }
         },
         "uk" : {
@@ -4005,6 +5523,12 @@
             "value" : "Customize"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostosuj"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4021,6 +5545,12 @@
             "value" : "No free windows"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak wolnych okienek"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4032,6 +5562,12 @@
     "schedule.send.format %@" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format: %@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Format: %@"
@@ -4053,6 +5589,12 @@
             "value" : "Compact"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompaktowy"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4067,6 +5609,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "With dashes"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z myślnikami"
           }
         },
         "uk" : {
@@ -4085,6 +5633,12 @@
             "value" : "As a list"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4099,6 +5653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "With weekday"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z dniem tygodnia"
           }
         },
         "uk" : {
@@ -4117,6 +5677,12 @@
             "value" : "Send to"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do kogo wysłać"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4131,6 +5697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij"
           }
         },
         "uk" : {
@@ -4149,6 +5721,12 @@
             "value" : "Sign-off"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podpis"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4163,6 +5741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Header"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagłówek"
           }
         },
         "uk" : {
@@ -4181,6 +5765,12 @@
             "value" : "Reset"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4197,6 +5787,12 @@
             "value" : "Message look"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wygląd wiadomości"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4211,6 +5807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send schedule"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij grafik"
           }
         },
         "uk" : {
@@ -4230,6 +5832,12 @@
             "value" : "Client deleted"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klientka usunięta"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4245,6 +5853,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Free"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolne"
           }
         },
         "uk" : {
@@ -4263,6 +5877,12 @@
             "value" : "Client"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klientka"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4277,6 +5897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My plans"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje plany"
           }
         },
         "uk" : {
@@ -4295,6 +5921,12 @@
             "value" : "Windows"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okienka"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4309,6 +5941,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schedule"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafik"
           }
         },
         "uk" : {
@@ -4328,6 +5966,12 @@
             "value" : "No service"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez usługi"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4342,6 +5986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add service"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj usługę"
           }
         },
         "uk" : {
@@ -4360,6 +6010,12 @@
             "value" : "My Services"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje usługi"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4374,6 +6030,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj"
           }
         },
         "uk" : {
@@ -4392,6 +6054,12 @@
             "value" : "New service"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowa usługa"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4406,6 +6074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not delete the service"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się usunąć usługi"
           }
         },
         "uk" : {
@@ -4424,6 +6098,12 @@
             "value" : "Could not update the service"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać zmian w usłudze"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4438,6 +6118,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz"
           }
         },
         "uk" : {
@@ -4456,6 +6142,12 @@
             "value" : "Edit service"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj usługę"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4470,6 +6162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your price list will appear here once you add it."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pojawi się twój cennik, gdy dodasz pierwszą usługę."
           }
         },
         "uk" : {
@@ -4488,6 +6186,12 @@
             "value" : "No services yet"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma jeszcze usług"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4502,6 +6206,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa"
           }
         },
         "uk" : {
@@ -4520,6 +6230,12 @@
             "value" : "Service name"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa usługi"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4536,6 +6252,12 @@
             "value" : "Price"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cena"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4547,6 +6269,12 @@
     "services.form.pricePlaceholder" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "450"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "450"
@@ -4568,6 +6296,12 @@
             "value" : "Check your connection and open this screen again."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź połączenie i otwórz ten ekran ponownie."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4582,6 +6316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't load your services"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać usług"
           }
         },
         "uk" : {
@@ -4600,6 +6340,12 @@
             "value" : "All services"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie usługi"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4614,6 +6360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your price list at a glance"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój cennik pod ręką"
           }
         },
         "uk" : {
@@ -4632,6 +6384,12 @@
             "value" : "My Services"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje usługi"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4646,6 +6404,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clients"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klientki"
           }
         },
         "uk" : {
@@ -4664,6 +6428,12 @@
             "value" : "Free slots"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolne okienka"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4678,6 +6448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Booked"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obłożenie"
           }
         },
         "uk" : {
@@ -4696,6 +6472,12 @@
             "value" : "Not booked"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niewykorzystane"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4710,6 +6492,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visits"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wizyty"
           }
         },
         "uk" : {
@@ -4728,6 +6516,12 @@
             "value" : "Check your connection and come back to this tab."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź połączenie i wróć do tej karty."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4742,6 +6536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't load statistics"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać statystyk"
           }
         },
         "uk" : {
@@ -4760,6 +6560,12 @@
             "value" : "No data for this month"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak danych za ten miesiąc"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4774,6 +6580,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expected:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oczekiwana kwota:"
           }
         },
         "uk" : {
@@ -4792,6 +6604,12 @@
             "value" : "Revenue"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przychód"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4806,6 +6624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stats"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statystyki"
           }
         },
         "uk" : {
@@ -4824,6 +6648,12 @@
             "value" : "vs last month"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "względem zeszłego miesiąca"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4838,6 +6668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clients"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klientki"
           }
         },
         "uk" : {
@@ -4856,6 +6692,12 @@
             "value" : "Schedule"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafik"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4870,6 +6712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stats"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statystyki"
           }
         },
         "uk" : {
@@ -4889,6 +6737,12 @@
             "value" : "Hours"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godziny"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4904,6 +6758,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minutes"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuty"
           }
         },
         "uk" : {

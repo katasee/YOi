@@ -3124,6 +3124,29 @@ this file is just "what's done, what's next," not a design doc.
     few minutes".
   - Verified: `xcodebuild`; `swiftui-pro` on the plan and the branch diff, a SOLID pass.
 
+- **Y-85 — Polish translation** (user, 2026-11-30). The app follows a Polish device: every key of
+  `Localizable.xcstrings` has a `pl` value, and `pl` is in the project's `knownRegions`.
+  - Informal "ty" ("Spróbuj ponownie", "Stuknij +"), the norm in Polish apps, unlike the formal
+    Ukrainian copy; gendered verb forms are avoided. Clients stay feminine ("Klientki"), like the
+    Ukrainian source. Window is "okienko", plan "plan", booking "wizyta", Schedule "Grafik".
+    "Sprawa" (the literal "справа") was dropped: in Polish it reads as an official matter or a
+    court case. "ty"/"twój" are lowercase mid-sentence, as in Apple's Polish UI.
+  - Plurals carry Polish `one`/`few`/`many`/`other`. The "Надіслати графік" message defaults were
+    already Polish (`MessageLanguage`, Y-70).
+  - Written for sense, not word for word (user, after a tautology in the tour's last step): e.g.
+    "Usługi, baza i wolne okienka już są. Czas na pierwsze wizyty!".
+  - "Записати" is "Umów" ("Umów klientkę"), not "Zapisz", which is already "Зберегти" (Save).
+  - Rebased onto Y-83/Y-84, whose five new keys were translated too. Git's text merge of the
+    catalog conflicted nowhere but put the old `pl` welcome message onto Y-84's
+    `onboarding.welcome.currencyStep`; the `pl` values were re-applied by key. The rule — every
+    key carries `uk`/`en`/`pl`, check `pl` after a merge — and the Polish terms are in
+    `code-style.md`; the MVP spec lists the three interface languages.
+  - Verified: `xcodebuild` (`pl.lproj` and the plural `.stringsdict` in the bundle); the catalog
+    compared to `main` with the `pl` entries removed — identical; format specifiers match the
+    `uk` values; every key the code reads is in the catalog; all four ElmsSans weights carry the
+    Polish letters; the auth screen in Polish on an iPhone SE simulator. The signed-in screens
+    were not seen in Polish.
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data

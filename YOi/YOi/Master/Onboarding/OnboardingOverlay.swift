@@ -30,6 +30,8 @@ struct OnboardingOverlay: View {
     let selectedTab: MasterTab
     let contentBottomInset: CGFloat
     let homeIndicatorInset: CGFloat
+    let currency: Currency
+    let onSelectCurrency: (Currency) -> Void
 
     var body: some View {
         let highlight = tour.highlight(selectedTab: selectedTab)
@@ -83,8 +85,13 @@ struct OnboardingOverlay: View {
     private func card(for highlight: OnboardingHighlight, hole: CGRect, in size: CGSize) -> some View {
         switch highlight {
         case .welcome:
-            OnboardingWelcomeCard(onAccept: tour.advance, onDecline: tour.close)
-                .padding(.horizontal, OnboardingMetrics.Card.horizontalPadding)
+            OnboardingWelcomeCard(
+                currency: currency,
+                onSelectCurrency: onSelectCurrency,
+                onAccept: tour.advance,
+                onDecline: tour.close
+            )
+            .padding(.horizontal, OnboardingMetrics.Card.horizontalPadding)
         case .finished:
             OnboardingFinishedCard(onStart: tour.close)
                 .padding(.horizontal, OnboardingMetrics.Card.horizontalPadding)
@@ -127,7 +134,9 @@ struct OnboardingOverlay: View {
         tour: tour,
         selectedTab: .stats,
         contentBottomInset: 83,
-        homeIndicatorInset: 34
+        homeIndicatorInset: 34,
+        currency: .pln,
+        onSelectCurrency: { _ in }
     )
     .background(Color.background)
 }

@@ -83,7 +83,9 @@ struct MasterRootView: View {
                 tour: tour,
                 selectedTab: selectedTab,
                 contentBottomInset: contentBottomInset,
-                homeIndicatorInset: homeIndicatorInset
+                homeIndicatorInset: homeIndicatorInset,
+                currency: currencySetting.currency,
+                onSelectCurrency: currencySetting.select
             )
         }
         .toast($toastCenter.message)

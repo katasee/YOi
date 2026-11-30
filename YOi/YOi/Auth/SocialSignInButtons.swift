@@ -3,6 +3,9 @@ import SwiftUI
 
 struct SocialSignInButtons: View {
     @Environment(\.colorScheme) private var colorScheme
+    var isEnabled: Bool
+    var onAppleRequest: (ASAuthorizationAppleIDRequest) -> Void
+    var onAppleCompletion: (Result<ASAuthorization, Error>) -> Void
     var onGoogle: () -> Void
 
     var body: some View {
@@ -10,13 +13,14 @@ struct SocialSignInButtons: View {
             appleButton
             googleButton
         }
+        .disabled(isEnabled == false)
     }
 
     private var appleButton: some View {
         SignInWithAppleButton(
             .continue,
-            onRequest: { _ in },
-            onCompletion: { _ in }
+            onRequest: onAppleRequest,
+            onCompletion: onAppleCompletion
         )
         .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
         .frame(height: AuthMetrics.Size.socialButtonHeight)
@@ -49,7 +53,12 @@ struct SocialSignInButtons: View {
 }
 
 #Preview {
-    SocialSignInButtons(onGoogle: {})
+    SocialSignInButtons(
+        isEnabled: true,
+        onAppleRequest: { _ in },
+        onAppleCompletion: { _ in },
+        onGoogle: {}
+    )
         .padding()
         .background(Color.background)
 }

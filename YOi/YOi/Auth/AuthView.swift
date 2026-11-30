@@ -14,6 +14,8 @@ struct AuthView: View {
 
                 SocialSignInButtons(onGoogle: {})
 
+                EmailDivider()
+
                 VStack(spacing: AuthMetrics.Spacing.fieldStack) {
                     if viewModel.mode == .signUp {
                         AuthFieldView(

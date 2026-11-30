@@ -12,7 +12,6 @@ enum AuthMetrics {
         static let verifyBody: CGFloat = 15
         static let socialButton: CGFloat = 16
         static let divider: CGFloat = 13
-        static let socialButtonScale: CGFloat = 0.8
     }
 
     enum Spacing {
@@ -49,4 +48,5 @@ enum AuthMetrics {
 
     static let successIcon: CGFloat = 44
     static let swapTapHeight: CGFloat = 44
+    static let socialButtonTitleScale: CGFloat = 0.8
 }

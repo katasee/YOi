@@ -3012,7 +3012,8 @@ this file is just "what's done, what's next," not a design doc.
     with `.id(colorScheme)`, which it needs to follow a theme switch; Google is our capsule with the
     "G" SVG (`GoogleLogo`, vector) and `GoogleFill` / `GoogleStroke` / `GoogleText` from Google's
     branding, "Продовжити з Google". Neither is glass on iOS 26: brand fills are prescribed. Then
-    "або через email" and the old form.
+    `EmailDivider` ("або через email", its own view: it belongs to the screen's layout, not to the
+    buttons) and the old form.
   - The email field no longer takes focus on appear: the keyboard covered the buttons.
   - `PressableButtonStyle` moved out of `CapsuleButton.swift` into its own file (second user).
   - Both actions are empty; Y-81 (Apple), Y-82 (Google) and Y-83 (Profile without a password)

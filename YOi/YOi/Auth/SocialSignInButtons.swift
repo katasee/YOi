@@ -1,48 +1,27 @@
 import AuthenticationServices
 import SwiftUI
 
-private struct EmailDivider: View {
-    var body: some View {
-        HStack(spacing: AuthMetrics.Spacing.dividerLabel) {
-            line
-
-            Text("auth.divider.email")
-                .font(.elmsSans(.regular, AuthMetrics.FontSize.divider))
-                .foregroundStyle(Color.textSecondary)
-
-            line
-        }
-        .padding(.vertical, AuthMetrics.Spacing.dividerVertical)
-    }
-
-    private var line: some View {
-        Rectangle()
-            .fill(Color.hairline)
-            .frame(height: AuthMetrics.Size.dividerLine)
-    }
-}
-
 struct SocialSignInButtons: View {
     @Environment(\.colorScheme) private var colorScheme
     var onGoogle: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: AuthMetrics.Spacing.socialButtons) {
-                appleButton
-                googleButton
-            }
-
-            EmailDivider()
+        VStack(spacing: AuthMetrics.Spacing.socialButtons) {
+            appleButton
+            googleButton
         }
     }
 
     private var appleButton: some View {
-        SignInWithAppleButton(.continue, onRequest: { _ in }, onCompletion: { _ in })
-            .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-            .frame(height: AuthMetrics.Size.socialButtonHeight)
-            .clipShape(.capsule)
-            .id(colorScheme)
+        SignInWithAppleButton(
+            .continue,
+            onRequest: { _ in },
+            onCompletion: { _ in }
+        )
+        .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+        .frame(height: AuthMetrics.Size.socialButtonHeight)
+        .clipShape(.capsule)
+        .id(colorScheme)
     }
 
     private var googleButton: some View {
@@ -56,7 +35,7 @@ struct SocialSignInButtons: View {
                     .font(.elmsSans(.semiBold, AuthMetrics.FontSize.socialButton))
                     .foregroundStyle(Color.googleText)
                     .lineLimit(1)
-                    .minimumScaleFactor(AuthMetrics.FontSize.socialButtonScale)
+                    .minimumScaleFactor(AuthMetrics.socialButtonTitleScale)
             }
             .frame(maxWidth: .infinity, minHeight: AuthMetrics.Size.socialButtonHeight)
             .background(Color.googleFill, in: .capsule)
@@ -64,7 +43,6 @@ struct SocialSignInButtons: View {
                 Capsule()
                     .strokeBorder(Color.googleStroke, lineWidth: AuthMetrics.Size.googleOutline)
             }
-            .contentShape(.capsule)
         }
         .buttonStyle(PressableButtonStyle())
     }

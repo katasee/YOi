@@ -3164,6 +3164,9 @@ this file is just "what's done, what's next," not a design doc.
     a failed listener shows the schedule's load-failed state and no table.
   - The cell's free label is its own key (`schedule.month.free`, "Вільно"): the day list's
     "Вільне віконце" does not fit an 88 pt cell.
+  - Rode along (user): clients are gender-neutral in `uk` and `pl` ("Клієнти", "Новий клієнт",
+    "Klienci"; "клієнтка" survives only in older entries), and the day list's free label became
+    "Вільне віконце" / "Wolne okienko" / "Free window"; `code-style.md`'s Polish terms follow.
   - Verified: `xcodebuild`; `swiftui-pro` on the plan and both diffs, a SOLID pass. Simulator
     checks are the user's.
 

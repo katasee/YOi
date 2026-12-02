@@ -60,7 +60,7 @@ to another date/time in one batch and frees the old window.
 
 ## Navigation
 
-Three tabs: **Розклад / Клієнтки / Статистика**. "Мої послуги" and "Мої справи" are entries inside
+Three tabs: **Розклад / Клієнти / Статистика**. "Мої послуги" and "Мої справи" are entries inside
 Статистика ("set up once" screens), "Мої справи" also from the personal-plan sheet.
 
 ## Flows
@@ -84,7 +84,7 @@ Three tabs: **Розклад / Клієнтки / Статистика**. "Мо�
    an SMS with the text filled in. The stories image and the price list are out of scope for now.
 4. **Book** — tap a free window (past ones too) → one popup: search focused (an empty search
    lists nobody), pick a client, optionally a service — only starred ones are offered — then
-   "Записати". "+ Нова клієнтка" is always there and opens the client form over the popup;
+   "Записати". "+ Новий клієнт" is always there and opens the client form over the popup;
    "+ Нова послуга", the last service chip (dashed), opens the "Мої послуги" form the same way and
    selects the new service — so a new master can book before filling "Мої послуги" (Y-57/Y-58).
    "+ Швидко додати" under a day books a client at a typed time without a window first; it works
@@ -93,7 +93,7 @@ Three tabs: **Розклад / Клієнтки / Статистика**. "Мо�
    offers booking only — plans and free windows are for today and later.
 5. **Booking actions** — tap a booked slot → Написати, Змінити послугу (always offered, with
    "+ Нова послуга" among the chips), Перенести, Картка
-   клієнтки (opens inside Розклад), Скасувати запис (asks first). Перенести (past bookings too):
+   клієнта (opens inside Розклад), Скасувати запис (asks first). Перенести (past bookings too):
    a scroller of days from today, that day's free windows or own time; same client and service,
    the old window becomes free, Розклад jumps to the new day. A deleted client keeps only the
    actions on the window. Where the recipient is known,

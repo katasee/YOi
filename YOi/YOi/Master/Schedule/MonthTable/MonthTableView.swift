@@ -15,11 +15,13 @@ private struct MonthTableWeekGap: View {
 
 struct MonthTableView: View {
     let table: MonthTable
+    let scrollTargetDayId: String
     let onOpenSlot: (SlotItem) -> Void
     let onOpenPlan: (PlanItem) -> Void
     let onOpenDay: (String) -> Void
 
     @State private var viewportWidth: CGFloat = 0
+    @State private var position = ScrollPosition(idType: String.self)
 
     var body: some View {
         ScrollView([.horizontal, .vertical]) {
@@ -47,6 +49,10 @@ struct MonthTableView: View {
             .padding(.bottom, ScheduleMetrics.Spacing.contentBottomPadding)
         }
         .scrollIndicators(.hidden)
+        .scrollPosition($position)
+        .onChange(of: table.days.first?.id, initial: true) {
+            position.scrollTo(id: scrollTargetDayId, anchor: .topLeading)
+        }
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
         } action: { width in
@@ -65,6 +71,7 @@ struct MonthTableView: View {
 #Preview {
     MonthTableView(
         table: SchedulePreviewData.monthTable,
+        scrollTargetDayId: SchedulePreviewData.monthTableAroundToday[0].id,
         onOpenSlot: { _ in },
         onOpenPlan: { _ in },
         onOpenDay: { _ in }

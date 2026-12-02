@@ -60,21 +60,19 @@ struct ScheduleView: View {
                     .disabled(viewModel.areSlotsReady == false)
                 }
 
-                ScheduleMonthButton(title: viewModel.monthTitle, action: openJumpToDate)
+                ScheduleTabs(selection: $viewModel.mode)
+                    .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
 
-                WeekDayStrip(selectedDate: $viewModel.selectedDate)
-                    .padding(.vertical, ScheduleMetrics.Spacing.stripVerticalPadding)
-
-                TimelineView(.everyMinute) { context in
-                    content(
-                        viewModel.items(now: context.date, currency: currency),
-                        canQuickAdd: viewModel.canQuickAdd(now: context.date)
-                    )
+                switch viewModel.mode {
+                case .week:
+                    week
+                case .month:
+                    Color.clear
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.background)
-            .weekSwipe(selectedDate: $viewModel.selectedDate)
+            .weekSwipe(selectedDate: $viewModel.selectedDate, isEnabled: viewModel.mode == .week)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $openCardClientId) { clientId in
                 ClientCardView(viewModel: viewModel.makeClientCardViewModel(clientId: clientId))
@@ -120,6 +118,21 @@ struct ScheduleView: View {
             } message: { item in
                 Text("schedule.delete.booked.message \(item.booking?.clientName ?? "")")
             }
+        }
+    }
+
+    @ViewBuilder
+    private var week: some View {
+        ScheduleMonthButton(title: viewModel.monthTitle, action: openJumpToDate)
+
+        WeekDayStrip(selectedDate: $viewModel.selectedDate)
+            .padding(.vertical, ScheduleMetrics.Spacing.stripVerticalPadding)
+
+        TimelineView(.everyMinute) { context in
+            content(
+                viewModel.items(now: context.date, currency: currency),
+                canQuickAdd: viewModel.canQuickAdd(now: context.date)
+            )
         }
     }
 

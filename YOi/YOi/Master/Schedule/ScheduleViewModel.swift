@@ -9,6 +9,7 @@ final class ScheduleViewModel {
     }
 
     var selectedDate = Date.now
+    var mode = ScheduleMode.week
 
     private(set) var hasLoaded = false
     private var failedListeners: Set<Listener> = []

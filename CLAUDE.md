@@ -73,8 +73,9 @@ having to ask for it:
    M-32.5's "the user writes, Claude coaches": writing every gap with dosed hints was slow and
    still did not stick). Claude implements the plan task by task and runs its check (a throwaway
    `swiftc` script in the scratchpad, or the build). After each task Claude explains the one or two
-   decisions in it worth remembering — briefly, not a lesson — then asks 2–3 questions about it and
-   waits for all the answers before the next task.
+   decisions in it worth remembering — briefly, not a lesson — lists the files to commit and waits
+   for the user's commit before the next task. No questions after a task (user, Y-86: removed for
+   good).
 5. Code review — after the last task and before the PR description, review the **branch diff**
    against `main`, not the whole codebase:
    1. The same skills as step 3, run again because the code drifts from the plan during

@@ -83,10 +83,26 @@ final class ScheduleViewModel {
         monthPager.showNext()
     }
 
-    func monthTable(now: Date, currency: Currency) -> MonthTable {
-        guard hasFailed == false else { return MonthTable(days: []) }
+    func monthScrollTarget(now: Date) -> String {
+        let month = monthPager.grid
 
-        return MonthTable.make(
+        guard month == MonthGrid(containing: now) else {
+            return DateFormat.date.string(from: month.start)
+        }
+
+        let calendar = DateFormat.calendar
+        let today = calendar.component(.day, from: now)
+        let target = calendar.date(
+            byAdding: .day,
+            value: max(today - 2, 0),
+            to: month.start
+        ) ?? month.start
+
+        return DateFormat.date.string(from: target)
+    }
+
+    func monthTable(now: Date, currency: Currency) -> MonthTable {
+        MonthTable.make(
             month: monthPager.grid,
             slots: slots,
             plans: plans,
@@ -268,6 +284,11 @@ final class ScheduleViewModel {
         guard let date = DateFormat.date.date(from: dayId) else { return }
 
         selectedDate = date
+    }
+
+    func openDay(_ dayId: String) {
+        select(dayId: dayId)
+        mode = .week
     }
 
     func firstFreeSlotId(in items: [ScheduleItem]) -> String? {

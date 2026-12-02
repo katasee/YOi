@@ -1382,13 +1382,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj klientkę"
+            "value" : "Dodaj klienta"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Додати клієнтку"
+            "value" : "Додати клієнта"
           }
         }
       }
@@ -1448,13 +1448,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowa klientka"
+            "value" : "Nowy klient"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нова клієнтка"
+            "value" : "Новий клієнт"
           }
         }
       }
@@ -1658,13 +1658,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunąć klientkę?"
+            "value" : "Usunąć klienta?"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видалити клієнтку?"
+            "value" : "Видалити клієнта?"
           }
         }
       }
@@ -1680,13 +1680,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń klientkę"
+            "value" : "Usuń klienta"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видалити клієнтку"
+            "value" : "Видалити клієнта"
           }
         }
       }
@@ -1724,13 +1724,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edytuj klientkę"
+            "value" : "Edytuj klienta"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Змінити клієнтку"
+            "value" : "Змінити клієнта"
           }
         }
       }
@@ -1768,13 +1768,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie ma jeszcze klientek"
+            "value" : "Nie ma jeszcze klientów"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ще немає клієнток"
+            "value" : "Ще немає клієнтів"
           }
         }
       }
@@ -1790,13 +1790,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masz już klientkę z tym nickiem"
+            "value" : "Masz już klienta z tym nickiem"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клієнтка з цим ніком уже є"
+            "value" : "Клієнт із цим ніком уже є"
           }
         }
       }
@@ -2010,13 +2010,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się wczytać klientek"
+            "value" : "Nie udało się wczytać klientów"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося завантажити клієнток"
+            "value" : "Не вдалося завантажити клієнтів"
           }
         }
       }
@@ -2164,13 +2164,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klientki"
+            "value" : "Klienci"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клієнтки"
+            "value" : "Клієнти"
           }
         }
       }
@@ -2584,13 +2584,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij wolne okienko i wybierz klientkę oraz usługę."
+            "value" : "Stuknij wolne okienko i wybierz klienta oraz usługę."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Торкніться вільного вікна й виберіть клієнтку та послугу."
+            "value" : "Торкніться вільного віконця й виберіть клієнта та послугу."
           }
         }
       }
@@ -2606,13 +2606,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umów klientkę"
+            "value" : "Umów klienta"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запишіть клієнтку"
+            "value" : "Запишіть клієнта"
           }
         }
       }
@@ -2628,13 +2628,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu trzymasz kontakty: imię, telefon, Instagram. Dodaj pierwszą klientkę."
+            "value" : "Tu trzymasz kontakty: imię, telefon, Instagram. Dodaj pierwszego klienta."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваша база: ім'я, телефон, Instagram. Додайте одну клієнтку."
+            "value" : "Ваша база: ім'я, телефон, Instagram. Додайте одного клієнта."
           }
         }
       }
@@ -2650,13 +2650,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teraz klientki"
+            "value" : "Teraz klienci"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тепер — клієнтки"
+            "value" : "Тепер — клієнти"
           }
         }
       }
@@ -2678,7 +2678,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Послуги, клієнтки й вікна на місці. Можна приймати записи."
+            "value" : "Послуги, клієнти й вікна на місці. Можна приймати записи."
           }
         }
       }
@@ -2716,13 +2716,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gotowa lista wolnych okienek — na Instagram albo dla klientki."
+            "value" : "Gotowa lista wolnych okienek — na Instagram albo dla klienta."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Готовий текст з вашими вікнами — для Instagram або клієнтці."
+            "value" : "Готовий текст з вашими вікнами — для Instagram або клієнту."
           }
         }
       }
@@ -3687,13 +3687,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karta klientki"
+            "value" : "Karta klienta"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Картка клієнтки"
+            "value" : "Картка клієнта"
           }
         }
       }
@@ -4062,7 +4062,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкриває запис клієнтки"
+            "value" : "Відкриває запис клієнта"
           }
         }
       }
@@ -4078,13 +4078,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowa klientka"
+            "value" : "Nowy klient"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нова клієнтка"
+            "value" : "Новий клієнт"
           }
         }
       }
@@ -4188,13 +4188,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umów klientkę"
+            "value" : "Umów klienta"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записати клієнтку"
+            "value" : "Записати клієнта"
           }
         }
       }
@@ -4881,6 +4881,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тиждень"
+          }
+        }
+      }
+    },
+    "schedule.month.free" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolne"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вільно"
           }
         }
       }
@@ -5879,13 +5902,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klientka usunięta"
+            "value" : "Klient usunięty"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клієнтку видалено"
+            "value" : "Клієнта видалено"
           }
         }
       }
@@ -5896,19 +5919,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free"
+            "value" : "Free window"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wolne"
+            "value" : "Wolne okienko"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вільно"
+            "value" : "Вільне віконце"
           }
         }
       }
@@ -5924,13 +5947,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klientka"
+            "value" : "Klient"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клієнтка"
+            "value" : "Клієнт"
           }
         }
       }
@@ -6453,13 +6476,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klientki"
+            "value" : "Klienci"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клієнтки"
+            "value" : "Клієнти"
           }
         }
       }
@@ -6717,13 +6740,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klientki"
+            "value" : "Klienci"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клієнтки"
+            "value" : "Клієнти"
           }
         }
       }

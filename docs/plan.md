@@ -3147,6 +3147,26 @@ this file is just "what's done, what's next," not a design doc.
     Polish letters; the auth screen in Polish on an iPhone SE simulator. The signed-in screens
     were not seen in Polish.
 
+- **Y-86 / Y-87 — Schedule month table** (user, 2026-12-02). A "Тиждень / Місяць" switch
+  (`ScheduleTabs` over `ScheduleMode`) under Розклад's header; "Місяць" shows the month as the
+  master's Notes table. Y-86 drew it, Y-87 made it act.
+  - `MonthTable.make` runs `ScheduleDayItems.make` for every day of the month, so a cell can never
+    differ from its row in the day list. Column count is the busiest day's item count, no cap.
+  - One two-axis `ScrollView` over a non-lazy `VStack` (≤ 31 rows); the date column and the
+    column header are pinned with `visualEffect` offsets (`View+ScrollPinning.swift`), no
+    per-frame state. Paging reuses `MonthPager`, back to `Slot.historyStartDate(now:)`.
+    `.weekSwipe` is off in "Місяць".
+  - Taps reuse the day list's factories and the one `SchedulePopup`: free → Записати, booked →
+    booking actions, plan → plan actions; a date → `openDay` (that day in "Тиждень").
+  - The table opens with yesterday at the top of the current month, other months at the 1st,
+    scrolled by command (`ScrollPosition.scrollTo`) when the shown month changes — not when the
+    target does, or the table would jump at midnight. It appears only once the slots are ready;
+    a failed listener shows the schedule's load-failed state and no table.
+  - The cell's free label is its own key (`schedule.month.free`, "Вільно"): the day list's
+    "Вільне віконце" does not fit an 88 pt cell.
+  - Verified: `xcodebuild`; `swiftui-pro` on the plan and both diffs, a SOLID pass. Simulator
+    checks are the user's.
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data

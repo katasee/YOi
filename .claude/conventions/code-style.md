@@ -121,7 +121,7 @@ in Y-85 it silently moved a `pl` block onto a neighbouring key added on `main`.
 ponownie», «Stuknij +», «twój» lowercase mid-sentence, as in Apple's Polish UI, and no gendered
 verb forms («Już potwierdzono», never «Potwierdziłam»). The fixed terms: a window is «okienko», a
 booking «wizyta», a plan «plan» (not «sprawa», which reads as an official matter), a client
-«klientka», Розклад «Grafik», and booking is «Umów» — «Zapisz» is already Save.
+«klient» (gender-neutral, like every language in the app), Розклад «Grafik», and booking is «Umów» — «Zapisz» is already Save.
 
 Text never uses the system font — always go through `Font.elmsSans(_:_:)`
 (`YOi/YOi/Assets/UICommons/Extension+ElmsSans.swift`), e.g. `.font(.elmsSans(.bold, 32))`, never

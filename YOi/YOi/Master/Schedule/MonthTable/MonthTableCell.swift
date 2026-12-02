@@ -13,6 +13,7 @@ struct MonthTableCell: View {
                 alignment: .topLeading
             )
             .background { surface }
+            .contentShape(.rect(cornerRadius: ScheduleMetrics.Size.monthCellCornerRadius))
             .opacity(isPast ? ScheduleMetrics.Size.pastOpacity : 1)
             .padding(.horizontal, ScheduleMetrics.Spacing.monthCellHorizontalPadding)
             .padding(.vertical, ScheduleMetrics.Spacing.monthCellVerticalPadding)
@@ -57,7 +58,7 @@ struct MonthTableCell: View {
                 .font(.elmsSans(.medium, ScheduleMetrics.Size.monthCellTime))
                 .foregroundStyle(Color.textSecondary)
 
-            Text("schedule.slot.free")
+            Text("schedule.month.free")
                 .font(.elmsSans(.medium, ScheduleMetrics.Size.monthCellFree))
                 .textCase(.uppercase)
                 .tracking(ScheduleMetrics.Size.monthCellFreeTracking)

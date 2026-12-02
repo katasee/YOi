@@ -151,8 +151,19 @@ struct ScheduleView: View {
         .frame(minHeight: ScheduleMetrics.Size.monthRowHeight)
         .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
 
-        TimelineView(.everyMinute) { context in
-            MonthTableView(table: viewModel.monthTable(now: context.date, currency: currency))
+        if viewModel.areSlotsReady {
+            TimelineView(.everyMinute) { context in
+                MonthTableView(
+                    table: viewModel.monthTable(now: context.date, currency: currency),
+                    scrollTargetDayId: viewModel.monthScrollTarget(now: context.date),
+                    onOpenSlot: openSlot,
+                    onOpenPlan: openPlanActions,
+                    onOpenDay: viewModel.openDay
+                )
+            }
+        } else {
+            statusOverlay(isEmpty: true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -358,6 +369,14 @@ struct ScheduleView: View {
 
     private func openJumpToDate() {
         open(.jumpToDate(viewModel.makeJumpToDateViewModel()))
+    }
+
+    private func openSlot(_ item: SlotItem) {
+        if item.booking == nil {
+            openBookClient(item)
+        } else {
+            openBookingActions(item)
+        }
     }
 
     private func openBookClient(_ item: SlotItem) {

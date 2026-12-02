@@ -100,7 +100,7 @@ private enum WeekSwipeLayout {
 }
 
 extension View {
-    func weekSwipe(selectedDate: Binding<Date>) -> some View {
+    func weekSwipe(selectedDate: Binding<Date>, isEnabled: Bool) -> some View {
         gesture(
             DragGesture(minimumDistance: WeekSwipeLayout.minimumDistance)
                 .onEnded { value in
@@ -119,7 +119,8 @@ extension View {
                     withAnimation(WeekDayStrip.selectionAnimation) {
                         selectedDate.wrappedValue = day
                     }
-                }
+                },
+            including: isEnabled ? .all : .subviews
         )
     }
 }

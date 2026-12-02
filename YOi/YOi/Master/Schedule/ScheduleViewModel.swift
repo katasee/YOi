@@ -19,6 +19,7 @@ final class ScheduleViewModel {
     private var templates: [EventTemplate] = []
     private var plans: [PlanEvent] = []
     private var messageTemplate = MessageTemplate()
+    private var monthPager = MonthPager(showing: .now, earliest: Slot.historyStartDate(now: .now))
 
     private let slotRepository: SlotRepository
     private let clientRepository: ClientRepository
@@ -30,6 +31,14 @@ final class ScheduleViewModel {
 
     var monthTitle: String {
         DateFormat.monthYear.string(from: selectedDate).capitalized
+    }
+
+    var shownMonthTitle: String {
+        DateFormat.monthYear.string(from: monthPager.grid.start).capitalized
+    }
+
+    var canShowPreviousMonth: Bool {
+        monthPager.canGoBack
     }
 
     var hasFailed: Bool {
@@ -60,6 +69,31 @@ final class ScheduleViewModel {
         self.eventRepository = eventRepository
         self.messageTemplateRepository = messageTemplateRepository
         self.toastCenter = toastCenter
+    }
+
+    func showMonthOfSelectedDate() {
+        monthPager = MonthPager(showing: selectedDate, earliest: Slot.historyStartDate(now: .now))
+    }
+
+    func showPreviousMonth() {
+        monthPager.showPrevious()
+    }
+
+    func showNextMonth() {
+        monthPager.showNext()
+    }
+
+    func monthTable(now: Date, currency: Currency) -> MonthTable {
+        guard hasFailed == false else { return MonthTable(days: []) }
+
+        return MonthTable.make(
+            month: monthPager.grid,
+            slots: slots,
+            plans: plans,
+            clientName: directory.name(for:),
+            now: now,
+            currency: currency
+        )
     }
 
     func items(now: Date, currency: Currency) -> [ScheduleItem] {

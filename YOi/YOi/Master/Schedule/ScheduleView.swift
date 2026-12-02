@@ -67,7 +67,7 @@ struct ScheduleView: View {
                 case .week:
                     week
                 case .month:
-                    Color.clear
+                    month
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -97,6 +97,7 @@ struct ScheduleView: View {
                 await viewModel.observeMessageTemplate()
             }
             .onChange(of: viewModel.selectedDate, closeOpenRow)
+            .onChange(of: viewModel.mode, viewModel.showMonthOfSelectedDate)
             .onChange(of: tour?.step, showFreeWindowForBooking)
             .onChange(of: onboardingProgress, initial: true) { _, steps in
                 tour?.record(steps)
@@ -133,6 +134,23 @@ struct ScheduleView: View {
                 viewModel.items(now: context.date, currency: currency),
                 canQuickAdd: viewModel.canQuickAdd(now: context.date)
             )
+        }
+    }
+
+    @ViewBuilder
+    private var month: some View {
+        MonthHeader(
+            title: viewModel.shownMonthTitle,
+            canGoBack: viewModel.canShowPreviousMonth,
+            canGoForward: true,
+            onPrevious: viewModel.showPreviousMonth,
+            onNext: viewModel.showNextMonth
+        )
+        .frame(minHeight: ScheduleMetrics.Size.monthRowHeight)
+        .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
+
+        TimelineView(.everyMinute) { context in
+            MonthTableView(table: viewModel.monthTable(now: context.date, currency: currency))
         }
     }
 

@@ -12,10 +12,7 @@ struct MonthTableDateCell: View {
                 .foregroundStyle(Color.textSecondary)
         }
         .padding(.vertical, ScheduleMetrics.Spacing.monthDateVerticalPadding)
-        .frame(
-            width: ScheduleMetrics.Size.monthDateColumnWidth,
-            alignment: .leading
-        )
+        .frame(width: ScheduleMetrics.Size.monthDateColumnWidth, alignment: .leading)
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.leading, ScheduleMetrics.Spacing.horizontalPadding)
         .background(Color.background)

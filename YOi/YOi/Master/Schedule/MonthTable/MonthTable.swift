@@ -2,9 +2,11 @@ import Foundation
 
 struct MonthTable {
     let days: [MonthTableDay]
+    let columnCount: Int
 
-    var columnCount: Int {
-        days.map(\.items.count).max() ?? 0
+    init(days: [MonthTableDay]) {
+        self.days = days
+        columnCount = days.map(\.items.count).max() ?? 0
     }
 
     static func make(

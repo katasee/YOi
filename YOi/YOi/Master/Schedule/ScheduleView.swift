@@ -62,6 +62,8 @@ struct ScheduleView: View {
 
                 ScheduleTabs(selection: $viewModel.mode)
                     .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
+                    .padding(.top, ScheduleMetrics.Spacing.modeSwitchTopPadding)
+                    .padding(.bottom, ScheduleMetrics.Spacing.modeSwitchBottomPadding)
 
                 switch viewModel.mode {
                 case .week:

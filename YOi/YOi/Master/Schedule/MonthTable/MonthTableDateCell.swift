@@ -16,6 +16,7 @@ struct MonthTableDateCell: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.leading, ScheduleMetrics.Spacing.horizontalPadding)
         .background(Color.background)
+        .contentShape(.rect)
         .overlay(alignment: .trailing) {
             MonthTableDivider(axis: .vertical)
         }

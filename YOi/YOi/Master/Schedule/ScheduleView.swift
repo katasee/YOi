@@ -152,7 +152,12 @@ struct ScheduleView: View {
         .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
 
         TimelineView(.everyMinute) { context in
-            MonthTableView(table: viewModel.monthTable(now: context.date, currency: currency))
+            MonthTableView(
+                table: viewModel.monthTable(now: context.date, currency: currency),
+                onOpenSlot: openSlot,
+                onOpenPlan: openPlanActions,
+                onOpenDay: viewModel.openDay
+            )
         }
     }
 
@@ -358,6 +363,14 @@ struct ScheduleView: View {
 
     private func openJumpToDate() {
         open(.jumpToDate(viewModel.makeJumpToDateViewModel()))
+    }
+
+    private func openSlot(_ item: SlotItem) {
+        if item.booking == nil {
+            openBookClient(item)
+        } else {
+            openBookingActions(item)
+        }
     }
 
     private func openBookClient(_ item: SlotItem) {

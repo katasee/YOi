@@ -13,6 +13,7 @@ struct MonthTableCell: View {
                 alignment: .topLeading
             )
             .background { surface }
+            .contentShape(.rect(cornerRadius: ScheduleMetrics.Size.monthCellCornerRadius))
             .opacity(isPast ? ScheduleMetrics.Size.pastOpacity : 1)
             .padding(.horizontal, ScheduleMetrics.Spacing.monthCellHorizontalPadding)
             .padding(.vertical, ScheduleMetrics.Spacing.monthCellVerticalPadding)

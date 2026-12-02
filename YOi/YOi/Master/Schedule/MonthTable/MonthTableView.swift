@@ -15,6 +15,9 @@ private struct MonthTableWeekGap: View {
 
 struct MonthTableView: View {
     let table: MonthTable
+    let onOpenSlot: (SlotItem) -> Void
+    let onOpenPlan: (PlanItem) -> Void
+    let onOpenDay: (String) -> Void
 
     @State private var viewportWidth: CGFloat = 0
 
@@ -30,7 +33,13 @@ struct MonthTableView: View {
                         MonthTableWeekGap()
                     }
 
-                    MonthTableRow(day: day, columnCount: table.columnCount)
+                    MonthTableRow(
+                        day: day,
+                        columnCount: table.columnCount,
+                        onOpenSlot: onOpenSlot,
+                        onOpenPlan: onOpenPlan,
+                        onOpenDay: onOpenDay
+                    )
                 }
             }
             .padding(.trailing, ScheduleMetrics.Spacing.horizontalPadding)
@@ -54,7 +63,12 @@ struct MonthTableView: View {
 
 #if DEBUG
 #Preview {
-    MonthTableView(table: SchedulePreviewData.monthTable)
+    MonthTableView(
+        table: SchedulePreviewData.monthTable,
+        onOpenSlot: { _ in },
+        onOpenPlan: { _ in },
+        onOpenDay: { _ in }
+    )
         .background(Color.background)
 }
 #endif

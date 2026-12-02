@@ -270,6 +270,11 @@ final class ScheduleViewModel {
         selectedDate = date
     }
 
+    func openDay(_ dayId: String) {
+        select(dayId: dayId)
+        mode = .week
+    }
+
     func firstFreeSlotId(in items: [ScheduleItem]) -> String? {
         for case .slot(let slot) in items where slot.booking == nil && slot.isPast == false {
             return slot.id

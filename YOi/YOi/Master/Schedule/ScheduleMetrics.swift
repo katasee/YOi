@@ -68,6 +68,19 @@ enum ScheduleMetrics {
         static let conflictCornerRadius: CGFloat = 14
         static let conflictListMaxHeight: CGFloat = 160
         static let conflictTapHeight: CGFloat = 44
+        static let monthCellWidth: CGFloat = 88
+        static let monthCellMinHeight: CGFloat = 50
+        static let monthCellCornerRadius: CGFloat = 11
+        static let monthDateColumnWidth: CGFloat = 58
+        static let monthCellTime: CGFloat = 14
+        static let monthCellName: CGFloat = 12.5
+        static let monthCellFree: CGFloat = 11
+        static let monthCellFreeTracking: CGFloat = 0.6
+        static let monthCellCheck: CGFloat = 11
+        static let monthCellTextScale: CGFloat = 0.75
+        static let monthDate: CGFloat = 15
+        static let monthWeekday: CGFloat = 11
+        static let monthTodayCornerRadius: CGFloat = 8
     }
 
     enum Spacing {
@@ -115,5 +128,12 @@ enum ScheduleMetrics {
         static let conflictLineSpacing: CGFloat = 6
         static let quickAddSpacing: CGFloat = 8
         static let quickAddTopPadding: CGFloat = 14
+        static let monthCellHorizontalPadding: CGFloat = 2
+        static let monthCellVerticalPadding: CGFloat = 5
+        static let monthCellInnerPadding: CGFloat = 7
+        static let monthCellCheckSpacing: CGFloat = 4
+        static let monthDateVerticalPadding: CGFloat = 10
+        static let monthTodayHorizontalPadding: CGFloat = 4
+        static let monthTodayVerticalPadding: CGFloat = 1
     }
 }

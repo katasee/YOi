@@ -263,6 +263,48 @@ enum SchedulePreviewData {
         )
     }
 
+    static var monthTable: MonthTable {
+        MonthTable.make(
+            month: MonthGrid(containing: .now),
+            slots: monthSlots,
+            plans: monthPlans,
+            clientName: { monthClientNames[$0] ?? "" },
+            now: noon,
+            currency: .pln
+        )
+    }
+
+    static var monthTableBusiestDay: MonthTableDay {
+        monthTable.days.max { $0.items.count < $1.items.count } ?? monthTable.days[0]
+    }
+
+    static var monthTableAroundToday: [MonthTableDay] {
+        let days = monthTable.days
+        let todayIndex = days.firstIndex(where: \.isToday) ?? 0
+
+        return Array(days[max(0, todayIndex - 2)..<min(days.count, todayIndex + 3)])
+    }
+
+    private static let monthClientNames = [
+        "client-olya": "Оля",
+        "client-long": "@kateryna.nails.studio"
+    ]
+
+    private static let monthSlots: [Slot] = [
+        Slot(id: "month-0900", date: today, time: "09:00", clientId: "client-olya"),
+        Slot(id: "month-1100", date: today, time: "11:00", clientId: "client-long"),
+        Slot(id: "month-1230", date: today, time: "12:30"),
+        Slot(id: "month-1300", date: today, time: "13:00", clientId: "client-olya"),
+        Slot(id: "month-1600", date: today, time: "16:00"),
+        Slot(id: "month-3-1000", date: dayId(3), time: "10:00", clientId: "client-long"),
+        Slot(id: "month-3-1200", date: dayId(3), time: "12:00")
+    ]
+
+    private static let monthPlans: [PlanEvent] = [
+        PlanEvent(id: "month-plan", date: today, startTime: "13:00", endTime: "14:30", templateId: "tpl-boxing", emoji: "🥊", name: "Бокс"),
+        PlanEvent(id: "month-3-plan", date: dayId(3), startTime: "18:00", endTime: "19:00", templateId: "tpl-yoga", emoji: "🧘‍♀️", name: "Йога")
+    ]
+
     private static func dailyPlans(_ start: String, _ end: String) -> [PlanEvent] {
         (1...31).map { day in
             PlanEvent(

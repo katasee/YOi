@@ -20,9 +20,7 @@ struct MonthTableDateCell: View {
         .padding(.leading, ScheduleMetrics.Spacing.horizontalPadding)
         .background(Color.background)
         .overlay(alignment: .trailing) {
-            Rectangle()
-                .fill(Color.hairline)
-                .frame(width: 1)
+            MonthTableDivider(axis: .vertical)
         }
         .accessibilityElement(children: .combine)
     }

@@ -109,6 +109,12 @@ Three tabs: **Розклад / Клієнтки / Статистика**. "Мо�
    blocks the add. A template has no on/off (Y-66): one no longer needed is deleted. Tapping a
    template opens its screen with the plan's upcoming and past events (within the bounded
    `events` window) and "Змінити".
+7. **Month table** — Розклад switches between "Тиждень" (week strip + day list) and "Місяць"
+   (Y-86/Y-87): the month as the master's Notes table, one row per day (empty days too, a band
+   before each week), the day's windows and plans as cells in the day list's order, no column cap.
+   Months page back to the 3 months that are read. A cell opens the same popup as its row in the
+   day list; a date opens that day in "Тиждень". No swipe-to-delete there. The current month
+   opens with yesterday at the top.
 
 ## Statistics (calendar month, navigable back)
 

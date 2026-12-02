@@ -76,6 +76,6 @@ struct MonthTableView: View {
         onOpenPlan: { _ in },
         onOpenDay: { _ in }
     )
-        .background(Color.background)
+    .background(Color.background)
 }
 #endif

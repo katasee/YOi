@@ -58,7 +58,7 @@ struct MonthTableCell: View {
                 .font(.elmsSans(.medium, ScheduleMetrics.Size.monthCellTime))
                 .foregroundStyle(Color.textSecondary)
 
-            Text("schedule.slot.free")
+            Text("schedule.month.free")
                 .font(.elmsSans(.medium, ScheduleMetrics.Size.monthCellFree))
                 .textCase(.uppercase)
                 .tracking(ScheduleMetrics.Size.monthCellFreeTracking)

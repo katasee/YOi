@@ -102,9 +102,7 @@ final class ScheduleViewModel {
     }
 
     func monthTable(now: Date, currency: Currency) -> MonthTable {
-        guard hasFailed == false else { return MonthTable(days: []) }
-
-        return MonthTable.make(
+        MonthTable.make(
             month: monthPager.grid,
             slots: slots,
             plans: plans,

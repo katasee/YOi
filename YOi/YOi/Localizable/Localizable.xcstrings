@@ -4885,6 +4885,29 @@
         }
       }
     },
+    "schedule.month.free" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolne"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вільно"
+          }
+        }
+      }
+    },
     "schedule.plan.actions.change" : {
       "localizations" : {
         "en" : {

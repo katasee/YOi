@@ -3485,32 +3485,40 @@ those items are referred to by name, so the list can grow without renumbering an
           5. Статистика, "Надіслати графік", Auth, Profile.
           Not everything must be covered: Розклад and booking catch the most; `Profile` or
           `ResetPassword` catch little and may be skipped.
-       2. **Security rules tests** — `@firebase/rules-unit-testing` against the Firestore emulator
-          over `firestore.rules`: owner writes, another uid cannot, an unverified email is
-          rejected, `writesOnly` lists (Y-76 broke every sign-up in production over a missing
+       2. **UI tests — the main flows** (user and a colleague: units for logic, UI tests for the
+          main flows). XCUITest on fake repositories behind a launch argument — no Firebase, no
+          sign-in, stable on CI. Flows: add a service, add a client, add a free window and book
+          it, reschedule and cancel a booking, add a plan, see the month's revenue in
+          Статистика. Uses the fakes that view-model step 1 teaches to record and throw.
+       3. **E2E tests** — the same main flows end to end against the Firebase Emulator Suite
+          (Auth + Firestore) with the real repositories: sign up with email and password, a
+          verified email set through the emulator, the app pointed at the emulator by a launch
+          argument, App Check off there. Catches what the fakes cannot: encoding, merged
+          writes, the security rules a real write meets.
+       4. **Security rules tests** — `@firebase/rules-unit-testing` against the same Firestore
+          emulator over `firestore.rules`: owner writes, another uid cannot, an unverified email
+          is rejected, `writesOnly` lists (Y-76 broke every sign-up in production over a missing
           `uid`), string caps, `monthlyStats` has no `update`, `clients` (which the Playground
-          cannot check). This adopts the Firebase CLI and Node, which the project deliberately
-          lacks so far (see "Deploy `firestore.rules`" in Backlog) — rules stay deployed by
-          hand in the Console, the CLI only runs the emulator.
-       3. **String Catalog check** — a short script: every key in `Localizable.xcstrings` has
+          cannot check). Steps 3 and 4 adopt the Firebase CLI and Node, which the project
+          deliberately lacks so far (see "Deploy `firestore.rules`" in Backlog) — rules stay
+          deployed by hand in the Console, the CLI only runs the emulator.
+       5. **String Catalog check** — a short script: every key in `Localizable.xcstrings` has
           `uk`, `en` and `pl`, plural keys carry Polish `one`/`few`/`many`/`other`. Catches the
           Y-85 merge that moved a `pl` block onto a neighbouring key.
-       4. **Architecture checks** — a script or a test: nothing in `Services/Repositories/`
+       6. **Architecture checks** — a script or a test: nothing in `Services/Repositories/`
           imports Firebase; every collection under `users/{uid}/` written by a Firestore
           repository is listed in `FirestoreUserDataRepository.collections` (otherwise it
           survives account deletion, an App Store 5.1.1(v) problem).
-       5. **Snapshot tests** — `swift-snapshot-testing` (Point-Free): key screens and
+       7. **Snapshot tests** — `swift-snapshot-testing` (Point-Free): key screens and
           `UICommons` components in light/dark, `uk`/`en`/`pl`, iOS 18 and 26. Reference images
           are re-recorded after every deliberate design change.
-       6. **Repository integration tests** — the Firestore emulator again: merged booking writes
-          keep `date`/`time`, `FieldValue.delete()` clears `templateId`, documents without newer
-          optional fields still decode.
-       7. **UI smoke tests** — XCUITest, 2–3 flows on fake repositories behind a launch argument
-          (launch, add a free window, book it); no Firebase, no sign-in.
-       8. **Performance** — `measure` on `StatsCalculator` over three months of slots. Only if
+       8. **Repository integration tests** — the Firestore emulator again, narrower than E2E:
+          merged booking writes keep `date`/`time`, `FieldValue.delete()` clears `templateId`,
+          documents without newer optional fields still decode.
+       9. **Performance** — `measure` on `StatsCalculator` over three months of slots. Only if
           Статистика ever feels slow.
-       Steps 3 and 4 are cheap and can go right after step 1. The AI simulator testers (Backlog)
-       are a separate trial, not part of this.
+       Steps 5 and 6 are cheap scripts and can go in between at any time. The AI simulator
+       testers (Backlog) are a separate trial, not part of this.
 
 ## Backlog and tech debt (unordered)
 

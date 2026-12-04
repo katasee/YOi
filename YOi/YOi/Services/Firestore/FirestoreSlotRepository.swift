@@ -94,7 +94,8 @@ final class FirestoreSlotRepository: SlotRepository {
 
     private func bookingFields(_ booking: SlotBooking) -> [String: Any] {
         [
-            "clientId": booking.clientId,
+            "clientId": booking.guest.clientId ?? FieldValue.delete(),
+            "note": booking.guest.note ?? FieldValue.delete(),
             "serviceId": booking.serviceId ?? FieldValue.delete(),
             "serviceName": booking.serviceName ?? FieldValue.delete(),
             "servicePrice": booking.servicePrice ?? FieldValue.delete()
@@ -104,6 +105,7 @@ final class FirestoreSlotRepository: SlotRepository {
     private var clearedBookingFields: [String: Any] {
         [
             "clientId": FieldValue.delete(),
+            "note": FieldValue.delete(),
             "serviceId": FieldValue.delete(),
             "serviceName": FieldValue.delete(),
             "servicePrice": FieldValue.delete()

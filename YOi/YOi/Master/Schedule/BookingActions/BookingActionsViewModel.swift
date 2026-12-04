@@ -125,9 +125,9 @@ final class BookingActionsViewModel: Identifiable {
     }
 
     func saveService() {
-        guard hasServiceChanged, let slotId = slot.id, let clientId = slot.clientId else { return }
+        guard hasServiceChanged, let slotId = slot.id, let guest = slot.guest else { return }
 
-        let booking = SlotBooking(clientId: clientId, service: serviceChoice.selectedService)
+        let booking = SlotBooking(guest: guest, service: serviceChoice.selectedService)
 
         do {
             try slotRepository.book(slotId: slotId, booking)

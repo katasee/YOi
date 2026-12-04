@@ -106,7 +106,7 @@ final class ScheduleViewModel {
             month: monthPager.grid,
             slots: slots,
             plans: plans,
-            clientName: directory.name(for:),
+            guestName: directory.name(for:),
             now: now,
             currency: currency
         )
@@ -119,7 +119,7 @@ final class ScheduleViewModel {
             day: selectedDayId,
             slots: slots,
             plans: plans,
-            clientName: directory.name(for:),
+            guestName: directory.name(for:),
             now: now,
             currency: currency
         )
@@ -301,7 +301,7 @@ final class ScheduleViewModel {
 
     func showNearestFreeWindow(now: Date = .now) {
         let nearest = slots
-            .filter { $0.clientId == nil && $0.isPast(now: now) == false }
+            .filter { $0.isBooked == false && $0.isPast(now: now) == false }
             .min { ($0.date, $0.time) < ($1.date, $1.time) }
 
         guard let nearest else { return }
@@ -415,12 +415,13 @@ final class ScheduleViewModel {
         guard
             directory.isLoaded,
             let slot = slots.first(where: { $0.id == slotId }),
-            let clientId = slot.clientId
+            let guest = slot.guest
         else { return nil }
 
         return BookingActionsViewModel(
             slot: slot,
-            client: directory.client(for: clientId),
+            guestName: directory.name(for: guest),
+            client: slot.clientId.flatMap(directory.client(for:)),
             services: services,
             slots: slots,
             plans: plans,

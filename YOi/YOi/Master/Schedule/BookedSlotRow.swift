@@ -12,7 +12,7 @@ struct BookedSlotRow: View {
                 .frame(width: ScheduleMetrics.Size.rowTimeWidth, alignment: .leading)
 
             VStack(alignment: .leading, spacing: ScheduleMetrics.Spacing.rowLineSpacing) {
-                Text(verbatim: booking.clientName)
+                Text(verbatim: booking.guestName)
                     .font(.elmsSans(.semiBold, ScheduleMetrics.Size.rowName))
                     .foregroundStyle(Color.ink)
 

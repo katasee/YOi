@@ -13,7 +13,7 @@ struct MonthTable {
         month: MonthGrid,
         slots: [Slot],
         plans: [PlanEvent],
-        clientName: (String) -> String,
+        guestName: (SlotGuest) -> String,
         now: Date,
         currency: Currency
     ) -> MonthTable {
@@ -35,7 +35,7 @@ struct MonthTable {
                     day: dayId,
                     slots: slotsByDay[dayId] ?? [],
                     plans: plansByDay[dayId] ?? [],
-                    clientName: clientName,
+                    guestName: guestName,
                     now: now,
                     currency: currency
                 )

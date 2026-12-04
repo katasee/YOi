@@ -41,9 +41,9 @@ final class BookClientViewModel: Identifiable {
     }
 
     func book() {
-        guard let slotId = slot.id, let clientId = choice.selectedClientId else { return }
+        guard let slotId = slot.id, let guest = choice.guest else { return }
 
-        let booking = SlotBooking(clientId: clientId, service: choice.selectedService)
+        let booking = SlotBooking(guest: guest, service: choice.selectedService)
 
         do {
             try slotRepository.book(slotId: slotId, booking)

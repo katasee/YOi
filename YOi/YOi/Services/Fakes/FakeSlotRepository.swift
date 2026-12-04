@@ -104,7 +104,8 @@ final class FakeSlotRepository: SlotRepository {
     }
 
     private static func apply(_ booking: SlotBooking?, to slot: inout Slot) {
-        slot.clientId = booking?.clientId
+        slot.clientId = booking?.guest.clientId
+        slot.note = booking?.guest.note
         slot.serviceId = booking?.serviceId
         slot.serviceName = booking?.serviceName
         slot.servicePrice = booking?.servicePrice

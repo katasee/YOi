@@ -45,8 +45,8 @@ users/{uid}              name, email, onboardingStep? (missing = no tour),
 … and under it:
 clients/{autoId}         name?, instagram? (lowercased, no "@"), phone? (+48 or +380 + 9 digits),
                          createdAt, lastBookedAt?          — name or instagram required
-slots/{yyyy-MM-dd_HHmm}  date, time, clientId?, serviceId?, serviceName?, servicePrice?
-                         — no client = free window; id from date+time, so no duplicates
+slots/{yyyy-MM-dd_HHmm}  date, time, clientId? or note?, serviceId?, serviceName?, servicePrice?
+                         — neither = free window; id from date+time, so no duplicates
 events/{autoId}          date, startTime, endTime, templateId? + emoji/name snapshot
                          (no templateId = a one-off plan, typed in place, Y-58)
                          (weekdays[] + fromDate, skippedDates[] with the weekly repeat)
@@ -54,7 +54,7 @@ eventTemplates/{autoId}  emoji, name                                      — "�
 services/{autoId}        name, price (whole units of the cabinet currency), isFavorite?
 ```
 
-A slot is a **date + start time**; visits have no duration. Booking sets `clientId` and a snapshot
+A slot is a **date + start time**; visits have no duration. Booking sets `clientId` or a typed `note` (Y-89) and a snapshot
 of the service; cancelling clears them (the window is free again); rescheduling moves the booking
 to another date/time in one batch and frees the old window.
 
@@ -82,8 +82,10 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
    own text per language («Налаштувати» → «Вигляд повідомлення»). "Скопіювати"
    copies it; "Надіслати" picks a client by search, copies it and opens her Instagram profile or
    an SMS with the text filled in. The stories image and the price list are out of scope for now.
-4. **Book** — tap a free window (past ones too) → one popup: search focused (an empty search
-   lists nobody), pick a client, optionally a service — only starred ones are offered — then
+4. **Book** — tap a free window (past ones too) → one popup: the "Хто прийде" field focused —
+   whatever is typed is booked as a plain note on the slot (Y-88/Y-89; it never becomes a client),
+   and matching clients under "Є в базі" can be picked instead, which replaces the field with a
+   plate (✕ returns to the text); optionally a service — only starred ones are offered — then
    "Записати". "+ Новий клієнт" is always there and opens the client form over the popup;
    "+ Нова послуга", the last service chip (dashed), opens the "Мої послуги" form the same way and
    selects the new service — so a new master can book before filling "Мої послуги" (Y-57/Y-58).
@@ -96,7 +98,8 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
    клієнта (opens inside Розклад), Скасувати запис (asks first). Перенести (past bookings too):
    a scroller of days from today, that day's free windows or own time; same client and service,
    the old window becomes free, Розклад jumps to the new day. A deleted client keeps only the
-   actions on the window. Where the recipient is known,
+   actions on the window; so does a text booking, which also skips the "tell the client" step
+   after Перенести. Where the recipient is known,
    "Надіслати @нік" copies the message and opens her chat; the master pastes and sends.
 6. **Personal plans** — "Своя справа" (boxing, gym): a "Мої справи" template (emoji + name), or a
    one-off plan typed in place (an emoji tile that opens the emoji grid + a name; not saved as a
@@ -121,7 +124,8 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
 - **Revenue** — sum of `servicePrice` over booked slots that already happened.
 - **Expected** — the same over all booked slots of the month, past and future; hidden for a
   finished month.
-- **Visits** — booked slots that already happened. **Clients** — distinct `clientId` among them.
+- **Visits** — booked slots that already happened. **Clients** — distinct guests among them: a
+  client by id, a typed note case-insensitively.
 - **Free windows** — in the current month the ones still ahead; in a past month the unbooked ones.
 - **Occupancy** — booked windows ÷ all windows of the month (past and future), as a percent;
   "—" for a month with no windows; no comparison.

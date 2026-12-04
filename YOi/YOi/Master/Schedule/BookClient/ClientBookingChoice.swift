@@ -58,8 +58,16 @@ final class ClientBookingChoice {
         )
     }
 
+    var guest: SlotGuest? {
+        if let selectedClientId {
+            return .client(id: selectedClientId)
+        }
+
+        return noteText.map(SlotGuest.note)
+    }
+
     var hasGuest: Bool {
-        selectedClientId != nil || noteText != nil
+        guest != nil
     }
 
     var services: [ChoiceChip] {

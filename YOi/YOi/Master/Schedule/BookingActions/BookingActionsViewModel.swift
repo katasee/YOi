@@ -19,6 +19,7 @@ final class BookingActionsViewModel: Identifiable {
     private var serviceChoice: ServiceChoice
 
     private let slot: Slot
+    private let guestName: String
     private let client: Client?
     private var initialChoice: ServiceChoice
     private let initialReschedule: RescheduleChoice
@@ -30,6 +31,7 @@ final class BookingActionsViewModel: Identifiable {
 
     init(
         slot: Slot,
+        guestName: String,
         client: Client?,
         services: [Service],
         slots: [Slot],
@@ -40,6 +42,7 @@ final class BookingActionsViewModel: Identifiable {
         toastCenter: ToastCenter
     ) {
         self.slot = slot
+        self.guestName = guestName
         self.plans = plans
         self.now = now
         self.client = client
@@ -56,14 +59,14 @@ final class BookingActionsViewModel: Identifiable {
     var title: String {
         switch mode {
         case .reschedule, .confirmReplace: String(localized: "schedule.reschedule.title")
-        case .actions, .changeService, .rescheduled: clientName
+        case .actions, .changeService, .rescheduled: guestName
         }
     }
 
     var subtitle: String {
         switch mode {
         case .reschedule, .confirmReplace:
-            return "\(clientName) · \(SlotWhen.text(for: slot))"
+            return "\(guestName) · \(SlotWhen.text(for: slot))"
         case .rescheduled:
             return String(localized: "schedule.reschedule.copied")
         case .actions, .changeService:
@@ -125,9 +128,9 @@ final class BookingActionsViewModel: Identifiable {
     }
 
     func saveService() {
-        guard hasServiceChanged, let slotId = slot.id, let clientId = slot.clientId else { return }
+        guard hasServiceChanged, let slotId = slot.id, let guest = slot.guest else { return }
 
-        let booking = SlotBooking(clientId: clientId, service: serviceChoice.selectedService)
+        let booking = SlotBooking(guest: guest, service: serviceChoice.selectedService)
 
         do {
             try slotRepository.book(slotId: slotId, booking)
@@ -227,7 +230,9 @@ final class BookingActionsViewModel: Identifiable {
             return nil
         }
 
-        mode = .rescheduled(message: RescheduleMessage.text(date: target.date, time: target.time))
+        if slot.guest?.clientId != nil {
+            mode = .rescheduled(message: RescheduleMessage.text(date: target.date, time: target.time))
+        }
 
         return target.date
     }
@@ -250,9 +255,5 @@ final class BookingActionsViewModel: Identifiable {
         } catch {
             toastCenter.reportSaveFailure()
         }
-    }
-
-    private var clientName: String {
-        client?.displayName ?? String(localized: "schedule.slot.clientDeleted")
     }
 }

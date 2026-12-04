@@ -10,7 +10,7 @@ enum ScheduleDayItems {
         day: String,
         slots: [Slot],
         plans: [PlanEvent],
-        clientName: (String) -> String,
+        guestName: (SlotGuest) -> String,
         now: Date,
         currency: Currency
     ) -> [ScheduleItem] {
@@ -28,7 +28,7 @@ enum ScheduleDayItems {
                     item: ScheduleItem.slot(
                         SlotItem(
                             slot: slot,
-                            clientName: slot.clientId.map(clientName) ?? "",
+                            guestName: slot.guest.map(guestName) ?? "",
                             conflict: conflicts[Slot.documentId(date: slot.date, time: slot.time)],
                             now: now,
                             currency: currency

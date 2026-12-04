@@ -3169,6 +3169,23 @@ this file is just "what's done, what's next," not a design doc.
     "Вільне віконце" / "Wolne okienko" / "Free window"; `code-style.md`'s Polish terms follow.
   - Verified: `xcodebuild`; `swiftui-pro` on the plan and both diffs, a SOLID pass. Simulator
     checks are the user's.
+- **Y-88 / Y-89 — Who's coming: book by typed text** (user, 2026-12-02). A booking no longer
+  needs a client from the base: the booking field reads "Хто прийде", and whatever is typed is
+  booked as a plain note on the slot. Y-88 drew the field, Y-89 saved and read the note.
+  - Y-88: the search field became the "who" field (`GuestEntry`, person glyph, sentence
+    capitalization, `.done`); base matches sit under "Є в базі" (`GuestMatches`, shared
+    `bestMatches(for:limit:)` with "Надіслати графік"'s picker); a picked client replaces the field
+    with `PickedClientPlate`, ✕ returns to the text. A "Записати як текст" row repeating the field
+    was drawn and dropped on the simulator.
+  - Y-89: `Slot.note` and `SlotGuest` (client id or note); rules accept `note` (≤ 200, not empty).
+    Every reader that took `clientId` for "booked" now reads `isBooked`/`guest`: the nearest free
+    window, booking actions (a note opens them without "Написати" / "Картка клієнта"), "Замінити",
+    and Статистика's client count (a note lowercased). Перенести of a text booking closes the
+    popup instead of showing the "tell the client" step (user).
+  - Verified: `xcodebuild`, a `swiftc` check of `SlotGuest`; Y-89's diff reviewed by a full
+    `swiftui-pro` pass and a rule-by-rule SOLID/conventions pass (fresh agents), all findings fixed
+    except the 200-character `note` cap, which `data-layer.md` accepts. Simulator checks and the
+    `firestore.rules` deploy are the user's.
 
 ## Screens (in order)
 
@@ -3447,6 +3464,53 @@ those items are referred to by name, so the list can grow without renumbering an
        "Done"); ~~Y-82 Google sign-in~~ — **done** (under "Done"); ~~Y-83 Profile without a
        password~~ — **done** (under "Done"). `main` can go to TestFlight again.
    32. ~~**Y-84 Currency on the onboarding welcome card**~~ — **done** (under "Done").
+   33. **Tests** (user, 2026-12-04, not started). The project has no test target: pure logic is
+       checked by throwaway `swiftc` scripts, figures by temporary text `#Preview`s (which depend
+       on the device locale), rules by hand in the Rules Playground. One PR per step, in order:
+       1. **Unit tests** — a test target on Swift Testing (`import Testing`, `@Test`, `#expect`),
+          not XCTest. First PR: the target plus the pure value types — `PhoneFormat`,
+          `Service+Order` (`sortedByOrder`, `moving(_:to:)`, `nextPosition`), `StatsCalculator`,
+          `Slot+History` bounds (month edges, time zone), `RowDrag`/`ChipDrag`/`AutoScroll`.
+          Locale and zone are pinned in the test, not taken from the device.
+          Then view models — 25 of them, ~3000 lines, so several PRs of 300–500 lines, by
+          feature:
+          1. Fakes and forms: the preview fakes in `Services/Fakes/` learn to throw on a write
+             and to record what was written (needed for `reportSaveFailure()`); missing fakes
+             (`Event`, `EventTemplate`, `Currency`) are added. Tests for `ServiceForm`,
+             `ClientForm`, `PlanForm` view models.
+          2. Мої послуги, Мої плани, Клієнти: lists, order, the client card.
+          3. Розклад, part 1: `ScheduleViewModel`.
+          4. Розклад, part 2: its popups — `BookingActions`, `QuickBook`, `FillMonth`,
+             `AddPlan`, `PlanActions` (conflicts, "Замінити", failed follow-up writes).
+          5. Статистика, "Надіслати графік", Auth, Profile.
+          Not everything must be covered: Розклад and booking catch the most; `Profile` or
+          `ResetPassword` catch little and may be skipped.
+       2. **Security rules tests** — `@firebase/rules-unit-testing` against the Firestore emulator
+          over `firestore.rules`: owner writes, another uid cannot, an unverified email is
+          rejected, `writesOnly` lists (Y-76 broke every sign-up in production over a missing
+          `uid`), string caps, `monthlyStats` has no `update`, `clients` (which the Playground
+          cannot check). This adopts the Firebase CLI and Node, which the project deliberately
+          lacks so far (see "Deploy `firestore.rules`" in Backlog) — rules stay deployed by
+          hand in the Console, the CLI only runs the emulator.
+       3. **String Catalog check** — a short script: every key in `Localizable.xcstrings` has
+          `uk`, `en` and `pl`, plural keys carry Polish `one`/`few`/`many`/`other`. Catches the
+          Y-85 merge that moved a `pl` block onto a neighbouring key.
+       4. **Architecture checks** — a script or a test: nothing in `Services/Repositories/`
+          imports Firebase; every collection under `users/{uid}/` written by a Firestore
+          repository is listed in `FirestoreUserDataRepository.collections` (otherwise it
+          survives account deletion, an App Store 5.1.1(v) problem).
+       5. **Snapshot tests** — `swift-snapshot-testing` (Point-Free): key screens and
+          `UICommons` components in light/dark, `uk`/`en`/`pl`, iOS 18 and 26. Reference images
+          are re-recorded after every deliberate design change.
+       6. **Repository integration tests** — the Firestore emulator again: merged booking writes
+          keep `date`/`time`, `FieldValue.delete()` clears `templateId`, documents without newer
+          optional fields still decode.
+       7. **UI smoke tests** — XCUITest, 2–3 flows on fake repositories behind a launch argument
+          (launch, add a free window, book it); no Firebase, no sign-in.
+       8. **Performance** — `measure` on `StatsCalculator` over three months of slots. Only if
+          Статистика ever feels slow.
+       Steps 3 and 4 are cheap and can go right after step 1. The AI simulator testers (Backlog)
+       are a separate trial, not part of this.
 
 ## Backlog and tech debt (unordered)
 
@@ -3462,6 +3526,21 @@ numbering drifts every time an item is added or closed (it already did once: PR9
 - **`SendScheduleViewModel` does too much** (SOLID review of Y-70, carried past Y-71). It pages
   months, picks clients, switches steps and edits the template; template editing (header,
   footer, style, language, `save()`) could move to its own type. Not blocking anything.
+- **Try AI testers on simulators** (user, 2026-12-03, not started).
+  [mobile-agent-testers](https://github.com/pierridotite/mobile-agent-testers) runs Claude Code
+  agents on iOS Simulators in GitHub Actions, each a persona (device, language, text size, dark
+  mode), and returns bug reports with screenshots (~$0.15–0.55 per phone). Worth a trial of 3–4
+  personas (iPhone SE at the largest text, `pl` dark, `en` iPad, plain `uk`) with a brief: finish
+  the tour, add a service, a client, a free window, book it. Before the first run:
+  - an email/password test account, already verified (`isVerifiedOwner`); the agents cannot pass
+    Apple or Google sign-in on CI;
+  - a separate Firebase project, or at least a throwaway account — the agents write real data;
+  - `GoogleService-Info.plist` as the tool's secret file (it is gitignored);
+  - App Check enforcement stays off, or each fresh simulator needs a new debug token;
+  - YOi is private, so macOS runner minutes count ×10 — a run on the own Mac may be cheaper;
+  - only `uk`/`en`/`pl` personas: other languages fall back to English and read as missing
+    translations; custom gestures (`SwipeToDelete`'s pan, the ☰ drag, chip long press) will
+    likely confuse the agents — treat those reports with care.
 
 - ~~**Gender-neutral wording for the master**~~ — **done as Y-44** (under "Done").
 

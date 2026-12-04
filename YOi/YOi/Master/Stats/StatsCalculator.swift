@@ -127,8 +127,8 @@ enum StatsCalculator {
             previousRevenue: isPreviousLive ? total(of: previousCompleted) : previous?.revenue,
             expected: total(of: booked),
             visits: completed.count,
-            clients: clientIds(of: completed).count,
-            previousClients: isPreviousLive ? clientIds(of: previousCompleted).count : previous?.clients,
+            clients: distinctGuests(of: completed).count,
+            previousClients: isPreviousLive ? distinctGuests(of: previousCompleted).count : previous?.clients,
             freeSlots: freeSlots(
                 in: monthSlots,
                 isMonthFinished: isMonthFinished,
@@ -154,8 +154,14 @@ enum StatsCalculator {
         slots.reduce(0) { $0 + ($1.servicePrice ?? 0) }
     }
 
-    private static func clientIds(of slots: [Slot]) -> Set<String> {
-        Set(slots.compactMap(\.clientId))
+    private static func distinctGuests(of slots: [Slot]) -> Set<SlotGuest> {
+        Set(slots.compactMap(\.guest).map(caseInsensitive))
+    }
+
+    private static func caseInsensitive(_ guest: SlotGuest) -> SlotGuest {
+        guard let note = guest.note else { return guest }
+
+        return .note(note.lowercased())
     }
 
     private static func freeSlots(

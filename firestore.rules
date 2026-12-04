@@ -75,8 +75,9 @@ service cloud.firestore {
 
     function hasValidSlotFormat(slotId) {
       let data = request.resource.data;
-      return writesOnly(['date', 'time', 'clientId', 'serviceId', 'serviceName', 'servicePrice']) &&
+      return writesOnly(['date', 'time', 'clientId', 'note', 'serviceId', 'serviceName', 'servicePrice']) &&
         (!isWritten('clientId') || isShortString(data.clientId, 128)) &&
+        (!isWritten('note') || (isShortString(data.note, 200) && data.note.size() > 0)) &&
         (!isWritten('serviceId') || isShortString(data.serviceId, 128)) &&
         (!isWritten('serviceName') || isShortString(data.serviceName, 200)) &&
         (!isWritten('servicePrice') || (data.servicePrice is int && data.servicePrice >= 0)) &&

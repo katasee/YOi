@@ -1,20 +1,20 @@
 struct SlotBooking: Equatable {
-    let clientId: String
+    let guest: SlotGuest
     let serviceId: String?
     let serviceName: String?
     let servicePrice: Int?
 
-    init(clientId: String, service: Service?) {
-        self.clientId = clientId
+    init(guest: SlotGuest, service: Service?) {
+        self.guest = guest
         serviceId = service?.id
         serviceName = service?.name
         servicePrice = service?.price
     }
 
     init?(bookedSlot slot: Slot) {
-        guard let clientId = slot.clientId else { return nil }
+        guard let guest = slot.guest else { return nil }
 
-        self.clientId = clientId
+        self.guest = guest
         serviceId = slot.serviceId
         serviceName = slot.serviceName
         servicePrice = slot.servicePrice

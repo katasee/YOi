@@ -84,20 +84,20 @@ final class QuickBookViewModel: Identifiable {
     }
 
     func book() -> AddedNotice? {
-        guard canBook, let clientId = choice.selectedClientId else { return nil }
+        guard canBook, let guest = choice.guest else { return nil }
 
-        return save(clientId: clientId)
+        return save(guest: guest)
     }
 
     func bookReplacing() -> AddedNotice? {
-        guard replacement != nil, let clientId = choice.selectedClientId else { return nil }
+        guard replacement != nil, let guest = choice.guest else { return nil }
 
-        return save(clientId: clientId)
+        return save(guest: guest)
     }
 
-    private func save(clientId: String) -> AddedNotice {
+    private func save(guest: SlotGuest) -> AddedNotice {
         let slot = candidate
-        let booking = SlotBooking(clientId: clientId, service: choice.selectedService)
+        let booking = SlotBooking(guest: guest, service: choice.selectedService)
 
         do {
             try slotRepository.addBooked(

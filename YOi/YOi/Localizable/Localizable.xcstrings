@@ -4045,28 +4045,6 @@
         }
       }
     },
-    "schedule.book.guest.asText" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Book as plain text"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Umów jako tekst"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Записати як текст"
-          }
-        }
-      }
-    },
     "schedule.book.guest.fromBase" : {
       "localizations" : {
         "en" : {

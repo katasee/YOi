@@ -20,9 +20,7 @@ struct GuestEntry: View {
                     focusesOnAppear: focusesOnAppear
                 )
 
-                if let noteText = choice.noteText {
-                    GuestNoteRow(text: noteText)
-
+                if choice.noteText != nil {
                     let matches = choice.matches
 
                     if matches.isEmpty == false {

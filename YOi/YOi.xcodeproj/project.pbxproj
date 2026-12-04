@@ -15,7 +15,18 @@
 		6EC62ABF300E18F200D42FE1 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 6EC62ABE300E18F200D42FE1 /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		6E1151DA30C33F44009A51A3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6ECD8CB33007C8DF005000A2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6ECD8CBA3007C8DF005000A2;
+			remoteInfo = YOi;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		6E1151D630C33F44009A51A3 /* YOiTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = YOiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6ECD8CBB3007C8DF005000A2 /* YOi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YOi.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -30,6 +41,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		6E1151D730C33F44009A51A3 /* YOiTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = YOiTests;
+			sourceTree = "<group>";
+		};
 		6ECD8CBD3007C8DF005000A2 /* YOi */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -41,6 +57,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		6E1151D330C33F44009A51A3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6ECD8CB83007C8DF005000A2 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -61,6 +84,7 @@
 			isa = PBXGroup;
 			children = (
 				6ECD8CBD3007C8DF005000A2 /* YOi */,
+				6E1151D730C33F44009A51A3 /* YOiTests */,
 				6ECD8CBC3007C8DF005000A2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -69,6 +93,7 @@
 			isa = PBXGroup;
 			children = (
 				6ECD8CBB3007C8DF005000A2 /* YOi.app */,
+				6E1151D630C33F44009A51A3 /* YOiTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -76,6 +101,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		6E1151D530C33F44009A51A3 /* YOiTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6E1151DE30C33F44009A51A3 /* Build configuration list for PBXNativeTarget "YOiTests" */;
+			buildPhases = (
+				6E1151D230C33F44009A51A3 /* Sources */,
+				6E1151D330C33F44009A51A3 /* Frameworks */,
+				6E1151D430C33F44009A51A3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6E1151DB30C33F44009A51A3 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6E1151D730C33F44009A51A3 /* YOiTests */,
+			);
+			name = YOiTests;
+			packageProductDependencies = (
+			);
+			productName = YOiTests;
+			productReference = 6E1151D630C33F44009A51A3 /* YOiTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		6ECD8CBA3007C8DF005000A2 /* YOi */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6ECD8CC93007C8E3005000A2 /* Build configuration list for PBXNativeTarget "YOi" */;
@@ -111,9 +159,13 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1610;
+				LastSwiftUpdateCheck = 2610;
 				LastUpgradeCheck = 1610;
 				TargetAttributes = {
+					6E1151D530C33F44009A51A3 = {
+						CreatedOnToolsVersion = 26.1;
+						TestTargetID = 6ECD8CBA3007C8DF005000A2;
+					};
 					6ECD8CBA3007C8DF005000A2 = {
 						CreatedOnToolsVersion = 16.1;
 					};
@@ -139,11 +191,19 @@
 			projectRoot = "";
 			targets = (
 				6ECD8CBA3007C8DF005000A2 /* YOi */,
+				6E1151D530C33F44009A51A3 /* YOiTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		6E1151D430C33F44009A51A3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6ECD8CB93007C8DF005000A2 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -154,6 +214,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		6E1151D230C33F44009A51A3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6ECD8CB73007C8DF005000A2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -163,7 +230,55 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		6E1151DB30C33F44009A51A3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6ECD8CBA3007C8DF005000A2 /* YOi */;
+			targetProxy = 6E1151DA30C33F44009A51A3 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		6E1151DC30C33F44009A51A3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.yoi.kate.YOiTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/YOi.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/YOi";
+			};
+			name = Debug;
+		};
+		6E1151DD30C33F44009A51A3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.yoi.kate.YOiTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/YOi.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/YOi";
+			};
+			name = Release;
+		};
 		6ECD8CC73007C8E3005000A2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -364,6 +479,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		6E1151DE30C33F44009A51A3 /* Build configuration list for PBXNativeTarget "YOiTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6E1151DC30C33F44009A51A3 /* Debug */,
+				6E1151DD30C33F44009A51A3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		6ECD8CB63007C8DF005000A2 /* Build configuration list for PBXProject "YOi" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

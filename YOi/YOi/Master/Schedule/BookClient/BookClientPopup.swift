@@ -31,7 +31,7 @@ struct BookClientPopup: View {
         VStack(alignment: .leading, spacing: PopupContainerLayout.rowSpacing) {
             SchedulePopupHeader(title: String(localized: "schedule.book.title"), subtitle: viewModel.subtitle)
 
-            ClientBookingSection(choice: viewModel.choice, focusesSearchOnAppear: true)
+            ClientBookingSection(choice: viewModel.choice, focusesGuestOnAppear: true)
         }
     }
 

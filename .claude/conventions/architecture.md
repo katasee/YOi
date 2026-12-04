@@ -13,7 +13,7 @@
   `YOi/YOi/Models/` instead — that's where `Service` and `Slot` live, since each is read
   by more than one feature (`Service` by Мої послуги and, from M-34, booking; `Slot` by Розклад
   now and Заповнити місяць, booking and Статистика), not just by the screen that created
-  it — `Client` (Клієнтки now, the booking flow in M-34), and `UserProfile`, the account model `Root/`
+  it — `Client` (Клієнти now, the booking flow in M-34), and `UserProfile`, the account model `Root/`
   reads. `Models/` is the
   **domain layer** — the M of MVVM — not "files that contain a struct": it also holds derived properties of
   domain types (`Slot/Slot+StartDate.swift`, `Slot/Slot+Past.swift`) and domain
@@ -269,9 +269,9 @@
   `UINotificationFeedbackGenerator().notificationOccurred(.success)` inside the button action
   instead; the one-time cost moved to the first tap and was not noticeable there.
 - **A screen can push another feature's screen; it does so by id, after its popup is gone.**
-  Розклад has its own `NavigationStack` (M-34.2) and pushes Клієнтки's `ClientCardView` with
+  Розклад has its own `NavigationStack` (M-34.2) and pushes Клієнти's `ClientCardView` with
   `navigationDestination(item:)` over a plain `String` id — not `ClientRoute`, which stays private
-  to Клієнтки's stack. The push comes from "Картка клієнтки" inside a `fullScreenCover`, and
+  to Клієнти's stack. The push comes from "Картка клієнта" inside a `fullScreenCover`, and
   navigating while a cover is still dismissing can be dropped, so the tap only stores
   `pendingCardClientId` and the cover's `onDismiss` moves it into `openCardClientId`.
 - **Input masking uses `.onChange`, never `Binding(get:set:)`.** The obvious way to cap or reformat

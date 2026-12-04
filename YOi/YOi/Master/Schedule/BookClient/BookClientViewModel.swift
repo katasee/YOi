@@ -37,7 +37,7 @@ final class BookClientViewModel: Identifiable {
     }
 
     var canBook: Bool {
-        choice.selectedClientId != nil
+        choice.hasGuest
     }
 
     func book() {

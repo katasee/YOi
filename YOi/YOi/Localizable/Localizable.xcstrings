@@ -4045,6 +4045,116 @@
         }
       }
     },
+    "schedule.book.guest.fromBase" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From your clients"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z bazy"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З бази"
+          }
+        }
+      }
+    },
+    "schedule.book.guest.hint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write anything: a name, a handle, \"mum\". If they're already in your clients, they'll show up here."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz cokolwiek: imię, nick, „mama”. Jeśli ten klient jest już w bazie, pojawi się tutaj."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пишіть що завгодно: ім'я, нік, «мама». Якщо такий клієнт уже є в базі, він з'явиться тут."
+          }
+        }
+      }
+    },
+    "schedule.book.guest.label" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who's coming"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kto przyjdzie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хто прийде"
+          }
+        }
+      }
+    },
+    "schedule.book.guest.matches" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your clients"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W bazie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Є в базі"
+          }
+        }
+      }
+    },
+    "schedule.book.guest.placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name or handle — whatever works"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imię lub nick — jak ci wygodnie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ім'я або нік — як вам зручно"
+          }
+        }
+      }
+    },
     "schedule.book.hint" : {
       "localizations" : {
         "en" : {

@@ -100,7 +100,7 @@
   can fail after a good snapshot, when access is revoked mid-session) and shows its screen's
   load-failed state — `ListStatusOverlay` with the screen's "loadFailed" keys and `hasFailed: true`,
   which adds a `Destructive` `wifi.exclamationmark` above the title so it does not read as an
-  empty list (Мої послуги, Мої плани, Клієнтки, Розклад, Статистика). Розклад counts a failure of **any** of
+  empty list (Мої послуги, Мої плани, Клієнти, Розклад, Статистика). Розклад counts a failure of **any** of
   its six listeners as a schedule failure and shows no day at all: a day without its plans invites
   a double booking. Each listener there owns one entry of a `Set`, so a listener that re-attaches
   on a tab return clears only its own failure. `observeClients()` builds the stream with

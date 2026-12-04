@@ -301,7 +301,7 @@ final class ScheduleViewModel {
 
     func showNearestFreeWindow(now: Date = .now) {
         let nearest = slots
-            .filter { $0.clientId == nil && $0.isPast(now: now) == false }
+            .filter { $0.isBooked == false && $0.isPast(now: now) == false }
             .min { ($0.date, $0.time) < ($1.date, $1.time) }
 
         guard let nearest else { return }

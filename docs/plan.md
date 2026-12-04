@@ -3169,6 +3169,23 @@ this file is just "what's done, what's next," not a design doc.
     "Вільне віконце" / "Wolne okienko" / "Free window"; `code-style.md`'s Polish terms follow.
   - Verified: `xcodebuild`; `swiftui-pro` on the plan and both diffs, a SOLID pass. Simulator
     checks are the user's.
+- **Y-88 / Y-89 — Who's coming: book by typed text** (user, 2026-12-02). A booking no longer
+  needs a client from the base: the booking field reads "Хто прийде", and whatever is typed is
+  booked as a plain note on the slot. Y-88 drew the field, Y-89 saved and read the note.
+  - Y-88: the search field became the "who" field (`GuestEntry`, person glyph, sentence
+    capitalization, `.done`); base matches sit under "Є в базі" (`GuestMatches`, shared
+    `bestMatches(for:limit:)` with "Надіслати графік"'s picker); a picked client replaces the field
+    with `PickedClientPlate`, ✕ returns to the text. A "Записати як текст" row repeating the field
+    was drawn and dropped on the simulator.
+  - Y-89: `Slot.note` and `SlotGuest` (client id or note); rules accept `note` (≤ 200, not empty).
+    Every reader that took `clientId` for "booked" now reads `isBooked`/`guest`: the nearest free
+    window, booking actions (a note opens them without "Написати" / "Картка клієнта"), "Замінити",
+    and Статистика's client count (a note lowercased). Перенести of a text booking closes the
+    popup instead of showing the "tell the client" step (user).
+  - Verified: `xcodebuild`, a `swiftc` check of `SlotGuest`; Y-89's diff reviewed by a full
+    `swiftui-pro` pass and a rule-by-rule SOLID/conventions pass (fresh agents), all findings fixed
+    except the 200-character `note` cap, which `data-layer.md` accepts. Simulator checks and the
+    `firestore.rules` deploy are the user's.
 
 ## Screens (in order)
 

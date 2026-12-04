@@ -6,6 +6,7 @@ enum SchedulePreviewData {
         Slot(id: "slot-0900", date: today, time: "09:00"),
         Slot(id: "slot-1100", date: today, time: "11:00", clientId: "client-olya", serviceId: "svc-classic", serviceName: "Класичний манікюр", servicePrice: 500),
         Slot(id: "slot-1300", date: today, time: "13:00", clientId: "client-kate"),
+        Slot(id: "slot-1500", date: today, time: "15:00", note: "Аня манік"),
         Slot(id: "slot-1600", date: today, time: "16:00")
     ]
 
@@ -69,7 +70,7 @@ enum SchedulePreviewData {
         return slots.map { slot in
             SlotItem(
                 slot: slot,
-                clientName: slot.guest.map(directory.name(for:)) ?? "",
+                guestName: slot.guest.map(directory.name(for:)) ?? "",
                 conflict: ["slot-0900", "slot-1100"].contains(slot.id) ? .near : nil,
                 now: noon,
                 currency: .pln
@@ -109,6 +110,7 @@ enum SchedulePreviewData {
     static var bookingActions: BookingActionsViewModel {
         let viewModel = BookingActionsViewModel(
             slot: slots[1],
+            guestName: ClientsPreviewData.clients[0].displayName,
             client: ClientsPreviewData.clients.first,
             services: ServicesPreviewData.services,
             slots: slots,
@@ -294,7 +296,7 @@ enum SchedulePreviewData {
         Slot(id: "month-1100", date: today, time: "11:00", clientId: "client-long"),
         Slot(id: "month-1230", date: today, time: "12:30"),
         Slot(id: "month-1300", date: today, time: "13:00", clientId: "client-olya"),
-        Slot(id: "month-1600", date: today, time: "16:00"),
+        Slot(id: "month-1600", date: today, time: "16:00", note: "Мама"),
         Slot(id: "month-3-1000", date: dayId(3), time: "10:00", clientId: "client-long"),
         Slot(id: "month-3-1200", date: dayId(3), time: "12:00")
     ]

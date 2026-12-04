@@ -48,7 +48,7 @@ struct MonthTableCell: View {
                     .accessibilityHidden(true)
             }
 
-            name(booking.clientName)
+            name(booking.guestName)
         }
     }
 

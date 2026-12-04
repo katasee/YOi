@@ -195,6 +195,15 @@
   M-38 deleted together with `blocks` once Статистика was recomputed from slots. With no end time
   there is no duration, so nothing in the app counts hours. `firestore.rules` is deployed manually
   via Firebase Console — no CLI/CI hookup.
+- **A booking is a client or a typed note, never both** (Y-89). `Slot.note: String?` holds what
+  the master typed in "Хто прийде" ("Аня манік", "мама") when she did not pick a client; read
+  through `Slot.guest: SlotGuest?` (`.client(id:)` / `.note(_:)`), and a legacy document with both
+  reads as the client. `isBooked` is `guest != nil` — never test `clientId == nil` for "free",
+  a text booking would read as an open window. `SlotBooking` carries a `SlotGuest`, and every
+  booking write sets one of `clientId`/`note` and `FieldValue.delete()`s the other, so booking a
+  client where a note was leaves no note behind. A name on screen goes through
+  `ClientDirectory.name(for: SlotGuest)`. Статистика counts distinct guests: a client by id, a
+  note lowercased, so "Мама" twice is one client.
 - **Independent cabinets, no roles** (since M-30). Every account is a master; sign-up creates
   `users/{uid}` (`name`, `email`), and all her data lives under it: `users/{uid}/services`,
   `users/{uid}/slots`, and every later collection. The Firestore repositories resolve the path with

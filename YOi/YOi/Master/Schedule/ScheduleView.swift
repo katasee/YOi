@@ -119,7 +119,7 @@ struct ScheduleView: View {
 
                 Button("common.action.cancel", role: .cancel) {}
             } message: { item in
-                Text("schedule.delete.booked.message \(item.booking?.clientName ?? "")")
+                Text("schedule.delete.booked.message \(item.booking?.guestName ?? "")")
             }
         }
     }

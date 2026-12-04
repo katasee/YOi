@@ -1,4 +1,4 @@
-enum SlotGuest: Equatable {
+enum SlotGuest: Hashable {
     case client(id: String)
     case note(String)
 

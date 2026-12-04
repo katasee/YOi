@@ -109,9 +109,9 @@ struct BookingActionsPopup: View {
     private func finishReschedule(on dayId: String, then dismiss: () -> Void) {
         onRescheduled(dayId)
 
-        if viewModel.notifiesAfterReschedule == false {
-            dismiss()
-        }
+        if case .rescheduled = viewModel.mode { return }
+
+        dismiss()
     }
 
     private func addService() {

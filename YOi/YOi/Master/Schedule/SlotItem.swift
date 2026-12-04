@@ -1,15 +1,15 @@
 import Foundation
 
 struct SlotBookingItem {
-    let clientName: String
+    let guestName: String
     let serviceText: String
 
     init(
         slot: Slot,
-        clientName: String,
+        guestName: String,
         currency: Currency
     ) {
-        self.clientName = clientName
+        self.guestName = guestName
         serviceText = ServiceFormat.summary(
             name: slot.serviceName,
             price: slot.servicePrice,
@@ -27,7 +27,7 @@ struct SlotItem: Identifiable {
 
     init(
         slot: Slot,
-        clientName: String,
+        guestName: String,
         conflict: PlanConflict?,
         now: Date,
         currency: Currency
@@ -38,7 +38,7 @@ struct SlotItem: Identifiable {
         booking = slot.isBooked
             ? SlotBookingItem(
                 slot: slot,
-                clientName: clientName,
+                guestName: guestName,
                 currency: currency
             )
             : nil

@@ -415,11 +415,12 @@ final class ScheduleViewModel {
         guard
             directory.isLoaded,
             let slot = slots.first(where: { $0.id == slotId }),
-            slot.isBooked
+            let guest = slot.guest
         else { return nil }
 
         return BookingActionsViewModel(
             slot: slot,
+            guestName: directory.name(for: guest),
             client: slot.clientId.flatMap(directory.client(for:)),
             services: services,
             slots: slots,

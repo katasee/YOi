@@ -19,6 +19,7 @@ final class BookingActionsViewModel: Identifiable {
     private var serviceChoice: ServiceChoice
 
     private let slot: Slot
+    private let guestName: String
     private let client: Client?
     private var initialChoice: ServiceChoice
     private let initialReschedule: RescheduleChoice
@@ -30,6 +31,7 @@ final class BookingActionsViewModel: Identifiable {
 
     init(
         slot: Slot,
+        guestName: String,
         client: Client?,
         services: [Service],
         slots: [Slot],
@@ -40,6 +42,7 @@ final class BookingActionsViewModel: Identifiable {
         toastCenter: ToastCenter
     ) {
         self.slot = slot
+        self.guestName = guestName
         self.plans = plans
         self.now = now
         self.client = client
@@ -56,14 +59,14 @@ final class BookingActionsViewModel: Identifiable {
     var title: String {
         switch mode {
         case .reschedule, .confirmReplace: String(localized: "schedule.reschedule.title")
-        case .actions, .changeService, .rescheduled: clientName
+        case .actions, .changeService, .rescheduled: guestName
         }
     }
 
     var subtitle: String {
         switch mode {
         case .reschedule, .confirmReplace:
-            return "\(clientName) · \(SlotWhen.text(for: slot))"
+            return "\(guestName) · \(SlotWhen.text(for: slot))"
         case .rescheduled:
             return String(localized: "schedule.reschedule.copied")
         case .actions, .changeService:
@@ -79,10 +82,6 @@ final class BookingActionsViewModel: Identifiable {
 
     var cardClientId: String? {
         client?.id
-    }
-
-    var notifiesAfterReschedule: Bool {
-        slot.clientId != nil
     }
 
     var services: [ChoiceChip] {
@@ -231,7 +230,7 @@ final class BookingActionsViewModel: Identifiable {
             return nil
         }
 
-        if notifiesAfterReschedule {
+        if slot.guest?.clientId != nil {
             mode = .rescheduled(message: RescheduleMessage.text(date: target.date, time: target.time))
         }
 
@@ -256,9 +255,5 @@ final class BookingActionsViewModel: Identifiable {
         } catch {
             toastCenter.reportSaveFailure()
         }
-    }
-
-    private var clientName: String {
-        slot.guest?.note ?? client?.displayName ?? String(localized: "schedule.slot.clientDeleted")
     }
 }

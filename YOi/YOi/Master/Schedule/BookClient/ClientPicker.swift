@@ -8,12 +8,13 @@ struct ClientPicker {
 
     func options(from clients: [Client]) -> [BookClientOption] {
         let selected = clients.first { $0.id == selectedId }
-        let matches = isSearchTextEmpty ? [] : clients
-            .filter { $0.id != selectedId && $0.matches(searchText) }
-            .sortedNewestFirst()
-            .prefix(Self.maxOptions - (selected == nil ? 0 : 1))
+        let matches = clients
+            .filter { $0.id != selectedId }
+            .bestMatches(for: searchText, limit: Self.maxOptions - (selected == nil ? 0 : 1))
 
-        return ([selected].compactMap { $0 } + matches).map(option)
+        return ([selected].compactMap { $0 } + matches).map { client in
+            BookClientOption(client: client, isSelected: client.id == selectedId)
+        }
     }
 
     mutating func toggle(_ id: String) {
@@ -27,21 +28,5 @@ struct ClientPicker {
     mutating func select(_ id: String) {
         selectedId = id
         searchText = ""
-    }
-
-    private var isSearchTextEmpty: Bool {
-        searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
-    private func option(for client: Client) -> BookClientOption {
-        let item = ClientItem(client: client)
-
-        return BookClientOption(
-            id: item.id,
-            title: item.title,
-            subtitle: item.subtitle,
-            initial: item.initial,
-            isSelected: client.id == selectedId
-        )
     }
 }

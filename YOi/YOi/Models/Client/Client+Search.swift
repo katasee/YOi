@@ -34,3 +34,11 @@ extension Client {
         return digits.isEmpty == false && phone.filter(\.isNumber).contains(digits)
     }
 }
+
+extension Sequence where Element == Client {
+    func bestMatches(for query: String, limit: Int) -> [Client] {
+        guard query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else { return [] }
+
+        return Array(filter { $0.matches(query) }.sortedNewestFirst().prefix(limit))
+    }
+}

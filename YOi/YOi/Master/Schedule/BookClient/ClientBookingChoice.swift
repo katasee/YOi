@@ -43,6 +43,21 @@ final class ClientBookingChoice {
             .map { BookClientOption(client: $0, isSelected: false) }
     }
 
+    var pickedClient: BookClientOption? {
+        guard let client = clients.first(where: { $0.id == selectedClientId }) else { return nil }
+
+        let item = ClientItem(client: client)
+        let fromBase = String(localized: "schedule.book.guest.fromBase")
+
+        return BookClientOption(
+            id: item.id,
+            title: item.title,
+            subtitle: [fromBase, item.subtitle].compactMap { $0 }.joined(separator: " · "),
+            initial: item.initial,
+            isSelected: true
+        )
+    }
+
     var hasGuest: Bool {
         selectedClientId != nil || noteText != nil
     }

@@ -34,9 +34,11 @@ enum ScheduleMetrics {
         static let bookSubtitle: CGFloat = 14
         static let bookAvatar: CGFloat = 32
         static let bookRowHeight: CGFloat = 48
+        static let pickedPlateHeight: CGFloat = 56
         static let bookRowSubtitle: CGFloat = 12
         static let bookRowCornerRadius: CGFloat = 14
         static let bookCheck: CGFloat = 14
+        static let clearTapTarget: CGFloat = 44
         static let choiceChipTitle: CGFloat = 14
         static let actionRowHeight: CGFloat = 56
         static let actionRowCornerRadius: CGFloat = 16

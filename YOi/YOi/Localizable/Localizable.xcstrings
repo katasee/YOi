@@ -4067,6 +4067,28 @@
         }
       }
     },
+    "schedule.book.guest.fromBase" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From your clients"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z bazy"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З бази"
+          }
+        }
+      }
+    },
     "schedule.book.guest.hint" : {
       "localizations" : {
         "en" : {

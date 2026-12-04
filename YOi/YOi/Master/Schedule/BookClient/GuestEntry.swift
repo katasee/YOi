@@ -8,6 +8,16 @@ struct GuestEntry: View {
         VStack(alignment: .leading, spacing: PopupContainerLayout.rowSpacing) {
             SectionLabel(titleKey: "schedule.book.guest.label")
 
+            if let picked = choice.pickedClient {
+                PickedClientPlate(option: picked, onClear: choice.clearClient)
+            } else {
+                entry
+            }
+        }
+    }
+
+    private var entry: some View {
+        VStack(alignment: .leading, spacing: PopupContainerLayout.rowSpacing) {
             SearchField(
                 text: $choice.text,
                 placeholderKey: "schedule.book.guest.placeholder",

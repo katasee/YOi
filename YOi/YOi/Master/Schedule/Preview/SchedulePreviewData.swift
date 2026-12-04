@@ -99,8 +99,7 @@ enum SchedulePreviewData {
             toastCenter: ToastCenter()
         )
 
-        viewModel.choice.searchText = "о"
-        viewModel.choice.toggleClient("client-olya")
+        viewModel.choice.text = "Оля"
         viewModel.choice.toggleService("svc-classic")
 
         return viewModel
@@ -180,7 +179,7 @@ enum SchedulePreviewData {
         )
 
         viewModel.time = ClockTime(minutesOfDay: 11 * 60)
-        viewModel.choice.toggleClient("client-olya")
+        viewModel.choice.pick("client-olya")
 
         return viewModel
     }

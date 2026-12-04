@@ -4,7 +4,8 @@ import Observation
 @MainActor
 @Observable
 final class ClientBookingChoice {
-    private var picker = ClientPicker()
+    var text = ""
+    private(set) var selectedClientId: String?
     private var clients: [Client]
     private var serviceChoice: ServiceChoice
 
@@ -26,29 +27,40 @@ final class ClientBookingChoice {
         self.toastCenter = toastCenter
     }
 
-    var searchText: String {
-        get { picker.searchText }
-        set { picker.searchText = newValue }
+    var noteText: String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard selectedClientId == nil, trimmed.isEmpty == false else { return nil }
+
+        return trimmed
     }
 
-    var options: [BookClientOption] {
-        picker.options(from: clients)
+    var matches: [BookClientOption] {
+        guard selectedClientId == nil else { return [] }
+
+        return clients
+            .bestMatches(for: text, limit: ClientPicker.maxOptions)
+            .map { BookClientOption(client: $0, isSelected: false) }
+    }
+
+    var hasGuest: Bool {
+        selectedClientId != nil || noteText != nil
     }
 
     var services: [ChoiceChip] {
         serviceChoice.chips
     }
 
-    var selectedClientId: String? {
-        picker.selectedId
-    }
-
     var selectedService: Service? {
         serviceChoice.selectedService
     }
 
-    func toggleClient(_ id: String) {
-        picker.toggle(id)
+    func pick(_ id: String) {
+        selectedClientId = id
+    }
+
+    func clearClient() {
+        selectedClientId = nil
     }
 
     func toggleService(_ id: String) {
@@ -79,7 +91,7 @@ final class ClientBookingChoice {
         guard let id = newClient.id else { return }
 
         clients.append(newClient)
-        picker.select(id)
+        pick(id)
     }
 
     func makeNewServiceForm() -> ServiceFormViewModel {

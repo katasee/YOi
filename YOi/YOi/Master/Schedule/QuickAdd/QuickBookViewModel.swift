@@ -62,7 +62,7 @@ final class QuickBookViewModel: Identifiable {
     }
 
     var canBook: Bool {
-        choice.selectedClientId != nil && notice?.blocksConfirm != true
+        choice.hasGuest && notice?.blocksConfirm != true
     }
 
     var replacement: WindowReplacement? {
@@ -72,7 +72,7 @@ final class QuickBookViewModel: Identifiable {
     }
 
     var canReplace: Bool {
-        choice.selectedClientId != nil
+        choice.hasGuest
     }
 
     func startConfirmingReplace() {

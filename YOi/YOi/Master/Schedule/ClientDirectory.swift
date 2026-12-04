@@ -25,4 +25,11 @@ struct ClientDirectory {
 
         return client(for: clientId)?.displayName ?? String(localized: "schedule.slot.clientDeleted")
     }
+
+    func name(for guest: SlotGuest) -> String {
+        switch guest {
+        case .client(let id): name(for: id)
+        case .note(let text): text
+        }
+    }
 }

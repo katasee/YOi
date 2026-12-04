@@ -253,6 +253,6 @@ final class BookingActionsViewModel: Identifiable {
     }
 
     private var clientName: String {
-        client?.displayName ?? String(localized: "schedule.slot.clientDeleted")
+        slot.guest?.note ?? client?.displayName ?? String(localized: "schedule.slot.clientDeleted")
     }
 }

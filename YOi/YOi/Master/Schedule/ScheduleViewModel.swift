@@ -106,7 +106,7 @@ final class ScheduleViewModel {
             month: monthPager.grid,
             slots: slots,
             plans: plans,
-            clientName: directory.name(for:),
+            guestName: directory.name(for:),
             now: now,
             currency: currency
         )
@@ -119,7 +119,7 @@ final class ScheduleViewModel {
             day: selectedDayId,
             slots: slots,
             plans: plans,
-            clientName: directory.name(for:),
+            guestName: directory.name(for:),
             now: now,
             currency: currency
         )
@@ -415,12 +415,12 @@ final class ScheduleViewModel {
         guard
             directory.isLoaded,
             let slot = slots.first(where: { $0.id == slotId }),
-            let clientId = slot.clientId
+            slot.isBooked
         else { return nil }
 
         return BookingActionsViewModel(
             slot: slot,
-            client: directory.client(for: clientId),
+            client: slot.clientId.flatMap(directory.client(for:)),
             services: services,
             slots: slots,
             plans: plans,

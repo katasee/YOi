@@ -69,7 +69,7 @@ enum SchedulePreviewData {
         return slots.map { slot in
             SlotItem(
                 slot: slot,
-                clientName: slot.clientId.map(directory.name(for:)) ?? "",
+                clientName: slot.guest.map(directory.name(for:)) ?? "",
                 conflict: ["slot-0900", "slot-1100"].contains(slot.id) ? .near : nil,
                 now: noon,
                 currency: .pln
@@ -267,7 +267,7 @@ enum SchedulePreviewData {
             month: MonthGrid(containing: .now),
             slots: monthSlots,
             plans: monthPlans,
-            clientName: { monthClientNames[$0] ?? "" },
+            guestName: { $0.note ?? $0.clientId.flatMap { monthClientNames[$0] } ?? "" },
             now: noon,
             currency: .pln
         )

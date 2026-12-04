@@ -39,9 +39,9 @@ struct PlanReplacement: ScheduleReplacement {
         directory: ClientDirectory,
         currency: Currency
     ) -> String {
-        let details = window.clientId.map { clientId in
+        let details = window.guest.map { guest in
             [
-                directory.name(for: clientId),
+                directory.name(for: guest),
                 ServiceFormat.summary(
                     name: window.serviceName,
                     price: window.servicePrice,

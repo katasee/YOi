@@ -2,14 +2,14 @@ import SwiftUI
 
 struct ClientBookingSection: View {
     @Bindable var choice: ClientBookingChoice
-    var focusesSearchOnAppear = false
+    var focusesGuestOnAppear = false
 
     @State private var newClientForm: ClientFormViewModel?
     @State private var newServiceForm: ServiceFormViewModel?
 
     var body: some View {
         VStack(alignment: .leading, spacing: PopupContainerLayout.rowSpacing) {
-            GuestEntry(choice: choice, focusesOnAppear: focusesSearchOnAppear)
+            GuestEntry(choice: choice, focusesOnAppear: focusesGuestOnAppear)
 
             CapsuleButton(
                 titleKey: "schedule.book.newClient",

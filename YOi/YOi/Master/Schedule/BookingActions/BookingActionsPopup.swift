@@ -93,7 +93,7 @@ struct BookingActionsPopup: View {
             return
         }
 
-        onRescheduled(dayId)
+        finishReschedule(on: dayId, then: dismiss)
     }
 
     private func replace(_ replacement: WindowReplacement, then dismiss: () -> Void) {
@@ -103,7 +103,15 @@ struct BookingActionsPopup: View {
         }
 
         onCutPlans(replacement)
+        finishReschedule(on: dayId, then: dismiss)
+    }
+
+    private func finishReschedule(on dayId: String, then dismiss: () -> Void) {
         onRescheduled(dayId)
+
+        if viewModel.notifiesAfterReschedule == false {
+            dismiss()
+        }
     }
 
     private func addService() {

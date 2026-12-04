@@ -81,6 +81,10 @@ final class BookingActionsViewModel: Identifiable {
         client?.id
     }
 
+    var notifiesAfterReschedule: Bool {
+        slot.clientId != nil
+    }
+
     var services: [ChoiceChip] {
         serviceChoice.chips
     }
@@ -227,7 +231,9 @@ final class BookingActionsViewModel: Identifiable {
             return nil
         }
 
-        mode = .rescheduled(message: RescheduleMessage.text(date: target.date, time: target.time))
+        if notifiesAfterReschedule {
+            mode = .rescheduled(message: RescheduleMessage.text(date: target.date, time: target.time))
+        }
 
         return target.date
     }

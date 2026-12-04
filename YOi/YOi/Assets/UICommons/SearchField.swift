@@ -3,6 +3,9 @@ import SwiftUI
 struct SearchField: View {
     @Binding var text: String
     let placeholderKey: LocalizedStringKey
+    var systemImage = "magnifyingglass"
+    var capitalization: TextInputAutocapitalization = .never
+    var submitLabel: SubmitLabel = .search
     var focusesOnAppear = false
 
     @FocusState private var isFocused: Bool
@@ -18,15 +21,15 @@ struct SearchField: View {
 
     var body: some View {
         HStack(spacing: Layout.spacing) {
-            Image(systemName: "magnifyingglass")
+            Image(systemName: systemImage)
                 .font(.elmsSans(.medium, Layout.glyph))
                 .foregroundStyle(Color.textSecondary)
                 .accessibilityHidden(true)
 
             TextField(placeholderKey, text: $text)
-                .textInputAutocapitalization(.never)
+                .textInputAutocapitalization(capitalization)
                 .autocorrectionDisabled()
-                .submitLabel(.search)
+                .submitLabel(submitLabel)
                 .focused($isFocused)
 
             if text.isEmpty == false {

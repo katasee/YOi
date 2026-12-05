@@ -3187,6 +3187,29 @@ this file is just "what's done, what's next," not a design doc.
     except the 200-character `note` cap, which `data-layer.md` accepts. Simulator checks and the
     `firestore.rules` deploy are the user's.
 
+- **Y-90 — Unit tests for the pure types** (user, 2026-12-04; item 33, step 1, first PR). The
+  `YOiTests` target (Swift Testing, hosted by the app, iOS 18.1, Swift 5 like the app; Xcode 26's
+  template gave it iOS 26.1, iPad, no team, a `-.YOiTests` bundle id and approachable
+  concurrency, all reverted; `MemberImportVisibility` kept) and 63 test cases over `PhoneFormat`,
+  `Service+Order`, `Slot+History`, `Slot.guest`, `StatsCalculator`, `RowDrag`, `ChipDrag` and
+  `AutoScroll`. No test found a bug.
+  - The one production change: `YOiApp` skips Firebase, App Check and `RootView` when it hosts
+    tests (`XCTestConfigurationFilePath` is set) — otherwise a signed-in simulator would start
+    production listeners and the month archive's writes during a unit test run (review).
+  Rebased onto Y-89: a `StatsCalculator` test pins typed bookings — visits, and "Мама" / "мама"
+  as one guest.
+  - `TestDate.make` builds dates through `DateFormat.calendar`, so the suite passes in any zone —
+    run green with `TEST_RUNNER_TZ=Pacific/Auckland` and `America/Los_Angeles`, after a probe
+    test showed the variable reaches the host app.
+  - Every test was seen red first: one expected value broken per `@Test`, the failure message
+    checked, restored (user rule).
+  - Conventions: test rules and the literal exception in `code-style.md`, the test command in
+    `CLAUDE.md`.
+  - Verified: `xcodebuild test`, whole suite, three zones; a SOLID/clean-code pass on the diff
+    (`swiftui-pro`/`swift-concurrency-pro` do not apply — no views, no async); `/code-review
+    high` and a fresh reviewer agent, findings fixed (edge cases: a booking starting exactly
+    now, a stale summary beside a live previous month, client over note, two-row drags).
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data
@@ -3468,10 +3491,13 @@ those items are referred to by name, so the list can grow without renumbering an
        checked by throwaway `swiftc` scripts, figures by temporary text `#Preview`s (which depend
        on the device locale), rules by hand in the Rules Playground. One PR per step, in order:
        1. **Unit tests** — a test target on Swift Testing (`import Testing`, `@Test`, `#expect`),
-          not XCTest. First PR: the target plus the pure value types — `PhoneFormat`,
+          not XCTest. ~~First PR: the target plus the pure value types — `PhoneFormat`,
           `Service+Order` (`sortedByOrder`, `moving(_:to:)`, `nextPosition`), `StatsCalculator`,
-          `Slot+History` bounds (month edges, time zone), `RowDrag`/`ChipDrag`/`AutoScroll`.
-          Locale and zone are pinned in the test, not taken from the device.
+          `Slot+History` bounds (month edges, time zone), `RowDrag`/`ChipDrag`/`AutoScroll`.~~ —
+          **done as Y-90** (under "Done").
+          Dates go through `DateFormat.calendar` (`TestDate.make`), never a fixed timestamp;
+          the zone cannot be pinned from a test, so the suite is also run with
+          `TEST_RUNNER_TZ`. The locale is pinned only where a display string is compared.
           Then view models — 25 of them, ~3000 lines, so several PRs of 300–500 lines, by
           feature:
           1. Fakes and forms: the preview fakes in `Services/Fakes/` learn to throw on a write
@@ -3485,32 +3511,40 @@ those items are referred to by name, so the list can grow without renumbering an
           5. Статистика, "Надіслати графік", Auth, Profile.
           Not everything must be covered: Розклад and booking catch the most; `Profile` or
           `ResetPassword` catch little and may be skipped.
-       2. **Security rules tests** — `@firebase/rules-unit-testing` against the Firestore emulator
-          over `firestore.rules`: owner writes, another uid cannot, an unverified email is
-          rejected, `writesOnly` lists (Y-76 broke every sign-up in production over a missing
+       2. **UI tests — the main flows** (user and a colleague: units for logic, UI tests for the
+          main flows). XCUITest on fake repositories behind a launch argument — no Firebase, no
+          sign-in, stable on CI. Flows: add a service, add a client, add a free window and book
+          it, reschedule and cancel a booking, add a plan, see the month's revenue in
+          Статистика. Uses the fakes that view-model step 1 teaches to record and throw.
+       3. **E2E tests** — the same main flows end to end against the Firebase Emulator Suite
+          (Auth + Firestore) with the real repositories: sign up with email and password, a
+          verified email set through the emulator, the app pointed at the emulator by a launch
+          argument, App Check off there. Catches what the fakes cannot: encoding, merged
+          writes, the security rules a real write meets.
+       4. **Security rules tests** — `@firebase/rules-unit-testing` against the same Firestore
+          emulator over `firestore.rules`: owner writes, another uid cannot, an unverified email
+          is rejected, `writesOnly` lists (Y-76 broke every sign-up in production over a missing
           `uid`), string caps, `monthlyStats` has no `update`, `clients` (which the Playground
-          cannot check). This adopts the Firebase CLI and Node, which the project deliberately
-          lacks so far (see "Deploy `firestore.rules`" in Backlog) — rules stay deployed by
-          hand in the Console, the CLI only runs the emulator.
-       3. **String Catalog check** — a short script: every key in `Localizable.xcstrings` has
+          cannot check). Steps 3 and 4 adopt the Firebase CLI and Node, which the project
+          deliberately lacks so far (see "Deploy `firestore.rules`" in Backlog) — rules stay
+          deployed by hand in the Console, the CLI only runs the emulator.
+       5. **String Catalog check** — a short script: every key in `Localizable.xcstrings` has
           `uk`, `en` and `pl`, plural keys carry Polish `one`/`few`/`many`/`other`. Catches the
           Y-85 merge that moved a `pl` block onto a neighbouring key.
-       4. **Architecture checks** — a script or a test: nothing in `Services/Repositories/`
+       6. **Architecture checks** — a script or a test: nothing in `Services/Repositories/`
           imports Firebase; every collection under `users/{uid}/` written by a Firestore
           repository is listed in `FirestoreUserDataRepository.collections` (otherwise it
           survives account deletion, an App Store 5.1.1(v) problem).
-       5. **Snapshot tests** — `swift-snapshot-testing` (Point-Free): key screens and
+       7. **Snapshot tests** — `swift-snapshot-testing` (Point-Free): key screens and
           `UICommons` components in light/dark, `uk`/`en`/`pl`, iOS 18 and 26. Reference images
           are re-recorded after every deliberate design change.
-       6. **Repository integration tests** — the Firestore emulator again: merged booking writes
-          keep `date`/`time`, `FieldValue.delete()` clears `templateId`, documents without newer
-          optional fields still decode.
-       7. **UI smoke tests** — XCUITest, 2–3 flows on fake repositories behind a launch argument
-          (launch, add a free window, book it); no Firebase, no sign-in.
-       8. **Performance** — `measure` on `StatsCalculator` over three months of slots. Only if
+       8. **Repository integration tests** — the Firestore emulator again, narrower than E2E:
+          merged booking writes keep `date`/`time`, `FieldValue.delete()` clears `templateId`,
+          documents without newer optional fields still decode.
+       9. **Performance** — `measure` on `StatsCalculator` over three months of slots. Only if
           Статистика ever feels slow.
-       Steps 3 and 4 are cheap and can go right after step 1. The AI simulator testers (Backlog)
-       are a separate trial, not part of this.
+       Steps 5 and 6 are cheap scripts and can go in between at any time. The AI simulator
+       testers (Backlog) are a separate trial, not part of this.
 
 ## Backlog and tech debt (unordered)
 
@@ -3533,7 +3567,8 @@ numbering drifts every time an item is added or closed (it already did once: PR9
   personas (iPhone SE at the largest text, `pl` dark, `en` iPad, plain `uk`) with a brief: finish
   the tour, add a service, a client, a free window, book it. Before the first run:
   - an email/password test account, already verified (`isVerifiedOwner`); the agents cannot pass
-    Apple or Google sign-in on CI;
+    Apple or Google sign-in on CI. The account is `kotalov.developer+test1@gmail.com` (user,
+    2026-12-05); its password is kept out of git — ask the user, or a CI secret;
   - a separate Firebase project, or at least a throwaway account — the agents write real data;
   - `GoogleService-Info.plist` as the tool's secret file (it is gitignored);
   - App Check enforcement stays off, or each fresh simulator needs a new debug token;

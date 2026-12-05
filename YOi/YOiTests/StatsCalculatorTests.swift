@@ -63,6 +63,28 @@ struct StatsCalculatorTests {
         #expect(totals.isMonthFinished)
     }
 
+    @Test func typedBookingsCountAsVisitsAndOneGuestPerText() {
+        let typed = [
+            slot("2026-12-02", "10:00", note: "Мама", price: 200),
+            slot("2026-12-03", "10:00", note: "мама", price: 100),
+            slot("2026-12-03", "12:00", client: "a", price: 300),
+            slot("2026-12-15", "10:00", note: "Аня манік", price: 500),
+        ]
+        let totals = StatsCalculator.totals(
+            slots: typed,
+            monthStart: december,
+            previous: nil,
+            now: now
+        )
+
+        #expect(totals.revenue == 600)
+        #expect(totals.expected == 1100)
+        #expect(totals.visits == 3)
+        #expect(totals.clients == 2)
+        #expect(totals.bookedWindows == 4)
+        #expect(totals.freeSlots == 0)
+    }
+
     @Test func archivedPreviousMonthComesFromItsSummary() {
         let totals = StatsCalculator.totals(
             slots: [],
@@ -137,12 +159,14 @@ struct StatsCalculatorTests {
         _ date: String,
         _ time: String,
         client: String? = nil,
+        note: String? = nil,
         price: Int? = nil
     ) -> Slot {
         Slot(
             date: date,
             time: time,
             clientId: client,
+            note: note,
             servicePrice: price
         )
     }

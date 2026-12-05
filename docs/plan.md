@@ -3190,8 +3190,10 @@ this file is just "what's done, what's next," not a design doc.
 - **Y-90 — Unit tests for the pure types** (user, 2026-12-04; item 33, step 1, first PR). The
   `YOiTests` target (Swift Testing, hosted by the app, iOS 18.1, Swift 5 like the app; Xcode 26's
   template gave it iOS 26.1, a `-.YOiTests` bundle id and approachable concurrency, all reverted)
-  and 52 test cases over `PhoneFormat`, `Service+Order`, `Slot+History`, `StatsCalculator`,
+  and 53 test cases over `PhoneFormat`, `Service+Order`, `Slot+History`, `StatsCalculator`,
   `RowDrag`, `ChipDrag` and `AutoScroll`. Production code untouched; no test found a bug.
+  Rebased onto Y-89: a `StatsCalculator` test pins typed bookings — visits, and "Мама" / "мама"
+  as one guest.
   - `TestDate.make` builds dates through `DateFormat.calendar`, so the suite passes in any zone —
     run green with `TEST_RUNNER_TZ=Pacific/Auckland` and `America/Los_Angeles`, after a probe
     test showed the variable reaches the host app.

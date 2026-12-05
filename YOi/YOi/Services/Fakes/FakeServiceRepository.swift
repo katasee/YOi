@@ -24,7 +24,7 @@ final class FakeServiceRepository: ServiceRepository {
     }
 
     func add(_ service: Service) async throws -> String {
-        try failIfAsked()
+        try FakeWriteError.throwIf(failsWrites)
 
         let id = service.id ?? UUID().uuidString
         var stored = service
@@ -36,7 +36,7 @@ final class FakeServiceRepository: ServiceRepository {
     }
 
     func update(_ service: Service) async throws {
-        try failIfAsked()
+        try FakeWriteError.throwIf(failsWrites)
 
         guard
             let id = service.id,
@@ -48,19 +48,13 @@ final class FakeServiceRepository: ServiceRepository {
     }
 
     func delete(id: String) async throws {
-        try failIfAsked()
+        try FakeWriteError.throwIf(failsWrites)
 
         services.removeAll { $0.id == id }
         broadcast()
     }
 
     func reorder(ids: [String]) throws {}
-
-    private func failIfAsked() throws {
-        if failsWrites {
-            throw FakeWriteError()
-        }
-    }
 
     private func broadcast() {
         for continuation in continuations.values {

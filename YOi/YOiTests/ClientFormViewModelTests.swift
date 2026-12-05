@@ -84,7 +84,9 @@ struct ClientFormViewModelTests {
         let viewModel = makeAdd(repository: repository)
         viewModel.fields.name = "Anna"
 
-        _ = await viewModel.submit()
+        let saved = await viewModel.submit()
+
+        #expect(saved)
 
         let stored = repository.clients.first
         #expect(stored?.instagram == nil)

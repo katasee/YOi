@@ -33,7 +33,7 @@ final class FakeClientRepository: ClientRepository {
     }
 
     func add(_ client: Client) async throws -> String {
-        try failIfAsked()
+        try FakeWriteError.throwIf(failsWrites)
 
         var stored = client
         let id = client.id ?? UUID().uuidString
@@ -44,7 +44,7 @@ final class FakeClientRepository: ClientRepository {
     }
 
     func update(_ client: Client) async throws {
-        try failIfAsked()
+        try FakeWriteError.throwIf(failsWrites)
 
         change { clients in
             guard
@@ -57,7 +57,7 @@ final class FakeClientRepository: ClientRepository {
     }
 
     func delete(id: String) async throws {
-        try failIfAsked()
+        try FakeWriteError.throwIf(failsWrites)
 
         change { $0.removeAll { $0.id == id } }
     }
@@ -79,12 +79,6 @@ final class FakeClientRepository: ClientRepository {
         }
 
         return stream
-    }
-
-    private func failIfAsked() throws {
-        if failsWrites {
-            throw FakeWriteError()
-        }
     }
 
     private func change(_ apply: (inout [Client]) -> Void) {

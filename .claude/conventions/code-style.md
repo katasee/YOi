@@ -25,6 +25,19 @@ One agreed exception: **literal fixture arrays inside `#if DEBUG` preview data m
 (`ServicesPreviewData.swift`, `SchedulePreviewData.swift`). A column of `Service(...)` / `Slot(...)`
 calls reads as a table, which is the point of the file, and none of it ships. The exception is for
 fixture *literals* only — production code and preview *views* follow the normal rule.
+The same holds for literals in `YOiTests/` (Y-90): `CGRect(x: 0, y: 60, width: 100, height: 50)`,
+`TestDate.make(2026, 12, 4, 10)` and a test's argument table stay on one line. A test helper's
+own declaration and its body follow the normal rule.
+
+**Tests** (`YOi/YOiTests/`, Swift Testing, Y-90). One file per type under test, named
+`<Type>Tests.swift` (`Service+Order` → `ServiceOrderTests`), a plain `struct` with `@Test`
+methods and `#expect`; `@Test(arguments:)` when one rule is checked on several inputs. Fixtures are
+`private` factories or computed properties inside the test file, so every test gets fresh values.
+Dates are built with `TestDate.make` (`DateFormat.calendar`), never a fixed timestamp, so a test
+passes in any zone. Two compiler rules met on the way: the target has `MemberImportVisibility`, so
+a file comparing `Date`s imports `Foundation` itself; and `#expect` cannot call a `mutating`
+method — store the result in a `let` first. A new test is shown to fail before it is trusted:
+break its expected value, see it red with both values in the message, restore it.
 
 **`#if DEBUG` around a `#Preview` is a feature-folder convention, not an app-wide one.** Feature
 views wrap their previews because those previews reference `*PreviewData` fixtures, which are

@@ -3187,6 +3187,21 @@ this file is just "what's done, what's next," not a design doc.
     except the 200-character `note` cap, which `data-layer.md` accepts. Simulator checks and the
     `firestore.rules` deploy are the user's.
 
+- **Y-90 — Unit tests for the pure types** (user, 2026-12-04; item 33, step 1, first PR). The
+  `YOiTests` target (Swift Testing, hosted by the app, iOS 18.1, Swift 5 like the app; Xcode 26's
+  template gave it iOS 26.1, a `-.YOiTests` bundle id and approachable concurrency, all reverted)
+  and 52 test cases over `PhoneFormat`, `Service+Order`, `Slot+History`, `StatsCalculator`,
+  `RowDrag`, `ChipDrag` and `AutoScroll`. Production code untouched; no test found a bug.
+  - `TestDate.make` builds dates through `DateFormat.calendar`, so the suite passes in any zone —
+    run green with `TEST_RUNNER_TZ=Pacific/Auckland` and `America/Los_Angeles`, after a probe
+    test showed the variable reaches the host app.
+  - Every test was seen red first: one expected value broken per `@Test`, the failure message
+    checked, restored (user rule).
+  - Conventions: test rules and the literal exception in `code-style.md`, the test command in
+    `CLAUDE.md`.
+  - Verified: `xcodebuild test`, whole suite, three zones; a SOLID/clean-code pass on the diff
+    (`swiftui-pro`/`swift-concurrency-pro` do not apply — no views, no async).
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data
@@ -3468,9 +3483,10 @@ those items are referred to by name, so the list can grow without renumbering an
        checked by throwaway `swiftc` scripts, figures by temporary text `#Preview`s (which depend
        on the device locale), rules by hand in the Rules Playground. One PR per step, in order:
        1. **Unit tests** — a test target on Swift Testing (`import Testing`, `@Test`, `#expect`),
-          not XCTest. First PR: the target plus the pure value types — `PhoneFormat`,
+          not XCTest. ~~First PR: the target plus the pure value types — `PhoneFormat`,
           `Service+Order` (`sortedByOrder`, `moving(_:to:)`, `nextPosition`), `StatsCalculator`,
-          `Slot+History` bounds (month edges, time zone), `RowDrag`/`ChipDrag`/`AutoScroll`.
+          `Slot+History` bounds (month edges, time zone), `RowDrag`/`ChipDrag`/`AutoScroll`.~~ —
+          **done as Y-90** (under "Done").
           Locale and zone are pinned in the test, not taken from the device.
           Then view models — 25 of them, ~3000 lines, so several PRs of 300–500 lines, by
           feature:

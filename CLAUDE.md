@@ -14,7 +14,15 @@ When Xcode is open on the project, add `-derivedDataPath <a scratch folder>` to 
 sharing Xcode's DerivedData makes both builds fail ("database is locked", then Xcode's "invalid
 reuse after initialization failure" until Clean Build Folder).
 
-There is no test target, linter, or formatter configured yet.
+Tests (Swift Testing, target `YOiTests`, hosted by the app; must pass before a change that
+touches tested code is done):
+
+```bash
+cd YOi && xcodebuild test -scheme YOi -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
+```
+
+Add `-only-testing:YOiTests/<Suite>` for one suite. Prefix `TEST_RUNNER_TZ=<zone>` to run in
+another time zone — it reaches the host app. There is no linter or formatter configured yet.
 
 ## Project
 

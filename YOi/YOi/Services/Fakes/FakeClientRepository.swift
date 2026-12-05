@@ -6,12 +6,22 @@ final class FakeClientRepository: ClientRepository {
     private struct State {
         var clients: [Client]
         var observers: [UUID: ([Client]) -> Void] = [:]
+        var failsWrites = false
     }
 
     private let state: Mutex<State>
 
     init(clients: [Client] = []) {
         state = Mutex(State(clients: clients))
+    }
+
+    var clients: [Client] {
+        state.withLock { $0.clients }
+    }
+
+    var failsWrites: Bool {
+        get { state.withLock { $0.failsWrites } }
+        set { state.withLock { $0.failsWrites = newValue } }
     }
 
     func observeClients() -> AsyncThrowingStream<[Client], Error> {
@@ -23,6 +33,8 @@ final class FakeClientRepository: ClientRepository {
     }
 
     func add(_ client: Client) async throws -> String {
+        try failIfAsked()
+
         var stored = client
         let id = client.id ?? UUID().uuidString
         stored.id = id
@@ -32,6 +44,8 @@ final class FakeClientRepository: ClientRepository {
     }
 
     func update(_ client: Client) async throws {
+        try failIfAsked()
+
         change { clients in
             guard
                 let id = client.id,
@@ -43,6 +57,8 @@ final class FakeClientRepository: ClientRepository {
     }
 
     func delete(id: String) async throws {
+        try failIfAsked()
+
         change { $0.removeAll { $0.id == id } }
     }
 
@@ -63,6 +79,12 @@ final class FakeClientRepository: ClientRepository {
         }
 
         return stream
+    }
+
+    private func failIfAsked() throws {
+        if failsWrites {
+            throw FakeWriteError()
+        }
     }
 
     private func change(_ apply: (inout [Client]) -> Void) {

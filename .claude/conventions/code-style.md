@@ -25,9 +25,10 @@ One agreed exception: **literal fixture arrays inside `#if DEBUG` preview data m
 (`ServicesPreviewData.swift`, `SchedulePreviewData.swift`). A column of `Service(...)` / `Slot(...)`
 calls reads as a table, which is the point of the file, and none of it ships. The exception is for
 fixture *literals* only — production code and preview *views* follow the normal rule.
-The same holds for literals in `YOiTests/` (Y-90): `CGRect(x: 0, y: 60, width: 100, height: 50)`,
-`TestDate.make(2026, 12, 4, 10)` and a test's argument table stay on one line. A test helper's
-own declaration and its body follow the normal rule.
+The same holds in `YOiTests/` (Y-90) for value literals (`CGRect(x: 0, y: 60, width: 100, height: 50)`,
+`TestDate.make(2026, 12, 4, 10)`), a `@Test(arguments:)` table, and fixture rows — calls to the
+test file's own factories (`slot("2026-12-02", "10:00", client: "a", price: 500)`). A test
+helper's own declaration and body, and every call into app code, follow the normal rule.
 
 **Tests** (`YOi/YOiTests/`, Swift Testing, Y-90). One file per type under test, named
 `<Type>Tests.swift` (`Service+Order` → `ServiceOrderTests`), a plain `struct` with `@Test`
@@ -35,9 +36,11 @@ methods and `#expect`; `@Test(arguments:)` when one rule is checked on several i
 `private` factories or computed properties inside the test file, so every test gets fresh values.
 Dates are built with `TestDate.make` (`DateFormat.calendar`), never a fixed timestamp, so a test
 passes in any zone. Two compiler rules met on the way: the target has `MemberImportVisibility`, so
-a file comparing `Date`s imports `Foundation` itself; and `#expect` cannot call a `mutating`
+a file comparing `Date`s imports `Foundation` itself (kept from the template on purpose); and `#expect` cannot call a `mutating`
 method — store the result in a `let` first. A new test is shown to fail before it is trusted:
-break its expected value, see it red with both values in the message, restore it.
+break its expected value, see it red with both values in the message, restore it. The app
+skips Firebase and `RootView` when it hosts tests (`YOiApp.isHostingTests`), so a test never
+touches production data; a test that needs Firebase belongs to the emulator steps of the plan.
 
 **`#if DEBUG` around a `#Preview` is a feature-folder convention, not an app-wide one.** Feature
 views wrap their previews because those previews reference `*PreviewData` fixtures, which are

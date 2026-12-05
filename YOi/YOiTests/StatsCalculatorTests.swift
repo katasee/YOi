@@ -85,6 +85,30 @@ struct StatsCalculatorTests {
         #expect(totals.freeSlots == 0)
     }
 
+    @Test func liveMonthIgnoresAStaleSummaryOfTheMonthBefore() {
+        let totals = StatsCalculator.totals(
+            slots: slots,
+            monthStart: december,
+            previous: september,
+            now: now
+        )
+
+        #expect(totals.previousRevenue == 400)
+        #expect(totals.previousClients == 1)
+    }
+
+    @Test func aBookingStartingNowIsAVisit() {
+        let totals = StatsCalculator.totals(
+            slots: [slot("2026-12-04", "10:00", client: "a", price: 100)],
+            monthStart: december,
+            previous: nil,
+            now: now
+        )
+
+        #expect(totals.visits == 1)
+        #expect(totals.revenue == 100)
+    }
+
     @Test func archivedPreviousMonthComesFromItsSummary() {
         let totals = StatsCalculator.totals(
             slots: [],
@@ -94,7 +118,7 @@ struct StatsCalculatorTests {
         )
 
         #expect(totals.previousRevenue == 1200)
-        #expect(totals.previousClients == 7)
+        #expect(totals.previousClients == 4)
     }
 
     @Test func archivedPreviousMonthWithoutSummary() {
@@ -135,7 +159,7 @@ struct StatsCalculatorTests {
             id: "2026-09",
             revenue: 1200,
             visits: 5,
-            clients: 7,
+            clients: 4,
             windows: 9,
             bookedWindows: 5
         )

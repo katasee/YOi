@@ -14,6 +14,15 @@ struct ServiceOrderTests {
         #expect(services.sortedByOrder().map(\.name) == ["Брови", "Педикюр", "Y", "A", "X"])
     }
 
+    @Test func sortedByOrderComparesNumbersInNames() {
+        let services = [
+            service("b", "Service 10", position: nil),
+            service("a", "Service 2", position: nil),
+        ]
+
+        #expect(services.sortedByOrder().map(\.name) == ["Service 2", "Service 10"])
+    }
+
     @Test func nextPositionFollowsTheHighest() {
         let services = [
             service("a", "A", position: nil),

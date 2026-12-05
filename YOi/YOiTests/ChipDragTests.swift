@@ -8,7 +8,7 @@ struct ChipDragTests {
     @Test func followKeepsTheGrabPointAndStaysInBounds() {
         var drag = ChipDrag(
             id: "a",
-            size: CGSize(width: 80, height: 40),
+            size: CGSize(width: 50, height: 50),
             origin: .zero
         )
         let frame = CGRect(x: 10, y: 10, width: 80, height: 40)

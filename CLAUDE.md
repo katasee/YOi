@@ -21,7 +21,7 @@ touches tested code is done):
 cd YOi && xcodebuild test -scheme YOi -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
 ```
 
-Add `-only-testing:YOiTests/<Suite>` for one suite. Prefix `TEST_RUNNER_TZ=<zone>` to run in
+Use any installed iPhone simulator name. Add `-only-testing:YOiTests/<Suite>` for one suite. Prefix `TEST_RUNNER_TZ=<zone>` to run in
 another time zone — it reaches the host app. There is no linter or formatter configured yet.
 
 ## Project

@@ -17,6 +17,27 @@ struct RowDragTests {
         #expect(drag.landingTranslation == 60)
     }
 
+    @Test func draggingDownPastTwoRows() {
+        var drag = rowDrag(from: 0, by: 130)
+        let moved = drag.updateTarget()
+
+        #expect(moved)
+        #expect(drag.target == 2)
+        #expect(frames.indices.map(drag.offset(at:)) == [130, -60, -60])
+        #expect(drag.landingTranslation == 120)
+    }
+
+    @Test func draggingBackReturnsToTheSource() {
+        var drag = rowDrag(from: 0, by: 70)
+        _ = drag.updateTarget()
+        drag.translation = 0
+        let moved = drag.updateTarget()
+
+        #expect(moved)
+        #expect(drag.target == 0)
+        #expect(frames.indices.map(drag.offset(at:)) == [0, 0, 0])
+    }
+
     @Test func draggingUpPastANeighbour() {
         var drag = rowDrag(from: 2, by: -100)
         let moved = drag.updateTarget()

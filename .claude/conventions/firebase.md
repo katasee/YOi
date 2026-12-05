@@ -52,6 +52,10 @@ itself does not use it; the Services ID's return URL is
 `YOiApp.init()` installs `AppCheckFactory` (private, in `YOiApp.swift`) **before**
 `FirebaseApp.configure()` — App Check is created during `configure()` with whatever factory is set
 then, and a late one is ignored without an error. Firestore and Auth attach the token themselves.
+When the app hosts `YOiTests` (`XCTestConfigurationFilePath` set, Y-90), `init()` returns before
+any of this and the scene shows no `RootView`: a unit test run never configures Firebase, so a
+signed-in simulator cannot start production listeners or writes. A test that needs Firebase
+belongs to the emulator steps of `docs/plan.md` item 33.
 
 - **Simulator: the debug provider** (`#if targetEnvironment(simulator)`, not `DEBUG`, so a device
   Debug build attests like the App Store one). It prints `Firebase App Check debug token: …` on

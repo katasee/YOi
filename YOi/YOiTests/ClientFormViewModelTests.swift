@@ -19,25 +19,31 @@ struct ClientFormViewModelTests {
         #expect(repository.clients.isEmpty)
     }
 
-    @Test func duplicateHandleShowsBeforeSubmit() {
-        let viewModel = makeAdd(takenHandles: ["anna"], repository: FakeClientRepository())
-        viewModel.fields.instagram = "anna"
+    @Test func duplicateHandleShowsBeforeSubmitAndBlocksSave() async {
+        let repository = FakeClientRepository()
+        let viewModel = makeAdd(takenHandles: ["anna"], repository: repository)
+        viewModel.fields.instagram = "@Anna"
+
+        #expect(viewModel.errors.instagram == .duplicateHandle)
+
+        let saved = await viewModel.submit()
+
+        #expect(saved == false)
+        #expect(repository.clients.isEmpty)
+    }
+
+    @Test func editAllowsOwnHandleButNotAnothers() {
+        let viewModel = makeEdit(client(), takenHandles: ["anna", "bella"])
+
+        #expect(viewModel.errors.instagram == nil)
+
+        viewModel.fields.instagram = "bella"
 
         #expect(viewModel.errors.instagram == .duplicateHandle)
     }
 
-    @Test func editDoesNotFlagOwnHandle() {
-        let viewModel = makeEdit(
-            client(),
-            takenHandles: ["anna"],
-            repository: FakeClientRepository()
-        )
-
-        #expect(viewModel.errors.instagram == nil)
-    }
-
     @Test func incompletePhoneShowsOnlyAfterSubmit() async {
-        let viewModel = makeAdd(repository: FakeClientRepository())
+        let viewModel = makeAdd()
         viewModel.fields.name = "Anna"
         viewModel.fields.phone = "600 12"
 
@@ -50,7 +56,7 @@ struct ClientFormViewModelTests {
     }
 
     @Test func applyMasksNormalizes() {
-        let viewModel = makeAdd(repository: FakeClientRepository())
+        let viewModel = makeAdd()
         viewModel.fields.instagram = "@Anna.Nails"
         viewModel.fields.phone = "600123456"
 
@@ -60,7 +66,7 @@ struct ClientFormViewModelTests {
         #expect(viewModel.fields.phone == "600 123 456")
     }
 
-    @Test func addStoresCleanClient() async {
+    @Test func addStoresCleanClient() async throws {
         let repository = FakeClientRepository()
         let viewModel = makeAdd(repository: repository)
         viewModel.fields.name = "  Anna "
@@ -71,15 +77,15 @@ struct ClientFormViewModelTests {
 
         #expect(saved)
 
-        let stored = repository.clients.first
-        #expect(stored?.name == "Anna")
-        #expect(stored?.instagram == "anna")
-        #expect(stored?.phone == "+48600123456")
-        #expect(viewModel.savedClient?.id != nil)
-        #expect(viewModel.savedClient?.id == stored?.id)
+        let stored = try #require(repository.clients.first)
+        #expect(stored.name == "Anna")
+        #expect(stored.instagram == "anna")
+        #expect(stored.phone == "+48600123456")
+        #expect(stored.id != nil)
+        #expect(viewModel.savedClient?.id == stored.id)
     }
 
-    @Test func emptyFieldsAreStoredAsNil() async {
+    @Test func emptyFieldsAreStoredAsNil() async throws {
         let repository = FakeClientRepository()
         let viewModel = makeAdd(repository: repository)
         viewModel.fields.name = "Anna"
@@ -88,22 +94,33 @@ struct ClientFormViewModelTests {
 
         #expect(saved)
 
-        let stored = repository.clients.first
-        #expect(stored?.instagram == nil)
-        #expect(stored?.phone == nil)
+        let stored = try #require(repository.clients.first)
+        #expect(stored.instagram == nil)
+        #expect(stored.phone == nil)
+    }
+
+    @Test func editClearsPhone() async throws {
+        let existing = client(phone: "+48600123456")
+        let repository = FakeClientRepository(clients: [existing])
+        let viewModel = makeEdit(existing, repository: repository)
+        viewModel.fields.phone = ""
+
+        let saved = await viewModel.submit()
+
+        #expect(saved)
+
+        let stored = try #require(repository.clients.first)
+        #expect(stored.phone == nil)
     }
 
     @Test func editLoadsUkrainianPhone() {
-        let viewModel = makeEdit(
-            client(phone: "+380501234567"),
-            repository: FakeClientRepository()
-        )
+        let viewModel = makeEdit(client(phone: "+380501234567"))
 
         #expect(viewModel.fields.country == .ukraine)
         #expect(viewModel.fields.phone == "50 123 45 67")
     }
 
-    @Test func editKeepsIdAndCreatedAt() async {
+    @Test func editKeepsIdAndCreatedAt() async throws {
         let existing = client()
         let repository = FakeClientRepository(clients: [existing])
         let viewModel = makeEdit(existing, repository: repository)
@@ -113,10 +130,10 @@ struct ClientFormViewModelTests {
 
         #expect(saved)
 
-        let stored = repository.clients.first
-        #expect(stored?.id == "c1")
-        #expect(stored?.name == "Ann")
-        #expect(stored?.createdAt == createdAt)
+        let stored = try #require(repository.clients.first)
+        #expect(stored.id == "c1")
+        #expect(stored.name == "Ann")
+        #expect(stored.createdAt == createdAt)
     }
 
     @Test func failedSaveShowsErrorAndRetryClearsIt() async {
@@ -136,6 +153,7 @@ struct ClientFormViewModelTests {
 
         #expect(retried)
         #expect(viewModel.errors.save == nil)
+        #expect(repository.clients.count == 1)
     }
 
     @Test func deleteRemovesClient() async {
@@ -150,7 +168,7 @@ struct ClientFormViewModelTests {
     }
 
     @Test func deleteDoesNothingWhenAdding() async {
-        let viewModel = makeAdd(repository: FakeClientRepository())
+        let viewModel = makeAdd()
 
         let deleted = await viewModel.delete()
 
@@ -172,7 +190,7 @@ struct ClientFormViewModelTests {
 
     private func makeAdd(
         takenHandles: Set<String> = [],
-        repository: FakeClientRepository
+        repository: FakeClientRepository = FakeClientRepository()
     ) -> ClientFormViewModel {
         ClientFormViewModel(
             takenHandles: takenHandles,
@@ -184,7 +202,7 @@ struct ClientFormViewModelTests {
     private func makeEdit(
         _ client: Client,
         takenHandles: Set<String> = [],
-        repository: FakeClientRepository
+        repository: FakeClientRepository = FakeClientRepository()
     ) -> ClientFormViewModel {
         ClientFormViewModel(
             editing: client,

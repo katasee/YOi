@@ -20,16 +20,16 @@ struct PlanFormViewModelTests {
         #expect(viewModel.makeTemplate() == nil)
     }
 
-    @Test func addMakesTrimmedTemplateWithoutId() {
+    @Test func addMakesTrimmedTemplateWithoutId() throws {
         let viewModel = PlanFormViewModel(mode: .add)
         viewModel.name = "  Gym "
         viewModel.emoji = "🥊"
 
-        let template = viewModel.makeTemplate()
+        let template = try #require(viewModel.makeTemplate())
 
-        #expect(template?.id == nil)
-        #expect(template?.name == "Gym")
-        #expect(template?.emoji == "🥊")
+        #expect(template.id == nil)
+        #expect(template.name == "Gym")
+        #expect(template.emoji == "🥊")
     }
 
     @Test func editLoadsAndKeepsId() {

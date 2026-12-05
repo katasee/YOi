@@ -3210,9 +3210,9 @@ this file is just "what's done, what's next," not a design doc.
     high` and a fresh reviewer agent, findings fixed (edge cases: a booking starting exactly
     now, a stale summary beside a live previous month, client over note, two-row drags).
 
-- **Y-91 — View model tests: forms** (item 33, step 1, view models part 1). Tests for
-  `ServiceFormViewModel`, `ClientFormViewModel` and `PlanFormViewModel`: validation, what a submit
-  writes (trimmed fields, the stored phone, `position`/`isActive`/`createdAt` kept on edit), a
+- **Y-91 — View model tests: forms** (user, 2026-12-05; item 33, step 1, view models part 1).
+  Tests for `ServiceFormViewModel`, `ClientFormViewModel` and `PlanFormViewModel`: validation,
+  what a submit writes (trimmed fields, the stored phone, `position`/`isActive`/`createdAt` kept on edit), a
   failed write and its retry, client delete. No test found a bug.
   - `FakeServiceRepository` and `FakeClientRepository` gained `failsWrites` (every `add`, `update`,
     `delete` throws `FakeWriteError` before changing anything) and a readable store
@@ -3222,6 +3222,11 @@ this file is just "what's done, what's next," not a design doc.
     `PlanFormViewModel` has no repository, so the `Event`, `EventTemplate` and `Currency` fakes
     moved to the steps whose tests first need them.
   - Every test was seen red first, as in Y-90.
+  - Verified: `xcodebuild test`, whole suite, local zone and `Pacific/Auckland`;
+    `swift-concurrency-pro` and a SOLID/clean-code pass on the diff, then two fresh reviewer
+    agents (correctness, conventions), findings fixed: tests that would pass on broken code
+    (an edit ignoring `takenHandles`, a duplicate handle still saved, a cleared phone kept),
+    `#require` instead of optional chains, one shared `FakeWriteError.throwIf(_:)`.
 
 ## Screens (in order)
 

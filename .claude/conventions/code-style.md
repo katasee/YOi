@@ -42,7 +42,7 @@ break its expected value, see it red with both values in the message, restore it
 skips Firebase and `RootView` when it hosts tests (`YOiApp.isHostingTests`), so a test never
 touches production data; a test that needs Firebase belongs to the emulator steps of the plan.
 A view-model test drives the `#if DEBUG` fakes in `Services/Fakes/` (Y-91): a fake fails every
-write with `failsWrites = true` (throwing before it changes anything) and exposes its store
+`add`, `update` and `delete` with `failsWrites = true` (throwing before it changes anything) and exposes its store
 (`services`, `clients`), so a test checks what was written, not which method was called. A
 view-model test struct is `@MainActor`, like the view models. A fake is added, or taught to fail,
 in the PR whose test first needs it.

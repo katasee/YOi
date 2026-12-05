@@ -15,7 +15,11 @@ private final class AppCheckFactory: NSObject, AppCheckProviderFactory {
 
 @main
 struct YOiApp: App {
+    private static let isHostingTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+
     init() {
+        guard Self.isHostingTests == false else { return }
+
         AppCheck.setAppCheckProviderFactory(AppCheckFactory())
         FirebaseApp.configure()
         GIDSignIn.sharedInstance.configuration = FirebaseApp.app()?.options.clientID
@@ -24,8 +28,12 @@ struct YOiApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
+            if Self.isHostingTests {
+                Color.clear
+            } else {
+                RootView()
+                    .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
+            }
         }
     }
 }

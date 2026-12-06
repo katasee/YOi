@@ -18,12 +18,22 @@ struct ClientCardView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .overlay {
+            ListStatusOverlay(
+                hasLoaded: viewModel.card != nil || viewModel.hasFailed,
+                isEmpty: viewModel.card == nil,
+                titleKey: "clients.card.loadFailed.title",
+                messageKey: "clients.card.loadFailed.message",
+                hasFailed: viewModel.hasFailed
+            )
+        }
         .background(Color.background)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarRole(.editor)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("clients.action.edit", systemImage: "pencil", action: edit)
+                    .disabled(viewModel.card == nil)
             }
         }
         .task {

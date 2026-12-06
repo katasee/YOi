@@ -26,11 +26,12 @@ struct ClientCardViewModelTests {
         try await clients.delete(id: "anna")
         await eventually { viewModel.isDeleted }
 
-        #expect(viewModel.isDeleted)
+        #expect(viewModel.card?.title == "Anna")
     }
 
-    @Test func missingClientIsNotDeleted() async {
-        let viewModel = makeViewModel(clientId: "unknown")
+    @Test func missingClientIsNotDeleted() async throws {
+        let clients = FakeClientRepository()
+        let viewModel = makeViewModel(clientId: "anna", clients: clients)
         let listening = Task { await viewModel.observeClient() }
         defer { listening.cancel() }
 
@@ -38,6 +39,41 @@ struct ClientCardViewModelTests {
 
         #expect(viewModel.card == nil)
         #expect(viewModel.isDeleted == false)
+
+        _ = try await clients.add(anna)
+        await eventually { viewModel.card != nil }
+
+        #expect(viewModel.isDeleted == false)
+    }
+
+    @Test func failedClientListenerShowsFailure() async {
+        let clients = FakeClientRepository(clients: [anna])
+        let viewModel = makeViewModel(clients: clients)
+        let listening = Task { await viewModel.observeClient() }
+        defer { listening.cancel() }
+
+        await eventually { viewModel.card != nil }
+        clients.failListeners()
+        await eventually { viewModel.hasFailed }
+
+        #expect(viewModel.card == nil)
+        #expect(viewModel.makeEditFormViewModel() == nil)
+    }
+
+    @Test func clientDeletedWhileFailedClosesCardOnReattach() async throws {
+        let clients = FakeClientRepository(clients: [anna])
+        let viewModel = makeViewModel(clients: clients)
+        let failed = Task { await viewModel.observeClient() }
+
+        await eventually { viewModel.card != nil }
+        clients.failListeners()
+        await failed.value
+        try await clients.delete(id: "anna")
+
+        let listening = Task { await viewModel.observeClient() }
+        defer { listening.cancel() }
+
+        await eventually { viewModel.isDeleted }
     }
 
     @Test func visitsKeepOnlyThisClient() async throws {
@@ -59,17 +95,27 @@ struct ClientCardViewModelTests {
         #expect(visits.history.map(\.id) == ["2026-12-01_1000"])
     }
 
-    @Test func failedVisitsListenerDropsVisits() async {
+    @Test func failedVisitsListenerHidesCard() async {
         let slots = FakeSlotRepository(slots: [slot("2026-12-01", client: "anna")])
         let viewModel = makeViewModel(slots: slots)
-        let listening = Task { await viewModel.observeVisits() }
-        defer { listening.cancel() }
+        let client = Task { await viewModel.observeClient() }
+        let visits = Task { await viewModel.observeVisits() }
+        defer { client.cancel() }
 
-        await eventually { viewModel.visits(now: now, currency: .pln) != nil }
+        await eventually { viewModel.card != nil && viewModel.visits(now: now, currency: .pln) != nil }
         slots.failListeners()
-        await eventually { viewModel.visits(now: now, currency: .pln) == nil }
+        await visits.value
 
+        #expect(viewModel.hasFailed)
+        #expect(viewModel.card == nil)
         #expect(viewModel.visits(now: now, currency: .pln) == nil)
+
+        let retried = Task { await viewModel.observeVisits() }
+        defer { retried.cancel() }
+
+        await eventually { viewModel.hasFailed == false }
+
+        #expect(viewModel.card != nil)
     }
 
     @Test func editFormWaitsForClient() async throws {

@@ -37,6 +37,22 @@ struct ClientListViewModelTests {
         #expect(viewModel.totalCount == 0)
     }
 
+    @Test func addingWaitsForALoadedList() async {
+        let repository = FakeClientRepository(clients: clients)
+        let viewModel = ClientListViewModel(clientRepository: repository, slotRepository: FakeSlotRepository())
+
+        #expect(viewModel.canAddClient == false)
+
+        let listening = Task { await viewModel.observeClients() }
+        defer { listening.cancel() }
+
+        await eventually { viewModel.canAddClient }
+        repository.failListeners()
+        await eventually { viewModel.hasFailed }
+
+        #expect(viewModel.canAddClient == false)
+    }
+
     @Test func addFormKnowsHandlesAndNewestCountry() async {
         let viewModel = await loaded(FakeClientRepository(clients: clients))
 
@@ -51,7 +67,7 @@ struct ClientListViewModelTests {
 
     private var clients: [Client] {
         [
-            client("anna", name: "Anna", instagram: "anna.nails", day: 1),
+            client("anna", name: "Anna", instagram: "anna.nails", phone: "+48600123456", day: 1),
             client("olha", name: "Olha", phone: "+380501234567", day: 2),
             client("kate", instagram: "kate", day: 3),
         ]

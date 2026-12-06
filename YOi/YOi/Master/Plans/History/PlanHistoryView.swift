@@ -43,6 +43,7 @@ struct PlanHistoryView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("plans.action.edit", systemImage: "pencil", action: edit)
+                    .disabled(viewModel.template == nil)
             }
         }
         .task {

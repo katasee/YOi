@@ -20,6 +20,7 @@ struct ClientsView: View {
                         accessibilityLabel: "clients.action.add",
                         action: addClient
                     )
+                    .disabled(viewModel.canAddClient == false)
                     .onboardingTarget(.addClient)
                 }
 

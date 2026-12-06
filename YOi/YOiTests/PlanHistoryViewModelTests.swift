@@ -27,17 +27,23 @@ struct PlanHistoryViewModelTests {
         try templates.delete(id: "t1")
         await eventually { viewModel.isDeleted }
 
-        #expect(viewModel.isDeleted)
+        #expect(viewModel.template?.name == "Yoga")
     }
 
-    @Test func missingTemplateIsNotDeleted() async {
-        let viewModel = makeViewModel(templateId: "unknown")
+    @Test func missingTemplateIsNotDeleted() async throws {
+        let templates = FakeEventTemplateRepository()
+        let viewModel = makeViewModel(templateId: "unknown", templates: templates)
         let listening = Task { await viewModel.observeTemplate() }
         defer { listening.cancel() }
 
         await settle()
 
         #expect(viewModel.template == nil)
+        #expect(viewModel.isDeleted == false)
+
+        try templates.add(EventTemplate(id: "unknown", emoji: "🧘", name: "Yoga"))
+        await eventually { viewModel.template != nil }
+
         #expect(viewModel.isDeleted == false)
     }
 
@@ -51,7 +57,23 @@ struct PlanHistoryViewModelTests {
         templates.failListeners()
         await eventually { viewModel.hasFailed }
 
-        #expect(viewModel.hasFailed)
+        #expect(viewModel.template == nil)
+    }
+
+    @Test func templateDeletedWhileFailedClosesHistoryOnReattach() async throws {
+        let templates = FakeEventTemplateRepository(templates: [yoga])
+        let viewModel = makeViewModel(templates: templates)
+        let failed = Task { await viewModel.observeTemplate() }
+
+        await eventually { viewModel.template != nil }
+        templates.failListeners()
+        await failed.value
+        try templates.delete(id: "t1")
+
+        let listening = Task { await viewModel.observeTemplate() }
+        defer { listening.cancel() }
+
+        await eventually { viewModel.isDeleted }
     }
 
     @Test func historyKeepsOnlyThisTemplate() async throws {
@@ -74,17 +96,27 @@ struct PlanHistoryViewModelTests {
         #expect(history.history.map(\.id) == ["past"])
     }
 
-    @Test func failedEventListenerDropsHistory() async {
+    @Test func failedEventListenerHidesHistory() async {
         let events = FakeEventRepository(events: [event("past", template: "t1", date: "2026-12-01")])
         let viewModel = makeViewModel(events: events)
-        let listening = Task { await viewModel.observeEvents() }
-        defer { listening.cancel() }
+        let template = Task { await viewModel.observeTemplate() }
+        let history = Task { await viewModel.observeEvents() }
+        defer { template.cancel() }
 
-        await eventually { viewModel.history(now: now) != nil }
+        await eventually { viewModel.template != nil && viewModel.history(now: now) != nil }
         events.failListeners()
-        await eventually { viewModel.history(now: now) == nil }
+        await history.value
 
+        #expect(viewModel.hasFailed)
+        #expect(viewModel.template == nil)
         #expect(viewModel.history(now: now) == nil)
+
+        let retried = Task { await viewModel.observeEvents() }
+        defer { retried.cancel() }
+
+        await eventually { viewModel.hasFailed == false }
+
+        #expect(viewModel.template != nil)
     }
 
     @Test func saveUpdatesTemplate() {

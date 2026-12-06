@@ -4,11 +4,20 @@ import Observation
 @MainActor
 @Observable
 final class PlanHistoryViewModel {
-    private(set) var template: EventTemplate?
     private(set) var isDeleted = false
-    private(set) var hasFailed = false
     private(set) var failure: PlansFailure?
+    private var loadedTemplate: EventTemplate?
     private var events: [PlanEvent]?
+    private var templateListenerFailed = false
+    private var eventsListenerFailed = false
+
+    var hasFailed: Bool {
+        templateListenerFailed || eventsListenerFailed
+    }
+
+    var template: EventTemplate? {
+        hasFailed ? nil : loadedTemplate
+    }
 
     var hasFailure: Bool {
         get { failure != nil }
@@ -30,18 +39,17 @@ final class PlanHistoryViewModel {
     }
 
     func observeTemplate() async {
-        hasFailed = false
-
         do {
             for try await updatedTemplate in templateRepository.observeTemplate(id: templateId) {
                 if let updatedTemplate {
-                    template = updatedTemplate
-                } else if template != nil {
+                    loadedTemplate = updatedTemplate
+                } else if loadedTemplate != nil {
                     isDeleted = true
                 }
+                templateListenerFailed = false
             }
         } catch {
-            hasFailed = true
+            templateListenerFailed = true
         }
     }
 
@@ -49,14 +57,18 @@ final class PlanHistoryViewModel {
         do {
             for try await updatedEvents in eventRepository.observeEvents() {
                 events = updatedEvents.filter { $0.templateId == templateId }
+                eventsListenerFailed = false
             }
         } catch {
             events = nil
+            eventsListenerFailed = true
         }
     }
 
     func history(now: Date) -> PlanHistory? {
-        events.map { PlanHistory(events: $0, now: now) }
+        guard hasFailed == false else { return nil }
+
+        return events.map { PlanHistory(events: $0, now: now) }
     }
 
     func save(_ template: EventTemplate) {

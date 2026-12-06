@@ -7,6 +7,8 @@ final class ClientCardViewModel {
     private(set) var isDeleted = false
     private var client: Client?
     private var visitSlots: [Slot]?
+    private var clientListenerFailed = false
+    private var visitsListenerFailed = false
 
     private let clientId: String
     private let takenHandles: Set<String>
@@ -25,12 +27,16 @@ final class ClientCardViewModel {
         self.slotRepository = slotRepository
     }
 
+    var hasFailed: Bool {
+        clientListenerFailed || visitsListenerFailed
+    }
+
     var card: ClientCard? {
-        if let client {
-            ClientCard(client: client)
-        } else {
-            nil
-        }
+        shownClient.map(ClientCard.init)
+    }
+
+    private var shownClient: Client? {
+        hasFailed ? nil : client
     }
 
     func observeClient() async {
@@ -41,14 +47,17 @@ final class ClientCardViewModel {
                 } else if client != nil {
                     isDeleted = true
                 }
+                clientListenerFailed = false
             }
         } catch {
-            return
+            clientListenerFailed = true
         }
     }
 
     func visits(now: Date, currency: Currency) -> ClientVisits? {
-        visitSlots.map {
+        guard hasFailed == false else { return nil }
+
+        return visitSlots.map {
             ClientVisits(
                 slots: $0,
                 now: now,
@@ -61,14 +70,16 @@ final class ClientCardViewModel {
         do {
             for try await slots in slotRepository.observeSlots() {
                 visitSlots = slots.filter { $0.clientId == clientId }
+                visitsListenerFailed = false
             }
         } catch {
             visitSlots = nil
+            visitsListenerFailed = true
         }
     }
 
     func makeEditFormViewModel() -> ClientFormViewModel? {
-        guard let client else { return nil }
+        guard let client = shownClient else { return nil }
 
         return ClientFormViewModel(
             editing: client,

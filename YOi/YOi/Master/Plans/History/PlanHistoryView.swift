@@ -43,6 +43,7 @@ struct PlanHistoryView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("plans.action.edit", systemImage: "pencil", action: edit)
+                    .disabled(viewModel.template == nil)
             }
         }
         .task {
@@ -128,33 +129,13 @@ struct PlanHistoryView: View {
 }
 
 #if DEBUG
-private struct PreviewPlanRepository: EventTemplateRepository, EventRepository {
-    func observeTemplates() -> AsyncThrowingStream<[EventTemplate], Error> {
-        AsyncThrowingStream { $0.yield(PlansPreviewData.templates) }
-    }
-
-    func observeTemplate(id: String) -> AsyncThrowingStream<EventTemplate?, Error> {
-        AsyncThrowingStream { $0.yield(PlansPreviewData.templates.first { $0.id == id }) }
-    }
-
-    func observeEvents() -> AsyncThrowingStream<[PlanEvent], Error> {
-        AsyncThrowingStream { $0.yield(PlansPreviewData.events) }
-    }
-
-    func add(_ template: EventTemplate) throws {}
-    func update(_ template: EventTemplate) throws {}
-    func add(_ events: [PlanEvent]) throws {}
-    func update(_ event: PlanEvent) throws {}
-    func delete(id: String) throws {}
-}
-
 #Preview {
     NavigationStack {
         PlanHistoryView(
             viewModel: PlanHistoryViewModel(
                 templateId: PlansPreviewData.templates[0].id ?? "",
-                templateRepository: PreviewPlanRepository(),
-                eventRepository: PreviewPlanRepository()
+                templateRepository: FakeEventTemplateRepository(templates: PlansPreviewData.templates),
+                eventRepository: FakeEventRepository(events: PlansPreviewData.events)
             )
         )
     }

@@ -28,8 +28,6 @@ final class MyServicesViewModel {
     }
 
     func observeServices() async {
-        hasFailed = false
-
         do {
             for try await updatedServices in serviceRepository.observeServices() {
                 let sorted = updatedServices.sortedByOrder()
@@ -40,9 +38,11 @@ final class MyServicesViewModel {
                     services = sorted
                 }
                 hasLoaded = true
+                hasFailed = false
             }
         } catch {
             services = []
+            deferred = nil
             hasFailed = true
             hasLoaded = true
         }
@@ -58,7 +58,11 @@ final class MyServicesViewModel {
             deferred = nil
         }
 
-        guard source != target else {
+        guard
+            source != target,
+            services.indices.contains(source),
+            services.indices.contains(target)
+        else {
             if let deferred {
                 services = deferred
             }

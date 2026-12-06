@@ -87,8 +87,42 @@ struct MyServicesViewModelTests {
         #expect(viewModel.services.count == 3)
 
         viewModel.finishReorder(from: 0, to: 0)
+        await eventually { viewModel.services.count == 4 }
+    }
 
-        #expect(viewModel.services.count == 4)
+    @Test func dropAfterFailedListenerKeepsEmptyList() async {
+        let repository = FakeServiceRepository(services: threeServices)
+        let viewModel = MyServicesViewModel(serviceRepository: repository)
+        let listening = Task { await viewModel.observeServices() }
+        defer { listening.cancel() }
+
+        await eventually { viewModel.services.count == 3 }
+        viewModel.beginReorder()
+        repository.failListeners()
+        await eventually { viewModel.hasFailed }
+
+        viewModel.finishReorder(from: 2, to: 0)
+
+        #expect(viewModel.services.isEmpty)
+        #expect(positions(in: repository) == ["a": 0, "b": 1, "c": 2])
+    }
+
+    @Test func dropAfterFailedListenerDropsDeferredSnapshot() async throws {
+        let repository = FakeServiceRepository(services: threeServices)
+        let viewModel = MyServicesViewModel(serviceRepository: repository)
+        let listening = Task { await viewModel.observeServices() }
+        defer { listening.cancel() }
+
+        await eventually { viewModel.services.count == 3 }
+        viewModel.beginReorder()
+        try await repository.add(service("d", "D", position: 3))
+        await settle()
+        repository.failListeners()
+        await eventually { viewModel.hasFailed }
+
+        viewModel.finishReorder(from: 0, to: 0)
+
+        #expect(viewModel.services.isEmpty)
     }
 
     @Test func toggleLegacyServiceStopsOffering() async throws {

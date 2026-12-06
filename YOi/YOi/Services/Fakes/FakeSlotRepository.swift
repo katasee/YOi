@@ -1,51 +1,23 @@
 import Foundation
-import Synchronization
 
 #if DEBUG
 final class FakeSlotRepository: SlotRepository {
-    private struct State {
-        var slots: [Slot]
-        var observers: [UUID: (Result<[Slot], any Error>) -> Void] = [:]
-    }
-
-    private let state: Mutex<State>
+    private let collection: FakeCollection<Slot>
 
     init(slots: [Slot] = []) {
-        state = Mutex(State(slots: slots))
+        collection = FakeCollection(slots)
     }
 
     func observeSlots() -> AsyncThrowingStream<[Slot], Error> {
-        let key = UUID()
-        let (stream, continuation) = AsyncThrowingStream.makeStream(
-            of: [Slot].self,
-            bufferingPolicy: .bufferingNewest(1)
-        )
-
-        continuation.onTermination = { [weak self] _ in
-            self?.state.withLock { $0.observers[key] = nil }
-        }
-
-        state.withLock { state in
-            state.observers[key] = { result in
-                switch result {
-                case .success(let slots): continuation.yield(slots)
-                case .failure(let error): continuation.finish(throwing: error)
-                }
-            }
-            continuation.yield(state.slots)
-        }
-
-        return stream
+        collection.observe { $0 }
     }
 
     func fetchSlots(from: String, to: String) async throws -> [Slot] {
-        state.withLock { state in
-            state.slots.filter { $0.date >= from && $0.date < to }
-        }
+        collection.elements.filter { $0.date >= from && $0.date < to }
     }
 
     func add(_ slots: [Slot]) throws {
-        change { stored in
+        try collection.write { stored in
             for slot in slots {
                 let id = Slot.documentId(date: slot.date, time: slot.time)
 
@@ -57,7 +29,7 @@ final class FakeSlotRepository: SlotRepository {
     }
 
     func book(slotId: String, _ booking: SlotBooking) throws {
-        changeSlot(slotId) { Self.apply(booking, to: &$0) }
+        try changeSlot(slotId) { Self.apply(booking, to: &$0) }
     }
 
     func addBooked(
@@ -65,11 +37,11 @@ final class FakeSlotRepository: SlotRepository {
         time: String,
         _ booking: SlotBooking
     ) throws {
-        change { Self.book(booking, date: date, time: time, in: &$0) }
+        try collection.write { Self.book(booking, date: date, time: time, in: &$0) }
     }
 
     func clearBooking(slotId: String) throws {
-        changeSlot(slotId) { Self.apply(nil, to: &$0) }
+        try changeSlot(slotId) { Self.apply(nil, to: &$0) }
     }
 
     func reschedule(
@@ -78,7 +50,7 @@ final class FakeSlotRepository: SlotRepository {
         toDate date: String,
         time: String
     ) throws {
-        change { stored in
+        try collection.write { stored in
             if let index = stored.firstIndex(where: { $0.id == slotId }) {
                 Self.apply(nil, to: &stored[index])
             }
@@ -88,15 +60,11 @@ final class FakeSlotRepository: SlotRepository {
     }
 
     func delete(id: String) throws {
-        change { $0.removeAll { $0.id == id } }
+        try collection.write { $0.removeAll { $0.id == id } }
     }
 
     func failListeners() {
-        let observers = state.withLock { $0.observers.values }
-
-        for observer in observers {
-            observer(.failure(FakeListenerError()))
-        }
+        collection.failListeners()
     }
 
     private static func book(
@@ -124,21 +92,11 @@ final class FakeSlotRepository: SlotRepository {
         slot.servicePrice = booking?.servicePrice
     }
 
-    private func changeSlot(_ id: String, _ apply: (inout Slot) -> Void) {
-        change { stored in
+    private func changeSlot(_ id: String, _ apply: (inout Slot) -> Void) throws {
+        try collection.write { stored in
             guard let index = stored.firstIndex(where: { $0.id == id }) else { return }
 
             apply(&stored[index])
-        }
-    }
-
-    private func change(_ apply: (inout [Slot]) -> Void) {
-        state.withLock { state in
-            apply(&state.slots)
-
-            for observer in state.observers.values {
-                observer(.success(state.slots))
-            }
         }
     }
 }

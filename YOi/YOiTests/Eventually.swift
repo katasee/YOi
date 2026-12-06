@@ -5,13 +5,16 @@ func eventually(
     _ condition: () -> Bool,
     sourceLocation: SourceLocation = #_sourceLocation
 ) async {
-    for _ in 0..<200 {
-        if condition() { return }
+    let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+
+    while condition() == false {
+        guard ContinuousClock.now < deadline else {
+            Issue.record("Condition not met", sourceLocation: sourceLocation)
+            return
+        }
 
         try? await Task.sleep(for: .milliseconds(5))
     }
-
-    Issue.record("Condition not met", sourceLocation: sourceLocation)
 }
 
 @MainActor

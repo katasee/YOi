@@ -26,12 +26,11 @@ final class MyPlansViewModel {
     }
 
     func observeTemplates() async {
-        hasFailed = false
-
         do {
             for try await updatedTemplates in templateRepository.observeTemplates() {
                 templates = updatedTemplates.sortedByName()
                 hasLoaded = true
+                hasFailed = false
             }
         } catch {
             templates = []

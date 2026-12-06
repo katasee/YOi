@@ -3239,8 +3239,9 @@ this file is just "what's done, what's next," not a design doc.
     plans month by month). Every selected hour goes on every selected day; "Monday 9:00 +
     Thursday 18:00" is two passes (user).
   - `RegularBookingViewModel` (`Master/Schedule/RegularBooking/`) holds a `MonthDaySelection`
-    and a `FillTimes`; `FillTimes.addCustom` seeds the popup's time (an hour chip is selected,
-    9:30 becomes a custom chip). The `TimeChipItem` mapping moved into `FillTimes.items`.
+    and a `FillTimes`; `FillTimes.addCustom` seeds a free window's time (an hour chip is selected,
+    an off-grid time becomes a custom chip); "Швидко додати" seeds no time (user: its row sits
+    above the wheel, so the wheel's default 9:30 was preselected before the master set it). The `TimeChipItem` mapping moved into `FillTimes.items`.
     `ClientBookingChoice.makeRegularBooking(day:time:now:)` builds the step for both popups.
   - Returning from the step no longer refocuses the guest field (`focusesGuest` in
     `BookClientPopup`), or "Назад" would raise the keyboard over a typed note.

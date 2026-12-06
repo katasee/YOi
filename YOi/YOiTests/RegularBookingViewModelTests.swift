@@ -25,6 +25,14 @@ struct RegularBookingViewModelTests {
         #expect(item.isCustom)
     }
 
+    @Test func noTimeSelectsOnlyTheDay() {
+        let viewModel = makeViewModel(time: nil)
+
+        #expect(viewModel.days.selected == ["2026-12-07"])
+        #expect(viewModel.times.contains { $0.isSelected } == false)
+        #expect(viewModel.bookingCount == 0)
+    }
+
     @Test func weekdayAndSecondHourMultiply() {
         let viewModel = makeViewModel(time: "09:00")
 
@@ -63,7 +71,7 @@ struct RegularBookingViewModelTests {
     }
 
     private func makeViewModel(
-        time: String,
+        time: String?,
         guestName: String = "Аня Коваль",
         serviceName: String? = "Персональне",
         now: Date = TestDate.make(2026, 12, 6, 12)

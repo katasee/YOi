@@ -13,7 +13,7 @@ final class RegularBookingViewModel {
 
     init(
         day: Date,
-        time: String,
+        time: String?,
         guestName: String,
         serviceName: String?,
         now: Date
@@ -22,7 +22,10 @@ final class RegularBookingViewModel {
         days.toggleDay(DateFormat.date.string(from: day))
 
         var fillTimes = FillTimes()
-        fillTimes.addCustom(time)
+
+        if let time {
+            fillTimes.addCustom(time)
+        }
 
         self.days = days
         self.fillTimes = fillTimes

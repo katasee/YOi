@@ -77,11 +77,7 @@ final class QuickBookViewModel: Identifiable {
     }
 
     func startRegularBooking() {
-        regularBooking = choice.makeRegularBooking(
-            day: day,
-            time: DateFormat.storageTime(minutesOfDay: time.minutesOfDay),
-            now: now
-        )
+        regularBooking = choice.makeRegularBooking(day: day, time: nil, now: now)
     }
 
     func stopRegularBooking() {

@@ -6,7 +6,7 @@ import Testing
 struct QuickBookViewModelTests {
     private let now = TestDate.make(2026, 12, 6, 12)
 
-    @Test func regularBookingStartsFromTheDayAndWheelTime() throws {
+    @Test func regularBookingStartsFromTheDayWithoutATime() throws {
         let viewModel = makeViewModel()
         viewModel.choice.text = "мама"
         viewModel.time = ClockTime(minutesOfDay: 9 * 60 + 30)
@@ -14,12 +14,12 @@ struct QuickBookViewModelTests {
         viewModel.startRegularBooking()
 
         let regular = try #require(viewModel.regularBooking)
-        let time = try #require(regular.times.first { $0.id == "09:30" })
 
         #expect(regular.subtitle == "мама")
         #expect(regular.days.selected == ["2026-12-07"])
-        #expect(time.isSelected)
-        #expect(time.isCustom)
+        #expect(regular.times.contains { $0.isSelected } == false)
+        #expect(regular.times.contains { $0.id == "09:30" } == false)
+        #expect(regular.canBook == false)
     }
 
     @Test func regularBookingNeedsAGuest() {

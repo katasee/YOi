@@ -76,7 +76,7 @@ final class ClientBookingChoice {
 
     func makeRegularBooking(
         day: Date,
-        time: String,
+        time: String?,
         now: Date
     ) -> RegularBookingViewModel? {
         guard let guestName else { return nil }

@@ -70,6 +70,10 @@ final class ClientBookingChoice {
         guest != nil
     }
 
+    var guestName: String? {
+        pickedClient?.title ?? noteText
+    }
+
     var services: [ChoiceChip] {
         serviceChoice.chips
     }

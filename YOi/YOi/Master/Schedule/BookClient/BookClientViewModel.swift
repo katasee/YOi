@@ -6,6 +6,7 @@ import Observation
 final class BookClientViewModel: Identifiable {
     let id = UUID()
     let choice: ClientBookingChoice
+    private(set) var regularBooking: RegularBookingViewModel?
 
     private let slot: Slot
     private let slotRepository: SlotRepository
@@ -38,6 +39,22 @@ final class BookClientViewModel: Identifiable {
 
     var canBook: Bool {
         choice.hasGuest
+    }
+
+    func startRegularBooking(now: Date = .now) {
+        guard let guestName = choice.guestName, let day = slot.startsAt else { return }
+
+        regularBooking = RegularBookingViewModel(
+            day: day,
+            time: slot.time,
+            guestName: guestName,
+            serviceName: choice.selectedService?.name,
+            now: now
+        )
+    }
+
+    func stopRegularBooking() {
+        regularBooking = nil
     }
 
     func book() {

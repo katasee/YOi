@@ -35,14 +35,7 @@ final class FillMonthViewModel: Identifiable {
     }
 
     var times: [TimeChipItem] {
-        fillTimes.all.map { time in
-            TimeChipItem(
-                id: time,
-                text: DateFormat.displayTime(time),
-                isSelected: fillTimes.selected.contains(time),
-                isCustom: fillTimes.isCustom(time)
-            )
-        }
+        fillTimes.items
     }
 
     var newSlotCount: Int {

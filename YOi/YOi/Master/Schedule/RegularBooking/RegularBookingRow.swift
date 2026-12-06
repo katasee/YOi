@@ -5,12 +5,13 @@ struct RegularBookingRow: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            BookingActionLabel(titleKey: "schedule.regular.title", systemImage: "repeat")
-        }
-        .buttonStyle(.plain)
-        .disabled(isEnabled == false)
-        .opacity(isEnabled ? 1 : ScheduleMetrics.Size.disabledOpacity)
+        ActionRowButton(
+            titleKey: "schedule.regular.title",
+            systemImage: "repeat",
+            action: action
+        )
+            .disabled(isEnabled == false)
+            .opacity(isEnabled ? 1 : ScheduleMetrics.Size.disabledOpacity)
     }
 }
 

@@ -16,7 +16,7 @@ struct SendScheduleTemplateField: View {
                 Button("schedule.send.template.reset", action: onReset)
                     .font(.elmsSans(.semiBold, ScheduleMetrics.Size.templateReset))
                     .foregroundStyle(Color.accentColor)
-                    .opacity(canReset ? 1 : ScheduleMetrics.Size.templateResetDisabledOpacity)
+                    .opacity(canReset ? 1 : ScheduleMetrics.Size.disabledOpacity)
                     .disabled(canReset == false)
             }
 

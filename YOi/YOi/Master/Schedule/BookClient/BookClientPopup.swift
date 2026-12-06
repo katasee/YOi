@@ -4,7 +4,6 @@ struct BookClientPopup: View {
     @Bindable var viewModel: BookClientViewModel
     let onDismiss: () -> Void
 
-    @State private var contentHeight: CGFloat?
     @State private var focusesGuest = true
 
     var body: some View {
@@ -24,20 +23,9 @@ struct BookClientPopup: View {
 
     @ViewBuilder
     private func form(dismiss: @escaping () -> Void) -> some View {
-        ScrollView {
+        PopupScrollContent {
             sections
-                .padding(ScheduleMetrics.Spacing.scrollShadowInset)
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.height
-                } action: { height in
-                    contentHeight = height
-                }
         }
-        .frame(maxHeight: contentHeight)
-        .opacity(contentHeight == nil ? 0 : 1)
-        .scrollBounceBehavior(.basedOnSize)
-        .scrollIndicators(.hidden)
-        .padding(-ScheduleMetrics.Spacing.scrollShadowInset)
 
         actions(dismiss: dismiss)
     }

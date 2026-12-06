@@ -3248,7 +3248,11 @@ this file is just "what's done, what's next," not a design doc.
   - New rule in `CLAUDE.md`: new or changed logic ships with its tests in the same PR.
   - Verified: `xcodebuild test`, whole suite (`RegularBookingViewModelTests`,
     `BookClientViewModelTests`, `QuickBookViewModelTests`, each seen red first); `swiftui-pro`
-    on the plan and a SOLID pass on the diff (one factory for the step instead of two copies).
+    on the plan and a SOLID pass on the diff (one factory for the step instead of two copies);
+    then a fresh reviewer agent (`swiftui-pro` + SOLID on the branch diff): no must-fix; fixed
+    the optional ones — `PopupScrollContent` (the measured popup scroll, shared by "Записати
+    клієнта" and the step; Quick add and Fill month keep theirs, they animate or hold a scroll
+    position), the row as an `ActionRowButton`, one `disabledOpacity` in `ScheduleMetrics`.
 
 ## Screens (in order)
 

@@ -5,23 +5,10 @@ struct RegularBookingStep: View {
     let onBack: () -> Void
     let onConfirm: () -> Void
 
-    @State private var contentHeight: CGFloat?
-
     var body: some View {
-        ScrollView {
+        PopupScrollContent {
             sections
-                .padding(ScheduleMetrics.Spacing.scrollShadowInset)
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.height
-                } action: { height in
-                    contentHeight = height
-                }
         }
-        .frame(maxHeight: contentHeight)
-        .opacity(contentHeight == nil ? 0 : 1)
-        .scrollBounceBehavior(.basedOnSize)
-        .scrollIndicators(.hidden)
-        .padding(-ScheduleMetrics.Spacing.scrollShadowInset)
 
         HStack {
             PopupDismissButton(titleKey: "common.action.back", action: onBack)

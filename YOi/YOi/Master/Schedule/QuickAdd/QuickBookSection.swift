@@ -7,7 +7,7 @@ struct QuickBookSection: View {
         VStack(alignment: .leading, spacing: PopupContainerLayout.rowSpacing) {
             SchedulePopupHeader(title: String(localized: "schedule.book.title"), subtitle: viewModel.subtitle)
 
-            ClientBookingSection(choice: viewModel.choice, onRegularBooking: startRegularBooking)
+            ClientBookingSection(choice: viewModel.choice, onRegularBooking: viewModel.startRegularBooking)
 
             SectionLabel(titleKey: "schedule.plan.time")
 
@@ -17,10 +17,6 @@ struct QuickBookSection: View {
                 minuteStep: WorkHours.minuteStep
             )
         }
-    }
-
-    private func startRegularBooking() {
-        viewModel.startRegularBooking()
     }
 }
 

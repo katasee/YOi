@@ -34,6 +34,7 @@ final class MyPlansViewModel {
                 hasLoaded = true
             }
         } catch {
+            templates = []
             hasFailed = true
             hasLoaded = true
         }

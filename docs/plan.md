@@ -3227,6 +3227,16 @@ this file is just "what's done, what's next," not a design doc.
     agents (correctness, conventions), findings fixed: tests that would pass on broken code
     (an edit ignoring `takenHandles`, a duplicate handle still saved, a cleared phone kept),
     `#require` instead of optional chains, one shared `FakeWriteError.throwIf(_:)`.
+- **Y-78 — Enforce App Check** (user, 2026-12-06; Console only, no code). Cloud Firestore and
+  Authentication are enforced in Console → App Check → APIs, after 1.2.3 (11) went to the App
+  Store. Over the 7 days before, 93% of requests were verified, 1% came from builds older than
+  Y-77 (now denied) and 6% were invalid, most likely unregistered simulator tokens.
+  - The simulator debug tokens were replaced: the old `Simulator` and `sim-17pro` were deleted,
+    and each simulator with YOi installed got its own token, named after the model. A reinstall
+    prints a new token, which must be registered again.
+  - Authentication showed 25% unverified at the switch, against Firestore's 2% — cause not
+    found; its weekly share still includes the pre-Y-77 days. Rollback is ⋮ → Unenforce per API.
+  - Verified by the user after both switches: sign-in and the app work.
 
 ## Screens (in order)
 
@@ -3494,10 +3504,7 @@ those items are referred to by name, so the list can grow without renumbering an
    26. ~~**Y-75 Launch screen**~~ — **done** (under "Done").
    27. ~~**Y-76 Security hardening**~~ — **done** (under "Done").
    28. ~~**Y-77 App Check**~~ — **done** (under "Done").
-   29. **Y-78 Enforce App Check** — turn on enforcement for Cloud Firestore and Authentication in
-       Console → App Check → APIs once the verified share is near 100% and builds from before
-       Y-77 are no longer in use: they send no token, so they stop working the moment it is on.
-       Before that, delete the simulator debug tokens used so far and register fresh ones.
+   29. ~~**Y-78 Enforce App Check**~~ — **done** (under "Done").
    30. ~~**Y-79 Error handling pass**~~ — **done** (under "Done").
    31. **Sign in with Apple and Google** (user, 2026-11-30) — before the App Store release, since
        it changes the first screen a reviewer and every new master sees. Four PRs:

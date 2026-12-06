@@ -11,7 +11,7 @@ struct QuickBookViewModelTests {
         viewModel.choice.text = "мама"
         viewModel.time = ClockTime(minutesOfDay: 9 * 60 + 30)
 
-        viewModel.startRegularBooking(now: now)
+        viewModel.startRegularBooking()
 
         let regular = try #require(viewModel.regularBooking)
         let time = try #require(regular.times.first { $0.id == "09:30" })
@@ -25,7 +25,7 @@ struct QuickBookViewModelTests {
     @Test func regularBookingNeedsAGuest() {
         let viewModel = makeViewModel()
 
-        viewModel.startRegularBooking(now: now)
+        viewModel.startRegularBooking()
 
         #expect(viewModel.regularBooking == nil)
     }
@@ -33,7 +33,7 @@ struct QuickBookViewModelTests {
     @Test func backDropsTheStepAndKeepsTheText() {
         let viewModel = makeViewModel()
         viewModel.choice.text = "мама"
-        viewModel.startRegularBooking(now: now)
+        viewModel.startRegularBooking()
 
         viewModel.stopRegularBooking()
 

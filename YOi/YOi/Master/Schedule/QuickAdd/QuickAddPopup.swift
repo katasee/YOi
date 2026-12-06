@@ -16,7 +16,7 @@ struct QuickAddPopup: View {
         PopupContainer(onDismiss: onDismiss) { dismiss in
             let replacement = currentReplacement
 
-            if tab == .client, let regularBooking = quickBook.regularBooking {
+            if let regularBooking = quickBook.regularBooking {
                 RegularBookingStep(
                     viewModel: regularBooking,
                     onBack: quickBook.stopRegularBooking,

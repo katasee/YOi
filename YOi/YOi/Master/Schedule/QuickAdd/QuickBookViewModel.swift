@@ -76,14 +76,10 @@ final class QuickBookViewModel: Identifiable {
         choice.hasGuest
     }
 
-    func startRegularBooking(now: Date = .now) {
-        guard let guestName = choice.guestName else { return }
-
-        regularBooking = RegularBookingViewModel(
+    func startRegularBooking() {
+        regularBooking = choice.makeRegularBooking(
             day: day,
             time: DateFormat.storageTime(minutesOfDay: time.minutesOfDay),
-            guestName: guestName,
-            serviceName: choice.selectedService?.name,
             now: now
         )
     }

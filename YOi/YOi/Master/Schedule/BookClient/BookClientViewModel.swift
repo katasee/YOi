@@ -42,15 +42,9 @@ final class BookClientViewModel: Identifiable {
     }
 
     func startRegularBooking(now: Date = .now) {
-        guard let guestName = choice.guestName, let day = slot.startsAt else { return }
+        guard let day = slot.startsAt else { return }
 
-        regularBooking = RegularBookingViewModel(
-            day: day,
-            time: slot.time,
-            guestName: guestName,
-            serviceName: choice.selectedService?.name,
-            now: now
-        )
+        regularBooking = choice.makeRegularBooking(day: day, time: slot.time, now: now)
     }
 
     func stopRegularBooking() {

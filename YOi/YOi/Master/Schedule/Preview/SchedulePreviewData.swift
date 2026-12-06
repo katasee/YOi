@@ -145,6 +145,22 @@ enum SchedulePreviewData {
     }
 
     @MainActor
+    static var regularBooking: RegularBookingViewModel {
+        let viewModel = RegularBookingViewModel(
+            day: .now,
+            time: "09:00",
+            guestName: ClientsPreviewData.clients[0].displayName,
+            serviceName: ServicesPreviewData.services[0].name,
+            now: noon
+        )
+
+        viewModel.days.toggleWeekday(MonthGrid.column(of: .now))
+        viewModel.toggleTime("18:00")
+
+        return viewModel
+    }
+
+    @MainActor
     static var addPlan: AddPlanViewModel {
         let viewModel = AddPlanViewModel(
             month: .now,

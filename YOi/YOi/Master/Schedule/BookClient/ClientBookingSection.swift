@@ -3,6 +3,7 @@ import SwiftUI
 struct ClientBookingSection: View {
     @Bindable var choice: ClientBookingChoice
     var focusesGuestOnAppear = false
+    let onRegularBooking: () -> Void
 
     @State private var newClientForm: ClientFormViewModel?
     @State private var newServiceForm: ServiceFormViewModel?
@@ -18,6 +19,8 @@ struct ClientBookingSection: View {
                 fillsWidth: true,
                 action: openNewClientForm
             )
+
+            RegularBookingRow(isEnabled: choice.hasGuest, action: onRegularBooking)
 
             SectionLabel(titleKey: "schedule.book.service")
 
@@ -72,7 +75,7 @@ struct ClientBookingSection: View {
 
 #if DEBUG
 #Preview {
-    ClientBookingSection(choice: SchedulePreviewData.bookClient.choice)
+    ClientBookingSection(choice: SchedulePreviewData.bookClient.choice, onRegularBooking: {})
         .padding()
         .background(Color.card)
 }

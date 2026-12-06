@@ -45,12 +45,12 @@ enum ScheduleMetrics {
         static let actionTitle: CGFloat = 16
         static let actionIcon: CGFloat = 17
         static let actionIconColumn: CGFloat = 40
+        static let disabledOpacity: Double = 0.4
         static let sendText: CGFloat = 16
         static let sendCardCornerRadius: CGFloat = 18
         static let sendCardHeight: CGFloat = 280
         static let templatePreviewHeight: CGFloat = 180
         static let templateReset: CGFloat = 13
-        static let templateResetDisabledOpacity: Double = 0.4
         static let templateCaption: CGFloat = 13
         static let templateSliderCornerRadius: CGFloat = 16
         static let templateTick: CGFloat = 4

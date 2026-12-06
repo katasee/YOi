@@ -16,7 +16,13 @@ struct QuickAddPopup: View {
         PopupContainer(onDismiss: onDismiss) { dismiss in
             let replacement = currentReplacement
 
-            if let replacement, isConfirmingReplace {
+            if let regularBooking = quickBook.regularBooking {
+                RegularBookingStep(
+                    viewModel: regularBooking,
+                    onBack: quickBook.stopRegularBooking,
+                    onConfirm: dismiss
+                )
+            } else if let replacement, isConfirmingReplace {
                 ReplaceConfirmStep(
                     replacement: replacement,
                     onBack: stopConfirmingReplace,
@@ -27,6 +33,7 @@ struct QuickAddPopup: View {
             }
         }
         .animation(PopupContainerLayout.fade, value: conflictNotice)
+        .animation(PopupContainerLayout.fade, value: quickBook.regularBooking == nil)
     }
 
     @ViewBuilder

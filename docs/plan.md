@@ -3283,6 +3283,32 @@ this file is just "what's done, what's next," not a design doc.
     the drag crash above, tests that would pass on broken code (a "missing" check that never
     proved its listener was live, a country assertion a Ukrainian simulator region would satisfy),
     a positive check after `settle()`, the fake errors moved into `FakeCollection.swift`.
+- **Y-93 — Regular booking (UI)** (user, 2026-12-06, from masters' feedback: a boxing coach books
+  the same client every Monday at 9:00, date by date). A "Регулярний запис" row right under
+  "+ Новий клієнт" (drawn by `ClientBookingSection`, so "Записати клієнта" and "Швидко
+  додати"'s client tab both get it), enabled once a guest is chosen, opens a second
+  step of the same popup: the month calendar and hour chips of "Заповнити місяць", the popup's
+  date and time preselected, "Назад" and "Записати на N дати". In-memory only: the confirm
+  closes the popup and writes nothing (Y-94).
+  - Picked over a "Щопонеділка до кінця місяця" toggle (mockup, both variants:
+    https://claude.ai/artifact/UU87rUpEg6WTHTFBjUQG9t) and over a stored repeat rule (the master
+    plans month by month). Every selected hour goes on every selected day; "Monday 9:00 +
+    Thursday 18:00" is two passes (user).
+  - `RegularBookingViewModel` (`Master/Schedule/RegularBooking/`) holds a `MonthDaySelection`
+    and a `FillTimes`; `FillTimes.addCustom` seeds a free window's time (an hour chip is selected,
+    an off-grid time becomes a custom chip); "Швидко додати" seeds no time (user: its row sits
+    above the wheel, so the wheel's default 9:30 was preselected before the master set it). The `TimeChipItem` mapping moved into `FillTimes.items`.
+    `ClientBookingChoice.makeRegularBooking(day:time:now:)` builds the step for both popups.
+  - Returning from the step no longer refocuses the guest field (`focusesGuest` in
+    `BookClientPopup`), or "Назад" would raise the keyboard over a typed note.
+  - New rule in `CLAUDE.md`: new or changed logic ships with its tests in the same PR.
+  - Verified: `xcodebuild test`, whole suite (`RegularBookingViewModelTests`,
+    `BookClientViewModelTests`, `QuickBookViewModelTests`, each seen red first); `swiftui-pro`
+    on the plan and a SOLID pass on the diff (one factory for the step instead of two copies);
+    then a fresh reviewer agent (`swiftui-pro` + SOLID on the branch diff): no must-fix; fixed
+    the optional ones — `PopupScrollContent` (the measured popup scroll, shared by "Записати
+    клієнта" and the step; Quick add and Fill month keep theirs, they animate or hold a scroll
+    position), the row as an `ActionRowButton`, one `disabledOpacity` in `ScheduleMetrics`.
 
 ## Screens (in order)
 
@@ -3616,6 +3642,13 @@ those items are referred to by name, so the list can grow without renumbering an
           Статистика ever feels slow.
        Steps 5 and 6 are cheap scripts and can go in between at any time. The AI simulator
        testers (Backlog) are a separate trial, not part of this.
+   34. **Regular booking** (user, 2026-12-06; spec
+       `docs/superpowers/specs/2026-12-06-regular-booking-design.md`, local). ~~Y-93 UI~~ —
+       **done** (under "Done"). **Y-94 logic**: one fire-and-forget `WriteBatch` of merged
+       booking writes (date, time, guest, service snapshot) for every candidate; a date/time
+       already booked is skipped — warning outline on the day and a `ConflictNotice` line, not
+       blocking; plans as in "Заповнити місяць" (overlap blocks, "Замінити" for one day);
+       toast "Записано на N дати", `.bookingFailed` on a throw; tests through `FakeSlotRepository`.
 
 ## Backlog and tech debt (unordered)
 

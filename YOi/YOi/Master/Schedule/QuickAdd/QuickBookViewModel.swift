@@ -8,6 +8,7 @@ final class QuickBookViewModel: Identifiable {
     let choice: ClientBookingChoice
     var time = WorkHours.defaultCustomTime
     private(set) var isConfirmingReplace = false
+    private(set) var regularBooking: RegularBookingViewModel?
 
     private let day: Date
     private let dayId: String
@@ -73,6 +74,14 @@ final class QuickBookViewModel: Identifiable {
 
     var canReplace: Bool {
         choice.hasGuest
+    }
+
+    func startRegularBooking() {
+        regularBooking = choice.makeRegularBooking(day: day, time: nil, now: now)
+    }
+
+    func stopRegularBooking() {
+        regularBooking = nil
     }
 
     func startConfirmingReplace() {

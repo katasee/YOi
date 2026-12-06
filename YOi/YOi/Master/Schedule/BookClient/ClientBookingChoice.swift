@@ -70,6 +70,26 @@ final class ClientBookingChoice {
         guest != nil
     }
 
+    private var guestName: String? {
+        pickedClient?.title ?? noteText
+    }
+
+    func makeRegularBooking(
+        day: Date,
+        time: String?,
+        now: Date
+    ) -> RegularBookingViewModel? {
+        guard let guestName else { return nil }
+
+        return RegularBookingViewModel(
+            day: day,
+            time: time,
+            guestName: guestName,
+            serviceName: selectedService?.name,
+            now: now
+        )
+    }
+
     var services: [ChoiceChip] {
         serviceChoice.chips
     }

@@ -4,11 +4,22 @@ struct FillTimes {
     private(set) var selected: Set<String> = []
     private var custom: Set<String> = []
 
-    var all: [String] {
+    private var all: [String] {
         (Self.hourChips + custom).sorted()
     }
 
-    func isCustom(_ time: String) -> Bool {
+    var items: [TimeChipItem] {
+        all.map { time in
+            TimeChipItem(
+                id: time,
+                text: DateFormat.displayTime(time),
+                isSelected: selected.contains(time),
+                isCustom: isCustom(time)
+            )
+        }
+    }
+
+    private func isCustom(_ time: String) -> Bool {
         custom.contains(time)
     }
 

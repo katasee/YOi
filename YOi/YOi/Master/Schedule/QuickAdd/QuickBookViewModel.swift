@@ -109,11 +109,7 @@ final class QuickBookViewModel: Identifiable {
         let booking = SlotBooking(guest: guest, service: choice.selectedService)
 
         do {
-            try slotRepository.addBooked(
-                date: slot.date,
-                time: slot.time,
-                booking
-            )
+            try slotRepository.addBooked([slot], booking)
             return AddedNotice(kind: .booking, outcome: .saved(dates: [slot.date]))
         } catch {
             return AddedNotice(kind: .booking, outcome: .failed)

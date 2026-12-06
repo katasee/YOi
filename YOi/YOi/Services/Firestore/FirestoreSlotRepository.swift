@@ -45,16 +45,19 @@ final class FirestoreSlotRepository: SlotRepository {
         )
     }
 
-    func addBooked(
-        date: String,
-        time: String,
-        _ booking: SlotBooking
-    ) throws {
-        try db.userCollection("slots").document(Slot.documentId(date: date, time: time)).setData(
-            bookingFields(booking).merging(["date": date, "time": time]) { $1 },
-            merge: true,
-            completion: nil
-        )
+    func addBooked(_ slots: [Slot], _ booking: SlotBooking) throws {
+        let collection = try db.userCollection("slots")
+        let batch = db.batch()
+
+        for slot in slots {
+            batch.setData(
+                bookingFields(booking).merging(["date": slot.date, "time": slot.time]) { $1 },
+                forDocument: collection.document(Slot.documentId(date: slot.date, time: slot.time)),
+                merge: true
+            )
+        }
+
+        batch.commit(completion: nil)
     }
 
     func clearBooking(slotId: String) throws {

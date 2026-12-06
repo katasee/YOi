@@ -3237,6 +3237,52 @@ this file is just "what's done, what's next," not a design doc.
   - Authentication showed 25% unverified at the switch, against Firestore's 2% — cause not
     found; its weekly share still includes the pre-Y-77 days. Rollback is ⋮ → Unenforce per API.
   - Verified by the user after both switches: sign-in and the app work.
+- **Y-92 — View model tests: lists** (user, 2026-12-06; item 33, step 1, view models part 2).
+  Tests for `MyServicesViewModel`, `MyPlansViewModel`, `PlanHistoryViewModel`,
+  `ClientListViewModel` and `ClientCardViewModel`: order and search, the drag and a snapshot
+  deferred until the drop, the star on a legacy service, failed writes, a plan or client deleted
+  while its screen is open, visits and plan history filtered to their owner.
+  - **Bugs found**: a listener failing after a good snapshot left the old data on Клієнти,
+    Мої плани and plan history (Y-79 says clear what it owned), and their load-failed overlay
+    shows only when empty, so the failure was invisible; the catches now clear it. A drop after
+    the services listener had failed mid-drag indexed the emptied list and crashed;
+    `finishReorder` now checks the indices. All found by tests that were red first.
+  - A list that re-attaches after a failure clears `hasFailed` on its first snapshot, not on
+    entry, so a cleared list never reads as an empty base while it reloads (review).
+  - Silent failures closed (review, user: "do it now"): the client card had no failure state at
+    all (`catch { return }`), and a failed visits or plan-events listener just dropped its
+    sections. Both screens now keep one flag per listener and show `ListStatusOverlay`'s
+    load-failed state when either fails, like Розклад; the card got `clients.card.loadFailed.*`
+    (uk/en/pl) and a spinner while it loads. Клієнти's "+" is disabled until the list has
+    loaded and while it has failed (`canAddClient`): a cleared list hands the add form no taken
+    handles. Checked by breaking each rule in the view model and seeing its test red.
+  - A second fresh reviewer on that batch found three more, all fixed with a test red first: a
+    client or template deleted while its listener had failed was never noticed after the
+    re-attach, because the catch cleared the loaded value (now hidden, not cleared); a services
+    snapshot deferred mid-drag came back on the drop after the listener had failed (`deferred`
+    is cleared in the catch); the pencil stayed live over a failed or loading card or history
+    (disabled now). Left: a client or template that never existed spins forever (only reachable
+    by a delete on another device between the tap and the push), and the tour can highlight a
+    dimmed "+" while Клієнти has failed.
+  - `FakeCollection<Element>` (`Services/Fakes/`): one `Mutex`-guarded store with listeners,
+    `write` (throws `FakeWriteError` while `failsWrites`), `failListeners()` (finishes every
+    open stream with `FakeListenerError`, called outside the lock because `finish` runs
+    `onTermination`, which takes it). The service, client, slot, plan-template and plan fakes
+    are thin wrappers over it; the template and plan fakes are new and replace
+    `PlanHistoryView`'s private preview repository. The service fake's `reorder(ids:)` now
+    writes positions.
+  - `eventually` (polls a condition every 5 ms, up to 2 s) waits for a listening view model;
+    `settle()` (one 50 ms pause) is used only where a test shows that nothing changed.
+  - Every test was seen red first, as in Y-90; the `FakeCollection` refactor was checked by
+    removing its `failsWrites` check and seeing every failed-write test, Y-91's included, red.
+  - Verified: `xcodebuild test`, whole suite, local zone and `Pacific/Auckland`;
+    `swift-concurrency-pro` and a SOLID/clean-code pass on the diff, findings fixed (the copied
+    listener code became `FakeCollection`, unused `events`/`failsWrites` dropped from the plan
+    fake, `eventually` bounded by a clock deadline instead of an iteration count); then
+    `/code-review high` and a fresh reviewer agent, findings fixed: the plan-history clear and
+    the drag crash above, tests that would pass on broken code (a "missing" check that never
+    proved its listener was live, a country assertion a Ukrainian simulator region would satisfy),
+    a positive check after `settle()`, the fake errors moved into `FakeCollection.swift`.
 
 ## Screens (in order)
 
@@ -3526,9 +3572,11 @@ those items are referred to by name, so the list can grow without renumbering an
           Then view models — 25 of them, ~3000 lines, so several PRs of 300–500 lines, by
           feature:
           1. ~~Fakes and forms~~ — **done as Y-91** (under "Done").
-          2. Мої послуги, Мої плани, Клієнти: lists, order, the client card. Adds the `Event`
-             and `EventTemplate` fakes (with `failsWrites`, like the service fake).
-          3. Розклад, part 1: `ScheduleViewModel` — the first `reportSaveFailure()` tests.
+          2. ~~Мої послуги, Мої плани, Клієнти~~ — **done as Y-92** (under "Done").
+          3. Розклад, part 1: `ScheduleViewModel` — the first `reportSaveFailure()` tests. Align
+             its failure reset with Y-92's: it removes a listener's failure on entry, so a
+             re-attach after a failure shows an empty day until the snapshot; the lists now
+             clear it on the first snapshot.
           4. Розклад, part 2: its popups — `BookingActions`, `QuickBook`, `FillMonth`,
              `AddPlan`, `PlanActions` (conflicts, "Замінити", failed follow-up writes).
           5. Статистика, "Надіслати графік", Auth, Profile. Adds the `Currency` fake.

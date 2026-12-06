@@ -100,20 +100,27 @@
   can fail after a good snapshot, when access is revoked mid-session) and shows its screen's
   load-failed state — `ListStatusOverlay` with the screen's "loadFailed" keys and `hasFailed: true`,
   which adds a `Destructive` `wifi.exclamationmark` above the title so it does not read as an
-  empty list (Мої послуги, Мої плани, Клієнти, Розклад, Статистика). Розклад counts a failure of **any** of
+  empty list (Мої послуги, Мої плани, Клієнти, Розклад, Статистика, and since Y-92 the client
+  card and plan history). Розклад counts a failure of **any** of
   its six listeners as a schedule failure and shows no day at all: a day without its plans invites
   a double booking. Each listener there owns one entry of a `Set`, so a listener that re-attaches
-  on a tab return clears only its own failure. `observeClients()` builds the stream with
+  on a tab return clears only its own failure. The client card and plan history do the same with
+  one flag per listener (Y-92): a failed visits or events listener hides the whole screen, not
+  just its section. They hide the client or template while failed instead of clearing it: the
+  loaded value is how a re-attached listener's `nil` snapshot is read as "deleted on another
+  device", and a cleared one left the screen spinning. A list clears `hasFailed` on its first snapshot, not when it re-attaches, so
+  it never reads as an empty base while it reloads. Клієнти's "+" waits for a loaded list:
+  without it the form knows no taken handles. `observeClients()` builds the stream with
   `makeStream(of:bufferingPolicy: .bufferingNewest(1))` — every snapshot is the full list, so
-  only the latest one matters — and `FakeClientRepository` keeps its state in a `Mutex` so
-  `onTermination` can drop a finished continuation without a data race.
+  only the latest one matters — and the fakes' `FakeCollection` (Y-92) keeps its state in a
+  `Mutex` so `onTermination` can drop a finished continuation without a data race.
   `observeClient(id:)` (M-32.5) listens to one document and yields `nil` when it does not exist
   (`try? snapshot.data(as:)`). Every throwing stream goes through
   `AsyncThrowingStream.listening(_:read:)` (`Services/Firestore/AsyncThrowingStream+Listener.swift`,
   moved out of `FirestoreClientRepository` in M-33.2 when `slots` became the second user): the
   caller says what to listen to and how to read a snapshot, the helper owns the stream, the error
   and `onTermination`. The fakes keep their own observer dictionary (`observe(_:)` in
-  `FakeClientRepository`).
+  `FakeCollection`).
 - **A listener reads its whole result again** whenever it re-attaches more than ~30 minutes after
   the last one, and a tab's `.task` re-attaches on every return to the tab. So a collection that
   only grows (`slots`, and `events` since M-37.4) is queried with a lower bound

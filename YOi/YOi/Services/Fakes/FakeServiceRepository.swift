@@ -54,7 +54,23 @@ final class FakeServiceRepository: ServiceRepository {
         broadcast()
     }
 
-    func reorder(ids: [String]) throws {}
+    func reorder(ids: [String]) throws {
+        try FakeWriteError.throwIf(failsWrites)
+
+        for (position, id) in ids.enumerated() {
+            guard let index = services.firstIndex(where: { $0.id == id }) else { continue }
+
+            services[index].position = position
+        }
+        broadcast()
+    }
+
+    func failListeners() {
+        for continuation in continuations.values {
+            continuation.finish(throwing: FakeListenerError())
+        }
+        continuations = [:]
+    }
 
     private func broadcast() {
         for continuation in continuations.values {

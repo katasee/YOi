@@ -41,6 +41,11 @@ method — store the result in a `let` first. A new test is shown to fail before
 break its expected value, see it red with both values in the message, restore it. The app
 skips Firebase and `RootView` when it hosts tests (`YOiApp.isHostingTests`), so a test never
 touches production data; a test that needs Firebase belongs to the emulator steps of the plan.
+A view-model test drives the `#if DEBUG` fakes in `Services/Fakes/` (Y-91): a fake fails every
+`add`, `update` and `delete` with `failsWrites = true` (throwing before it changes anything) and exposes its store
+(`services`, `clients`), so a test checks what was written, not which method was called. A
+view-model test struct is `@MainActor`, like the view models. A fake is added, or taught to fail,
+in the PR whose test first needs it.
 
 **`#if DEBUG` around a `#Preview` is a feature-folder convention, not an app-wide one.** Feature
 views wrap their previews because those previews reference `*PreviewData` fixtures, which are

@@ -3210,6 +3210,24 @@ this file is just "what's done, what's next," not a design doc.
     high` and a fresh reviewer agent, findings fixed (edge cases: a booking starting exactly
     now, a stale summary beside a live previous month, client over note, two-row drags).
 
+- **Y-91 — View model tests: forms** (user, 2026-12-05; item 33, step 1, view models part 1).
+  Tests for `ServiceFormViewModel`, `ClientFormViewModel` and `PlanFormViewModel`: validation,
+  what a submit writes (trimmed fields, the stored phone, `position`/`isActive`/`createdAt` kept on edit), a
+  failed write and its retry, client delete. No test found a bug.
+  - `FakeServiceRepository` and `FakeClientRepository` gained `failsWrites` (every `add`, `update`,
+    `delete` throws `FakeWriteError` before changing anything) and a readable store
+    (`services`, `clients`), which is how a test sees what was written — no call log. The
+    client fake keeps the flag inside its `Mutex`.
+  - Scope narrowed from the plan: none of the three forms calls `reportSaveFailure()` and
+    `PlanFormViewModel` has no repository, so the `Event`, `EventTemplate` and `Currency` fakes
+    moved to the steps whose tests first need them.
+  - Every test was seen red first, as in Y-90.
+  - Verified: `xcodebuild test`, whole suite, local zone and `Pacific/Auckland`;
+    `swift-concurrency-pro` and a SOLID/clean-code pass on the diff, then two fresh reviewer
+    agents (correctness, conventions), findings fixed: tests that would pass on broken code
+    (an edit ignoring `takenHandles`, a duplicate handle still saved, a cleared phone kept),
+    `#require` instead of optional chains, one shared `FakeWriteError.throwIf(_:)`.
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data
@@ -3500,15 +3518,13 @@ those items are referred to by name, so the list can grow without renumbering an
           `TEST_RUNNER_TZ`. The locale is pinned only where a display string is compared.
           Then view models — 25 of them, ~3000 lines, so several PRs of 300–500 lines, by
           feature:
-          1. Fakes and forms: the preview fakes in `Services/Fakes/` learn to throw on a write
-             and to record what was written (needed for `reportSaveFailure()`); missing fakes
-             (`Event`, `EventTemplate`, `Currency`) are added. Tests for `ServiceForm`,
-             `ClientForm`, `PlanForm` view models.
-          2. Мої послуги, Мої плани, Клієнти: lists, order, the client card.
-          3. Розклад, part 1: `ScheduleViewModel`.
+          1. ~~Fakes and forms~~ — **done as Y-91** (under "Done").
+          2. Мої послуги, Мої плани, Клієнти: lists, order, the client card. Adds the `Event`
+             and `EventTemplate` fakes (with `failsWrites`, like the service fake).
+          3. Розклад, part 1: `ScheduleViewModel` — the first `reportSaveFailure()` tests.
           4. Розклад, part 2: its popups — `BookingActions`, `QuickBook`, `FillMonth`,
              `AddPlan`, `PlanActions` (conflicts, "Замінити", failed follow-up writes).
-          5. Статистика, "Надіслати графік", Auth, Profile.
+          5. Статистика, "Надіслати графік", Auth, Profile. Adds the `Currency` fake.
           Not everything must be covered: Розклад and booking catch the most; `Profile` or
           `ResetPassword` catch little and may be skipped.
        2. **UI tests — the main flows** (user and a colleague: units for logic, UI tests for the

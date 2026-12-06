@@ -2,7 +2,9 @@ import Foundation
 
 #if DEBUG
 final class FakeServiceRepository: ServiceRepository {
-    private var services: [Service]
+    var failsWrites = false
+
+    private(set) var services: [Service]
     private var continuations: [UUID: AsyncThrowingStream<[Service], Error>.Continuation] = [:]
 
     init(services: [Service] = []) {
@@ -22,6 +24,8 @@ final class FakeServiceRepository: ServiceRepository {
     }
 
     func add(_ service: Service) async throws -> String {
+        try FakeWriteError.throwIf(failsWrites)
+
         let id = service.id ?? UUID().uuidString
         var stored = service
         stored.id = id
@@ -32,6 +36,8 @@ final class FakeServiceRepository: ServiceRepository {
     }
 
     func update(_ service: Service) async throws {
+        try FakeWriteError.throwIf(failsWrites)
+
         guard
             let id = service.id,
             let index = services.firstIndex(where: { $0.id == id })
@@ -42,6 +48,8 @@ final class FakeServiceRepository: ServiceRepository {
     }
 
     func delete(id: String) async throws {
+        try FakeWriteError.throwIf(failsWrites)
+
         services.removeAll { $0.id == id }
         broadcast()
     }

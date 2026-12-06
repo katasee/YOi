@@ -38,7 +38,9 @@ Dates are built with `TestDate.make` (`DateFormat.calendar`), never a fixed time
 passes in any zone. Two compiler rules met on the way: the target has `MemberImportVisibility`, so
 a file comparing `Date`s imports `Foundation` itself (kept from the template on purpose); and `#expect` cannot call a `mutating`
 method — store the result in a `let` first. A new test is shown to fail before it is trusted:
-break its expected value, see it red with both values in the message, restore it. The app
+break the expected values of every new test of the task at once, run them in one red run with
+both values in each message, restore them (Y-92: one cycle per test made a task several full runs
+long). A test only lightly changed is not broken again. The app
 skips Firebase and `RootView` when it hosts tests (`YOiApp.isHostingTests`), so a test never
 touches production data; a test that needs Firebase belongs to the emulator steps of the plan.
 A view-model test drives the `#if DEBUG` fakes in `Services/Fakes/` (Y-91): a fake fails every
@@ -46,6 +48,11 @@ A view-model test drives the `#if DEBUG` fakes in `Services/Fakes/` (Y-91): a fa
 (`services`, `clients`), so a test checks what was written, not which method was called. A
 view-model test struct is `@MainActor`, like the view models. A fake is added, or taught to fail,
 in the PR whose test first needs it.
+The fakes are thin wrappers over `FakeCollection<Element>` (Y-92), which owns the store, the
+listeners, `failsWrites` and `failListeners()` — finishing every open stream with an error, for a
+listener that fails after a good snapshot. A test that listens starts the view model's `observe…`
+in a `Task`, cancels it in a `defer`, and waits with `eventually { condition }` (polls up to
+2 s); `settle()`, a fixed 50 ms pause, only where the test shows that nothing changed.
 
 **`#if DEBUG` around a `#Preview` is a feature-folder convention, not an app-wide one.** Feature
 views wrap their previews because those previews reference `*PreviewData` fixtures, which are

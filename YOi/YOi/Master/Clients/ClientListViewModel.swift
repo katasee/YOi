@@ -31,15 +31,19 @@ final class ClientListViewModel {
         clients.count
     }
 
-    func observeClients() async {
-        hasFailed = false
+    var canAddClient: Bool {
+        hasLoaded && hasFailed == false
+    }
 
+    func observeClients() async {
         do {
             for try await updatedClients in clientRepository.observeClients() {
                 clients = updatedClients.sortedNewestFirst()
                 hasLoaded = true
+                hasFailed = false
             }
         } catch {
+            clients = []
             hasFailed = true
             hasLoaded = true
         }

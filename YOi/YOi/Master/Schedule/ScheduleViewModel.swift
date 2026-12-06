@@ -371,9 +371,7 @@ final class ScheduleViewModel {
     func makeQuickBookViewModel(now: Date = .now) -> QuickBookViewModel {
         QuickBookViewModel(
             day: selectedDate,
-            slots: slots,
-            plans: plans,
-            clients: directory.clients,
+            context: bookingContext,
             services: services,
             now: now,
             slotRepository: slotRepository,
@@ -402,12 +400,20 @@ final class ScheduleViewModel {
 
         return BookClientViewModel(
             slot: slot,
-            clients: directory.clients,
+            context: bookingContext,
             services: services,
             slotRepository: slotRepository,
             clientRepository: clientRepository,
             serviceRepository: serviceRepository,
             toastCenter: toastCenter
+        )
+    }
+
+    private var bookingContext: BookingContext {
+        BookingContext(
+            slots: slots,
+            plans: plans,
+            directory: directory
         )
     }
 

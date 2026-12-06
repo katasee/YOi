@@ -9,14 +9,19 @@ final class RegularBookingViewModel {
 
     private var fillTimes: FillTimes
 
+    private let booking: SlotBooking
+    private let context: BookingContext
     private let now: Date
+    private let slotRepository: SlotRepository
 
     init(
         day: Date,
         time: String?,
+        booking: SlotBooking,
         guestName: String,
-        serviceName: String?,
-        now: Date
+        context: BookingContext,
+        now: Date,
+        slotRepository: SlotRepository
     ) {
         var days = MonthDaySelection(month: day, now: now, markedDays: [])
         days.toggleDay(DateFormat.date.string(from: day))
@@ -29,8 +34,11 @@ final class RegularBookingViewModel {
 
         self.days = days
         self.fillTimes = fillTimes
-        subtitle = [guestName, serviceName].compactMap { $0 }.joined(separator: " · ")
+        subtitle = [guestName, booking.serviceName].compactMap { $0 }.joined(separator: " · ")
+        self.booking = booking
+        self.context = context
         self.now = now
+        self.slotRepository = slotRepository
     }
 
     var times: [TimeChipItem] {

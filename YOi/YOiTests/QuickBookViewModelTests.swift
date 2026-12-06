@@ -61,9 +61,11 @@ struct QuickBookViewModelTests {
     private func makeViewModel(slotRepository: FakeSlotRepository = FakeSlotRepository()) -> QuickBookViewModel {
         QuickBookViewModel(
             day: TestDate.make(2026, 12, 7),
-            slots: [],
-            plans: [],
-            clients: [],
+            context: BookingContext(
+                slots: [],
+                plans: [],
+                directory: ClientDirectory(clients: [], isLoaded: true)
+            ),
             services: [],
             now: now,
             slotRepository: slotRepository,

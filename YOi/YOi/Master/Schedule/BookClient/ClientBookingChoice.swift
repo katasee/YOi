@@ -77,16 +77,20 @@ final class ClientBookingChoice {
     func makeRegularBooking(
         day: Date,
         time: String?,
-        now: Date
+        context: BookingContext,
+        now: Date,
+        slotRepository: SlotRepository
     ) -> RegularBookingViewModel? {
-        guard let guestName else { return nil }
+        guard let guest, let guestName else { return nil }
 
         return RegularBookingViewModel(
             day: day,
             time: time,
+            booking: SlotBooking(guest: guest, service: selectedService),
             guestName: guestName,
-            serviceName: selectedService?.name,
-            now: now
+            context: context,
+            now: now,
+            slotRepository: slotRepository
         )
     }
 

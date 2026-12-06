@@ -79,9 +79,18 @@ struct RegularBookingViewModelTests {
         RegularBookingViewModel(
             day: day,
             time: time,
+            booking: SlotBooking(
+                guest: .note(guestName),
+                service: serviceName.map { Service(id: "personal", name: $0, price: 300) }
+            ),
             guestName: guestName,
-            serviceName: serviceName,
-            now: now
+            context: BookingContext(
+                slots: [],
+                plans: [],
+                directory: ClientDirectory(clients: [], isLoaded: true)
+            ),
+            now: now,
+            slotRepository: FakeSlotRepository()
         )
     }
 }

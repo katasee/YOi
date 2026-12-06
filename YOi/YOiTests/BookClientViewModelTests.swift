@@ -57,7 +57,11 @@ struct BookClientViewModelTests {
 
         return BookClientViewModel(
             slot: Slot(id: "2026-12-07_0900", date: "2026-12-07", time: "09:00"),
-            clients: clients,
+            context: BookingContext(
+                slots: [],
+                plans: [],
+                directory: ClientDirectory(clients: clients, isLoaded: true)
+            ),
             services: services,
             slotRepository: FakeSlotRepository(),
             clientRepository: FakeClientRepository(clients: clients),

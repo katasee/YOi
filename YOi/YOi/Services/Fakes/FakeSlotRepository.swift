@@ -5,7 +5,7 @@ import Synchronization
 final class FakeSlotRepository: SlotRepository {
     private struct State {
         var slots: [Slot]
-        var observers: [UUID: ([Slot]) -> Void] = [:]
+        var observers: [UUID: (Result<[Slot], any Error>) -> Void] = [:]
     }
 
     private let state: Mutex<State>
@@ -26,7 +26,12 @@ final class FakeSlotRepository: SlotRepository {
         }
 
         state.withLock { state in
-            state.observers[key] = { continuation.yield($0) }
+            state.observers[key] = { result in
+                switch result {
+                case .success(let slots): continuation.yield(slots)
+                case .failure(let error): continuation.finish(throwing: error)
+                }
+            }
             continuation.yield(state.slots)
         }
 
@@ -86,6 +91,14 @@ final class FakeSlotRepository: SlotRepository {
         change { $0.removeAll { $0.id == id } }
     }
 
+    func failListeners() {
+        let observers = state.withLock { $0.observers.values }
+
+        for observer in observers {
+            observer(.failure(FakeListenerError()))
+        }
+    }
+
     private static func book(
         _ booking: SlotBooking,
         date: String,
@@ -124,7 +137,7 @@ final class FakeSlotRepository: SlotRepository {
             apply(&state.slots)
 
             for observer in state.observers.values {
-                observer(state.slots)
+                observer(.success(state.slots))
             }
         }
     }

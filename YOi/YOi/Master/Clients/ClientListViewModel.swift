@@ -40,6 +40,7 @@ final class ClientListViewModel {
                 hasLoaded = true
             }
         } catch {
+            clients = []
             hasFailed = true
             hasLoaded = true
         }

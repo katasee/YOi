@@ -5,7 +5,7 @@ import Synchronization
 final class FakeClientRepository: ClientRepository {
     private struct State {
         var clients: [Client]
-        var observers: [UUID: ([Client]) -> Void] = [:]
+        var observers: [UUID: (Result<[Client], any Error>) -> Void] = [:]
         var failsWrites = false
     }
 
@@ -62,6 +62,14 @@ final class FakeClientRepository: ClientRepository {
         change { $0.removeAll { $0.id == id } }
     }
 
+    func failListeners() {
+        let observers = state.withLock { $0.observers.values }
+
+        for observer in observers {
+            observer(.failure(FakeListenerError()))
+        }
+    }
+
     private func observe<Value>(_ read: @escaping ([Client]) -> Value) -> AsyncThrowingStream<Value, Error> {
         let key = UUID()
         let (stream, continuation) = AsyncThrowingStream.makeStream(
@@ -74,7 +82,12 @@ final class FakeClientRepository: ClientRepository {
         }
 
         state.withLock { state in
-            state.observers[key] = { continuation.yield(read($0)) }
+            state.observers[key] = { result in
+                switch result {
+                case .success(let clients): continuation.yield(read(clients))
+                case .failure(let error): continuation.finish(throwing: error)
+                }
+            }
             continuation.yield(read(state.clients))
         }
 
@@ -86,7 +99,7 @@ final class FakeClientRepository: ClientRepository {
             apply(&state.clients)
 
             for observer in state.observers.values {
-                observer(state.clients)
+                observer(.success(state.clients))
             }
         }
     }

@@ -46,9 +46,11 @@ struct BookClientPopup: View {
         VStack(alignment: .leading, spacing: PopupContainerLayout.rowSpacing) {
             SchedulePopupHeader(title: String(localized: "schedule.book.title"), subtitle: viewModel.subtitle)
 
-            ClientBookingSection(choice: viewModel.choice, focusesGuestOnAppear: focusesGuest)
-
-            RegularBookingRow(isEnabled: viewModel.canBook, action: startRegularBooking)
+            ClientBookingSection(
+                choice: viewModel.choice,
+                focusesGuestOnAppear: focusesGuest,
+                onRegularBooking: startRegularBooking
+            )
         }
     }
 

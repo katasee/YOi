@@ -3228,8 +3228,9 @@ this file is just "what's done, what's next," not a design doc.
     (an edit ignoring `takenHandles`, a duplicate handle still saved, a cleared phone kept),
     `#require` instead of optional chains, one shared `FakeWriteError.throwIf(_:)`.
 - **Y-93 — Regular booking (UI)** (user, 2026-12-06, from masters' feedback: a boxing coach books
-  the same client every Monday at 9:00, date by date). A "Регулярний запис" row in "Записати
-  клієнта" and in "Швидко додати"'s client tab, enabled once a guest is chosen, opens a second
+  the same client every Monday at 9:00, date by date). A "Регулярний запис" row right under
+  "+ Новий клієнт" (drawn by `ClientBookingSection`, so "Записати клієнта" and "Швидко
+  додати"'s client tab both get it), enabled once a guest is chosen, opens a second
   step of the same popup: the month calendar and hour chips of "Заповнити місяць", the popup's
   date and time preselected, "Назад" and "Записати на N дати". In-memory only: the confirm
   closes the popup and writes nothing (Y-94).

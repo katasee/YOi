@@ -84,6 +84,12 @@ having to ask for it:
    decisions in it worth remembering — briefly, not a lesson — lists the files to commit and waits
    for the user's commit before the next task. No questions after a task (user, Y-86: removed for
    good).
+   **New or changed logic ships with its tests in the same PR** (user, Y-93): a view model, a pure
+   type, a calculation — each gets a `YOiTests` suite (or new cases in its existing one), written
+   in the task that adds the logic and shown red first (`code-style.md`). SwiftUI views
+   themselves are not unit-tested; they are checked on the simulator. A UI PR tests the logic it
+   adds (selection, counts); its logic PR tests the writes through the fakes, conflicts and
+   notices.
 5. Code review — after the last task and before the PR description, review the **branch diff**
    against `main`, not the whole codebase:
    1. The same skills as step 3, run again because the code drifts from the plan during

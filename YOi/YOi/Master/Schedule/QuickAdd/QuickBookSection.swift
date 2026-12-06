@@ -16,7 +16,13 @@ struct QuickBookSection: View {
                 hours: WorkHours.customHours,
                 minuteStep: WorkHours.minuteStep
             )
+
+            RegularBookingRow(isEnabled: viewModel.choice.hasGuest, action: startRegularBooking)
         }
+    }
+
+    private func startRegularBooking() {
+        viewModel.startRegularBooking()
     }
 }
 

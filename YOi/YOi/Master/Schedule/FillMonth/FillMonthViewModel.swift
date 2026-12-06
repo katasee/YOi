@@ -43,11 +43,11 @@ final class FillMonthViewModel: Identifiable {
     }
 
     var conflictNotice: ConflictNotice? {
-        ConflictNotice(conflicts, subject: .window)
+        check.notice()
     }
 
     var dayConflicts: [String: PlanConflict] {
-        WindowConflict.worstLevels(conflicts, by: \.window.date)
+        check.dayConflicts
     }
 
     var canAdd: Bool {
@@ -55,9 +55,7 @@ final class FillMonthViewModel: Identifiable {
     }
 
     var replacement: WindowReplacement? {
-        guard days.selected.count == 1 else { return nil }
-
-        return WindowReplacement(conflicts)
+        check.replacement
     }
 
     func startConfirmingReplace() {
@@ -101,10 +99,11 @@ final class FillMonthViewModel: Identifiable {
         }
     }
 
-    private var conflicts: [WindowConflict] {
-        WindowConflict.find(
+    private var check: WindowPlanCheck {
+        WindowPlanCheck(
             windows: missingSlots(now: now),
             plans: plans,
+            selectedDayCount: days.selected.count,
             now: now
         )
     }

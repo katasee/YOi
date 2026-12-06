@@ -44,11 +44,17 @@ enum ConflictNotice: Equatable {
     case overlap(ConflictEntry)
     case near([ConflictEntry])
 
-    init?(_ conflicts: [WindowConflict], subject: ConflictSubject) {
+    init?(
+        _ conflicts: [WindowConflict],
+        subject: ConflictSubject,
+        warnings: [ConflictEntry] = []
+    ) {
+        let entries = warnings + conflicts.map { ConflictEntry($0, subject: subject) }
+
         if let overlap = conflicts.first(where: { $0.level == .overlap }) {
             self = .overlap(ConflictEntry(overlap, subject: subject))
-        } else if conflicts.isEmpty == false {
-            self = .near(conflicts.map { ConflictEntry($0, subject: subject) })
+        } else if entries.isEmpty == false {
+            self = .near(entries)
         } else {
             return nil
         }

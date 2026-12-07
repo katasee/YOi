@@ -6,11 +6,14 @@ import Observation
 final class RegularBookingViewModel {
     var days: MonthDaySelection
     let subtitle: String
+    private(set) var isConfirmingReplace = false
 
     private var fillTimes: FillTimes
 
     private let booking: SlotBooking
     private let context: BookingContext
+    private let bookedSlots: [String: Slot]
+    private let existingIds: Set<String>
     private let now: Date
     private let slotRepository: SlotRepository
 
@@ -37,6 +40,13 @@ final class RegularBookingViewModel {
         subtitle = [guestName, booking.serviceName].compactMap { $0 }.joined(separator: " · ")
         self.booking = booking
         self.context = context
+        bookedSlots = Dictionary(
+            context.slots
+                .filter(\.isBooked)
+                .map { (Slot.documentId(date: $0.date, time: $0.time), $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        existingIds = Set(context.slots.map { Slot.documentId(date: $0.date, time: $0.time) })
         self.now = now
         self.slotRepository = slotRepository
     }
@@ -46,16 +56,23 @@ final class RegularBookingViewModel {
     }
 
     var bookingCount: Int {
-        Slot.missing(
-            days: days.selected,
-            times: fillTimes.selected,
-            existingIds: [],
-            now: now
-        ).count
+        candidates(now: now).count
     }
 
     var canBook: Bool {
-        bookingCount > 0
+        bookingCount > 0 && conflictNotice?.blocksConfirm != true
+    }
+
+    var conflictNotice: ConflictNotice? {
+        check.notice(warnings: skippedEntries)
+    }
+
+    var dayConflicts: [String: PlanConflict] {
+        check.dayConflicts.merging(skippedSlots.map { ($0.date, .near) }, uniquingKeysWith: max)
+    }
+
+    var replacement: WindowReplacement? {
+        check.replacement
     }
 
     func toggleTime(_ id: String) {
@@ -68,5 +85,70 @@ final class RegularBookingViewModel {
 
     func removeCustomTime(_ id: String) {
         fillTimes.removeCustom(id)
+    }
+
+    func startConfirmingReplace() {
+        isConfirmingReplace = true
+    }
+
+    func stopConfirmingReplace() {
+        isConfirmingReplace = false
+    }
+
+    func book(now: Date = .now) -> AddedNotice? {
+        save(candidates(now: now))
+    }
+
+    func bookReplacing(now: Date = .now) -> AddedNotice? {
+        guard replacement != nil else { return nil }
+
+        return save(candidates(now: now))
+    }
+
+    private func save(_ slots: [Slot]) -> AddedNotice? {
+        guard slots.isEmpty == false else { return nil }
+
+        do {
+            try slotRepository.addBooked(slots, booking)
+            return AddedNotice(kind: .bookings, outcome: .saved(dates: slots.map(\.date)))
+        } catch {
+            return AddedNotice(kind: .bookings, outcome: .failed)
+        }
+    }
+
+    private var check: WindowPlanCheck {
+        WindowPlanCheck(
+            windows: candidates(now: now).filter { existingIds.contains(Self.documentId($0)) == false },
+            plans: context.plans,
+            selectedDayCount: days.selected.count,
+            now: now
+        )
+    }
+
+    private var skippedSlots: [Slot] {
+        selectedSlots(excluding: [], now: now).compactMap { bookedSlots[Self.documentId($0)] }
+    }
+
+    private var skippedEntries: [ConflictEntry] {
+        skippedSlots.map { slot in
+            ConflictEntry(taken: slot, guestName: slot.guest.map(context.directory.name(for:)) ?? "")
+        }
+    }
+
+    private func candidates(now: Date) -> [Slot] {
+        selectedSlots(excluding: Set(bookedSlots.keys), now: now)
+    }
+
+    private func selectedSlots(excluding ids: Set<String>, now: Date) -> [Slot] {
+        Slot.missing(
+            days: days.selected,
+            times: fillTimes.selected,
+            existingIds: ids,
+            now: now
+        )
+    }
+
+    private static func documentId(_ slot: Slot) -> String {
+        Slot.documentId(date: slot.date, time: slot.time)
     }
 }

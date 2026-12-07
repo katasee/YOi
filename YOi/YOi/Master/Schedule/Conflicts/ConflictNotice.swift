@@ -14,9 +14,7 @@ extension ConflictEntry {
     init(_ conflict: WindowConflict, subject: ConflictSubject) {
         let window = conflict.window
         let plan = conflict.plan
-        let day = DateFormat.date
-            .date(from: window.date)
-            .map(DateFormat.dayMonthNumeric.string(from:)) ?? window.date
+        let day = Self.dayText(window.date)
         let time = DateFormat.displayTime(window.time)
         let planTitle = "\(plan.emoji) \(plan.name)"
         let planStart = DateFormat.displayTime(plan.startTime)
@@ -37,6 +35,20 @@ extension ConflictEntry {
         case (.plan, .near, true):
             text = String(localized: "schedule.conflict.nearBookingLine \(day) \(time)")
         }
+    }
+
+    init(taken slot: Slot, guestName: String) {
+        let day = Self.dayText(slot.date)
+        let time = DateFormat.displayTime(slot.time)
+
+        id = "taken_\(Slot.documentId(date: slot.date, time: slot.time))"
+        text = String(localized: "schedule.regular.taken \(day) \(time) \(guestName)")
+    }
+
+    private static func dayText(_ date: String) -> String {
+        DateFormat.date
+            .date(from: date)
+            .map(DateFormat.dayMonthNumeric.string(from:)) ?? date
     }
 }
 

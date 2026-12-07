@@ -5,6 +5,7 @@ struct AddedNotice: Equatable {
         case windows
         case plans
         case booking
+        case bookings
     }
 
     enum Outcome: Equatable {
@@ -41,6 +42,7 @@ struct AddedNotice: Equatable {
         case .windows: String(localized: "schedule.added.windows \(count)")
         case .plans: String(localized: "schedule.added.plans \(count)")
         case .booking: String(localized: "schedule.added.booking")
+        case .bookings: String(localized: "schedule.added.bookings \(count)")
         }
     }
 
@@ -48,7 +50,7 @@ struct AddedNotice: Equatable {
         switch kind {
         case .windows: String(localized: "schedule.added.windowsFailed")
         case .plans: String(localized: "schedule.added.plansFailed")
-        case .booking: String(localized: "schedule.added.bookingFailed")
+        case .booking, .bookings: String(localized: "schedule.added.bookingFailed")
         }
     }
 }

@@ -3309,6 +3309,26 @@ this file is just "what's done, what's next," not a design doc.
     the optional ones — `PopupScrollContent` (the measured popup scroll, shared by "Записати
     клієнта" and the step; Quick add and Fill month keep theirs, they animate or hold a scroll
     position), the row as an `ActionRowButton`, one `disabledOpacity` in `ScheduleMetrics`.
+- **Y-94 — Regular booking (logic)** (user, 2026-12-07). "Записати на N дати" books the guest and
+  service on every selected future day × hour in one fire-and-forget `WriteBatch`; toast
+  "Записано на N дати" (`AddedNotice.Kind.bookings`), `.bookingFailed` on a throw.
+  - `SlotRepository.addBooked(_ slots:_:)` is now a batch of merged booking writes (date, time,
+    guest, service snapshot); Quick add passes one slot. All land together or none do.
+  - A free window at a candidate time is booked in place. A time already booked (anyone, the
+    same client too) is skipped, not blocking: warning outline on the day and a line
+    "<date> о <time> вже є запис: <name> — цю дату пропустимо" (`ConflictEntry(taken:guestName:)`,
+    the name of who is booked there, through the client directory).
+  - Plans follow Fill month exactly: `WindowPlanCheck` (`Master/Schedule/Conflicts/`) now holds the
+    rule for both — only *new* windows are checked, an overlap blocks, "Замінити" for one selected
+    day; `ConflictNotice` takes `warnings:` (the skipped lines, listed first). The step shows the
+    line, "Замінити" and `ReplaceConfirmStep` itself; both popups pass `onCutPlans` / `onAdded`.
+  - `BookingContext` (slots, plans, client directory) replaces the `clients:`/`slots:`/`plans:`
+    parameters of `BookClientViewModel` and `QuickBookViewModel`.
+  - Verified: `xcodebuild test`, whole suite (new `WindowPlanCheckTests`, new cases in
+    `RegularBookingViewModelTests` and `QuickBookViewModelTests`, each seen red first); the step
+    on the simulator by the user; `swiftui-pro` + SOLID pass on the plan and on the branch diff
+    (fixed: the step's submit action as a method, booked guests stored instead of slots, which
+    dropped an unreachable fallback name).
 
 ## Screens (in order)
 
@@ -3644,11 +3664,7 @@ those items are referred to by name, so the list can grow without renumbering an
        testers (Backlog) are a separate trial, not part of this.
    34. **Regular booking** (user, 2026-12-06; spec
        `docs/superpowers/specs/2026-12-06-regular-booking-design.md`, local). ~~Y-93 UI~~ —
-       **done** (under "Done"). **Y-94 logic**: one fire-and-forget `WriteBatch` of merged
-       booking writes (date, time, guest, service snapshot) for every candidate; a date/time
-       already booked is skipped — warning outline on the day and a `ConflictNotice` line, not
-       blocking; plans as in "Заповнити місяць" (overlap blocks, "Замінити" for one day);
-       toast "Записано на N дати", `.bookingFailed` on a throw; tests through `FakeSlotRepository`.
+       **done** (under "Done"). ~~Y-94 logic~~ — **done** (under "Done"). Item 34 is finished.
 
 ## Backlog and tech debt (unordered)
 

@@ -12,7 +12,7 @@ final class RegularBookingViewModel {
 
     private let booking: SlotBooking
     private let context: BookingContext
-    private let bookedSlots: [String: Slot]
+    private let bookedGuests: [String: SlotGuest]
     private let existingIds: Set<String>
     private let now: Date
     private let slotRepository: SlotRepository
@@ -40,13 +40,11 @@ final class RegularBookingViewModel {
         subtitle = [guestName, booking.serviceName].compactMap { $0 }.joined(separator: " · ")
         self.booking = booking
         self.context = context
-        bookedSlots = Dictionary(
-            context.slots
-                .filter(\.isBooked)
-                .map { (Slot.documentId(date: $0.date, time: $0.time), $0) },
+        bookedGuests = Dictionary(
+            context.slots.compactMap { slot in slot.guest.map { (Self.documentId(slot), $0) } },
             uniquingKeysWith: { first, _ in first }
         )
-        existingIds = Set(context.slots.map { Slot.documentId(date: $0.date, time: $0.time) })
+        existingIds = Set(context.slots.map(Self.documentId))
         self.now = now
         self.slotRepository = slotRepository
     }
@@ -126,17 +124,19 @@ final class RegularBookingViewModel {
     }
 
     private var skippedSlots: [Slot] {
-        selectedSlots(excluding: [], now: now).compactMap { bookedSlots[Self.documentId($0)] }
+        selectedSlots(excluding: [], now: now).filter { bookedGuests[Self.documentId($0)] != nil }
     }
 
     private var skippedEntries: [ConflictEntry] {
-        skippedSlots.map { slot in
-            ConflictEntry(taken: slot, guestName: slot.guest.map(context.directory.name(for:)) ?? "")
+        skippedSlots.compactMap { slot in
+            bookedGuests[Self.documentId(slot)].map { guest in
+                ConflictEntry(taken: slot, guestName: context.directory.name(for: guest))
+            }
         }
     }
 
     private func candidates(now: Date) -> [Slot] {
-        selectedSlots(excluding: Set(bookedSlots.keys), now: now)
+        selectedSlots(excluding: Set(bookedGuests.keys), now: now)
     }
 
     private func selectedSlots(excluding ids: Set<String>, now: Date) -> [Slot] {

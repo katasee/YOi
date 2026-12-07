@@ -48,10 +48,14 @@ struct RegularBookingStep: View {
                     titleKey: "schedule.regular.submit \(viewModel.bookingCount)",
                     role: .primary,
                     isEnabled: viewModel.canBook,
-                    action: { onDone(viewModel.book()) }
+                    action: book
                 )
             }
         }
+    }
+
+    private func book() {
+        onDone(viewModel.book())
     }
 
     private func replace(_ replacement: WindowReplacement) {

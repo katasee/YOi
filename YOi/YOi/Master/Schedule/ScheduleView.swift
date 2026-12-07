@@ -193,7 +193,12 @@ struct ScheduleView: View {
                 onDismiss: closePopup
             )
         case .bookClient(let bookClient):
-            BookClientPopup(viewModel: bookClient, onDismiss: closePopup)
+            BookClientPopup(
+                viewModel: bookClient,
+                onCutPlans: viewModel.applyingCuts(_:to:),
+                onAdded: noteAdded,
+                onDismiss: closePopup
+            )
         case .bookingActions(let bookingActions):
             BookingActionsPopup(
                 viewModel: bookingActions,

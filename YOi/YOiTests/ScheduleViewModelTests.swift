@@ -8,6 +8,20 @@ struct ScheduleViewModelTests {
         case slots, plans, templates, clients, services, messageTemplate
     }
 
+    enum OnboardingData: CaseIterable {
+        case nothing, service, client, pastWindow, upcomingWindow, upcomingBooking
+
+        var steps: Set<OnboardingStep> {
+            switch self {
+            case .nothing, .pastWindow: []
+            case .service: [.services]
+            case .client: [.client]
+            case .upcomingWindow: [.windows]
+            case .upcomingBooking: [.windows, .booking]
+            }
+        }
+    }
+
     private let now = TestDate.make(2026, 12, 10, 12)
     private let windowId = Slot.documentId(date: "2026-12-11", time: "10:00")
 
@@ -247,6 +261,167 @@ struct ScheduleViewModelTests {
 
         #expect(notice == failed)
         #expect(fixture.events.events.map(\.endTime) == ["12:00", "11:00"])
+    }
+
+    @Test func nearestFreeWindowSkipsPastAndBooked() async {
+        let fixture = Fixture(slots: [
+            slot("2026-12-10", "09:00"), slot("2026-12-11", "10:00", client: "a"),
+            slot("2026-12-13", "09:00"), slot("2026-12-12", "10:00"),
+        ])
+        let viewModel = fixture.viewModel
+        let listening = fixture.listen(.slots)
+        defer { listening.cancel() }
+
+        await eventually { viewModel.areSlotsReady }
+        viewModel.showNearestFreeWindow(now: now)
+
+        #expect(shownDay(viewModel) == "2026-12-12")
+    }
+
+    @Test func noFreeWindowKeepsTheDay() async {
+        let fixture = Fixture(slots: [slot("2026-12-11", "10:00", client: "a")])
+        let viewModel = fixture.viewModel
+        viewModel.select(dayId: "2026-12-15")
+        let listening = fixture.listen(.slots)
+        defer { listening.cancel() }
+
+        await eventually { viewModel.areSlotsReady }
+        viewModel.showNearestFreeWindow(now: now)
+
+        #expect(shownDay(viewModel) == "2026-12-15")
+    }
+
+    @Test func firstFreeSlotIdSkipsBookedAndPast() async {
+        let fixture = Fixture(slots: [
+            slot("2026-12-10", "09:00"), slot("2026-12-10", "13:00", client: "a"), slot("2026-12-10", "15:00"),
+        ])
+        let viewModel = fixture.viewModel
+        viewModel.select(dayId: "2026-12-10")
+        let listening = fixture.listen(.slots)
+        defer { listening.cancel() }
+
+        await eventually { viewModel.items(now: now, currency: .pln).count == 3 }
+        let items = viewModel.items(now: now, currency: .pln)
+
+        #expect(viewModel.firstFreeSlotId(in: items) == Slot.documentId(date: "2026-12-10", time: "15:00"))
+    }
+
+    @Test(arguments: OnboardingData.allCases)
+    func onboardingStepsFollowTheData(_ data: OnboardingData) async {
+        let fixture = fixture(for: data)
+        let viewModel = fixture.viewModel
+        let listening = fixture.listen()
+        defer { listening.forEach { $0.cancel() } }
+
+        await eventually { viewModel.completedOnboardingSteps(now: now) == data.steps }
+
+        #expect(viewModel.completedOnboardingSteps(now: now) == data.steps)
+    }
+
+    @Test func quickAddWaitsForSlotsAndTheLiveWindow() async throws {
+        let fixture = Fixture()
+        let viewModel = fixture.viewModel
+        viewModel.select(dayId: "2026-12-10")
+
+        #expect(viewModel.canQuickAdd(now: now) == false)
+
+        let listening = fixture.listen(.slots)
+        defer { listening.cancel() }
+        await eventually { viewModel.areSlotsReady }
+
+        #expect(viewModel.canQuickAdd(now: now))
+
+        viewModel.selectedDate = try #require(DateFormat.calendar.date(
+            byAdding: .day,
+            value: -1,
+            to: Slot.liveMonthsStartDate(now: now)
+        ))
+
+        #expect(viewModel.canQuickAdd(now: now) == false)
+    }
+
+    @Test func bookClientOnlyForAFreeWindow() async {
+        let fixture = Fixture(slots: [slot("2026-12-11", "10:00"), slot("2026-12-11", "12:00", client: "a")])
+        let viewModel = fixture.viewModel
+        let listening = fixture.listen(.slots)
+        defer { listening.cancel() }
+
+        await eventually { viewModel.areSlotsReady }
+
+        #expect(viewModel.makeBookClientViewModel(slotId: windowId) != nil)
+        #expect(viewModel.makeBookClientViewModel(slotId: Slot.documentId(date: "2026-12-11", time: "12:00")) == nil)
+        #expect(viewModel.makeBookClientViewModel(slotId: "unknown") == nil)
+    }
+
+    @Test func bookingActionsWaitForClients() async {
+        let fixture = Fixture(slots: [slot("2026-12-11", "10:00", client: "a")], clients: [client("a")])
+        let viewModel = fixture.viewModel
+        let slots = fixture.listen(.slots)
+        defer { slots.cancel() }
+
+        await eventually { viewModel.areSlotsReady }
+
+        #expect(viewModel.makeBookingActionsViewModel(slotId: windowId, now: now) == nil)
+
+        let clients = fixture.listen(.clients)
+        defer { clients.cancel() }
+
+        await eventually { viewModel.makeBookingActionsViewModel(slotId: windowId, now: now) != nil }
+    }
+
+    @Test func quickAddPlanOnlyFromToday() {
+        let viewModel = Fixture().viewModel
+
+        viewModel.select(dayId: "2026-12-09")
+        #expect(viewModel.makeQuickAddPlanViewModel(currency: .pln, now: now) == nil)
+
+        viewModel.select(dayId: "2026-12-10")
+        #expect(viewModel.makeQuickAddPlanViewModel(currency: .pln, now: now) != nil)
+    }
+
+    @Test func monthScrollTargetIsYesterday() {
+        let viewModel = Fixture().viewModel
+        viewModel.selectedDate = now
+        viewModel.showMonthOfSelectedDate()
+
+        #expect(viewModel.monthScrollTarget(now: now) == "2026-12-09")
+    }
+
+    @Test func monthScrollTargetOfAnotherMonthIsItsFirstDay() {
+        let viewModel = Fixture().viewModel
+        viewModel.selectedDate = now
+        viewModel.showMonthOfSelectedDate()
+        viewModel.showNextMonth()
+
+        #expect(viewModel.monthScrollTarget(now: now) == "2027-01-01")
+    }
+
+    @Test func monthScrollTargetNearTheFirstStaysInTheMonth() {
+        let firstDay = TestDate.make(2026, 12, 1, 12)
+        let viewModel = Fixture().viewModel
+        viewModel.selectedDate = firstDay
+        viewModel.showMonthOfSelectedDate()
+
+        #expect(viewModel.monthScrollTarget(now: firstDay) == "2026-12-01")
+    }
+
+    private func fixture(for data: OnboardingData) -> Fixture {
+        switch data {
+        case .nothing: Fixture()
+        case .service: Fixture(services: [Service(id: "s", name: "Манікюр", price: 500)])
+        case .client: Fixture(clients: [client("a")])
+        case .pastWindow: Fixture(slots: [slot("2026-12-10", "09:00")])
+        case .upcomingWindow: Fixture(slots: [slot("2026-12-10", "15:00")])
+        case .upcomingBooking: Fixture(slots: [slot("2026-12-10", "15:00", client: "a")])
+        }
+    }
+
+    private func shownDay(_ viewModel: ScheduleViewModel) -> String {
+        DateFormat.date.string(from: viewModel.selectedDate)
+    }
+
+    private func client(_ id: String) -> Client {
+        Client(id: id, name: "Олена", createdAt: now)
     }
 
     private var overlappedPlans: [PlanEvent] {

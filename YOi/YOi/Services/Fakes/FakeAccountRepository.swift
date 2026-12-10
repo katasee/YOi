@@ -4,6 +4,8 @@ final class FakeAccountRepository: AccountRepository {
 
     let signInMethod: SignInMethod
 
+    private(set) var isDeleted = false
+
     init(password: String, signInMethod: SignInMethod = .password) {
         self.password = password
         self.signInMethod = signInMethod
@@ -23,6 +25,8 @@ final class FakeAccountRepository: AccountRepository {
         password = newPassword
     }
 
-    func deleteAccount() async throws {}
+    func deleteAccount() async throws {
+        isDeleted = true
+    }
 }
 #endif

@@ -96,6 +96,7 @@ struct BookingActionsViewModelTests {
         viewModel.moveService("s2", to: "s1")
         viewModel.commitServiceOrder()
 
+        #expect(position(of: "s2", in: serviceRepository) == 1)
         #expect(toastCenter.showsSaveFailure)
     }
 
@@ -303,7 +304,11 @@ struct BookingActionsViewModelTests {
         )
     }
 
-    private func pick(_ day: Date, _ time: String, in viewModel: BookingActionsViewModel) {
+    private func pick(
+        _ day: Date,
+        _ time: String,
+        in viewModel: BookingActionsViewModel
+    ) {
         viewModel.startRescheduling()
         viewModel.rescheduleDay = day
         viewModel.toggleRescheduleTime(time)

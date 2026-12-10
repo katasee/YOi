@@ -128,7 +128,11 @@ struct FillMonthViewModelTests {
         if case .saved(let dates) = notice.outcome { dates } else { [] }
     }
 
-    private func slot(_ date: String, _ time: String, client: String) -> Slot {
+    private func slot(
+        _ date: String,
+        _ time: String,
+        client: String
+    ) -> Slot {
         Slot(
             id: Slot.documentId(date: date, time: time),
             date: date,

@@ -201,11 +201,10 @@ final class ScheduleViewModel {
     }
 
     func observeSlots() async {
-        failedListeners.remove(.slots)
-
         do {
             for try await updatedSlots in slotRepository.observeSlots() {
                 slots = updatedSlots
+                failedListeners.remove(.slots)
                 hasLoaded = true
             }
         } catch {
@@ -216,11 +215,10 @@ final class ScheduleViewModel {
     }
 
     func observePlans() async {
-        failedListeners.remove(.plans)
-
         do {
             for try await updatedPlans in eventRepository.observeEvents() {
                 plans = updatedPlans
+                failedListeners.remove(.plans)
             }
         } catch {
             plans = []
@@ -229,11 +227,10 @@ final class ScheduleViewModel {
     }
 
     func observeTemplates() async {
-        failedListeners.remove(.templates)
-
         do {
             for try await updatedTemplates in templateRepository.observeTemplates() {
                 templates = updatedTemplates
+                failedListeners.remove(.templates)
             }
         } catch {
             templates = []
@@ -242,11 +239,10 @@ final class ScheduleViewModel {
     }
 
     func observeClients() async {
-        failedListeners.remove(.clients)
-
         do {
             for try await clients in clientRepository.observeClients() {
                 directory = ClientDirectory(clients: clients, isLoaded: true)
+                failedListeners.remove(.clients)
             }
         } catch {
             directory = ClientDirectory(clients: [], isLoaded: false)
@@ -255,11 +251,10 @@ final class ScheduleViewModel {
     }
 
     func observeMessageTemplate() async {
-        failedListeners.remove(.messageTemplate)
-
         do {
             for try await template in messageTemplateRepository.observe() {
                 messageTemplate = template
+                failedListeners.remove(.messageTemplate)
             }
         } catch {
             messageTemplate = MessageTemplate()
@@ -268,11 +263,10 @@ final class ScheduleViewModel {
     }
 
     func observeServices() async {
-        failedListeners.remove(.services)
-
         do {
             for try await updatedServices in serviceRepository.observeServices() {
                 services = updatedServices
+                failedListeners.remove(.services)
             }
         } catch {
             services = []

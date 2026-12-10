@@ -17,6 +17,7 @@ final class FakeCollection<Element> {
         var elements: [Element]
         var observers: [UUID: (Result<[Element], any Error>) -> Void] = [:]
         var failsWrites = false
+        var holdsSnapshots = false
     }
 
     private let state: Mutex<State>
@@ -32,6 +33,11 @@ final class FakeCollection<Element> {
     var failsWrites: Bool {
         get { state.withLock { $0.failsWrites } }
         set { state.withLock { $0.failsWrites = newValue } }
+    }
+
+    var holdsSnapshots: Bool {
+        get { state.withLock { $0.holdsSnapshots } }
+        set { state.withLock { $0.holdsSnapshots = newValue } }
     }
 
     func observe<Value>(_ read: @escaping ([Element]) -> Value) -> AsyncThrowingStream<Value, Error> {
@@ -52,7 +58,10 @@ final class FakeCollection<Element> {
                 case .failure(let error): continuation.finish(throwing: error)
                 }
             }
-            continuation.yield(read(state.elements))
+
+            if state.holdsSnapshots == false {
+                continuation.yield(read(state.elements))
+            }
         }
 
         return stream

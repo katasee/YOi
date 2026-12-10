@@ -17,6 +17,11 @@ final class FakeSlotRepository: SlotRepository {
         set { collection.failsWrites = newValue }
     }
 
+    var holdsSnapshots: Bool {
+        get { collection.holdsSnapshots }
+        set { collection.holdsSnapshots = newValue }
+    }
+
     func observeSlots() -> AsyncThrowingStream<[Slot], Error> {
         collection.observe { $0 }
     }

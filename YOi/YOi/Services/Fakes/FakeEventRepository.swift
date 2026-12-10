@@ -8,6 +8,15 @@ final class FakeEventRepository: EventRepository {
         collection = FakeCollection(events)
     }
 
+    var events: [PlanEvent] {
+        collection.elements
+    }
+
+    var failsWrites: Bool {
+        get { collection.failsWrites }
+        set { collection.failsWrites = newValue }
+    }
+
     func observeEvents() -> AsyncThrowingStream<[PlanEvent], Error> {
         collection.observe { $0 }
     }

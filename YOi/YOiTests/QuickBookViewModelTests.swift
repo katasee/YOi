@@ -41,15 +41,34 @@ struct QuickBookViewModelTests {
         #expect(viewModel.choice.text == "мама")
     }
 
-    private func makeViewModel() -> QuickBookViewModel {
+    @Test func bookWritesOneBookedWindow() throws {
+        let repository = FakeSlotRepository()
+        let viewModel = makeViewModel(slotRepository: repository)
+        viewModel.choice.text = "мама"
+        viewModel.time = ClockTime(minutesOfDay: 10 * 60)
+
+        let notice = viewModel.book()
+
+        let slot = try #require(repository.slots.first)
+
+        #expect(repository.slots.count == 1)
+        #expect(slot.date == "2026-12-07")
+        #expect(slot.time == "10:00")
+        #expect(slot.note == "мама")
+        #expect(notice == AddedNotice(kind: .booking, outcome: .saved(dates: ["2026-12-07"])))
+    }
+
+    private func makeViewModel(slotRepository: FakeSlotRepository = FakeSlotRepository()) -> QuickBookViewModel {
         QuickBookViewModel(
             day: TestDate.make(2026, 12, 7),
-            slots: [],
-            plans: [],
-            clients: [],
+            context: BookingContext(
+                slots: [],
+                plans: [],
+                directory: ClientDirectory(clients: [], isLoaded: true)
+            ),
             services: [],
             now: now,
-            slotRepository: FakeSlotRepository(),
+            slotRepository: slotRepository,
             clientRepository: FakeClientRepository(),
             serviceRepository: FakeServiceRepository(),
             toastCenter: ToastCenter()

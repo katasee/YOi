@@ -2,6 +2,8 @@ import SwiftUI
 
 struct BookClientPopup: View {
     @Bindable var viewModel: BookClientViewModel
+    let onCutPlans: (WindowReplacement, AddedNotice?) -> AddedNotice?
+    let onAdded: (AddedNotice?) -> Void
     let onDismiss: () -> Void
 
     @State private var focusesGuest = true
@@ -12,7 +14,11 @@ struct BookClientPopup: View {
                 RegularBookingStep(
                     viewModel: regularBooking,
                     onBack: viewModel.stopRegularBooking,
-                    onConfirm: dismiss
+                    onCutPlans: onCutPlans,
+                    onDone: { notice in
+                        onAdded(notice)
+                        dismiss()
+                    }
                 )
             } else {
                 form(dismiss: dismiss)
@@ -72,7 +78,12 @@ struct BookClientPopup: View {
 #Preview {
     Color.background
         .overlay {
-            BookClientPopup(viewModel: SchedulePreviewData.bookClient, onDismiss: {})
+            BookClientPopup(
+                viewModel: SchedulePreviewData.bookClient,
+                onCutPlans: { _, notice in notice },
+                onAdded: { _ in },
+                onDismiss: {}
+            )
         }
 }
 #endif

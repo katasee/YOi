@@ -93,6 +93,12 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
    on past days too, back to the 1st of the oldest month the 3-month query loads in full, so a
    master who starts mid-month can enter the visits she already had (Y-61). On a past day it
    offers booking only — plans and free windows are for today and later.
+   "Регулярний запис" (Y-93/Y-94), a row under "+ Новий клієнт" once a guest is chosen, books the
+   same guest and service on several days × hours in one go: Fill month's calendar and hour
+   chips, from today on (today's passed hours too). A free window at a chosen time is booked in
+   place; a time that is already booked is named in a red line, and "Замінити" overwrites those
+   bookings after a confirm step; plans follow Fill month's rules. There is no stored repeat
+   rule — the master plans month by month.
 5. **Booking actions** — tap a booked slot → Написати, Змінити послугу (always offered, with
    "+ Нова послуга" among the chips), Перенести, Картка
    клієнта (opens inside Розклад), Скасувати запис (asks first). Перенести (past bookings too):
@@ -141,4 +147,5 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
 Client accounts or a client app; salons or data shared between masters; automatic sending to Instagram; WhatsApp; push notifications and
 reminders; payments; service durations; reviews, portfolio; price ranges;
 no-show status; per-service statistics; a client-facing web page (possible later); currency
-conversion and a currency per service or booking.
+conversion and a currency per service or booking; recurring bookings created by a stored rule
+(Регулярний запис books chosen dates once).

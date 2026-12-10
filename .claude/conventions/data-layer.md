@@ -80,7 +80,8 @@
   a cleared field is `FieldValue.delete()`, never `null`. "Заповнити місяць" merges only `date` and
   `time`, which is what keeps a booking alive when a filled month covers it — don't turn either
   write into a plain `setData`, it would replace the whole document. A new booked window
-  (`addBooked`, Y-53 quick add) is one merged write of the booking fields together with `date`
+  (`addBooked`, Y-53 quick add; a `WriteBatch` of several since Y-94's regular booking, so they
+  land together or not at all) is one merged write of the booking fields together with `date`
   and `time` — never `add` then `book`: `book` alone creates a document without them, which the
   bounded `slots` query never reads. A plan's `update` (M-37.6)
   is `updateData` with all six fields: a plan deleted while its popup was open fails the write

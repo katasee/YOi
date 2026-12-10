@@ -64,6 +64,14 @@ enum SchedulePreviewData {
 
     static let nearNotices = ConflictNotice.near(nearEntries)
 
+    static var bookingContext: BookingContext {
+        BookingContext(
+            slots: slots,
+            plans: plans,
+            directory: ClientDirectory(clients: ClientsPreviewData.clients, isLoaded: true)
+        )
+    }
+
     static var items: [SlotItem] {
         let directory = ClientDirectory(clients: ClientsPreviewData.clients, isLoaded: true)
 
@@ -92,7 +100,7 @@ enum SchedulePreviewData {
     static var bookClient: BookClientViewModel {
         let viewModel = BookClientViewModel(
             slot: slots[0],
-            clients: ClientsPreviewData.clients,
+            context: bookingContext,
             services: ServicesPreviewData.services,
             slotRepository: FakeSlotRepository(slots: slots),
             clientRepository: FakeClientRepository(clients: ClientsPreviewData.clients),
@@ -146,12 +154,15 @@ enum SchedulePreviewData {
 
     @MainActor
     static var regularBooking: RegularBookingViewModel {
+        let client = ClientsPreviewData.clients[0]
         let viewModel = RegularBookingViewModel(
             day: .now,
             time: "09:00",
-            guestName: ClientsPreviewData.clients[0].displayName,
-            serviceName: ServicesPreviewData.services[0].name,
-            now: noon
+            booking: SlotBooking(guest: .client(id: client.id ?? ""), service: ServicesPreviewData.services[0]),
+            guestName: client.displayName,
+            context: bookingContext,
+            now: noon,
+            slotRepository: FakeSlotRepository(slots: slots)
         )
 
         viewModel.days.toggleWeekday(MonthGrid.column(of: .now))
@@ -185,9 +196,7 @@ enum SchedulePreviewData {
     static var quickBook: QuickBookViewModel {
         let viewModel = QuickBookViewModel(
             day: .now,
-            slots: slots,
-            plans: plans,
-            clients: ClientsPreviewData.clients,
+            context: bookingContext,
             services: ServicesPreviewData.services,
             now: noon,
             slotRepository: FakeSlotRepository(slots: slots),

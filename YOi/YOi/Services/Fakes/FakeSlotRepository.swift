@@ -8,6 +8,15 @@ final class FakeSlotRepository: SlotRepository {
         collection = FakeCollection(slots)
     }
 
+    var slots: [Slot] {
+        collection.elements
+    }
+
+    var failsWrites: Bool {
+        get { collection.failsWrites }
+        set { collection.failsWrites = newValue }
+    }
+
     func observeSlots() -> AsyncThrowingStream<[Slot], Error> {
         collection.observe { $0 }
     }
@@ -32,12 +41,12 @@ final class FakeSlotRepository: SlotRepository {
         try changeSlot(slotId) { Self.apply(booking, to: &$0) }
     }
 
-    func addBooked(
-        date: String,
-        time: String,
-        _ booking: SlotBooking
-    ) throws {
-        try collection.write { Self.book(booking, date: date, time: time, in: &$0) }
+    func addBooked(_ slots: [Slot], _ booking: SlotBooking) throws {
+        try collection.write { stored in
+            for slot in slots {
+                Self.book(booking, date: slot.date, time: slot.time, in: &stored)
+            }
+        }
     }
 
     func clearBooking(slotId: String) throws {

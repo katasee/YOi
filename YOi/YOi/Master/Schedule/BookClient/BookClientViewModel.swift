@@ -9,12 +9,13 @@ final class BookClientViewModel: Identifiable {
     private(set) var regularBooking: RegularBookingViewModel?
 
     private let slot: Slot
+    private let context: BookingContext
     private let slotRepository: SlotRepository
     private let toastCenter: ToastCenter
 
     init(
         slot: Slot,
-        clients: [Client],
+        context: BookingContext,
         services: [Service],
         slotRepository: SlotRepository,
         clientRepository: ClientRepository,
@@ -22,8 +23,9 @@ final class BookClientViewModel: Identifiable {
         toastCenter: ToastCenter
     ) {
         self.slot = slot
+        self.context = context
         choice = ClientBookingChoice(
-            clients: clients,
+            clients: context.directory.clients,
             services: services,
             clientRepository: clientRepository,
             serviceRepository: serviceRepository,
@@ -44,7 +46,13 @@ final class BookClientViewModel: Identifiable {
     func startRegularBooking(now: Date = .now) {
         guard let day = slot.startsAt else { return }
 
-        regularBooking = choice.makeRegularBooking(day: day, time: slot.time, now: now)
+        regularBooking = choice.makeRegularBooking(
+            day: day,
+            time: slot.time,
+            context: context,
+            now: now,
+            slotRepository: slotRepository
+        )
     }
 
     func stopRegularBooking() {

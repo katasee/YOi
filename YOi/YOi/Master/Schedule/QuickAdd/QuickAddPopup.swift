@@ -20,7 +20,11 @@ struct QuickAddPopup: View {
                 RegularBookingStep(
                     viewModel: regularBooking,
                     onBack: quickBook.stopRegularBooking,
-                    onConfirm: dismiss
+                    onCutPlans: onCutPlans,
+                    onDone: { notice in
+                        onAdded(notice)
+                        dismiss()
+                    }
                 )
             } else if let replacement, isConfirmingReplace {
                 ReplaceConfirmStep(

@@ -12,16 +12,14 @@ final class QuickBookViewModel: Identifiable {
 
     private let day: Date
     private let dayId: String
+    private let context: BookingContext
     private let bookedIds: Set<String>
-    private let plans: [PlanEvent]
     private let now: Date
     private let slotRepository: SlotRepository
 
     init(
         day: Date,
-        slots: [Slot],
-        plans: [PlanEvent],
-        clients: [Client],
+        context: BookingContext,
         services: [Service],
         now: Date,
         slotRepository: SlotRepository,
@@ -31,16 +29,16 @@ final class QuickBookViewModel: Identifiable {
     ) {
         self.day = day
         dayId = DateFormat.date.string(from: day)
+        self.context = context
         bookedIds = Set(
-            slots
+            context.slots
                 .filter(\.isBooked)
                 .map { Slot.documentId(date: $0.date, time: $0.time) }
         )
-        self.plans = plans
         self.now = now
         self.slotRepository = slotRepository
         choice = ClientBookingChoice(
-            clients: clients,
+            clients: context.directory.clients,
             services: services,
             clientRepository: clientRepository,
             serviceRepository: serviceRepository,
@@ -77,7 +75,13 @@ final class QuickBookViewModel: Identifiable {
     }
 
     func startRegularBooking() {
-        regularBooking = choice.makeRegularBooking(day: day, time: nil, now: now)
+        regularBooking = choice.makeRegularBooking(
+            day: day,
+            time: nil,
+            context: context,
+            now: now,
+            slotRepository: slotRepository
+        )
     }
 
     func stopRegularBooking() {
@@ -109,11 +113,7 @@ final class QuickBookViewModel: Identifiable {
         let booking = SlotBooking(guest: guest, service: choice.selectedService)
 
         do {
-            try slotRepository.addBooked(
-                date: slot.date,
-                time: slot.time,
-                booking
-            )
+            try slotRepository.addBooked([slot], booking)
             return AddedNotice(kind: .booking, outcome: .saved(dates: [slot.date]))
         } catch {
             return AddedNotice(kind: .booking, outcome: .failed)
@@ -123,7 +123,7 @@ final class QuickBookViewModel: Identifiable {
     private var conflicts: [WindowConflict] {
         WindowConflict.find(
             windows: [candidate],
-            plans: plans,
+            plans: context.plans,
             now: now
         )
     }

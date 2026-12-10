@@ -3359,6 +3359,23 @@ this file is just "what's done, what's next," not a design doc.
     `Slot.documentId` drops the colon) and a scroll target of two days before today, while the
     table opens on yesterday.
 
+- **Y-96 — View model tests: Schedule, part 2** (user, 2026-12-10; item 33, step 1, view models
+  part 4). One suite per popup, each built with a fixed `now` and the fakes:
+  `BookingActionsViewModelTests` (a service change, the service order, reschedule — a booked or
+  past time is no target, a near plan warns, an overlap offers "Замінити", a note skips the
+  "message copied" step — cancel, and a save-failed toast for every failed write),
+  `FillMonthViewModelTests` (only missing windows are written, past hours today skipped, custom
+  times, "Замінити" on one day), `AddPlanViewModelTests` (one plan per day in order, own plan
+  trimmed, invalid times, conflicts with windows), `PlanActionsViewModelTests` (a changed pick,
+  a one-off plan, a pinned deleted template, the move and its conflicts), and the rest of
+  `QuickBookViewModelTests` (a taken time blocks without "Замінити", an overlap offers it, a
+  failed write).
+  - `ToastCenter.showsSaveFailure` moved into `YOiTests/ToastCenter+SaveFailure.swift`, now that
+    two suites check it.
+  - No production change: the tests found no bug.
+  - Verified: `xcodebuild test`, whole suite, also with `TEST_RUNNER_TZ` `Pacific/Kiritimati`
+    and `America/Los_Angeles`; every new test seen red first.
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data
@@ -3649,8 +3666,7 @@ those items are referred to by name, so the list can grow without renumbering an
           1. ~~Fakes and forms~~ — **done as Y-91** (under "Done").
           2. ~~Мої послуги, Мої плани, Клієнти~~ — **done as Y-92** (under "Done").
           3. ~~Розклад, part 1: `ScheduleViewModel`~~ — **done as Y-95** (under "Done").
-          4. Розклад, part 2: its popups — `BookingActions`, `QuickBook`, `FillMonth`,
-             `AddPlan`, `PlanActions` (conflicts, "Замінити", failed follow-up writes).
+          4. ~~Розклад, part 2: its popups~~ — **done as Y-96** (under "Done").
           5. Статистика, "Надіслати графік", Auth, Profile. Adds the `Currency` fake.
           Not everything must be covered: Розклад and booking catch the most; `Profile` or
           `ResetPassword` catch little and may be skipped.

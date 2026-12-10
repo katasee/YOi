@@ -37,7 +37,11 @@ methods and `#expect`; `@Test(arguments:)` when one rule is checked on several i
 Dates are built with `TestDate.make` (`DateFormat.calendar`), never a fixed timestamp, so a test
 passes in any zone. Two compiler rules met on the way: the target has `MemberImportVisibility`, so
 a file comparing `Date`s imports `Foundation` itself (kept from the template on purpose); and `#expect` cannot call a `mutating`
-method — store the result in a `let` first. A new test is shown to fail before it is trusted:
+method — store the result in a `let` first. A third (Y-96): a test factory's default argument is
+evaluated outside the main actor, so `toastCenter: ToastCenter = ToastCenter()` does not compile —
+take `ToastCenter? = nil` and build it in the body. A check two suites share is a helper file in
+`YOiTests/`, not a copy per suite: `TestDate`, `eventually`/`settle()` (`Eventually.swift`) and
+`ToastCenter.showsSaveFailure` (`ToastCenter+SaveFailure.swift`, the save-failed toast). A new test is shown to fail before it is trusted:
 break the expected values of every new test of the task at once, run them in one red run with
 both values in each message, restore them (Y-92: one cycle per test made a task several full runs
 long). A test only lightly changed is not broken again. The app

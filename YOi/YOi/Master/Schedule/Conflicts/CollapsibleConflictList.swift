@@ -1,6 +1,7 @@
 import SwiftUI
 
-struct ConflictNearList: View {
+struct CollapsibleConflictList: View {
+    let title: String
     let entries: [ConflictEntry]
     let mark: ConflictMark
 
@@ -12,7 +13,7 @@ struct ConflictNearList: View {
                 HStack(spacing: ScheduleMetrics.Spacing.conflictGlyphSpacing) {
                     ConflictGlyph(mark: mark)
 
-                    Text("schedule.conflict.nearCount \(entries.count)")
+                    Text(title)
                         .font(.elmsSans(.semiBold, ScheduleMetrics.Size.conflictText))
 
                     Spacer(minLength: 0)
@@ -52,7 +53,11 @@ struct ConflictNearList: View {
 
 #if DEBUG
 #Preview {
-    ConflictNearList(entries: SchedulePreviewData.nearEntries, mark: ConflictMark(.near))
+    CollapsibleConflictList(
+        title: String(localized: "schedule.conflict.nearCount \(SchedulePreviewData.nearEntries.count)"),
+        entries: SchedulePreviewData.nearEntries,
+        mark: ConflictMark(.near)
+    )
         .padding()
         .background(Color.card)
 }

@@ -58,8 +58,10 @@ struct RegularBookingStep: View {
         onDone(viewModel.book())
     }
 
-    private func replace(_ replacement: WindowReplacement) {
-        onDone(onCutPlans(replacement, viewModel.bookReplacing()))
+    private func replace(_ replacement: RegularReplacement) {
+        let notice = viewModel.bookReplacing()
+
+        onDone(replacement.plans.map { onCutPlans($0, notice) } ?? notice)
     }
 
     private var sections: some View {

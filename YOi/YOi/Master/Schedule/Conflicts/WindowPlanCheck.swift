@@ -28,7 +28,7 @@ struct WindowPlanCheck {
         return WindowReplacement(conflicts)
     }
 
-    func notice(warnings: [ConflictEntry] = []) -> ConflictNotice? {
-        ConflictNotice(conflicts, subject: .window, warnings: warnings)
+    var notice: ConflictNotice? {
+        ConflictNotice(conflicts, subject: .window)
     }
 }

@@ -62,15 +62,25 @@ final class RegularBookingViewModel {
     }
 
     var conflictNotice: ConflictNotice? {
-        check.notice(warnings: skippedEntries)
+        let planNotice = check.notice
+        let taken = takenEntries(ConflictEntry.init(taken:guestName:))
+
+        guard planNotice?.blocksConfirm != true, taken.isEmpty == false else { return planNotice }
+
+        return .taken(taken)
     }
 
     var dayConflicts: [String: PlanConflict] {
-        check.dayConflicts.merging(skippedSlots.map { ($0.date, .near) }, uniquingKeysWith: max)
+        check.dayConflicts.merging(takenSlots.map { ($0.date, .overlap) }, uniquingKeysWith: max)
     }
 
-    var replacement: WindowReplacement? {
-        check.replacement
+    var replacement: RegularReplacement? {
+        let check = check
+        let plans = check.replacement
+
+        guard plans != nil || check.notice?.blocksConfirm != true else { return nil }
+
+        return RegularReplacement(bookings: takenEntries(ConflictEntry.init(replaced:guestName:)), plans: plans)
     }
 
     func toggleTime(_ id: String) {
@@ -100,7 +110,7 @@ final class RegularBookingViewModel {
     func bookReplacing(now: Date = .now) -> AddedNotice? {
         guard replacement != nil else { return nil }
 
-        return save(candidates(now: now))
+        return save(selectedSlots(excluding: [], now: now))
     }
 
     private func save(_ slots: [Slot]) -> AddedNotice? {
@@ -123,15 +133,13 @@ final class RegularBookingViewModel {
         )
     }
 
-    private var skippedSlots: [Slot] {
+    private var takenSlots: [Slot] {
         selectedSlots(excluding: [], now: now).filter { bookedGuests[Self.documentId($0)] != nil }
     }
 
-    private var skippedEntries: [ConflictEntry] {
-        skippedSlots.compactMap { slot in
-            bookedGuests[Self.documentId(slot)].map { guest in
-                ConflictEntry(taken: slot, guestName: context.directory.name(for: guest))
-            }
+    private func takenEntries(_ entry: (Slot, String) -> ConflictEntry) -> [ConflictEntry] {
+        takenSlots.compactMap { slot in
+            bookedGuests[Self.documentId(slot)].map { entry(slot, context.directory.name(for: $0)) }
         }
     }
 
@@ -144,7 +152,7 @@ final class RegularBookingViewModel {
             days: days.selected,
             times: fillTimes.selected,
             existingIds: ids,
-            now: now
+            now: DateFormat.calendar.startOfDay(for: now)
         )
     }
 

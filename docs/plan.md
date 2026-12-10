@@ -3310,17 +3310,26 @@ this file is just "what's done, what's next," not a design doc.
     клієнта" and the step; Quick add and Fill month keep theirs, they animate or hold a scroll
     position), the row as an `ActionRowButton`, one `disabledOpacity` in `ScheduleMetrics`.
 - **Y-94 — Regular booking (logic)** (user, 2026-12-07). "Записати на N дати" books the guest and
-  service on every selected future day × hour in one fire-and-forget `WriteBatch`; toast
+  service on every selected day × hour from today on — today's passed hours included, as Quick
+  add allows (user, 2026-12-10; days before today cannot be selected) — in one fire-and-forget
+  `WriteBatch`; toast
   "Записано на N дати" (`AddedNotice.Kind.bookings`), `.bookingFailed` on a throw.
   - `SlotRepository.addBooked(_ slots:_:)` is now a batch of merged booking writes (date, time,
     guest, service snapshot); Quick add passes one slot. All land together or none do.
   - A free window at a candidate time is booked in place. A time already booked (anyone, the
-    same client too) is skipped, not blocking: warning outline on the day and a line
-    "<date> о <time> вже є запис: <name> — цю дату пропустимо" (`ConflictEntry(taken:guestName:)`,
-    the name of who is booked there, through the client directory).
+    same client too) gets a red outline on the day and a red line "<date> о <time> вже є запис:
+    <name>" (`ConflictEntry(taken:guestName:)`, the name of who is booked there, through the
+    client directory; several collapse under "N дати вже зайнято" — `ConflictNotice.taken`, not
+    `.near`, whose list title "впритул до справ" read wrong on the simulator). A plan overlap
+    still wins over it; near plans are hidden while a time is taken. "Замінити" takes the place
+    of the submit: its confirm step lists
+    "<date> о <time> · <name> — запис буде замінено" (plus the plan cuts on a single day,
+    `RegularReplacement`) and overwrites those bookings. To keep one, the master unselects that
+    day. The spec's first answer was to skip taken times; the user changed it after trying it
+    (2026-12-10): a skipped date read as a booking that silently did not happen.
   - Plans follow Fill month exactly: `WindowPlanCheck` (`Master/Schedule/Conflicts/`) now holds the
     rule for both — only *new* windows are checked, an overlap blocks, "Замінити" for one selected
-    day; `ConflictNotice` takes `warnings:` (the skipped lines, listed first). The step shows the
+    day. `ConflictNearList` became `CollapsibleConflictList` with a title. The step shows the
     line, "Замінити" and `ReplaceConfirmStep` itself; both popups pass `onCutPlans` / `onAdded`.
   - `BookingContext` (slots, plans, client directory) replaces the `clients:`/`slots:`/`plans:`
     parameters of `BookClientViewModel` and `QuickBookViewModel`.
@@ -3328,7 +3337,8 @@ this file is just "what's done, what's next," not a design doc.
     `RegularBookingViewModelTests` and `QuickBookViewModelTests`, each seen red first); the step
     on the simulator by the user; `swiftui-pro` + SOLID pass on the plan and on the branch diff
     (fixed: the step's submit action as a method, booked guests stored instead of slots, which
-    dropped an unreachable fallback name).
+    dropped an unreachable fallback name). Batch size: one `WriteBatch` holds at most 500
+    writes, far above 31 days × 12 hour chips; Fill month has the same bound.
 
 ## Screens (in order)
 

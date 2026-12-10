@@ -4,7 +4,6 @@ import Testing
 
 struct WindowPlanCheckTests {
     private let now = TestDate.make(2026, 12, 6, 12)
-    private let warning = ConflictEntry(id: "taken", text: "taken")
 
     @Test func replacementOnlyForOneDay() {
         let windows = [Slot(date: "2026-12-14", time: "09:00")]
@@ -22,26 +21,19 @@ struct WindowPlanCheckTests {
         #expect(check(windows).dayConflicts == ["2026-12-14": .overlap])
     }
 
-    @Test func warningsJoinNearLines() throws {
-        let notice = check([Slot(date: "2026-12-14", time: "08:30")]).notice(warnings: [warning])
+    @Test func nearWindowIsANearNotice() {
+        let notice = check([Slot(date: "2026-12-14", time: "08:30")]).notice
 
-        guard case .near(let entries) = try #require(notice) else {
-            Issue.record("expected a near notice")
-            return
-        }
-
-        #expect(entries.count == 2)
-        #expect(entries.first == warning)
+        #expect(notice?.level == .near)
+        #expect(notice?.blocksConfirm == false)
     }
 
-    @Test func overlapWinsOverWarnings() throws {
-        let notice = try #require(check([Slot(date: "2026-12-14", time: "09:00")]).notice(warnings: [warning]))
-
-        #expect(notice.blocksConfirm)
+    @Test func overlapBlocks() {
+        #expect(check([Slot(date: "2026-12-14", time: "09:00")]).notice?.blocksConfirm == true)
     }
 
-    @Test func warningAloneIsANotice() {
-        #expect(check([]).notice(warnings: [warning]) == .near([warning]))
+    @Test func noConflictsNoNotice() {
+        #expect(check([Slot(date: "2026-12-14", time: "12:00")]).notice == nil)
     }
 
     private var plan: PlanEvent {

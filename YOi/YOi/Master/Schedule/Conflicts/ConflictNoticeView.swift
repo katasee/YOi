@@ -7,20 +7,36 @@ struct ConflictNoticeView: View {
         Group {
             switch notice {
             case .overlap(let entry):
-                ConflictLine(text: entry.text, mark: notice.mark)
-                    .padding(.vertical, ScheduleMetrics.Spacing.conflictPadding)
-            case .near(let entries) where entries.count > 1:
-                ConflictNearList(entries: entries, mark: notice.mark)
+                line(entry)
             case .near(let entries):
-                ForEach(entries) { entry in
-                    ConflictLine(text: entry.text, mark: notice.mark)
-                        .padding(.vertical, ScheduleMetrics.Spacing.conflictPadding)
-                }
+                lines(entries, title: String(localized: "schedule.conflict.nearCount \(entries.count)"))
+            case .taken(let entries):
+                lines(entries, title: String(localized: "schedule.regular.takenCount \(entries.count)"))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, ScheduleMetrics.Spacing.conflictPadding)
         .background(notice.mark.softColor, in: .rect(cornerRadius: ScheduleMetrics.Size.conflictCornerRadius))
+    }
+
+    @ViewBuilder
+    private func lines(_ entries: [ConflictEntry], title: String) -> some View {
+        if entries.count > 1 {
+            CollapsibleConflictList(
+                title: title,
+                entries: entries,
+                mark: notice.mark
+            )
+        } else {
+            ForEach(entries) { entry in
+                line(entry)
+            }
+        }
+    }
+
+    private func line(_ entry: ConflictEntry) -> some View {
+        ConflictLine(text: entry.text, mark: notice.mark)
+            .padding(.vertical, ScheduleMetrics.Spacing.conflictPadding)
     }
 }
 

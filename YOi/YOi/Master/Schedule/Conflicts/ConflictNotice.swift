@@ -45,6 +45,14 @@ extension ConflictEntry {
         text = String(localized: "schedule.regular.taken \(day) \(time) \(guestName)")
     }
 
+    init(replaced slot: Slot, guestName: String) {
+        let day = Self.dayText(slot.date)
+        let time = DateFormat.displayTime(slot.time)
+
+        id = "replaced_\(Slot.documentId(date: slot.date, time: slot.time))"
+        text = String(localized: "schedule.regular.replacedLine \(day) \(time) \(guestName)")
+    }
+
     private static func dayText(_ date: String) -> String {
         DateFormat.date
             .date(from: date)
@@ -55,18 +63,13 @@ extension ConflictEntry {
 enum ConflictNotice: Equatable {
     case overlap(ConflictEntry)
     case near([ConflictEntry])
+    case taken([ConflictEntry])
 
-    init?(
-        _ conflicts: [WindowConflict],
-        subject: ConflictSubject,
-        warnings: [ConflictEntry] = []
-    ) {
-        let entries = warnings + conflicts.map { ConflictEntry($0, subject: subject) }
-
+    init?(_ conflicts: [WindowConflict], subject: ConflictSubject) {
         if let overlap = conflicts.first(where: { $0.level == .overlap }) {
             self = .overlap(ConflictEntry(overlap, subject: subject))
-        } else if entries.isEmpty == false {
-            self = .near(entries)
+        } else if conflicts.isEmpty == false {
+            self = .near(conflicts.map { ConflictEntry($0, subject: subject) })
         } else {
             return nil
         }
@@ -74,7 +77,7 @@ enum ConflictNotice: Equatable {
 
     var level: PlanConflict {
         switch self {
-        case .overlap: .overlap
+        case .overlap, .taken: .overlap
         case .near: .near
         }
     }

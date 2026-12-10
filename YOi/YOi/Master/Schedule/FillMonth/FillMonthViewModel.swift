@@ -43,7 +43,7 @@ final class FillMonthViewModel: Identifiable {
     }
 
     var conflictNotice: ConflictNotice? {
-        check.notice()
+        check.notice
     }
 
     var dayConflicts: [String: PlanConflict] {

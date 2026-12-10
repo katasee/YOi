@@ -44,11 +44,20 @@ struct RegularBookingViewModelTests {
         #expect(viewModel.bookingCount == 8)
     }
 
-    @Test func pastPreselectionCountsNothing() {
-        let viewModel = makeViewModel(time: "09:00", now: TestDate.make(2026, 12, 7, 10))
+    @Test func passedHourTodayCountsLikeQuickAdd() {
+        let repository = FakeSlotRepository()
+        let viewModel = makeViewModel(
+            time: "09:00",
+            repository: repository,
+            now: TestDate.make(2026, 12, 7, 10)
+        )
 
-        #expect(viewModel.bookingCount == 0)
-        #expect(viewModel.canBook == false)
+        #expect(viewModel.bookingCount == 1)
+        #expect(viewModel.canBook)
+
+        _ = viewModel.book(now: TestDate.make(2026, 12, 7, 10))
+
+        #expect(repository.slots.map(\.date) == ["2026-12-07"])
     }
 
     @Test func nextMonthClearsDays() {
@@ -71,27 +80,90 @@ struct RegularBookingViewModelTests {
         #expect(viewModel.subtitle == "мама")
     }
 
-    @Test func bookedTimeIsSkippedAndNamed() throws {
+    @Test func bookedTimeIsNamedAndOffersReplace() throws {
         let viewModel = makeViewModel(time: "09:00", slots: [slot("2026-12-14", "09:00", client: "olena")])
         viewModel.days.toggleWeekday(MonthGrid.column(of: day))
 
-        guard case .near(let entries) = try #require(viewModel.conflictNotice) else {
-            Issue.record("expected a near notice")
+        guard case .taken(let entries) = try #require(viewModel.conflictNotice) else {
+            Issue.record("expected a taken notice")
             return
         }
 
+        let replacement = try #require(viewModel.replacement)
+
         #expect(viewModel.bookingCount == 3)
-        #expect(viewModel.canBook)
         #expect(entries.count == 1)
         #expect(entries.first?.text.contains("Олена") == true)
-        #expect(viewModel.dayConflicts["2026-12-14"] == .near)
+        #expect(viewModel.dayConflicts["2026-12-14"] == .overlap)
+        #expect(replacement.entries.count == 1)
+        #expect(replacement.entries.first?.text.contains("Олена") == true)
+        #expect(replacement.plans == nil)
     }
 
-    @Test func ownBookingIsSkippedToo() {
+    @Test func takenTimeHidesNearPlans() {
+        let viewModel = makeViewModel(
+            time: "09:00",
+            slots: [slot("2026-12-14", "09:00", client: "olena")],
+            plans: [plan("2026-12-07", "09:30", "11:00")]
+        )
+        viewModel.days.toggleWeekday(MonthGrid.column(of: day))
+
+        #expect(isTaken(viewModel.conflictNotice))
+        #expect(viewModel.dayConflicts["2026-12-07"] == .near)
+    }
+
+    @Test func planOverlapWinsOverTaken() {
+        let viewModel = makeViewModel(
+            time: "09:00",
+            slots: [slot("2026-12-14", "09:00", client: "olena")],
+            plans: [plan("2026-12-28", "09:00", "10:00")]
+        )
+        viewModel.days.toggleWeekday(MonthGrid.column(of: day))
+
+        #expect(isTaken(viewModel.conflictNotice) == false)
+        #expect(viewModel.conflictNotice?.blocksConfirm == true)
+        #expect(viewModel.replacement == nil)
+    }
+
+    @Test func ownBookingIsTakenToo() {
         let viewModel = makeViewModel(time: "09:00", slots: [slot("2026-12-14", "09:00", client: "anya")])
         viewModel.days.toggleWeekday(MonthGrid.column(of: day))
 
         #expect(viewModel.bookingCount == 3)
+        #expect(viewModel.replacement != nil)
+    }
+
+    @Test func replaceOverwritesTakenBooking() throws {
+        let taken = slot("2026-12-14", "09:00", client: "olena")
+        let repository = FakeSlotRepository(slots: [taken])
+        let viewModel = makeViewModel(
+            time: "09:00",
+            slots: [taken],
+            repository: repository
+        )
+        viewModel.days.toggleWeekday(MonthGrid.column(of: day))
+
+        let notice = viewModel.bookReplacing(now: now)
+        let replaced = try #require(repository.slots.first { $0.date == "2026-12-14" })
+
+        #expect(notice == AddedNotice(kind: .bookings, outcome: .saved(dates: ["2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28"])))
+        #expect(repository.slots.count == 4)
+        #expect(replaced.clientId == "anya")
+        #expect(replaced.serviceName == "Персональне")
+    }
+
+    @Test func takenTimeAndPlanOnOneDayReplaceBoth() throws {
+        let viewModel = makeViewModel(
+            time: "09:00",
+            slots: [slot("2026-12-07", "09:00", client: "olena")],
+            plans: [plan("2026-12-07", "10:00", "11:00")]
+        )
+        viewModel.toggleTime("10:00")
+
+        let replacement = try #require(viewModel.replacement)
+
+        #expect(replacement.entries.count == 2)
+        #expect(replacement.plans != nil)
     }
 
     @Test func freeWindowIsBookedInPlace() throws {
@@ -182,6 +254,10 @@ struct RegularBookingViewModelTests {
             Client(id: "anya", name: "Аня Коваль", createdAt: now),
             Client(id: "olena", name: "Олена", createdAt: now)
         ]
+    }
+
+    private func isTaken(_ notice: ConflictNotice?) -> Bool {
+        if case .taken = notice { true } else { false }
     }
 
     private func slot(

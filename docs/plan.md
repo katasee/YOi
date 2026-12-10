@@ -3340,6 +3340,25 @@ this file is just "what's done, what's next," not a design doc.
     dropped an unreachable fallback name). Batch size: one `WriteBatch` holds at most 500
     writes, far above 31 days × 12 hour chips; Fill month has the same bound.
 
+- **Y-95 — View model tests: Schedule, part 1** (user, 2026-12-10; item 33, step 1, view models
+  part 3). `ScheduleViewModelTests`: each of the six listeners hides the day when it fails, a
+  re-attached listener clears only its own failure, every write that reports through
+  `ToastCenter` (`delete`, `updatePlan`, `deletePlan`, `cutPlans`, a plan moved over windows) or
+  an `AddedNotice` (`addPlans`, "Замінити" → `.windowsKept` / `.failed`, `applyingCuts` →
+  `.plansUncut`, an unsaved notice skips the cuts), the nearest free window, the first free slot,
+  the onboarding steps, `canQuickAdd`, the popup factories' guards and `monthScrollTarget`.
+  - **Fixed**: Розклад removed a listener's failure on entry, so a re-attach after a failure
+    showed an empty day until the snapshot. It now clears on the first snapshot, like the lists
+    since Y-92 — shown red first with `FakeCollection.holdsSnapshots`, which registers a
+    listener without yielding until the next write.
+  - `FakeMessageTemplateRepository` moved onto `FakeCollection` (its listener can fail);
+    `FakeEventRepository` exposes `events` and `failsWrites`.
+  - Verified: `xcodebuild test`, whole suite, also with `TEST_RUNNER_TZ` `Pacific/Kiritimati`
+    and `America/Los_Angeles`; every new test seen red first. The red run caught two mistakes
+    in the plan, not the code: a window id written by hand (`2026-12-11_10:00`, while
+    `Slot.documentId` drops the colon) and a scroll target of two days before today, while the
+    table opens on yesterday.
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data
@@ -3629,10 +3648,7 @@ those items are referred to by name, so the list can grow without renumbering an
           feature:
           1. ~~Fakes and forms~~ — **done as Y-91** (under "Done").
           2. ~~Мої послуги, Мої плани, Клієнти~~ — **done as Y-92** (under "Done").
-          3. Розклад, part 1: `ScheduleViewModel` — the first `reportSaveFailure()` tests. Align
-             its failure reset with Y-92's: it removes a listener's failure on entry, so a
-             re-attach after a failure shows an empty day until the snapshot; the lists now
-             clear it on the first snapshot.
+          3. ~~Розклад, part 1: `ScheduleViewModel`~~ — **done as Y-95** (under "Done").
           4. Розклад, part 2: its popups — `BookingActions`, `QuickBook`, `FillMonth`,
              `AddPlan`, `PlanActions` (conflicts, "Замінити", failed follow-up writes).
           5. Статистика, "Надіслати графік", Auth, Profile. Adds the `Currency` fake.

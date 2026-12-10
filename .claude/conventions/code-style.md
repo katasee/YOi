@@ -50,7 +50,8 @@ view-model test struct is `@MainActor`, like the view models. A fake is added, o
 in the PR whose test first needs it.
 The fakes are thin wrappers over `FakeCollection<Element>` (Y-92), which owns the store, the
 listeners, `failsWrites` and `failListeners()` — finishing every open stream with an error, for a
-listener that fails after a good snapshot. A test that listens starts the view model's `observe…`
+listener that fails after a good snapshot — and `holdsSnapshots` (Y-95), which registers a new
+listener without yielding until the next write, for a screen read between attach and snapshot. A test that listens starts the view model's `observe…`
 in a `Task`, cancels it in a `defer`, and waits with `eventually { condition }` (polls up to
 2 s); `settle()`, a fixed 50 ms pause, only where the test shows that nothing changed.
 

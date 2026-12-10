@@ -105,7 +105,7 @@
   card and plan history). Розклад counts a failure of **any** of
   its six listeners as a schedule failure and shows no day at all: a day without its plans invites
   a double booking. Each listener there owns one entry of a `Set`, so a listener that re-attaches
-  on a tab return clears only its own failure. The client card and plan history do the same with
+  on a tab return clears only its own failure, on its first snapshot (Y-95). The client card and plan history do the same with
   one flag per listener (Y-92): a failed visits or events listener hides the whole screen, not
   just its section. They hide the client or template while failed instead of clearing it: the
   loaded value is how a re-attached listener's `nil` snapshot is read as "deleted on another

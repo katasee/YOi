@@ -9,6 +9,11 @@ final class FakeMessageTemplateRepository: MessageTemplateRepository {
         collection = FakeCollection([template])
     }
 
+    var failsWrites: Bool {
+        get { collection.failsWrites }
+        set { collection.failsWrites = newValue }
+    }
+
     func observe() -> AsyncThrowingStream<MessageTemplate, Error> {
         collection.observe { $0.first ?? MessageTemplate() }
     }

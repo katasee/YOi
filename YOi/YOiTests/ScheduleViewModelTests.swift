@@ -3,6 +3,69 @@ import Testing
 @testable import YOi
 
 @MainActor
+private struct Fixture {
+    let slots: FakeSlotRepository
+    let events: FakeEventRepository
+    let templates = FakeEventTemplateRepository()
+    let clients: FakeClientRepository
+    let services: FakeServiceRepository
+    let messageTemplates = FakeMessageTemplateRepository()
+    let toastCenter = ToastCenter()
+    let viewModel: ScheduleViewModel
+
+    init(
+        slots: [Slot] = [],
+        plans: [PlanEvent] = [],
+        clients: [Client] = [],
+        services: [Service] = []
+    ) {
+        self.slots = FakeSlotRepository(slots: slots)
+        events = FakeEventRepository(events: plans)
+        self.clients = FakeClientRepository(clients: clients)
+        self.services = FakeServiceRepository(services: services)
+        viewModel = ScheduleViewModel(
+            toastCenter: toastCenter,
+            slotRepository: self.slots,
+            clientRepository: self.clients,
+            serviceRepository: self.services,
+            templateRepository: templates,
+            eventRepository: events,
+            messageTemplateRepository: messageTemplates
+        )
+    }
+
+    func listen() -> [Task<Void, Never>] {
+        ScheduleViewModelTests.Listener.allCases.map(listen)
+    }
+
+    func listen(_ listener: ScheduleViewModelTests.Listener) -> Task<Void, Never> {
+        let viewModel = viewModel
+
+        return Task {
+            switch listener {
+            case .slots: await viewModel.observeSlots()
+            case .plans: await viewModel.observePlans()
+            case .templates: await viewModel.observeTemplates()
+            case .clients: await viewModel.observeClients()
+            case .services: await viewModel.observeServices()
+            case .messageTemplate: await viewModel.observeMessageTemplate()
+            }
+        }
+    }
+
+    func fail(_ listener: ScheduleViewModelTests.Listener) {
+        switch listener {
+        case .slots: slots.failListeners()
+        case .plans: events.failListeners()
+        case .templates: templates.failListeners()
+        case .clients: clients.failListeners()
+        case .services: services.failListeners()
+        case .messageTemplate: messageTemplates.failListeners()
+        }
+    }
+}
+
+@MainActor
 struct ScheduleViewModelTests {
     enum Listener: CaseIterable {
         case slots, plans, templates, clients, services, messageTemplate
@@ -62,7 +125,7 @@ struct ScheduleViewModelTests {
     }
 
     @Test func reattachedListenerClearsOnlyItsOwnFailure() async {
-        let fixture = Fixture()
+        let fixture = Fixture(slots: [slot("2026-12-11", "10:00")])
         let viewModel = fixture.viewModel
         let listening = [fixture.listen(.slots), fixture.listen(.plans)]
         defer { listening.forEach { $0.cancel() } }
@@ -73,7 +136,7 @@ struct ScheduleViewModelTests {
         await eventually { viewModel.hasFailed }
         let reattached = fixture.listen(.slots)
         defer { reattached.cancel() }
-        await settle()
+        await eventually { viewModel.makeBookClientViewModel(slotId: windowId) != nil }
 
         #expect(viewModel.hasFailed)
     }
@@ -469,68 +532,5 @@ struct ScheduleViewModelTests {
             emoji: "🥊",
             name: "Бокс"
         )
-    }
-}
-
-@MainActor
-private struct Fixture {
-    let slots: FakeSlotRepository
-    let events: FakeEventRepository
-    let templates = FakeEventTemplateRepository()
-    let clients: FakeClientRepository
-    let services: FakeServiceRepository
-    let messageTemplates = FakeMessageTemplateRepository()
-    let toastCenter = ToastCenter()
-    let viewModel: ScheduleViewModel
-
-    init(
-        slots: [Slot] = [],
-        plans: [PlanEvent] = [],
-        clients: [Client] = [],
-        services: [Service] = []
-    ) {
-        self.slots = FakeSlotRepository(slots: slots)
-        events = FakeEventRepository(events: plans)
-        self.clients = FakeClientRepository(clients: clients)
-        self.services = FakeServiceRepository(services: services)
-        viewModel = ScheduleViewModel(
-            toastCenter: toastCenter,
-            slotRepository: self.slots,
-            clientRepository: self.clients,
-            serviceRepository: self.services,
-            templateRepository: templates,
-            eventRepository: events,
-            messageTemplateRepository: messageTemplates
-        )
-    }
-
-    func listen() -> [Task<Void, Never>] {
-        ScheduleViewModelTests.Listener.allCases.map(listen)
-    }
-
-    func listen(_ listener: ScheduleViewModelTests.Listener) -> Task<Void, Never> {
-        let viewModel = viewModel
-
-        return Task {
-            switch listener {
-            case .slots: await viewModel.observeSlots()
-            case .plans: await viewModel.observePlans()
-            case .templates: await viewModel.observeTemplates()
-            case .clients: await viewModel.observeClients()
-            case .services: await viewModel.observeServices()
-            case .messageTemplate: await viewModel.observeMessageTemplate()
-            }
-        }
-    }
-
-    func fail(_ listener: ScheduleViewModelTests.Listener) {
-        switch listener {
-        case .slots: slots.failListeners()
-        case .plans: events.failListeners()
-        case .templates: templates.failListeners()
-        case .clients: clients.failListeners()
-        case .services: services.failListeners()
-        case .messageTemplate: messageTemplates.failListeners()
-        }
     }
 }

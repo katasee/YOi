@@ -157,7 +157,7 @@ struct ScheduleViewModelTests {
         fixture.viewModel.delete(id: windowId)
 
         #expect(fixture.slots.slots.count == 1)
-        #expect(showsSaveFailure(fixture.toastCenter))
+        #expect(fixture.toastCenter.showsSaveFailure)
     }
 
     @Test func failedPlanUpdateReportsSave() {
@@ -167,7 +167,7 @@ struct ScheduleViewModelTests {
         fixture.viewModel.updatePlan(plan("a", "2026-12-11", "11:00", "12:00"))
 
         #expect(fixture.events.events.map(\.startTime) == ["09:00"])
-        #expect(showsSaveFailure(fixture.toastCenter))
+        #expect(fixture.toastCenter.showsSaveFailure)
     }
 
     @Test func failedPlanDeleteReportsSave() {
@@ -177,7 +177,7 @@ struct ScheduleViewModelTests {
         fixture.viewModel.deletePlan(id: "a")
 
         #expect(fixture.events.events.count == 1)
-        #expect(showsSaveFailure(fixture.toastCenter))
+        #expect(fixture.toastCenter.showsSaveFailure)
     }
 
     @Test func addPlansReturnsSavedDates() {
@@ -272,7 +272,7 @@ struct ScheduleViewModelTests {
 
         #expect(fixture.events.events.map(\.startTime) == ["09:00"])
         #expect(fixture.slots.slots.count == 1)
-        #expect(showsSaveFailure(fixture.toastCenter))
+        #expect(fixture.toastCenter.showsSaveFailure)
     }
 
     @Test func cutsTrimAndDeletePlans() throws {
@@ -292,7 +292,7 @@ struct ScheduleViewModelTests {
         fixture.viewModel.cutPlans(try replacement)
 
         #expect(fixture.events.events.map(\.endTime) == ["12:00", "11:00"])
-        #expect(showsSaveFailure(fixture.toastCenter))
+        #expect(fixture.toastCenter.showsSaveFailure)
     }
 
     @Test func cutsAfterASavedNoticeKeepIt() throws {
@@ -498,10 +498,6 @@ struct ScheduleViewModelTests {
 
             return try #require(WindowReplacement(conflicts))
         }
-    }
-
-    private func showsSaveFailure(_ toastCenter: ToastCenter) -> Bool {
-        toastCenter.message?.text == ToastMessage.saveFailed.text && toastCenter.message?.style == .failure
     }
 
     private func slot(

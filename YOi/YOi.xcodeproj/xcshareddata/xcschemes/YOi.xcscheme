@@ -41,6 +41,17 @@
                ReferencedContainer = "container:YOi.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "6E98A0013100000000000005"
+               BuildableName = "YOiUITests.xctest"
+               BlueprintName = "YOiUITests"
+               ReferencedContainer = "container:YOi.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

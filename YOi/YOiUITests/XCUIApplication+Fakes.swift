@@ -13,12 +13,4 @@ extension XCUIApplication {
 
         return app
     }
-
-    @MainActor
-    func dismissKeyboard() {
-        let done = keyboards.count > 0 ? buttons["Done"] : nil
-        if let done, done.exists {
-            done.tap()
-        }
-    }
 }

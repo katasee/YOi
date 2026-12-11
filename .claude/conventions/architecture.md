@@ -317,6 +317,14 @@
   are singletons managed by the Firebase SDK itself; that's fine and expected — what we avoid is
   wrapping *our own* repository classes in `.shared` singletons. ViewModels take a repository
   protocol as an init parameter, defaulting to the real Firestore-backed implementation.
+  The signed-in app gets them from **`AppRepositories`** (`Services/AppRepositories.swift`, Y-98),
+  one struct of every repository protocol, built once by `YOiApp` and passed through `init`
+  (`RootView` → `MasterRootView` → its view models and `StatsView`) — never a static shared
+  instance. `.firestore` is production; `.fake()` (`Services/Fakes/`, `#if DEBUG`) is what
+  `-uiTesting` runs on, and that mode never configures Firebase, so a view model on the tested
+  path left on its Firestore default crashes instead of writing to production. The defaults
+  remain for previews and screens no UI test opens (Profile). A new repository is one more
+  property in both builders.
   Every master's data lives under her own `users/{uid}/`; the Firestore repositories reach it
   through `Firestore.userCollection(_:)` (`Firestore+UserCollection.swift`), never a hard-coded
   top-level `collection(...)`, so protocols and view models never see the uid.

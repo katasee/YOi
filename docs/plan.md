@@ -3397,6 +3397,24 @@ this file is just "what's done, what's next," not a design doc.
     `FakeUserDataRepository` record `isDeleted`.
   - Verified: `xcodebuild test`, whole suite, also with `TEST_RUNNER_TZ` `Pacific/Kiritimati`
     and `America/Los_Angeles`; every new test seen red first.
+- **Y-98 — UI tests on fake repositories** (user, 2026-12-11; item 33, step 2, first PR). A
+  `YOiUITests` target (XCUITest — Swift Testing cannot drive UI; iOS 18.1, Swift 5, iPhone, added
+  to the shared scheme, not parallelized) and two flows: add a service (Stats → My Services) and
+  add a client.
+  - `AppRepositories` (`Services/`) carries every repository the signed-in app uses; `YOiApp`
+    builds `.firestore`, or `.fake()` (`Services/Fakes/`, `#if DEBUG`) when launched with
+    `-uiTesting`, and passes it through `init`: `RootView` → `RootViewModel` and `MasterRootView`
+    → `ScheduleViewModel`, `StatsViewModel`, `ClientListViewModel`, `OnboardingTour`,
+    `CurrencySetting`, `StatsView` (My Services, My Plans). `-uiTesting` skips Firebase, App Check
+    and Google Sign-In; the fake profile has the tour finished and PLN. `ProfileViewModel` keeps
+    its Firebase default (Profile is out of scope) and would crash under `-uiTesting`.
+  - Tests launch through `XCUIApplication.launchedOnFakes()` in English and find controls by
+    their text — no accessibility identifiers (user). The popups' "Done" keyboard toolbar did not
+    appear in the element tree on the simulator (iOS 26.1), so the flows tap "Add" with the
+    keyboard up; it sits above the keyboard on an iPhone 16 Pro.
+  - The target was added to `project.pbxproj` by hand, mirroring `YOiTests`.
+  - Verified: both flows seen red first (the last expectation broken), then green; the unit suite
+    green; a normal launch still reaches Firebase; a Release build compiles without the fakes.
 
 ## Screens (in order)
 
@@ -3693,9 +3711,10 @@ those items are referred to by name, so the list can grow without renumbering an
              "Done"; `Profile` and `ResetPassword` skipped).
        2. **UI tests — the main flows** (user and a colleague: units for logic, UI tests for the
           main flows). XCUITest on fake repositories behind a launch argument — no Firebase, no
-          sign-in, stable on CI. Flows: add a service, add a client, add a free window and book
-          it, reschedule and cancel a booking, add a plan, see the month's revenue in
-          Статистика. Uses the fakes that view-model step 1 teaches to record and throw.
+          sign-in, stable on CI. ~~Y-98: `AppRepositories`, `-uiTesting`, the target, add a
+          service, add a client~~ — **done** (under "Done"). **Y-99, next**: add a free window
+          and book it, reschedule and cancel a booking, add a plan, see the month's revenue in
+          Статистика — seed data in `AppRepositories.fake()` built relative to launch time.
        3. **E2E tests** — the same main flows end to end against the Firebase Emulator Suite
           (Auth + Firestore) with the real repositories: sign up with email and password, a
           verified email set through the emulator, the app pointed at the emulator by a launch

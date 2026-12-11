@@ -55,7 +55,8 @@ then, and a late one is ignored without an error. Firestore and Auth attach the 
 When the app hosts `YOiTests` (`XCTestConfigurationFilePath` set, Y-90), `init()` returns before
 any of this and the scene shows no `RootView`: a unit test run never configures Firebase, so a
 signed-in simulator cannot start production listeners or writes. A test that needs Firebase
-belongs to the emulator steps of `docs/plan.md` item 33.
+belongs to the emulator steps of `docs/plan.md` item 33. A launch with `-uiTesting` (Y-98, the
+`YOiUITests` flows) skips the same setup and runs on `AppRepositories.fake()`.
 
 - **Simulator: the debug provider** (`#if targetEnvironment(simulator)`, not `DEBUG`, so a device
   Debug build attests like the App Store one). It prints `Firebase App Check debug token: …` on

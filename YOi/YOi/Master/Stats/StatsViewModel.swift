@@ -97,6 +97,7 @@ final class StatsViewModel {
                 }
             }
         } catch {
+            oldestStoredMonth = nil
             summaries = [:]
             summariesFailed = true
         }

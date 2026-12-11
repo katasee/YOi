@@ -191,7 +191,6 @@ struct StatsViewModelTests {
             date: DateFormat.date.string(from: month),
             time: time,
             clientId: client,
-            serviceId: client.map { _ in "s1" },
             servicePrice: price
         )
     }

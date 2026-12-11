@@ -3376,6 +3376,28 @@ this file is just "what's done, what's next," not a design doc.
   - Verified: `xcodebuild test`, whole suite, also with `TEST_RUNNER_TZ` `Pacific/Kiritimati`
     and `America/Los_Angeles`; every new test seen red first.
 
+- **Y-97 — View model tests: Stats, Send schedule, Auth** (user, 2026-12-10; item 33, step 1,
+  view models part 5, the last). `StatsViewModelTests` (month paging bounded by the live window
+  or the oldest summary, a month with neither shows no stats, each listener's failure, the
+  archive writes the month before the window, deletes a summary inside it and keeps a stored
+  one), `SendScheduleViewModelTests` (text only for bookable windows, month paging, the language
+  saved at once and the template on "back", a failed save retried on the next one, header reset,
+  style clamping, picking a recipient), `CurrencySettingTests`, `AuthViewModelTests` (failure
+  mapping, a short password stopped before sign-up, a cancelled Apple or Google prompt shows no
+  error), `VerifyEmailViewModelTests` (the resend cooldown), `ChangePasswordViewModelTests` and
+  `DeleteAccountViewModelTests` (a wrong password, a cancelled prompt or an Apple credential
+  without a code deletes nothing; a failed data wipe keeps the account).
+  `StatsViewModel` dates are relative to `.now`: it has no `now:` parameter. `ProfileViewModel`
+  and `ResetPasswordViewModel` were skipped, as the step allowed.
+  - **Fixed**: a failed summaries listener cleared the summaries but kept `oldestStoredMonth`, so
+    "back" still led into months with no data. It now clears both.
+  - Fakes: `FakeMonthlySummaryRepository` moved onto `FakeCollection` (its listener can fail);
+    new `FakeCurrencyRepository` and `FakeGoogleCredentialProvider`;
+    `FakeMessageTemplateRepository` exposes `failsWrites`; `FakeAccountRepository` and
+    `FakeUserDataRepository` record `isDeleted`.
+  - Verified: `xcodebuild test`, whole suite, also with `TEST_RUNNER_TZ` `Pacific/Kiritimati`
+    and `America/Los_Angeles`; every new test seen red first.
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data
@@ -3667,9 +3689,8 @@ those items are referred to by name, so the list can grow without renumbering an
           2. ~~Мої послуги, Мої плани, Клієнти~~ — **done as Y-92** (under "Done").
           3. ~~Розклад, part 1: `ScheduleViewModel`~~ — **done as Y-95** (under "Done").
           4. ~~Розклад, part 2: its popups~~ — **done as Y-96** (under "Done").
-          5. Статистика, "Надіслати графік", Auth, Profile. Adds the `Currency` fake.
-          Not everything must be covered: Розклад and booking catch the most; `Profile` or
-          `ResetPassword` catch little and may be skipped.
+          5. ~~Статистика, "Надіслати графік", Auth, Profile~~ — **done as Y-97** (under
+             "Done"; `Profile` and `ResetPassword` skipped).
        2. **UI tests — the main flows** (user and a colleague: units for logic, UI tests for the
           main flows). XCUITest on fake repositories behind a launch argument — no Firebase, no
           sign-in, stable on CI. Flows: add a service, add a client, add a free window and book

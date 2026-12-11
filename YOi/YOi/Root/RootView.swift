@@ -1,8 +1,15 @@
 import SwiftUI
 
 struct RootView: View {
-    @State private var viewModel = RootViewModel()
+    @State private var viewModel: RootViewModel
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
+
+    private let repositories: AppRepositories
+
+    init(repositories: AppRepositories) {
+        self.repositories = repositories
+        _viewModel = State(initialValue: RootViewModel(repository: repositories.auth))
+    }
 
     var body: some View {
         Group {
@@ -31,6 +38,7 @@ struct RootView: View {
             case .signedIn(let profile):
                 MasterRootView(
                     profile: profile,
+                    repositories: repositories,
                     onSignOut: { Task { await viewModel.signOut() } },
                     onAccountDeleted: { Task { await viewModel.reset() } }
                 )
@@ -44,6 +52,8 @@ struct RootView: View {
     }
 }
 
+#if DEBUG
 #Preview {
-    RootView()
+    RootView(repositories: .fake())
 }
+#endif

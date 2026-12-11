@@ -2,14 +2,15 @@ import SwiftUI
 
 struct MasterRootView: View {
     let profile: UserProfile
+    let repositories: AppRepositories
     let onSignOut: () -> Void
     let onAccountDeleted: () -> Void
 
     @State private var selectedTab: MasterTab = .schedule
     @State private var toastCenter: ToastCenter
     @State private var scheduleViewModel: ScheduleViewModel
-    @State private var statsViewModel = StatsViewModel()
-    @State private var clientListViewModel = ClientListViewModel()
+    @State private var statsViewModel: StatsViewModel
+    @State private var clientListViewModel: ClientListViewModel
     @State private var tour: OnboardingTour
     @State private var currencySetting: CurrencySetting
     @State private var contentBottomInset: CGFloat = 0
@@ -17,18 +18,46 @@ struct MasterRootView: View {
 
     init(
         profile: UserProfile,
+        repositories: AppRepositories,
         onSignOut: @escaping () -> Void,
         onAccountDeleted: @escaping () -> Void
     ) {
         self.profile = profile
+        self.repositories = repositories
         self.onSignOut = onSignOut
         self.onAccountDeleted = onAccountDeleted
         let toastCenter = ToastCenter()
         _toastCenter = State(initialValue: toastCenter)
-        _scheduleViewModel = State(initialValue: ScheduleViewModel(toastCenter: toastCenter))
-        _tour = State(initialValue: OnboardingTour(step: profile.tourStep))
+        _scheduleViewModel = State(
+            initialValue: ScheduleViewModel(
+                toastCenter: toastCenter,
+                slotRepository: repositories.slots,
+                clientRepository: repositories.clients,
+                serviceRepository: repositories.services,
+                templateRepository: repositories.eventTemplates,
+                eventRepository: repositories.events,
+                messageTemplateRepository: repositories.messageTemplates
+            )
+        )
+        _statsViewModel = State(
+            initialValue: StatsViewModel(
+                slotRepository: repositories.slots,
+                summaryRepository: repositories.monthlySummaries
+            )
+        )
+        _clientListViewModel = State(
+            initialValue: ClientListViewModel(
+                clientRepository: repositories.clients,
+                slotRepository: repositories.slots
+            )
+        )
+        _tour = State(initialValue: OnboardingTour(step: profile.tourStep, repository: repositories.onboarding))
         _currencySetting = State(
-            initialValue: CurrencySetting(currency: profile.selectedCurrency, toastCenter: toastCenter)
+            initialValue: CurrencySetting(
+                currency: profile.selectedCurrency,
+                toastCenter: toastCenter,
+                repository: repositories.currency
+            )
         )
     }
 
@@ -49,6 +78,7 @@ struct MasterRootView: View {
                         case .stats:
                             StatsView(
                                 viewModel: statsViewModel,
+                                repositories: repositories,
                                 profile: profile,
                                 onSelectCurrency: currencySetting.select,
                                 onSignOut: onSignOut,
@@ -104,6 +134,7 @@ struct MasterRootView: View {
 #Preview {
     MasterRootView(
         profile: ProfilePreviewData.profile,
+        repositories: .fake(),
         onSignOut: {},
         onAccountDeleted: {}
     )

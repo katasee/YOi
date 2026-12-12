@@ -3419,6 +3419,24 @@ this file is just "what's done, what's next," not a design doc.
   - The target was added to `project.pbxproj` by hand, mirroring `YOiTests`.
   - Verified: both flows seen red first (the last expectation broken), then green; the unit suite
     green; a normal launch still reaches Firebase; a Release build compiles without the fakes.
+- **Y-99 — UI tests: the Schedule flows and Stats revenue** (user, 2026-12-12; item 33, step 2,
+  second PR — the step is done). Five more flows: add a free window and book it
+  (`BookWindowUITests`), reschedule and cancel a booking (`BookingActionsUITests`), add a plan
+  (`AddPlanUITests`), the month's revenue in Stats (`StatsRevenueUITests`).
+  - `AppRepositories.fake(now:)` seeds one service ("Manicure", 450), one client ("Anna", with an
+    Instagram handle, so a reschedule shows the message step), one plan template ("Gym") and three
+    slots relative to launch: today 00:00 booked (always past — the revenue), tomorrow 13:00
+    booked and 15:00 free. Previews on `.fake()` show the same data. Y-98's two flows now wait for
+    the seeded row instead of the empty state.
+  - Every Schedule flow works on tomorrow: always in the future, and one step from today's week
+    strip — `showTomorrow()` taps its cell (`"S, 13"`), or the forward chevron (`"Forward"`) when
+    today is Sunday. That branch cannot be run on demand; it rests on `WeekDayStrip.landingDay`.
+  - Found on the simulator: a time is labelled with a narrow no-break space (`10:00\u{202F}AM`),
+    a price with a no-break space (`PLN\u{00A0}450`); a day row is one combined element
+    (`"1:00 PM, Anna, Manicure · PLN 450"`), a button for a slot but a static text for a plan
+    (no `isButton` trait), so `dayRow(at:containing:)` searches any element type. A free window's
+    client match is `"Anna, @anna.brows"`; a service chip is tapped by its text.
+  - Verified: every new flow seen red first, then green; the whole suite green.
 
 ## Screens (in order)
 
@@ -3716,9 +3734,8 @@ those items are referred to by name, so the list can grow without renumbering an
        2. **UI tests — the main flows** (user and a colleague: units for logic, UI tests for the
           main flows). XCUITest on fake repositories behind a launch argument — no Firebase, no
           sign-in, stable on CI. ~~Y-98: `AppRepositories`, `-uiTesting`, the target, add a
-          service, add a client~~ — **done** (under "Done"). **Y-99, next**: add a free window
-          and book it, reschedule and cancel a booking, add a plan, see the month's revenue in
-          Статистика — seed data in `AppRepositories.fake()` built relative to launch time.
+          service, add a client; Y-99: add a free window and book it, reschedule and cancel a
+          booking, add a plan, the month's revenue in Статистика~~ — **done** (under "Done").
        3. **E2E tests** — the same main flows end to end against the Firebase Emulator Suite
           (Auth + Firestore) with the real repositories: sign up with email and password, a
           verified email set through the emulator, the app pointed at the emulator by a launch

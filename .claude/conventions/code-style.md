@@ -64,8 +64,14 @@ in a `Task`, cancels it in a `defer`, and waits with `eventually { condition }` 
 launches through `XCUIApplication.launchedOnFakes()` (`-uiTesting`, English) and finds controls by
 their English text from the String Catalog, icon buttons by their accessibility label — no
 `accessibilityIdentifier` in production code (user). Wait with `waitForExistence(timeout: 5)`,
-never a sleep. A flow starts from the data in `AppRepositories.fake()`; seed only what a flow
-needs. Shown red first like unit tests: break the last expectation, run, restore.
+never a sleep. A flow starts from the data in `AppRepositories.fake(now:)` (Y-99): one shared
+seed built relative to launch — a service, a client, a plan template, booked and free slots —
+not a seed per flow; a new flow reuses it and adds only what none of it covers. Schedule flows
+work on tomorrow (`showTomorrow()`, `XCUIApplication+Schedule.swift`), which is always in the
+future. A day row is one combined element found by `dayRow(at:containing:)`; times are labelled
+with a narrow no-break space and prices with a no-break space, which `timeChip(_:)` and
+`"PLN\u{00A0}450"` spell out. Never swipe a day list: a row's `SwipeToDelete` takes it. Shown
+red first like unit tests: break the last expectation, run, restore.
 
 **`#if DEBUG` around a `#Preview` is a feature-folder convention, not an app-wide one.** Feature
 views wrap their previews because those previews reference `*PreviewData` fixtures, which are

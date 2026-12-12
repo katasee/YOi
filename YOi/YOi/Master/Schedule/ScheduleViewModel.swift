@@ -28,6 +28,7 @@ final class ScheduleViewModel {
     private let eventRepository: EventRepository
     private let messageTemplateRepository: MessageTemplateRepository
     private let toastCenter: ToastCenter
+    private let externalEvents: [ExternalEvent] = []
 
     var monthTitle: String {
         DateFormat.monthYear.string(from: selectedDate).capitalized
@@ -119,6 +120,7 @@ final class ScheduleViewModel {
             day: selectedDayId,
             slots: slots,
             plans: plans,
+            events: externalEvents,
             guestName: directory.name(for:),
             now: now,
             currency: currency

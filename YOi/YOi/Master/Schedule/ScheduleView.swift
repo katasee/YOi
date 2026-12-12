@@ -296,6 +296,8 @@ struct ScheduleView: View {
                             .onboardingTarget(slot.id == firstFreeSlotId ? .freeSlot : nil)
                     case .plan(let plan):
                         planRow(plan)
+                    case .externalEvent, .allDayEvent:
+                        EmptyView()
                     }
                 }
 

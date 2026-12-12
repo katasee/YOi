@@ -8,19 +8,19 @@ extension Client {
 
         guard trimmed.isEmpty == false else { return true }
 
-        return nameMatches(trimmed) || instagramMatches(trimmed) || phoneMatches(trimmed)
+        return nameMatches(trimmed) || handleMatches(trimmed) || phoneMatches(trimmed)
     }
 
     private func nameMatches(_ query: String) -> Bool {
         name?.localizedStandardContains(query) ?? false
     }
 
-    private func instagramMatches(_ query: String) -> Bool {
-        guard let instagram else { return false }
+    private func handleMatches(_ query: String) -> Bool {
+        guard let handle else { return false }
 
-        let handle = query.hasPrefix("@") ? String(query.dropFirst()) : query
+        let text = query.hasPrefix("@") ? String(query.dropFirst()) : query
 
-        return handle.isEmpty || instagram.localizedStandardContains(handle)
+        return text.isEmpty || handle.value.localizedStandardContains(text)
     }
 
     private func phoneMatches(_ query: String) -> Bool {

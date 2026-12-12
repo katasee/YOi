@@ -4,7 +4,7 @@ extension Client {
     var contacts: [ClientContact] {
         var contacts: [ClientContact] = []
 
-        let handle = Self.normalizedInstagram(instagram ?? "")
+        let handle = Self.normalizedHandle(instagram ?? "", network: .instagram)
 
         if handle.isEmpty == false {
             contacts.append(.instagramProfile(handle: handle))

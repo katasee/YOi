@@ -35,7 +35,7 @@ final class ClientFormViewModel: Identifiable {
         var otherHandles = takenHandles
 
         if let instagram = client.instagram {
-            otherHandles.remove(Client.normalizedInstagram(instagram))
+            otherHandles.remove(Client.normalizedHandle(instagram, network: .instagram))
         }
 
         original = client
@@ -57,7 +57,7 @@ final class ClientFormViewModel: Identifiable {
     }
 
     func applyMasks() {
-        let instagram = Client.normalizedInstagram(fields.handle)
+        let instagram = Client.normalizedHandle(fields.handle, network: .instagram)
         let phone = PhoneFormat.grouped(nationalPhone, country: fields.country)
 
         if fields.handle != instagram {
@@ -112,7 +112,7 @@ final class ClientFormViewModel: Identifiable {
     }
 
     private var handle: String? {
-        Self.nonEmpty(Client.normalizedInstagram(fields.handle))
+        Self.nonEmpty(Client.normalizedHandle(fields.handle, network: .instagram))
     }
 
     private var name: String? {

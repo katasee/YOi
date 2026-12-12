@@ -45,10 +45,18 @@ struct YOiApp: App {
     private static func makeRepositories() -> AppRepositories {
         #if DEBUG
         if isUITesting {
-            return .fake()
+            return .fake(now: uiTestingNow)
         }
         #endif
 
         return .firestore
     }
+
+    #if DEBUG
+    private static var uiTestingNow: Date {
+        ProcessInfo.processInfo.environment["UITEST_NOW"]
+            .flatMap(TimeInterval.init)
+            .map(Date.init(timeIntervalSince1970:)) ?? .now
+    }
+    #endif
 }

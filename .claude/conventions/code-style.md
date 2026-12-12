@@ -59,6 +59,14 @@ listener without yielding until the next write, for a screen read between attach
 in a `Task`, cancels it in a `defer`, and waits with `eventually { condition }` (polls up to
 2 s); `settle()`, a fixed 50 ms pause, only where the test shows that nothing changed.
 
+**UI tests** (`YOi/YOiUITests/`, Y-98) are XCTest — Swift Testing cannot drive UI — one
+`@MainActor final class <Flow>UITests: XCTestCase` per flow, `continueAfterFailure = false`. Each
+launches through `XCUIApplication.launchedOnFakes()` (`-uiTesting`, English) and finds controls by
+their English text from the String Catalog, icon buttons by their accessibility label — no
+`accessibilityIdentifier` in production code (user). Wait with `waitForExistence(timeout: 5)`,
+never a sleep. A flow starts from the data in `AppRepositories.fake()`; seed only what a flow
+needs. Shown red first like unit tests: break the last expectation, run, restore.
+
 **`#if DEBUG` around a `#Preview` is a feature-folder convention, not an app-wide one.** Feature
 views wrap their previews because those previews reference `*PreviewData` fixtures, which are
 themselves `#if DEBUG` — without the wrapper the file wouldn't compile for release. A component in

@@ -57,13 +57,6 @@ struct ClientFormPopup: View {
             }
         }
         .onAppear(perform: focusFirstFieldIfAdding)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-
-                Button("common.action.done", action: dismissKeyboard)
-            }
-        }
     }
 
     private var title: some View {
@@ -158,10 +151,6 @@ struct ClientFormPopup: View {
         guard mode == .add else { return }
 
         focusedField = .instagram
-    }
-
-    private func dismissKeyboard() {
-        focusedField = nil
     }
 
     private func inputRow(

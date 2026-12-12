@@ -24,13 +24,6 @@ struct PlanFormPopup: View {
             PlanEmojiGrid(selection: $viewModel.emoji)
             actions(dismiss: dismiss)
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-
-                Button("common.action.done", action: dismissKeyboard)
-            }
-        }
     }
 
     private var header: some View {
@@ -83,10 +76,6 @@ struct PlanFormPopup: View {
 
         onSave(template)
         dismiss()
-    }
-
-    private func dismissKeyboard() {
-        isNameFocused = false
     }
 }
 

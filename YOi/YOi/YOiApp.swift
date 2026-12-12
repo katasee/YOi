@@ -16,9 +16,14 @@ private final class AppCheckFactory: NSObject, AppCheckProviderFactory {
 @main
 struct YOiApp: App {
     private static let isHostingTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    private static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
+
+    private let repositories: AppRepositories
 
     init() {
-        guard Self.isHostingTests == false else { return }
+        repositories = Self.makeRepositories()
+
+        guard Self.isHostingTests == false, Self.isUITesting == false else { return }
 
         AppCheck.setAppCheckProviderFactory(AppCheckFactory())
         FirebaseApp.configure()
@@ -31,9 +36,19 @@ struct YOiApp: App {
             if Self.isHostingTests {
                 Color.clear
             } else {
-                RootView()
+                RootView(repositories: repositories)
                     .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
             }
         }
+    }
+
+    private static func makeRepositories() -> AppRepositories {
+        #if DEBUG
+        if isUITesting {
+            return .fake()
+        }
+        #endif
+
+        return .firestore
     }
 }

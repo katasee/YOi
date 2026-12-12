@@ -14,15 +14,17 @@ When Xcode is open on the project, add `-derivedDataPath <a scratch folder>` to 
 sharing Xcode's DerivedData makes both builds fail ("database is locked", then Xcode's "invalid
 reuse after initialization failure" until Clean Build Folder).
 
-Tests (Swift Testing, target `YOiTests`, hosted by the app; must pass before a change that
-touches tested code is done):
+Tests (units on Swift Testing in `YOiTests`, hosted by the app; UI flows on XCUITest in
+`YOiUITests`; must pass before a change that touches tested code is done):
 
 ```bash
 cd YOi && xcodebuild test -scheme YOi -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
 ```
 
-Use any installed iPhone simulator name. During a task, run only the suites it touches
-(`-only-testing:YOiTests/<Suite>`, repeatable); run the full suite once, at the end of the PR,
+Use any installed iPhone simulator name. The scheme runs two targets: `YOiTests` (units, seconds)
+and `YOiUITests` (XCUITest on fake repositories, ~30 s per flow); `-only-testing:YOiTests` runs
+the units alone. During a task, run only the suites it touches
+(`-only-testing:YOiTests/<Suite>` or `-only-testing:YOiUITests/<Flow>UITests`, repeatable); run the full suite once, at the end of the PR,
 before the code review. For repeated runs within a task, build once with `build-for-testing` and
 rerun with `test-without-building` (same flags), so a red/green check does not rebuild. Prefix `TEST_RUNNER_TZ=<zone>` to run in
 another time zone — it reaches the host app. There is no linter or formatter configured yet.

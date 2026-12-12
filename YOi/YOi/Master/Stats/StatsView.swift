@@ -5,6 +5,7 @@ struct StatsView: View {
     @State private var path: [StatsRoute] = []
     @Environment(\.currency) private var currency
 
+    private let repositories: AppRepositories
     private let profile: UserProfile
     private let onSelectCurrency: (Currency) -> Void
     private let onSignOut: () -> Void
@@ -12,12 +13,14 @@ struct StatsView: View {
 
     init(
         viewModel: StatsViewModel,
+        repositories: AppRepositories,
         profile: UserProfile,
         onSelectCurrency: @escaping (Currency) -> Void,
         onSignOut: @escaping () -> Void,
         onAccountDeleted: @escaping () -> Void
     ) {
         _viewModel = State(initialValue: viewModel)
+        self.repositories = repositories
         self.profile = profile
         self.onSelectCurrency = onSelectCurrency
         self.onSignOut = onSignOut
@@ -45,9 +48,14 @@ struct StatsView: View {
             .navigationDestination(for: StatsRoute.self) { route in
                 switch route {
                 case .services:
-                    MyServicesView(viewModel: MyServicesViewModel())
+                    MyServicesView(viewModel: MyServicesViewModel(serviceRepository: repositories.services))
                 case .plans:
-                    MyPlansView(viewModel: MyPlansViewModel())
+                    MyPlansView(
+                        viewModel: MyPlansViewModel(
+                            templateRepository: repositories.eventTemplates,
+                            eventRepository: repositories.events
+                        )
+                    )
                 case .profile:
                     ProfileView(
                         viewModel: ProfileViewModel(),
@@ -155,6 +163,7 @@ struct StatsView: View {
             slotRepository: FakeSlotRepository(slots: StatsPreviewData.slots),
             summaryRepository: FakeMonthlySummaryRepository(summaries: StatsPreviewData.summaries)
         ),
+        repositories: .fake(),
         profile: ProfilePreviewData.profile,
         onSelectCurrency: { _ in },
         onSignOut: {},

@@ -11,7 +11,7 @@ final class AddServiceUITests: XCTestCase {
 
         app.tabBars.buttons["Stats"].tap()
         app.buttons["My Services"].tap()
-        XCTAssertTrue(app.staticTexts["No services yet"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Manicure"].waitForExistence(timeout: 5))
 
         app.buttons["Add service"].tap()
         let name = app.textFields["Service name"]

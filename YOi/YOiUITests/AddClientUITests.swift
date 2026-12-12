@@ -10,7 +10,7 @@ final class AddClientUITests: XCTestCase {
         let app = XCUIApplication.launchedOnFakes()
 
         app.tabBars.buttons["Clients"].tap()
-        XCTAssertTrue(app.staticTexts["No clients yet"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Anna"].waitForExistence(timeout: 5))
 
         app.buttons["Add client"].tap()
         let handle = app.textFields["handle"]

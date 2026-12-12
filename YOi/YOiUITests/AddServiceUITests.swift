@@ -21,6 +21,8 @@ final class AddServiceUITests: XCTestCase {
         let price = app.textFields["450"]
         price.tap()
         price.typeText("500")
+        app.buttons["Done"].tap()
+        XCTAssertFalse(app.keyboards.element.exists)
         app.buttons["Add"].tap()
 
         XCTAssertTrue(app.staticTexts["Gel manicure"].waitForExistence(timeout: 5))

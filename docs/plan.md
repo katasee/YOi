@@ -3409,9 +3409,14 @@ this file is just "what's done, what's next," not a design doc.
     and Google Sign-In; the fake profile has the tour finished and PLN. `ProfileViewModel` keeps
     its Firebase default (Profile is out of scope) and would crash under `-uiTesting`.
   - Tests launch through `XCUIApplication.launchedOnFakes()` in English and find controls by
-    their text — no accessibility identifiers (user). The popups' "Done" keyboard toolbar did not
-    appear in the element tree on the simulator (iOS 26.1), so the flows tap "Add" with the
-    keyboard up; it sits above the keyboard on an iPhone 16 Pro.
+    their text — no accessibility identifiers (user).
+  - **Fixed** (found by the first flow, confirmed on a device): the "Done" bar above the keyboard
+    never showed in the service, client and plan forms, on iOS 18 and 26 alike, so a number pad
+    (price, phone) could not be closed. `ToolbarItemGroup(placement: .keyboard)` needs a
+    `NavigationStack` above it, and a `fullScreenCover` is a presentation of its own with none.
+    `.keyboardDoneButton(action:)` (`Assets/UICommons/`) wraps the popup in a `NavigationStack`
+    with a hidden bar and `.containerBackground(.clear, for: .navigation)`, so the backdrop stays
+    clear; both flows tap "Done" and check the keyboard is gone.
   - The target was added to `project.pbxproj` by hand, mirroring `YOiTests`.
   - Verified: both flows seen red first (the last expectation broken), then green; the unit suite
     green; a normal launch still reaches Firebase; a Release build compiles without the fakes.

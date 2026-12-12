@@ -93,6 +93,10 @@
   the router. To keep a custom fade instead of the system slide-up, wrap the *state mutation* in a
   `Transaction` with `disablesAnimations = true` and animate inside the popup; never put
   `.transaction { }` on the modifier, which disables animations for the whole subtree.
+  A popup's keyboard "Done" bar is `.keyboardDoneButton(action:)` (Y-98), never a bare
+  `.toolbar { ToolbarItemGroup(placement: .keyboard) }`: a cover has no `NavigationStack`, and
+  without one the keyboard toolbar is silently not shown (it never was, on iOS 18 or 26, until a
+  UI test looked for it). The modifier brings its own stack with a clear container background.
   A tap on the backdrop does nothing (Y-62, user decision): `PopupContainer`'s backdrop is a plain
   shape, so a popup closes only through its own Cancel / Close / Done button, and every step of a
   popup must offer one.

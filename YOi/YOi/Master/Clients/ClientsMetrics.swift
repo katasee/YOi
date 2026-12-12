@@ -20,6 +20,9 @@ enum ClientsMetrics {
         static let visitService: CGFloat = 14
         static let visitTime: CGFloat = 15
         static let countryChevron: CGFloat = 11
+        static let messengerLabel: CGFloat = 13
+        static let messengerChip: CGFloat = 14
+        static let messengerChipHeight: CGFloat = 44
     }
 
     enum Spacing {
@@ -42,5 +45,8 @@ enum ClientsMetrics {
         static let contactIconSpacing: CGFloat = 6
         static let noContactsPadding: CGFloat = 16
         static let visitTextSpacing: CGFloat = 2
+        static let messengerChipPadding: CGFloat = 12
+        static let messengerChipSpacing: CGFloat = 8
+        static let messengerLabelSpacing: CGFloat = 8
     }
 }

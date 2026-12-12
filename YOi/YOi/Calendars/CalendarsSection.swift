@@ -12,7 +12,6 @@ private struct CalendarSourceRow: View {
                     .font(.elmsSans(.medium, ProfileMetrics.Size.rowIcon))
                     .frame(width: ProfileMetrics.Size.rowIconColumn)
                     .foregroundStyle(Color.ink)
-                    .accessibilityHidden(true)
 
                 Text(verbatim: calendar.source.name)
                     .font(.elmsSans(.semiBold, CalendarsMetrics.Size.rowTitle))
@@ -28,7 +27,6 @@ private struct CalendarSourceRow: View {
                 Image(systemName: "chevron.right")
                     .font(.elmsSans(.semiBold, CalendarsMetrics.Size.chevron))
                     .foregroundStyle(Color.textTertiary)
-                    .accessibilityHidden(true)
             }
             .frame(minHeight: ProfileMetrics.Size.rowMinHeight)
             .contentShape(.rect)

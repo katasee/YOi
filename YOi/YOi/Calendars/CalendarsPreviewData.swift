@@ -44,7 +44,7 @@ enum CalendarsPreviewData {
     static var allDayItems: [AllDayEventItem] {
         events(now: noon)
             .filter { $0.timing == .allDay }
-            .map(AllDayEventItem.init(event:))
+            .map { AllDayEventItem(event: $0, now: noon) }
     }
 
     private static var noon: Date {

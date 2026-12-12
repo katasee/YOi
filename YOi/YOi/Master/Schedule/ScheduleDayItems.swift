@@ -63,7 +63,7 @@ enum ScheduleDayItems {
     private static func row(for event: ExternalEvent, now: Date) -> (time: String, item: ScheduleItem) {
         switch event.timing {
         case .allDay:
-            ("", .allDayEvent(AllDayEventItem(event: event)))
+            ("", .allDayEvent(AllDayEventItem(event: event, now: now)))
         case .timed(let start, let end):
             (
                 start,

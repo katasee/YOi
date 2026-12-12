@@ -126,7 +126,7 @@ struct MonthTableCell: View {
         case .slot(let slot): slot.isPast
         case .plan(let plan): plan.isPast
         case .externalEvent(let event): event.isPast
-        case .allDayEvent: false
+        case .allDayEvent(let event): event.isPast
         }
     }
 }

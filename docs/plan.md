@@ -3424,8 +3424,10 @@ this file is just "what's done, what's next," not a design doc.
   calendar through EventKit, then Google). In-memory data, visible only in Debug builds.
   - Domain (`Models/ExternalCalendar/`): `CalendarSource` (iPhone / Google, with its `name`),
     `ExternalCalendar`, `ExternalEvent` (`Timing`: all-day or `start`/`end` storage strings, one
-    value per day, `id` unique per occurrence), `defaultSelection` (owned calendars only),
-    `ExternalEvent.isPast(now:)`. `Color(hex:)` (`UICommons`) takes `#RRGGBB` / `RRGGBB` and
+    value per day, `id` unique per occurrence — **Y-101 must build it from calendar + event +
+    occurrence**: one invited event shows in two selected calendars with the same source id, and
+    a repeated id breaks the day list's `ForEach`), `defaultSelection` (owned calendars only),
+    `ExternalEvent.isPast(now:)` (timed: once it ends; all-day: once its day is over). `Color(hex:)` (`UICommons`) takes `#RRGGBB` / `RRGGBB` and
     rejects anything else, a `+` sign included.
   - Розклад: `ScheduleItem` gained `externalEvent` and `allDayEvent`; `ScheduleDayItems.make`
     takes `events`. All-day events sort first (time `""`), the same minute keeps slot → plan →

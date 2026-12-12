@@ -40,7 +40,7 @@ struct ScheduleAllDayRow: View {
                 .fill(Color.background)
                 .strokeBorder(Color.hairline, lineWidth: ScheduleMetrics.Size.rowBorderWidth)
         }
-        .accessibilityElement(children: .combine)
+        .opacity(item.isPast ? ScheduleMetrics.Size.pastOpacity : 1)
     }
 }
 

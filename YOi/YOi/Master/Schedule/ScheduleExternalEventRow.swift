@@ -43,7 +43,6 @@ struct ScheduleExternalEventRow: View {
                 .strokeBorder(Color.hairline, lineWidth: ScheduleMetrics.Size.rowBorderWidth)
         }
         .opacity(item.isPast ? ScheduleMetrics.Size.pastOpacity : 1)
-        .accessibilityElement(children: .combine)
     }
 }
 

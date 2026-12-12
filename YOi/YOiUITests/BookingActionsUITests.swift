@@ -20,7 +20,7 @@ final class BookingActionsUITests: XCTestCase {
         done.tap()
 
         XCTAssertTrue(app.dayRow(at: "3:00 PM", containing: "Anna").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.dayRow(at: "1:00 PM", containing: "Free window").exists)
+        XCTAssertTrue(app.dayRow(at: "1:00 PM", containing: "Free window").waitForExistence(timeout: 5))
     }
 
     func testCancelFreesTheWindow() {

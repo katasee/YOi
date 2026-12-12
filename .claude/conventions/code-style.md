@@ -68,7 +68,8 @@ never a sleep. A flow starts from the data in `AppRepositories.fake(now:)` (Y-99
 seed built relative to launch — a service, a client, a plan template, booked and free slots —
 not a seed per flow; a new flow reuses it and adds only what none of it covers. Schedule flows
 work on tomorrow (`showTomorrow()`, `XCUIApplication+Schedule.swift`), which is always in the
-future. A day row is one combined element found by `dayRow(at:containing:)`; times are labelled
+future; the runner's `UITestDay.now` and zone reach the app as `UITEST_NOW` and `TZ`, so both
+sides agree on that day. A day row is one combined element found by `dayRow(at:containing:)`; times are labelled
 with a narrow no-break space and prices with a no-break space, which `timeChip(_:)` and
 `"PLN\u{00A0}450"` spell out. Never swipe a day list: a row's `SwipeToDelete` takes it. Shown
 red first like unit tests: break the last expectation, run, restore.

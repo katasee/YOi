@@ -24,8 +24,11 @@ final class BookWindowUITests: XCTestCase {
         window.tap()
         let guest = app.textFields["Name or handle — whatever works"]
         XCTAssertTrue(guest.waitForExistence(timeout: 5))
+        guest.tap()
         guest.typeText("Ann")
-        app.buttons["Anna, @anna.brows"].tap()
+        let match = app.buttons["Anna, @anna.brows"]
+        XCTAssertTrue(match.waitForExistence(timeout: 5))
+        match.tap()
         app.staticTexts["Manicure"].tap()
         app.buttons["Book"].tap()
 

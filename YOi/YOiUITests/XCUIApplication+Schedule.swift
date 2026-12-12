@@ -1,8 +1,10 @@
 import XCTest
 
 enum UITestDay {
+    static let now = Date.now
+
     static var tomorrow: Date {
-        calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)) ?? .now
+        calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
     }
 
     static var tomorrowNumber: String {
@@ -22,11 +24,9 @@ enum UITestDay {
 
 extension XCUIApplication {
     func showTomorrow() {
-        if UITestDay.isTomorrowInNextWeek {
-            buttons["Forward"].tap()
-        } else {
-            buttons.matching(NSPredicate(format: "label ENDSWITH %@", ", \(UITestDay.tomorrowNumber)")).firstMatch.tap()
-        }
+        let control = UITestDay.isTomorrowInNextWeek ? buttons["Forward"] : weekDayCell(UITestDay.tomorrowNumber)
+        XCTAssertTrue(control.waitForExistence(timeout: 5))
+        control.tap()
     }
 
     func timeChip(_ time: String) -> XCUIElement {
@@ -34,7 +34,17 @@ extension XCUIApplication {
     }
 
     func dayRow(at time: String, containing text: String) -> XCUIElement {
-        descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", time.clockLabel, text)).firstMatch
+        let predicate = NSPredicate(
+            format: "label BEGINSWITH %@ AND label CONTAINS %@",
+            time.clockLabel,
+            text
+        )
+
+        return descendants(matching: .any).matching(predicate).firstMatch
+    }
+
+    private func weekDayCell(_ number: String) -> XCUIElement {
+        buttons.matching(NSPredicate(format: "label ENDSWITH %@", ", \(number)")).firstMatch
     }
 }
 

@@ -3420,7 +3420,7 @@ this file is just "what's done, what's next," not a design doc.
   - Verified: both flows seen red first (the last expectation broken), then green; the unit suite
     green; a normal launch still reaches Firebase; a Release build compiles without the fakes.
 - **Y-99 — UI tests: the Schedule flows and Stats revenue** (user, 2026-12-12; item 33, step 2,
-  second PR — the step is done). Five more flows: add a free window and book it
+  second PR — the step is done). Four more flow classes, five tests: add a free window and book it
   (`BookWindowUITests`), reschedule and cancel a booking (`BookingActionsUITests`), add a plan
   (`AddPlanUITests`), the month's revenue in Stats (`StatsRevenueUITests`).
   - `AppRepositories.fake(now:)` seeds one service ("Manicure", 450), one client ("Anna", with an
@@ -3428,6 +3428,10 @@ this file is just "what's done, what's next," not a design doc.
     slots relative to launch: today 00:00 booked (always past — the revenue), tomorrow 13:00
     booked and 15:00 free. Previews on `.fake()` show the same data. Y-98's two flows now wait for
     the seeded row instead of the empty state.
+  - The runner picks one launch time (`UITestDay.now`) and passes it to the app as `UITEST_NOW`
+    with its `TZ`, so the seed and the test agree on "tomorrow" across midnight and under
+    `TEST_RUNNER_TZ` (which otherwise reaches only the runner, not an app XCUITest launches).
+    Stats reads the value right after "Revenue": on a month's last day the expected sum equals it.
   - Every Schedule flow works on tomorrow: always in the future, and one step from today's week
     strip — `showTomorrow()` taps its cell (`"S, 13"`), or the forward chevron (`"Forward"`) when
     today is Sunday. That branch cannot be run on demand; it rests on `WeekDayStrip.landingDay`.

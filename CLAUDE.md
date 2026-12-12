@@ -27,7 +27,7 @@ the units alone. During a task, run only the suites it touches
 (`-only-testing:YOiTests/<Suite>` or `-only-testing:YOiUITests/<Flow>UITests`, repeatable); run the full suite once, at the end of the PR,
 before the code review. For repeated runs within a task, build once with `build-for-testing` and
 rerun with `test-without-building` (same flags), so a red/green check does not rebuild. Prefix `TEST_RUNNER_TZ=<zone>` to run in
-another time zone — it reaches the host app. There is no linter or formatter configured yet.
+another time zone — it reaches the host app, and UI tests forward it to the app they launch (`launchedOnFakes()`). There is no linter or formatter configured yet.
 
 ## Project
 

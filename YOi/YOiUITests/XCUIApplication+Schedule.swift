@@ -33,8 +33,8 @@ extension XCUIApplication {
         buttons[time.clockLabel]
     }
 
-    func slotRow(at time: String, containing text: String) -> XCUIElement {
-        buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", time.clockLabel, text)).firstMatch
+    func dayRow(at time: String, containing text: String) -> XCUIElement {
+        descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", time.clockLabel, text)).firstMatch
     }
 }
 

@@ -19,8 +19,8 @@ final class BookingActionsUITests: XCTestCase {
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         done.tap()
 
-        XCTAssertTrue(app.slotRow(at: "3:00 PM", containing: "Anna").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.slotRow(at: "1:00 PM", containing: "Free window").exists)
+        XCTAssertTrue(app.dayRow(at: "3:00 PM", containing: "Anna").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.dayRow(at: "1:00 PM", containing: "Free window").exists)
     }
 
     func testCancelFreesTheWindow() {
@@ -32,13 +32,13 @@ final class BookingActionsUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
 
-        XCTAssertTrue(app.slotRow(at: "1:00 PM", containing: "Free window").waitForExistence(timeout: 5))
-        XCTAssertFalse(app.slotRow(at: "1:00 PM", containing: "Anna").exists)
+        XCTAssertTrue(app.dayRow(at: "1:00 PM", containing: "Free window").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.dayRow(at: "1:00 PM", containing: "Anna").exists)
     }
 
     private func openTomorrowBooking(in app: XCUIApplication) {
         app.showTomorrow()
-        let booking = app.slotRow(at: "1:00 PM", containing: "Anna")
+        let booking = app.dayRow(at: "1:00 PM", containing: "Anna")
         XCTAssertTrue(booking.waitForExistence(timeout: 5))
         booking.tap()
         XCTAssertTrue(app.buttons["Reschedule"].waitForExistence(timeout: 5))

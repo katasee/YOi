@@ -19,7 +19,7 @@ final class BookWindowUITests: XCTestCase {
         hour.tap()
         app.buttons["Add 1 window"].tap()
 
-        let window = app.slotRow(at: "10:00 AM", containing: "Free window")
+        let window = app.dayRow(at: "10:00 AM", containing: "Free window")
         XCTAssertTrue(window.waitForExistence(timeout: 5))
         window.tap()
         let guest = app.textFields["Name or handle — whatever works"]
@@ -29,6 +29,6 @@ final class BookWindowUITests: XCTestCase {
         app.staticTexts["Manicure"].tap()
         app.buttons["Book"].tap()
 
-        XCTAssertTrue(app.slotRow(at: "10:00 AM", containing: "Anna, Manicure").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.dayRow(at: "10:00 AM", containing: "Anna, Manicure").waitForExistence(timeout: 5))
     }
 }

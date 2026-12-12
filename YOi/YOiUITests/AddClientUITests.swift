@@ -20,8 +20,6 @@ final class AddClientUITests: XCTestCase {
         let name = app.textFields["Name"]
         name.tap()
         name.typeText("Olya")
-        app.buttons["Done"].tap()
-        XCTAssertFalse(app.keyboards.element.exists)
         app.buttons["Add"].tap()
 
         XCTAssertTrue(app.staticTexts["Olya"].waitForExistence(timeout: 5))

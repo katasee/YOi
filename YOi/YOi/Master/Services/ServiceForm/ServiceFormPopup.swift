@@ -30,7 +30,13 @@ struct ServiceFormPopup: View {
             errorText
             actions(dismiss: dismiss)
         }
-        .keyboardDoneButton(action: dismissKeyboard)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+
+                Button("common.action.done", action: dismissKeyboard)
+            }
+        }
     }
 
     private var title: some View {

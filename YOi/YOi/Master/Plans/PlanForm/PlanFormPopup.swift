@@ -24,7 +24,13 @@ struct PlanFormPopup: View {
             PlanEmojiGrid(selection: $viewModel.emoji)
             actions(dismiss: dismiss)
         }
-        .keyboardDoneButton(action: dismissKeyboard)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+
+                Button("common.action.done", action: dismissKeyboard)
+            }
+        }
     }
 
     private var header: some View {

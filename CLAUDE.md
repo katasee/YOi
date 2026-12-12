@@ -14,8 +14,8 @@ When Xcode is open on the project, add `-derivedDataPath <a scratch folder>` to 
 sharing Xcode's DerivedData makes both builds fail ("database is locked", then Xcode's "invalid
 reuse after initialization failure" until Clean Build Folder).
 
-Tests (Swift Testing, target `YOiTests`, hosted by the app; must pass before a change that
-touches tested code is done):
+Tests (units on Swift Testing in `YOiTests`, hosted by the app; UI flows on XCUITest in
+`YOiUITests`; must pass before a change that touches tested code is done):
 
 ```bash
 cd YOi && xcodebuild test -scheme YOi -destination 'platform=iOS Simulator,name=iPhone 16 Pro'

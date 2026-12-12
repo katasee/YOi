@@ -28,7 +28,8 @@ final class ScheduleViewModel {
     private let eventRepository: EventRepository
     private let messageTemplateRepository: MessageTemplateRepository
     private let toastCenter: ToastCenter
-    private let externalEvents: [ExternalEvent] = []
+    private let externalEvents: [ExternalEvent]
+    let unavailableSources: [CalendarSource]
 
     var monthTitle: String {
         DateFormat.monthYear.string(from: selectedDate).capitalized
@@ -61,8 +62,12 @@ final class ScheduleViewModel {
         serviceRepository: ServiceRepository = FirestoreServiceRepository(),
         templateRepository: EventTemplateRepository = FirestoreEventTemplateRepository(),
         eventRepository: EventRepository = FirestoreEventRepository(),
-        messageTemplateRepository: MessageTemplateRepository = FirestoreMessageTemplateRepository()
+        messageTemplateRepository: MessageTemplateRepository = FirestoreMessageTemplateRepository(),
+        externalEvents: [ExternalEvent] = [],
+        unavailableSources: [CalendarSource] = []
     ) {
+        self.externalEvents = externalEvents
+        self.unavailableSources = unavailableSources
         self.slotRepository = slotRepository
         self.clientRepository = clientRepository
         self.serviceRepository = serviceRepository

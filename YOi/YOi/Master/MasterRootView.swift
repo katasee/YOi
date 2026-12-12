@@ -36,7 +36,9 @@ struct MasterRootView: View {
                 serviceRepository: repositories.services,
                 templateRepository: repositories.eventTemplates,
                 eventRepository: repositories.events,
-                messageTemplateRepository: repositories.messageTemplates
+                messageTemplateRepository: repositories.messageTemplates,
+                externalEvents: Self.sampleCalendarEvents,
+                unavailableSources: Self.sampleUnavailableSources
             )
         )
         _statsViewModel = State(
@@ -128,6 +130,21 @@ struct MasterRootView: View {
             await statsViewModel.syncMonthArchive()
         }
     }
+
+    #if DEBUG
+    private static let showsSampleCalendars = ProcessInfo.processInfo.arguments.contains("-uiTesting") == false
+
+    private static var sampleCalendarEvents: [ExternalEvent] {
+        showsSampleCalendars ? CalendarsPreviewData.events(now: .now) : []
+    }
+
+    private static var sampleUnavailableSources: [CalendarSource] {
+        showsSampleCalendars ? CalendarsPreviewData.unavailableSources : []
+    }
+    #else
+    private static let sampleCalendarEvents: [ExternalEvent] = []
+    private static let sampleUnavailableSources: [CalendarSource] = []
+    #endif
 }
 
 #if DEBUG

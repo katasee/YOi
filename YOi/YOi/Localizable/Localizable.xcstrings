@@ -4857,6 +4857,28 @@
         }
       }
     },
+    "schedule.externalEvent.unavailable %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is unavailable"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ jest niedostępny"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ недоступний"
+          }
+        }
+      }
+    },
     "schedule.externalEvent.untitled" : {
       "localizations" : {
         "en" : {

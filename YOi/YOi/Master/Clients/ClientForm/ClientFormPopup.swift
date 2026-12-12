@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ClientFormPopup: View {
     private enum Field {
-        case instagram
+        case handle
         case name
         case phone
     }
@@ -41,7 +41,7 @@ struct ClientFormPopup: View {
     var body: some View {
         PopupContainer(blursBackground: blursBackground, onDismiss: onDismiss) { dismiss in
             title
-            instagramInput
+            handleInput
             nameInput
             phoneInput
             saveError
@@ -66,17 +66,17 @@ struct ClientFormPopup: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private var instagramInput: some View {
+    private var handleInput: some View {
         inputRow(
             "clients.form.instagram.label",
             prefix: "@",
-            error: errors.instagram
+            error: errors.handle
         ) {
-            TextField("clients.form.instagram.placeholder", text: $fields.instagram)
+            TextField("clients.form.instagram.placeholder", text: $fields.handle)
                 .keyboardType(.asciiCapable)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .focused($focusedField, equals: .instagram)
+                .focused($focusedField, equals: .handle)
                 .submitLabel(.next)
                 .onSubmit { focusedField = .name }
         }
@@ -150,7 +150,7 @@ struct ClientFormPopup: View {
     private func focusFirstFieldIfAdding() {
         guard mode == .add else { return }
 
-        focusedField = .instagram
+        focusedField = .handle
     }
 
     private func inputRow(
@@ -206,7 +206,7 @@ private extension PhoneCountry {
 #if DEBUG
 #Preview {
     @Previewable @State var fields = ClientFormFields(
-        instagram: "olya.nails",
+        handle: "olya.nails",
         name: "Оля",
         phone: "50 123",
         country: .ukraine
@@ -218,7 +218,7 @@ private extension PhoneCountry {
                 fields: $fields,
                 mode: .edit,
                 errors: ClientFormErrors(
-                    instagram: .duplicateHandle,
+                    handle: .duplicateHandle,
                     phone: .incompletePhone
                 ),
                 isSaving: false,

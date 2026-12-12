@@ -10,21 +10,21 @@ struct ClientFormViewModelTests {
         let repository = FakeClientRepository()
         let viewModel = makeAdd(repository: repository)
 
-        #expect(viewModel.errors.instagram == nil)
+        #expect(viewModel.errors.handle == nil)
 
         let saved = await viewModel.submit()
 
         #expect(saved == false)
-        #expect(viewModel.errors.instagram == .missingNameOrHandle)
+        #expect(viewModel.errors.handle == .missingNameOrHandle)
         #expect(repository.clients.isEmpty)
     }
 
     @Test func duplicateHandleShowsBeforeSubmitAndBlocksSave() async {
         let repository = FakeClientRepository()
         let viewModel = makeAdd(takenHandles: ["anna"], repository: repository)
-        viewModel.fields.instagram = "@Anna"
+        viewModel.fields.handle = "@Anna"
 
-        #expect(viewModel.errors.instagram == .duplicateHandle)
+        #expect(viewModel.errors.handle == .duplicateHandle)
 
         let saved = await viewModel.submit()
 
@@ -35,11 +35,11 @@ struct ClientFormViewModelTests {
     @Test func editAllowsOwnHandleButNotAnothers() {
         let viewModel = makeEdit(client(), takenHandles: ["anna", "bella"])
 
-        #expect(viewModel.errors.instagram == nil)
+        #expect(viewModel.errors.handle == nil)
 
-        viewModel.fields.instagram = "bella"
+        viewModel.fields.handle = "bella"
 
-        #expect(viewModel.errors.instagram == .duplicateHandle)
+        #expect(viewModel.errors.handle == .duplicateHandle)
     }
 
     @Test func incompletePhoneShowsOnlyAfterSubmit() async {
@@ -57,12 +57,12 @@ struct ClientFormViewModelTests {
 
     @Test func applyMasksNormalizes() {
         let viewModel = makeAdd()
-        viewModel.fields.instagram = "@Anna.Nails"
+        viewModel.fields.handle = "@Anna.Nails"
         viewModel.fields.phone = "600123456"
 
         viewModel.applyMasks()
 
-        #expect(viewModel.fields.instagram == "anna.nails")
+        #expect(viewModel.fields.handle == "anna.nails")
         #expect(viewModel.fields.phone == "600 123 456")
     }
 
@@ -70,7 +70,7 @@ struct ClientFormViewModelTests {
         let repository = FakeClientRepository()
         let viewModel = makeAdd(repository: repository)
         viewModel.fields.name = "  Anna "
-        viewModel.fields.instagram = "anna"
+        viewModel.fields.handle = "anna"
         viewModel.fields.phone = "600 123 456"
 
         let saved = await viewModel.submit()

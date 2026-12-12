@@ -131,9 +131,9 @@ struct ClientCardViewModelTests {
 
         #expect(form.fields.name == "Anna")
 
-        form.fields.instagram = "kate"
+        form.fields.handle = "kate"
 
-        #expect(form.errors.instagram == .duplicateHandle)
+        #expect(form.errors.handle == .duplicateHandle)
     }
 
     private var anna: Client {

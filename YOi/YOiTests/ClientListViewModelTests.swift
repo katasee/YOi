@@ -60,9 +60,9 @@ struct ClientListViewModelTests {
 
         #expect(form.fields.country == .ukraine)
 
-        form.fields.instagram = "anna.nails"
+        form.fields.handle = "anna.nails"
 
-        #expect(form.errors.instagram == .duplicateHandle)
+        #expect(form.errors.handle == .duplicateHandle)
     }
 
     private var clients: [Client] {

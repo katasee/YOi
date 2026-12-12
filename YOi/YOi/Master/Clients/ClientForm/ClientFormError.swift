@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ClientFormErrors {
-    var instagram: ClientFormError?
+    var handle: ClientFormError?
     var phone: ClientFormError?
     var save: ClientFormError?
 }

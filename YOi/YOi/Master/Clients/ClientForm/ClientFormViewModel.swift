@@ -50,18 +50,18 @@ final class ClientFormViewModel: Identifiable {
 
     var errors: ClientFormErrors {
         ClientFormErrors(
-            instagram: instagramError,
+            handle: handleError,
             phone: hasSubmitted ? phoneError : nil,
             save: hasSaveFailed ? .saveFailed : nil
         )
     }
 
     func applyMasks() {
-        let instagram = Client.normalizedInstagram(fields.instagram)
+        let instagram = Client.normalizedInstagram(fields.handle)
         let phone = PhoneFormat.grouped(nationalPhone, country: fields.country)
 
-        if fields.instagram != instagram {
-            fields.instagram = instagram
+        if fields.handle != instagram {
+            fields.handle = instagram
         }
 
         if fields.phone != phone {
@@ -112,7 +112,7 @@ final class ClientFormViewModel: Identifiable {
     }
 
     private var handle: String? {
-        Self.nonEmpty(Client.normalizedInstagram(fields.instagram))
+        Self.nonEmpty(Client.normalizedInstagram(fields.handle))
     }
 
     private var name: String? {
@@ -123,7 +123,7 @@ final class ClientFormViewModel: Identifiable {
         PhoneFormat.national(from: fields.phone, country: fields.country)
     }
 
-    private var instagramError: ClientFormError? {
+    private var handleError: ClientFormError? {
         if let handle, takenHandles.contains(handle) {
             .duplicateHandle
         } else if hasSubmitted, handle == nil, name == nil {
@@ -142,7 +142,7 @@ final class ClientFormViewModel: Identifiable {
     }
 
     private func makeClient() -> Client? {
-        guard instagramError == nil, phoneError == nil else { return nil }
+        guard handleError == nil, phoneError == nil else { return nil }
 
         var client = original ?? Client(
             id: nil,

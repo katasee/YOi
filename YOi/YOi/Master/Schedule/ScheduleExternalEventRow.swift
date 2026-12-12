@@ -37,12 +37,9 @@ struct ScheduleExternalEventRow: View {
         }
         .padding(.horizontal, ScheduleMetrics.Spacing.rowHorizontalPadding)
         .frame(maxWidth: .infinity, minHeight: ScheduleMetrics.Size.bookedRowHeight)
-        .background(
-            Color.background,
-            in: .rect(cornerRadius: ScheduleMetrics.Size.rowCornerRadius)
-        )
-        .overlay {
+        .background {
             RoundedRectangle(cornerRadius: ScheduleMetrics.Size.rowCornerRadius)
+                .fill(Color.background)
                 .strokeBorder(Color.hairline, lineWidth: ScheduleMetrics.Size.rowBorderWidth)
         }
         .opacity(item.isPast ? ScheduleMetrics.Size.pastOpacity : 1)

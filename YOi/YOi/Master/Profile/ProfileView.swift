@@ -10,19 +10,6 @@ struct ProfileView: View {
 
     @State private var viewModel: ProfileViewModel
     @State private var popup: Popup?
-    #if DEBUG
-    @State private var iPhoneCalendar = CalendarSourceViewModel(
-        source: .iPhone,
-        sampleAccount: nil,
-        sampleCalendars: CalendarsPreviewData.calendars.filter { $0.source == .iPhone }
-    )
-    @State private var googleCalendar = CalendarSourceViewModel(
-        source: .google,
-        sampleAccount: CalendarsPreviewData.googleAccount,
-        sampleCalendars: CalendarsPreviewData.calendars.filter { $0.source == .google }
-    )
-    @State private var openSource: CalendarSource?
-    #endif
     @Environment(\.openURL) private var openURL
     @Environment(\.currency) private var currency
     @Environment(\.authorizationController) private var authorizationController
@@ -54,7 +41,7 @@ struct ProfileView: View {
                     themeSection
                     currencySection
                     #if DEBUG
-                    calendarsSection
+                    CalendarsSection()
                     #endif
                     accountSection
                     aboutSection
@@ -80,11 +67,6 @@ struct ProfileView: View {
             popupContent(popup)
                 .presentationBackground(.clear)
         }
-        #if DEBUG
-        .navigationDestination(item: $openSource) { source in
-            CalendarSourceView(viewModel: calendarViewModel(for: source))
-        }
-        #endif
     }
 
     private var profileCard: some View {
@@ -133,79 +115,6 @@ struct ProfileView: View {
         .padding(.horizontal, ProfileMetrics.Spacing.cardPadding)
         .cardSurface(padding: 0, cornerRadius: ProfileMetrics.Size.cardCornerRadius)
     }
-
-    #if DEBUG
-    private var calendarsSection: some View {
-        VStack(alignment: .leading, spacing: ProfileMetrics.Spacing.sectionLabelSpacing) {
-            SectionLabel(titleKey: "profile.section.calendars")
-
-            VStack(spacing: 0) {
-                calendarSourceRow(iPhoneCalendar)
-
-                divider
-
-                calendarSourceRow(googleCalendar)
-            }
-            .padding(.horizontal, ProfileMetrics.Spacing.cardPadding)
-            .padding(.vertical, ProfileMetrics.Spacing.listVerticalPadding)
-            .cardSurface(padding: 0, cornerRadius: ProfileMetrics.Size.cardCornerRadius)
-
-            Text("profile.calendars.footer")
-                .font(.elmsSans(.regular, 13))
-                .foregroundStyle(Color.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, ProfileMetrics.Spacing.cardPadding)
-        }
-    }
-
-    private func calendarSourceRow(_ calendar: CalendarSourceViewModel) -> some View {
-        Button {
-            open(calendar)
-        } label: {
-            HStack(spacing: ProfileMetrics.Spacing.rowSpacing) {
-                Image(systemName: "calendar")
-                    .font(.elmsSans(.medium, ProfileMetrics.Size.rowIcon))
-                    .frame(width: ProfileMetrics.Size.rowIconColumn)
-                    .foregroundStyle(Color.ink)
-                    .accessibilityHidden(true)
-
-                Text(verbatim: calendar.source.name)
-                    .font(.elmsSans(.semiBold, 15))
-                    .foregroundStyle(Color.ink)
-
-                Spacer(minLength: 0)
-
-                Text(verbatim: calendar.statusText)
-                    .font(.elmsSans(.regular, 14))
-                    .foregroundStyle(Color.textSecondary)
-                    .lineLimit(1)
-
-                Image(systemName: "chevron.right")
-                    .font(.elmsSans(.semiBold, 13))
-                    .foregroundStyle(Color.textTertiary)
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: ProfileMetrics.Size.rowMinHeight)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func open(_ calendar: CalendarSourceViewModel) {
-        if calendar.isConnected == false {
-            calendar.connect()
-        }
-
-        openSource = calendar.source
-    }
-
-    private func calendarViewModel(for source: CalendarSource) -> CalendarSourceViewModel {
-        switch source {
-        case .iPhone: iPhoneCalendar
-        case .google: googleCalendar
-        }
-    }
-    #endif
 
     private var accountSection: some View {
         VStack(alignment: .leading, spacing: ProfileMetrics.Spacing.sectionLabelSpacing) {

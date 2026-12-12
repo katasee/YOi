@@ -3419,6 +3419,36 @@ this file is just "what's done, what's next," not a design doc.
   - The target was added to `project.pbxproj` by hand, mirroring `YOiTests`.
   - Verified: both flows seen red first (the last expectation broken), then green; the unit suite
     green; a normal launch still reaches Firebase; a Release build compiles without the fakes.
+- **Y-100 — Calendar events UI** (user, 2026-12-12; first of the calendar PRs in
+  `docs/superpowers/specs/2026-12-06-google-calendar-design.md`: Y-100 UI, Y-101 the iPhone
+  calendar through EventKit, then Google). In-memory data, visible only in Debug builds.
+  - Domain (`Models/ExternalCalendar/`): `CalendarSource` (iPhone / Google, with its `name`),
+    `ExternalCalendar`, `ExternalEvent` (`Timing`: all-day or `start`/`end` storage strings, one
+    value per day, `id` unique per occurrence), `defaultSelection` (owned calendars only),
+    `ExternalEvent.isPast(now:)`. `Color(hex:)` (`UICommons`) takes `#RRGGBB` / `RRGGBB` and
+    rejects anything else, a `+` sign included.
+  - Розклад: `ScheduleItem` gained `externalEvent` and `allDayEvent`; `ScheduleDayItems.make`
+    takes `events`. All-day events sort first (time `""`), the same minute keeps slot → plan →
+    event, a blank title reads «Без назви», a bad colour falls back to `TextSecondary`
+    (`ExternalEvent+Display.swift`). Rows: `ScheduleExternalEventRow` and `ScheduleAllDayRow` —
+    flat `Background` with a `Hairline` outline instead of `.cardSurface`, a source caption on the
+    trailing side, no tap, no swipe. `CalendarUnavailableLine` (red, `ConflictLine`) sits above the
+    day's `ZStack`, so it shows on an empty day, and hides while the schedule has failed. The
+    month table and week-strip dots ignore events (`events: []`).
+  - The sample events reach `ScheduleViewModel` through `init` (default `[]`), passed by
+    `MasterRootView` in Debug unless `YOiApp.isUITesting` — Claude's call: read inside the view
+    model, they made `ScheduleViewModelTests` (fixed 2026-12-10) depend on the day the suite ran.
+  - Profile → «Календарі» (`Calendars/CalendarsSection`, `#if DEBUG`): a row per source with its
+    status. **No intro screen** (user, after a device pass): a tap on a disconnected source
+    connects at once and pushes `CalendarSourceView` — the iOS permission prompt and Google's
+    consent already explain the access, so a screen of our own said it a third time. The "only
+    reads" sentence is a footer under the section instead. `CalendarSourceView`: Google's account,
+    the calendars with checkmarks (`CalendarRow`), «Відключити», which pops back. Pushed with
+    `navigationDestination(item:)`, so Profile learns none of Stats' routes. `ProfileActionRow`
+    moved to its own file for the disconnect row.
+  - Run in Xcode is Release in the shared scheme: switch Run to Debug to see any of this.
+  - Verified: every new test seen red first; full suite green; Release build compiles; checked
+    on a device (Розклад rows, Profile flow).
 
 ## Screens (in order)
 

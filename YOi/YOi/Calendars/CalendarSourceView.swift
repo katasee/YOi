@@ -5,10 +5,6 @@ struct CalendarSourceView: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    private enum Layout {
-        static let account: CGFloat = 15
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: ProfileMetrics.Spacing.sectionSpacing) {
@@ -39,7 +35,7 @@ struct CalendarSourceView: View {
         if let account = viewModel.account {
             section("calendars.section.account") {
                 Text(verbatim: account)
-                    .font(.elmsSans(.semiBold, Layout.account))
+                    .font(.elmsSans(.semiBold, CalendarsMetrics.Size.rowTitle))
                     .foregroundStyle(Color.ink)
                     .frame(
                         maxWidth: .infinity,

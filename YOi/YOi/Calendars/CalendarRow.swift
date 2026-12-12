@@ -5,28 +5,20 @@ struct CalendarRow: View {
     let isSelected: Bool
     let onToggle: () -> Void
 
-    private enum Layout {
-        static let dot: CGFloat = 10
-        static let name: CGFloat = 15
-        static let account: CGFloat = 13
-        static let check: CGFloat = 15
-        static let textSpacing: CGFloat = 2
-    }
-
     var body: some View {
         Button(action: onToggle) {
             HStack(spacing: ProfileMetrics.Spacing.rowSpacing) {
                 Circle()
                     .fill(Color(hex: calendar.colorHex) ?? .textSecondary)
-                    .frame(width: Layout.dot, height: Layout.dot)
+                    .frame(width: CalendarsMetrics.Size.calendarDot, height: CalendarsMetrics.Size.calendarDot)
 
-                VStack(alignment: .leading, spacing: Layout.textSpacing) {
+                VStack(alignment: .leading, spacing: CalendarsMetrics.Spacing.rowTextSpacing) {
                     Text(verbatim: calendar.name)
-                        .font(.elmsSans(.semiBold, Layout.name))
+                        .font(.elmsSans(.semiBold, CalendarsMetrics.Size.rowTitle))
                         .foregroundStyle(Color.ink)
 
                     Text(verbatim: calendar.account)
-                        .font(.elmsSans(.regular, Layout.account))
+                        .font(.elmsSans(.regular, CalendarsMetrics.Size.rowSubtitle))
                         .foregroundStyle(Color.textSecondary)
                 }
                 .lineLimit(1)
@@ -35,7 +27,7 @@ struct CalendarRow: View {
 
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.elmsSans(.semiBold, Layout.check))
+                        .font(.elmsSans(.semiBold, CalendarsMetrics.Size.check))
                         .foregroundStyle(Color.accentColor)
                 }
             }

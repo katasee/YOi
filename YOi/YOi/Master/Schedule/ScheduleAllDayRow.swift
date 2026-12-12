@@ -35,12 +35,9 @@ struct ScheduleAllDayRow: View {
         .padding(.horizontal, ScheduleMetrics.Spacing.rowHorizontalPadding)
         .padding(.vertical, ScheduleMetrics.Spacing.allDayVerticalPadding)
         .frame(maxWidth: .infinity)
-        .background(
-            Color.background,
-            in: .rect(cornerRadius: ScheduleMetrics.Size.allDayCornerRadius)
-        )
-        .overlay {
+        .background {
             RoundedRectangle(cornerRadius: ScheduleMetrics.Size.allDayCornerRadius)
+                .fill(Color.background)
                 .strokeBorder(Color.hairline, lineWidth: ScheduleMetrics.Size.rowBorderWidth)
         }
         .accessibilityElement(children: .combine)

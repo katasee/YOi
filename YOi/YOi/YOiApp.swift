@@ -16,7 +16,7 @@ private final class AppCheckFactory: NSObject, AppCheckProviderFactory {
 @main
 struct YOiApp: App {
     private static let isHostingTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-    private static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
+    static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
 
     private let repositories: AppRepositories
 

@@ -132,14 +132,12 @@ struct MasterRootView: View {
     }
 
     #if DEBUG
-    private static let showsSampleCalendars = ProcessInfo.processInfo.arguments.contains("-uiTesting") == false
-
     private static var sampleCalendarEvents: [ExternalEvent] {
-        showsSampleCalendars ? CalendarsPreviewData.events(now: .now) : []
+        YOiApp.isUITesting ? [] : CalendarsPreviewData.events(now: .now)
     }
 
     private static var sampleUnavailableSources: [CalendarSource] {
-        showsSampleCalendars ? CalendarsPreviewData.unavailableSources : []
+        YOiApp.isUITesting ? [] : CalendarsPreviewData.unavailableSources
     }
     #else
     private static let sampleCalendarEvents: [ExternalEvent] = []

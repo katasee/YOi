@@ -43,8 +43,9 @@ the master books them herself.
 users/{uid}              name, email, onboardingStep? (missing = no tour),
                          currency? (PLN/UAH/USD/EUR, missing = PLN)  — created at sign-up
 … and under it:
-clients/{autoId}         name?, instagram? (lowercased, no "@"), phone? (+48 or +380 + 9 digits),
-                         createdAt, lastBookedAt?          — name or instagram required
+clients/{autoId}         name?, instagram? or telegram? (lowercased, no "@"),
+                         phone? (+48 or +380 + 9 digits), messengers? (whatsapp/viber/telegram),
+                         createdAt, lastBookedAt?          — name or a handle required
 slots/{yyyy-MM-dd_HHmm}  date, time, clientId? or note?, serviceId?, serviceName?, servicePrice?
                          — neither = free window; id from date+time, so no duplicates
 events/{autoId}          date, startTime, endTime, templateId? + emoji/name snapshot
@@ -65,8 +66,10 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
 
 ## Flows
 
-1. **Clients** — add a client by Instagram handle and/or name (+ optional phone). Search by name,
-   handle or phone. The card opens the client's Instagram profile (`https://instagram.com/<handle>`)
+1. **Clients** — add a client by an Instagram or Telegram handle (a menu on the field's prefix,
+   Y-101) and/or name (+ optional phone, which "Пише в" chips mark as reachable in WhatsApp, Viber
+   or Telegram). Search by name, handle or phone. The card opens the client's profile
+   (`https://instagram.com/<handle>` or `https://t.me/<username>`), the chosen messengers by phone,
    and/or calls / texts the phone, and lists her bookings: "Заплановано" (nearest first) and
    "Історія записів" (newest first, or "Ще немає записів") — from the slots already read, i.e. the
    last 3 months and everything ahead, not a separate per-client query.
@@ -144,7 +147,7 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
 
 ## Out of scope
 
-Client accounts or a client app; salons or data shared between masters; automatic sending to Instagram; WhatsApp; push notifications and
+Client accounts or a client app; salons or data shared between masters; automatic sending to Instagram or any messenger; push notifications and
 reminders; payments; service durations; reviews, portfolio; price ranges;
 no-show status; per-service statistics; a client-facing web page (possible later); currency
 conversion and a currency per service or booking; recurring bookings created by a stored rule

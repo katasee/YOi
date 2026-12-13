@@ -3442,6 +3442,25 @@ this file is just "what's done, what's next," not a design doc.
     client match is `"Anna, @anna.brows"`; a service chip is tapped by its text.
   - Verified: every new flow seen red first, then green; the whole suite green.
 
+- **Y-101 — Client messengers** (user, 2026-12-12). A client's handle can be Instagram or
+  Telegram, and her phone can be marked as reachable in WhatsApp, Viber and Telegram; "Зв'язатися"
+  and "Надіслати графік" offer exactly those. One PR (user: a UI-only PR would ship controls that
+  save nothing).
+  - The form keeps its three fields: a network menu on the handle's prefix (`HandleNetworkMenu`,
+    shaped like `PhoneCountryMenu`) and "Пише в" chips (`MessengerChips`) under the phone, shown
+    once it has a digit; the Telegram chip hides for a Telegram handle. The master picks the
+    network — nothing is guessed from a pasted link, which is still trimmed to the handle.
+  - `Client` gained `telegram` and `messengers` (optional, raw strings). `Client+Instagram` became
+    `Client+Handle`: one `normalizedHandle(_:network:)` with per-network hosts, characters and
+    length, instead of a Telegram copy. Taken handles are per network (`Set<ClientHandle>`).
+  - Contacts: `telegramProfile`, `whatsapp`, `viber`, `telegram` (by phone); all four carry the
+    schedule message, only WhatsApp puts the text in the URL. A Telegram handle replaces the
+    Telegram-by-phone contact. Glyphs are SF Symbols, shared through `ClientChannelItem`.
+  - `firestore.rules`: `telegram` (`^[a-z0-9_]{1,32}$`) and `messengers` (≤ 3 known values) —
+    deploy in the Console before the build reaches a device.
+  - Verified: every new test seen red first, then green; the form checked on iOS 18 and 26
+    simulators; opening WhatsApp / Viber / Telegram is for a device (not installed on simulators).
+
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data

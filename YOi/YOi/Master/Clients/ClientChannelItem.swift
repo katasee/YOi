@@ -24,8 +24,7 @@ struct ClientChannelItem {
             titleKey = "clients.channel.viber"
             systemImage = "bubble.left.and.bubble.right"
         case .telegram:
-            titleKey = "clients.channel.telegram"
-            systemImage = "paperplane"
+            self = ClientChannelItem(network: .telegram)
         }
     }
 

@@ -4,12 +4,14 @@ enum ScheduleDayItems {
     private enum Order: Int {
         case slot
         case plan
+        case externalEvent
     }
 
     static func make(
         day: String,
         slots: [Slot],
         plans: [PlanEvent],
+        events: [ExternalEvent],
         guestName: (SlotGuest) -> String,
         now: Date,
         currency: Currency
@@ -45,8 +47,35 @@ enum ScheduleDayItems {
                 )
             }
 
-        return (slotRows + planRows)
+        let eventRows = events
+            .filter { $0.date == day }
+            .map { event in
+                let (time, item) = row(for: event, now: now)
+
+                return (key: (time, Order.externalEvent.rawValue, event.id), item: item)
+            }
+
+        return (slotRows + planRows + eventRows)
             .sorted { $0.key < $1.key }
             .map(\.item)
+    }
+
+    private static func row(for event: ExternalEvent, now: Date) -> (time: String, item: ScheduleItem) {
+        switch event.timing {
+        case .allDay:
+            ("", .allDayEvent(AllDayEventItem(event: event, now: now)))
+        case .timed(let start, let end):
+            (
+                start,
+                .externalEvent(
+                    ExternalEventItem(
+                        event: event,
+                        start: start,
+                        end: end,
+                        now: now
+                    )
+                )
+            )
+        }
     }
 }

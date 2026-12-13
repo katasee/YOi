@@ -32,6 +32,8 @@ struct MonthTableCell: View {
             }
         case .plan(let plan):
             planContent(plan)
+        case .externalEvent, .allDayEvent:
+            EmptyView()
         }
     }
 
@@ -108,6 +110,8 @@ struct MonthTableCell: View {
             shape
                 .fill(Color.raised)
                 .strokeBorder(Color.hairline)
+        case .externalEvent, .allDayEvent:
+            EmptyView()
         }
     }
 
@@ -121,6 +125,8 @@ struct MonthTableCell: View {
         switch item {
         case .slot(let slot): slot.isPast
         case .plan(let plan): plan.isPast
+        case .externalEvent(let event): event.isPast
+        case .allDayEvent(let event): event.isPast
         }
     }
 }

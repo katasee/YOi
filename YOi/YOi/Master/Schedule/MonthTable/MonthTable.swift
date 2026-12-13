@@ -35,6 +35,7 @@ struct MonthTable {
                     day: dayId,
                     slots: slotsByDay[dayId] ?? [],
                     plans: plansByDay[dayId] ?? [],
+                    events: [],
                     guestName: guestName,
                     now: now,
                     currency: currency

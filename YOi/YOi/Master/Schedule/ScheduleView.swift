@@ -235,6 +235,19 @@ struct ScheduleView: View {
     }
 
     private func content(_ items: [ScheduleItem], canQuickAdd: Bool) -> some View {
+        VStack(spacing: ScheduleMetrics.Spacing.rowSpacing) {
+            if viewModel.hasFailed == false {
+                ForEach(viewModel.unavailableSources) { source in
+                    CalendarUnavailableLine(source: source)
+                        .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
+                }
+            }
+
+            day(items, canQuickAdd: canQuickAdd)
+        }
+    }
+
+    private func day(_ items: [ScheduleItem], canQuickAdd: Bool) -> some View {
         ZStack {
             if items.isEmpty == false {
                 list(items, canQuickAdd: canQuickAdd)
@@ -296,6 +309,10 @@ struct ScheduleView: View {
                             .onboardingTarget(slot.id == firstFreeSlotId ? .freeSlot : nil)
                     case .plan(let plan):
                         planRow(plan)
+                    case .externalEvent(let event):
+                        ScheduleExternalEventRow(item: event)
+                    case .allDayEvent(let event):
+                        ScheduleAllDayRow(item: event)
                     }
                 }
 

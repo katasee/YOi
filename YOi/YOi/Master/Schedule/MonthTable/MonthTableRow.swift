@@ -35,6 +35,7 @@ struct MonthTableRow: View {
         switch item {
         case .slot(let slot): onOpenSlot(slot)
         case .plan(let plan): onOpenPlan(plan)
+        case .externalEvent, .allDayEvent: break
         }
     }
 }

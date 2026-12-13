@@ -4,8 +4,6 @@ import Foundation
 enum CalendarsPreviewData {
     static let googleAccount = "kate@gmail.com"
 
-    static let unavailableSources: [CalendarSource] = []
-
     static let calendars: [ExternalCalendar] = [
         ExternalCalendar(id: "iphone-home", name: "Дім", account: "iCloud", colorHex: "#FF9500", isOwned: true, source: .iPhone),
         ExternalCalendar(id: "iphone-work", name: "Робота", account: "Outlook", colorHex: "#5856D6", isOwned: true, source: .iPhone),

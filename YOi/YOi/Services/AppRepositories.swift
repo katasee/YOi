@@ -11,6 +11,7 @@ struct AppRepositories {
     let monthlySummaries: MonthlySummaryRepository
     let onboarding: OnboardingRepository
     let currency: CurrencyRepository
+    let deviceCalendar: DeviceCalendarRepository
 
     static var firestore: AppRepositories {
         AppRepositories(
@@ -23,7 +24,8 @@ struct AppRepositories {
             messageTemplates: FirestoreMessageTemplateRepository(),
             monthlySummaries: FirestoreMonthlySummaryRepository(),
             onboarding: FirestoreOnboardingRepository(),
-            currency: FirestoreCurrencyRepository()
+            currency: FirestoreCurrencyRepository(),
+            deviceCalendar: EventKitCalendarRepository()
         )
     }
 }

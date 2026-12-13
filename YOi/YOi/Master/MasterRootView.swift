@@ -13,6 +13,7 @@ struct MasterRootView: View {
     @State private var clientListViewModel: ClientListViewModel
     @State private var tour: OnboardingTour
     @State private var currencySetting: CurrencySetting
+    @State private var deviceCalendar: DeviceCalendar
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
 
@@ -28,6 +29,8 @@ struct MasterRootView: View {
         self.onAccountDeleted = onAccountDeleted
         let toastCenter = ToastCenter()
         _toastCenter = State(initialValue: toastCenter)
+        let deviceCalendar = DeviceCalendar(repository: repositories.deviceCalendar)
+        _deviceCalendar = State(initialValue: deviceCalendar)
         _scheduleViewModel = State(
             initialValue: ScheduleViewModel(
                 toastCenter: toastCenter,
@@ -37,8 +40,7 @@ struct MasterRootView: View {
                 templateRepository: repositories.eventTemplates,
                 eventRepository: repositories.events,
                 messageTemplateRepository: repositories.messageTemplates,
-                externalEvents: Self.sampleCalendarEvents,
-                unavailableSources: Self.sampleUnavailableSources
+                eventFeed: deviceCalendar
             )
         )
         _statsViewModel = State(
@@ -91,6 +93,7 @@ struct MasterRootView: View {
                     .tint(Color.accentColor)
                     .environment(tour)
                     .environment(toastCenter)
+                    .environment(deviceCalendar)
                     .environment(\.currency, currencySetting.currency)
                     .environment(\.popupPresenceChanged) { [tour, toastCenter] isOpen in
                         tour.popupPresenceChanged(isOpen)
@@ -129,20 +132,10 @@ struct MasterRootView: View {
         .task {
             await statsViewModel.syncMonthArchive()
         }
+        .task {
+            await deviceCalendar.observeChanges()
+        }
     }
-
-    #if DEBUG
-    private static var sampleCalendarEvents: [ExternalEvent] {
-        YOiApp.isUITesting ? [] : CalendarsPreviewData.events(now: .now)
-    }
-
-    private static var sampleUnavailableSources: [CalendarSource] {
-        YOiApp.isUITesting ? [] : CalendarsPreviewData.unavailableSources
-    }
-    #else
-    private static let sampleCalendarEvents: [ExternalEvent] = []
-    private static let sampleUnavailableSources: [CalendarSource] = []
-    #endif
 }
 
 #if DEBUG

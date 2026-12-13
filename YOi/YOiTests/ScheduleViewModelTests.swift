@@ -3,6 +3,12 @@ import Testing
 @testable import YOi
 
 @MainActor
+private final class StubFeed: ExternalEventFeed {
+    var events: [ExternalEvent] = []
+    var unavailableSources: [CalendarSource] = []
+}
+
+@MainActor
 private struct Fixture {
     let slots: FakeSlotRepository
     let events: FakeEventRepository
@@ -17,7 +23,8 @@ private struct Fixture {
         slots: [Slot] = [],
         plans: [PlanEvent] = [],
         clients: [Client] = [],
-        services: [Service] = []
+        services: [Service] = [],
+        eventFeed: ExternalEventFeed? = nil
     ) {
         self.slots = FakeSlotRepository(slots: slots)
         events = FakeEventRepository(events: plans)
@@ -30,7 +37,8 @@ private struct Fixture {
             serviceRepository: self.services,
             templateRepository: templates,
             eventRepository: events,
-            messageTemplateRepository: messageTemplates
+            messageTemplateRepository: messageTemplates,
+            eventFeed: eventFeed
         )
     }
 
@@ -102,6 +110,23 @@ struct ScheduleViewModelTests {
 
         #expect(viewModel.items(now: now, currency: .pln).isEmpty)
         #expect(viewModel.areSlotsReady == false)
+    }
+
+    @Test func itemsIncludeFeedEvents() {
+        let feed = StubFeed()
+        feed.events = [externalEvent(date: "2026-12-11")]
+        let viewModel = Fixture(eventFeed: feed).viewModel
+        viewModel.select(dayId: "2026-12-11")
+
+        #expect(viewModel.items(now: now, currency: .pln).map(\.id) == ["dentist"])
+    }
+
+    @Test func unavailableSourcesComeFromFeed() {
+        let feed = StubFeed()
+        feed.unavailableSources = [.iPhone]
+        let viewModel = Fixture(eventFeed: feed).viewModel
+
+        #expect(viewModel.unavailableSources == [.iPhone])
     }
 
     @Test func failureStaysUntilTheFirstSnapshot() async throws {
@@ -527,6 +552,18 @@ struct ScheduleViewModelTests {
             templateId: nil,
             emoji: "🥊",
             name: "Бокс"
+        )
+    }
+
+    private func externalEvent(date: String) -> ExternalEvent {
+        ExternalEvent(
+            id: "dentist",
+            title: "Dentist",
+            date: date,
+            timing: .timed(start: "10:30", end: "11:30"),
+            calendarName: "Home",
+            colorHex: "#FF9500",
+            source: .iPhone
         )
     }
 }

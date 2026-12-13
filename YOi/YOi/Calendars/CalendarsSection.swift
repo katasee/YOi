@@ -1,8 +1,8 @@
 import SwiftUI
 
-#if DEBUG
 private struct CalendarSourceRow: View {
-    let calendar: CalendarSourceViewModel
+    let name: String
+    let statusText: String
     let onOpen: () -> Void
 
     var body: some View {
@@ -13,13 +13,13 @@ private struct CalendarSourceRow: View {
                     .frame(width: ProfileMetrics.Size.rowIconColumn)
                     .foregroundStyle(Color.ink)
 
-                Text(verbatim: calendar.source.name)
+                Text(verbatim: name)
                     .font(.elmsSans(.semiBold, CalendarsMetrics.Size.rowTitle))
                     .foregroundStyle(Color.ink)
 
                 Spacer(minLength: 0)
 
-                Text(verbatim: calendar.statusText)
+                Text(verbatim: statusText)
                     .font(.elmsSans(.regular, CalendarsMetrics.Size.status))
                     .foregroundStyle(Color.textSecondary)
                     .lineLimit(1)
@@ -36,29 +36,31 @@ private struct CalendarSourceRow: View {
 }
 
 struct CalendarsSection: View {
-    @State private var iPhoneCalendar = CalendarSourceViewModel(
-        source: .iPhone,
-        sampleAccount: nil,
-        sampleCalendars: CalendarsPreviewData.calendars.filter { $0.source == .iPhone }
-    )
+    @Environment(DeviceCalendar.self) private var deviceCalendar
+    @Environment(\.openURL) private var openURL
+    @State private var openSource: CalendarSource?
+
+    #if DEBUG
     @State private var googleCalendar = CalendarSourceViewModel(
         source: .google,
         sampleAccount: CalendarsPreviewData.googleAccount,
         sampleCalendars: CalendarsPreviewData.calendars.filter { $0.source == .google }
     )
-    @State private var openSource: CalendarSource?
+    #endif
 
     var body: some View {
         VStack(alignment: .leading, spacing: ProfileMetrics.Spacing.sectionLabelSpacing) {
             SectionLabel(titleKey: "profile.section.calendars")
 
             VStack(spacing: 0) {
-                CalendarSourceRow(calendar: iPhoneCalendar, onOpen: { open(iPhoneCalendar) })
+                row(deviceCalendar, onOpen: openDeviceCalendar)
 
+                #if DEBUG
                 Color.hairline
                     .frame(height: ProfileMetrics.Size.dividerHeight)
 
-                CalendarSourceRow(calendar: googleCalendar, onOpen: { open(googleCalendar) })
+                row(googleCalendar, onOpen: openGoogleCalendar)
+                #endif
             }
             .padding(.horizontal, ProfileMetrics.Spacing.cardPadding)
             .padding(.vertical, ProfileMetrics.Spacing.listVerticalPadding)
@@ -70,27 +72,56 @@ struct CalendarsSection: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, ProfileMetrics.Spacing.cardPadding)
         }
-        .navigationDestination(item: $openSource) { source in
-            CalendarSourceView(viewModel: viewModel(for: source))
-        }
+        .navigationDestination(item: $openSource, destination: destination)
     }
 
-    private func open(_ calendar: CalendarSourceViewModel) {
-        if calendar.isConnected == false {
-            calendar.connect()
-        }
-
-        openSource = calendar.source
+    private func row(_ control: some CalendarSourceControl, onOpen: @escaping () -> Void) -> some View {
+        CalendarSourceRow(name: control.source.name, statusText: control.statusText, onOpen: onOpen)
     }
 
-    private func viewModel(for source: CalendarSource) -> CalendarSourceViewModel {
+    @ViewBuilder
+    private func destination(_ source: CalendarSource) -> some View {
         switch source {
-        case .iPhone: iPhoneCalendar
-        case .google: googleCalendar
+        case .iPhone:
+            CalendarSourceView(control: deviceCalendar)
+        case .google:
+            #if DEBUG
+            CalendarSourceView(control: googleCalendar)
+            #else
+            EmptyView()
+            #endif
         }
     }
+
+    private func openDeviceCalendar() {
+        switch deviceCalendar.status {
+        case .connected:
+            openSource = .iPhone
+        case .denied:
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                openURL(url)
+            }
+        case .disconnected:
+            Task { @MainActor in
+                if await deviceCalendar.connect() {
+                    openSource = .iPhone
+                }
+            }
+        }
+    }
+
+    #if DEBUG
+    private func openGoogleCalendar() {
+        if googleCalendar.isConnected == false {
+            googleCalendar.connect()
+        }
+
+        openSource = .google
+    }
+    #endif
 }
 
+#if DEBUG
 #Preview {
     NavigationStack {
         CalendarsSection()
@@ -98,5 +129,13 @@ struct CalendarsSection: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .background(Color.background)
     }
+    .environment(
+        DeviceCalendar(
+            repository: FakeDeviceCalendarRepository(
+                access: .granted,
+                calendars: CalendarsPreviewData.calendars.filter { $0.source == .iPhone }
+            )
+        )
+    )
 }
 #endif

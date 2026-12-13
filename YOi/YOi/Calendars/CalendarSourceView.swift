@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct CalendarSourceView: View {
-    let viewModel: CalendarSourceViewModel
+struct CalendarSourceView<Control: CalendarSourceControl>: View {
+    let control: Control
 
     @Environment(\.dismiss) private var dismiss
 
@@ -23,7 +23,7 @@ struct CalendarSourceView: View {
         .toolbarRole(.editor)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(verbatim: viewModel.source.name)
+                Text(verbatim: control.source.name)
                     .font(.elmsSans(.semiBold, 17))
                     .foregroundStyle(Color.ink)
             }
@@ -32,7 +32,7 @@ struct CalendarSourceView: View {
 
     @ViewBuilder
     private var accountSection: some View {
-        if let account = viewModel.account {
+        if let account = control.account {
             section("calendars.section.account") {
                 Text(verbatim: account)
                     .font(.elmsSans(.semiBold, CalendarsMetrics.Size.rowTitle))
@@ -48,15 +48,15 @@ struct CalendarSourceView: View {
 
     private var calendarsSection: some View {
         section("calendars.section.calendars") {
-            ForEach(viewModel.calendars) { calendar in
-                if calendar.id != viewModel.calendars.first?.id {
+            ForEach(control.calendars) { calendar in
+                if calendar.id != control.calendars.first?.id {
                     divider
                 }
 
                 CalendarRow(
                     calendar: calendar,
-                    isSelected: viewModel.isSelected(calendar.id),
-                    onToggle: { viewModel.toggle(calendar.id) }
+                    isSelected: control.isSelected(calendar.id),
+                    onToggle: { control.toggle(calendar.id) }
                 )
             }
         }
@@ -97,22 +97,22 @@ struct CalendarSourceView: View {
     }
 
     private func disconnect() {
-        viewModel.disconnect()
+        control.disconnect()
         dismiss()
     }
 }
 
 #if DEBUG
 #Preview {
-    let viewModel = CalendarSourceViewModel(
+    let control = CalendarSourceViewModel(
         source: .google,
         sampleAccount: CalendarsPreviewData.googleAccount,
         sampleCalendars: CalendarsPreviewData.calendars.filter { $0.source == .google }
     )
-    viewModel.connect()
+    control.connect()
 
     return NavigationStack {
-        CalendarSourceView(viewModel: viewModel)
+        CalendarSourceView(control: control)
     }
 }
 #endif

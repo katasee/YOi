@@ -328,6 +328,8 @@
   Every master's data lives under her own `users/{uid}/`; the Firestore repositories reach it
   through `Firestore.userCollection(_:)` (`Firestore+UserCollection.swift`), never a hard-coded
   top-level `collection(...)`, so protocols and view models never see the uid.
+- `YOi/YOi/Services/EventKit/` (Y-102) — `EventKitCalendarRepository`, the iOS calendar store
+  behind `DeviceCalendarRepository`; EventKit is imported only there.
 - `YOi/YOi/Services/SignIn/` (Y-83) — the Apple and Google sign-in prompts, behind
   `AppleCredentialProvider` / `GoogleCredentialProvider` so the Auth screen and account deletion
   take them through `init` and previews use fakes. A prompt returns our credential type or `nil`
@@ -351,7 +353,12 @@
   reads it and passes it into the view-model call that builds a price string, the same way it
   passes `now:` — a string stored in a view model would keep the old currency until the next
   snapshot. `LargeTitleHeader` takes an optional trailing view: Статистика puts the round
-  person button there, which opens Profile.
+  person button there, which opens Profile. `Calendars/` (Y-100, Y-102) is the third:
+  `DeviceCalendar` is owned by `MasterRootView` too, put in the environment for Profile and handed
+  to `ScheduleViewModel` through `init` as an `ExternalEventFeed` (`Models/ExternalCalendar/`),
+  so Розклад does not know where events come from. It runs `observeChanges()` in the router's
+  `.task`, not a tab's. Its state is device-wide, like the appearance: `UserDefaults` injected
+  through `init` (never `@AppStorage` in an `@Observable` class, which does not publish).
 - One `PBXFileSystemSynchronizedRootGroup`, `YOi/YOi/`, feeds the `YOi` target — app source and
   build resources alike (the fonts sit in `YOi/YOi/Assets/Font/`). It is auto-picked-up like the
   `GoogleService-Info.plist` case (see `firebase.md`); dropping a file into the tree is enough, no

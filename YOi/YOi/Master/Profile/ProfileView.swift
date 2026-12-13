@@ -40,9 +40,7 @@ struct ProfileView: View {
                     profileCard
                     themeSection
                     currencySection
-                    #if DEBUG
                     CalendarsSection()
-                    #endif
                     accountSection
                     aboutSection
                 }
@@ -229,5 +227,6 @@ struct ProfileView: View {
             onAccountDeleted: {}
         )
     }
+    .environment(DeviceCalendar(repository: FakeDeviceCalendarRepository()))
 }
 #endif

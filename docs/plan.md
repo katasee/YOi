@@ -3446,10 +3446,15 @@ this file is just "what's done, what's next," not a design doc.
   Telegram, and her phone can be marked as reachable in WhatsApp, Viber and Telegram; "Зв'язатися"
   and "Надіслати графік" offer exactly those. One PR (user: a UI-only PR would ship controls that
   save nothing).
-  - The form keeps its three fields: a network menu on the handle's prefix (`HandleNetworkMenu`,
-    shaped like `PhoneCountryMenu`) and "Пише в" chips (`MessengerChips`) under the phone, shown
-    once it has a digit; the Telegram chip hides for a Telegram handle. The master picks the
-    network — nothing is guessed from a pasted link, which is still trimmed to the handle.
+  - The form keeps its three fields, now Name → handle → Phone (user, after the simulator pass):
+    a network menu on the handle's prefix (`HandleNetworkMenu`, shaped like `PhoneCountryMenu`)
+    and "Пише в" chips (`MessengerChips`) under the phone, always shown; the Telegram chip hides
+    for a Telegram handle. The master picks the network — nothing is guessed from a pasted link,
+    which is still trimmed to the handle.
+  - Still "a name or a handle", but the handle label says «· необов'язково» and the name's does
+    not; the missing-both error sits under the name. A selected messenger without a phone blocks
+    the save with `missingPhoneForMessengers` under the phone (user: required, not silently
+    dropped or saved without a number).
   - `Client` gained `telegram` and `messengers` (optional, raw strings). `Client+Instagram` became
     `Client+Handle`: one `normalizedHandle(_:network:)` with per-network hosts, characters and
     length, instead of a Telegram copy. Taken handles are per network (`Set<ClientHandle>`).

@@ -3541,7 +3541,6 @@ this file is just "what's done, what's next," not a design doc.
     removed); full suite green; Release build compiles; checked on a device by the user (connect,
     toggle, a new event, disconnect, denied access).
 
-
 ## Screens (in order)
 
 This is the actual work queue, and the only numbered list here. The ordering follows the **data

@@ -7,9 +7,7 @@ struct ClientFormFields: Equatable {
     var country: PhoneCountry
 
     var offeredMessengers: [ClientMessenger] {
-        guard phone.contains(where: \.isNumber) else { return [] }
-
-        return ClientMessenger.allCases.filter { $0 != .telegram || network != .telegram }
+        ClientMessenger.allCases.filter { $0 != .telegram || network != .telegram }
     }
 
     mutating func toggle(_ messenger: ClientMessenger) {

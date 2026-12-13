@@ -50,6 +50,7 @@ final class ClientFormViewModel: Identifiable {
 
     var errors: ClientFormErrors {
         ClientFormErrors(
+            name: hasSubmitted ? nameError : nil,
             handle: handleError,
             phone: hasSubmitted ? phoneError : nil,
             save: hasSaveFailed ? .saveFailed : nil
@@ -123,18 +124,20 @@ final class ClientFormViewModel: Identifiable {
         PhoneFormat.national(from: fields.phone, country: fields.country)
     }
 
+    private var nameError: ClientFormError? {
+        handle == nil && name == nil ? .missingNameOrHandle : nil
+    }
+
     private var handleError: ClientFormError? {
-        if let handle, takenHandles.contains(ClientHandle(network: fields.network, value: handle)) {
-            .duplicateHandle
-        } else if hasSubmitted, handle == nil, name == nil {
-            .missingNameOrHandle
-        } else {
-            nil
-        }
+        guard let handle else { return nil }
+
+        return takenHandles.contains(ClientHandle(network: fields.network, value: handle)) ? .duplicateHandle : nil
     }
 
     private var phoneError: ClientFormError? {
-        if nationalPhone.isEmpty || PhoneFormat.isComplete(nationalPhone, country: fields.country) {
+        if nationalPhone.isEmpty {
+            selectedMessengers.isEmpty ? nil : .missingPhoneForMessengers
+        } else if PhoneFormat.isComplete(nationalPhone, country: fields.country) {
             nil
         } else {
             .incompletePhone
@@ -142,7 +145,7 @@ final class ClientFormViewModel: Identifiable {
     }
 
     private func makeClient() -> Client? {
-        guard handleError == nil, phoneError == nil else { return nil }
+        guard nameError == nil, handleError == nil, phoneError == nil else { return nil }
 
         var client = original ?? Client(
             id: nil,
@@ -160,10 +163,12 @@ final class ClientFormViewModel: Identifiable {
         return client
     }
 
-    private var storedMessengers: [String]? {
-        let offered = fields.offeredMessengers.filter(fields.messengers.contains)
+    private var selectedMessengers: [ClientMessenger] {
+        fields.offeredMessengers.filter(fields.messengers.contains)
+    }
 
-        return offered.isEmpty ? nil : offered.map(\.rawValue)
+    private var storedMessengers: [String]? {
+        selectedMessengers.isEmpty ? nil : selectedMessengers.map(\.rawValue)
     }
 
     private static func nonEmpty(_ text: String) -> String? {

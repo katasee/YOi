@@ -1481,6 +1481,28 @@
         }
       }
     },
+    "clients.form.error.missingPhoneForMessengers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a phone number to message the client there"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj numer telefonu, żeby tam pisać"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте номер телефону, щоб писати туди"
+          }
+        }
+      }
+    },
     "clients.form.messengers.label" : {
       "localizations" : {
         "en" : {
@@ -1508,19 +1530,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telegram username"
+            "value" : "Telegram username · optional"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nick w Telegramie"
+            "value" : "Nick w Telegramie · opcjonalnie"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нік у Telegram"
+            "value" : "Нік у Telegram · необов'язково"
           }
         }
       }
@@ -2092,19 +2114,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a handle or a name"
+            "value" : "Enter a name or a handle"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podaj nick lub imię"
+            "value" : "Podaj imię lub nick"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вкажіть нік або ім'я"
+            "value" : "Вкажіть ім'я або нік"
           }
         }
       }
@@ -2136,19 +2158,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instagram handle"
+            "value" : "Instagram handle · optional"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nick na Instagramie"
+            "value" : "Nick na Instagramie · opcjonalnie"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нік в Instagram"
+            "value" : "Нік в Instagram · необов'язково"
           }
         }
       }
@@ -2180,19 +2202,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name · optional"
+            "value" : "Name"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię · opcjonalnie"
+            "value" : "Imię"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ім'я · необов'язково"
+            "value" : "Ім'я"
           }
         }
       }

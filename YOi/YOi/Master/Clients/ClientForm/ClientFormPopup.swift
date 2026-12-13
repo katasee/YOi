@@ -2,8 +2,8 @@ import SwiftUI
 
 struct ClientFormPopup: View {
     private enum Field {
-        case handle
         case name
+        case handle
         case phone
     }
 
@@ -41,8 +41,8 @@ struct ClientFormPopup: View {
     var body: some View {
         PopupContainer(blursBackground: blursBackground, onDismiss: onDismiss) { dismiss in
             title
-            handleInput
             nameInput
+            handleInput
             phoneInput
             saveError
             actions(dismiss: dismiss)
@@ -81,18 +81,18 @@ struct ClientFormPopup: View {
                     .autocorrectionDisabled()
                     .focused($focusedField, equals: .handle)
                     .submitLabel(.next)
-                    .onSubmit { focusedField = .name }
+                    .onSubmit { focusedField = .phone }
             }
         }
     }
 
     private var nameInput: some View {
-        inputRow("clients.form.name.label") {
+        inputRow("clients.form.name.label", error: errors.name) {
             TextField("clients.form.name.placeholder", text: $fields.name)
                 .textInputAutocapitalization(.words)
                 .focused($focusedField, equals: .name)
                 .submitLabel(.next)
-                .onSubmit { focusedField = .phone }
+                .onSubmit { focusedField = .handle }
         }
     }
 
@@ -167,7 +167,7 @@ struct ClientFormPopup: View {
     private func focusFirstFieldIfAdding() {
         guard mode == .add else { return }
 
-        focusedField = .handle
+        focusedField = .name
     }
 
     private func inputRow(
@@ -227,6 +227,7 @@ private extension PhoneCountry {
                 fields: $fields,
                 mode: .edit,
                 errors: ClientFormErrors(
+                    name: .missingNameOrHandle,
                     handle: .duplicateHandle,
                     phone: .incompletePhone
                 ),

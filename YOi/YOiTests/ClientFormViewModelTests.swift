@@ -10,12 +10,13 @@ struct ClientFormViewModelTests {
         let repository = FakeClientRepository()
         let viewModel = makeAdd(repository: repository)
 
-        #expect(viewModel.errors.handle == nil)
+        #expect(viewModel.errors.name == nil)
 
         let saved = await viewModel.submit()
 
         #expect(saved == false)
-        #expect(viewModel.errors.handle == .missingNameOrHandle)
+        #expect(viewModel.errors.name == .missingNameOrHandle)
+        #expect(viewModel.errors.handle == nil)
         #expect(repository.clients.isEmpty)
     }
 
@@ -129,15 +130,11 @@ struct ClientFormViewModelTests {
         #expect(stored.telegram == "anna")
     }
 
-    @Test(arguments: [
-        ("600 123 456", ["whatsapp", "viber"]),
-        ("", nil)
-    ] as [(String, [String]?)])
-    func savesOfferedMessengersOnly(phone: String, expected: [String]?) async throws {
+    @Test func savesMessengersInOrder() async throws {
         let repository = FakeClientRepository()
         let viewModel = makeAdd(repository: repository)
         viewModel.fields.name = "Anna"
-        viewModel.fields.phone = phone
+        viewModel.fields.phone = "600 123 456"
         viewModel.fields.messengers = [.viber, .whatsapp]
 
         let saved = await viewModel.submit()
@@ -145,7 +142,37 @@ struct ClientFormViewModelTests {
         #expect(saved)
 
         let stored = try #require(repository.clients.first)
-        #expect(stored.messengers == expected)
+        #expect(stored.messengers == ["whatsapp", "viber"])
+    }
+
+    @Test func messengerWithoutPhoneRequiresPhone() async {
+        let repository = FakeClientRepository()
+        let viewModel = makeAdd(repository: repository)
+        viewModel.fields.name = "Anna"
+        viewModel.fields.messengers = [.whatsapp]
+
+        #expect(viewModel.errors.phone == nil)
+
+        let saved = await viewModel.submit()
+
+        #expect(saved == false)
+        #expect(viewModel.errors.phone == .missingPhoneForMessengers)
+        #expect(repository.clients.isEmpty)
+    }
+
+    @Test func hiddenTelegramChipDoesNotRequirePhone() async throws {
+        let repository = FakeClientRepository()
+        let viewModel = makeAdd(repository: repository)
+        viewModel.fields.network = .telegram
+        viewModel.fields.handle = "anna_k"
+        viewModel.fields.messengers = [.telegram]
+
+        let saved = await viewModel.submit()
+
+        #expect(saved)
+
+        let stored = try #require(repository.clients.first)
+        #expect(stored.messengers == nil)
     }
 
     @Test func telegramMessengerDroppedForTelegramHandle() async throws {

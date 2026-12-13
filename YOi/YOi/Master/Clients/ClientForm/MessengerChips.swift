@@ -6,20 +6,18 @@ struct MessengerChips: View {
     let onToggle: (ClientMessenger) -> Void
 
     var body: some View {
-        if offered.isEmpty == false {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: ClientsMetrics.Spacing.messengerChipSpacing) {
-                    label
-                    chips
-                }
-
-                VStack(alignment: .leading, spacing: ClientsMetrics.Spacing.messengerLabelSpacing) {
-                    label
-                    chips
-                }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: ClientsMetrics.Spacing.messengerChipSpacing) {
+                label
+                chips
             }
-            .glassEffectGroup()
+
+            VStack(alignment: .leading, spacing: ClientsMetrics.Spacing.messengerLabelSpacing) {
+                label
+                chips
+            }
         }
+        .glassEffectGroup()
     }
 
     private var label: some View {

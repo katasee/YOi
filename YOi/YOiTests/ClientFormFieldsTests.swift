@@ -2,8 +2,8 @@ import Testing
 @testable import YOi
 
 struct ClientFormFieldsTests {
-    @Test func offersNothingWithoutPhoneDigits() {
-        #expect(fields(phone: "").offeredMessengers.isEmpty)
+    @Test func offersAllThreeWithoutPhone() {
+        #expect(fields(phone: "").offeredMessengers == [.whatsapp, .viber, .telegram])
     }
 
     @Test func offersAllThreeForInstagramHandle() {

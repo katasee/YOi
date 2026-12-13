@@ -9,7 +9,7 @@ enum DeviceCalendarStatus {
 
 @MainActor
 @Observable
-final class DeviceCalendar: ExternalEventFeed {
+final class DeviceCalendar: ExternalEventFeed, CalendarSourceControl {
     private enum Key {
         static let isConnected = "deviceCalendar.isConnected"
         static let selectedIds = "deviceCalendar.selectedIds"
@@ -37,6 +37,18 @@ final class DeviceCalendar: ExternalEventFeed {
         isConnected = defaults.bool(forKey: Key.isConnected)
         selectedIds = Set(defaults.stringArray(forKey: Key.selectedIds) ?? [])
         updateStatus()
+    }
+
+    var source: CalendarSource { .iPhone }
+
+    var account: String? { nil }
+
+    var statusText: String {
+        switch status {
+        case .disconnected: String(localized: "calendars.status.disconnected")
+        case .connected: String(localized: "calendars.status.connected")
+        case .denied: String(localized: "calendars.status.denied")
+        }
     }
 
     var unavailableSources: [CalendarSource] {

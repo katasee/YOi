@@ -135,6 +135,21 @@ struct DeviceCalendarTests {
         #expect(calendar.events.map(\.id).contains("gym-event") == false)
     }
 
+    @Test(arguments: [
+        (CalendarAccess.notDetermined, "calendars.status.disconnected"),
+        (.granted, "calendars.status.connected"),
+        (.denied, "calendars.status.denied")
+    ])
+    func statusTextFollowsStatus(access: CalendarAccess, key: String) async {
+        let repository = makeRepository()
+        _ = await makeCalendar(repository).connect()
+        repository.access = access
+
+        let relaunched = makeCalendar(repository)
+
+        #expect(relaunched.statusText == String(localized: String.LocalizationValue(key)))
+    }
+
     private func makeCalendar(_ repository: FakeDeviceCalendarRepository) -> DeviceCalendar {
         DeviceCalendar(
             repository: repository,

@@ -1437,6 +1437,28 @@
         }
       }
     },
+    "calendars.status.denied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No access"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak dostępu"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає доступу"
+          }
+        }
+      }
+    },
     "calendars.status.disconnected" : {
       "localizations" : {
         "en" : {

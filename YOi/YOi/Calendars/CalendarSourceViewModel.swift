@@ -3,7 +3,7 @@ import Observation
 
 @MainActor
 @Observable
-final class CalendarSourceViewModel {
+final class CalendarSourceViewModel: CalendarSourceControl {
     let source: CalendarSource
     private(set) var isConnected = false
     private(set) var account: String?

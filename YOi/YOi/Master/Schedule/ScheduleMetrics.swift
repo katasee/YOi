@@ -88,6 +88,9 @@ enum ScheduleMetrics {
         static let monthHeaderNumber: CGFloat = 11
         static let monthWeekGap: CGFloat = 8
         static let monthDivider: CGFloat = 1
+        static let externalEventDot: CGFloat = 8
+        static let allDayCornerRadius: CGFloat = 14
+        static let externalSource: CGFloat = 11
     }
 
     enum Spacing {
@@ -145,5 +148,7 @@ enum ScheduleMetrics {
         static let monthTodayHorizontalPadding: CGFloat = 4
         static let monthTodayVerticalPadding: CGFloat = 1
         static let monthHeaderNumberInset: CGFloat = 4
+        static let allDayVerticalPadding: CGFloat = 9
+        static let externalEventDotSpacing: CGFloat = 8
     }
 }

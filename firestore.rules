@@ -62,10 +62,14 @@ service cloud.firestore {
     function hasValidClientFormat() {
       let data = request.resource.data;
       let hasInstagram = 'instagram' in data;
+      let hasTelegram = 'telegram' in data;
       let hasName = 'name' in data;
-      return writesOnly(['name', 'instagram', 'phone', 'createdAt', 'lastBookedAt']) &&
-        (hasInstagram || hasName) &&
+      return writesOnly(['name', 'instagram', 'telegram', 'phone', 'messengers', 'createdAt', 'lastBookedAt']) &&
+        (hasInstagram || hasTelegram || hasName) &&
         (!hasInstagram || (data.instagram is string && data.instagram.matches('^[a-z0-9._]{1,30}$'))) &&
+        (!hasTelegram || (data.telegram is string && data.telegram.matches('^[a-z0-9_]{1,32}$'))) &&
+        (!isWritten('messengers') || (data.messengers is list && data.messengers.size() <= 3 &&
+          data.messengers.hasOnly(['whatsapp', 'viber', 'telegram']))) &&
         (!hasName || (data.name is string && data.name.size() > 0)) &&
         (!isWritten('name') || isShortString(data.name, 200)) &&
         (!isWritten('phone') || isShortString(data.phone, 20)) &&

@@ -131,9 +131,9 @@ struct ClientCardViewModelTests {
 
         #expect(form.fields.name == "Anna")
 
-        form.fields.instagram = "kate"
+        form.fields.handle = "kate"
 
-        #expect(form.errors.instagram == .duplicateHandle)
+        #expect(form.errors.handle == .duplicateHandle)
     }
 
     private var anna: Client {
@@ -161,7 +161,10 @@ struct ClientCardViewModelTests {
     ) -> ClientCardViewModel {
         ClientCardViewModel(
             clientId: clientId,
-            takenHandles: ["anna.nails", "kate"],
+            takenHandles: [
+                ClientHandle(network: .instagram, value: "anna.nails"),
+                ClientHandle(network: .instagram, value: "kate")
+            ],
             clientRepository: clients ?? FakeClientRepository(clients: [anna]),
             slotRepository: slots
         )

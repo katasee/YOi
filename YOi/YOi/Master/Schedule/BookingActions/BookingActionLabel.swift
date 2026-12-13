@@ -7,21 +7,13 @@ enum BookingActionRole {
 
 struct BookingActionLabel: View {
     let titleKey: LocalizedStringKey
-    let systemImage: String
+    let icon: IconSource
     var role = BookingActionRole.regular
     var isChecked = false
 
     var body: some View {
         HStack(spacing: ScheduleMetrics.Spacing.actionContentSpacing) {
-            if role == .destructive {
-                Image(systemName: systemImage)
-                    .font(.elmsSans(.medium, ScheduleMetrics.Size.actionIcon))
-                    .foregroundStyle(Color.destructive)
-                    .frame(width: ScheduleMetrics.Size.actionIconColumn)
-                    .accessibilityHidden(true)
-            } else {
-                IconBadge(systemName: systemImage)
-            }
+            leadingIcon
 
             Text(titleKey)
                 .font(.elmsSans(.semiBold, ScheduleMetrics.Size.actionTitle))
@@ -40,20 +32,40 @@ struct BookingActionLabel: View {
         .cardSurface(padding: 0, cornerRadius: ScheduleMetrics.Size.actionRowCornerRadius)
         .contentShape(.rect(cornerRadius: ScheduleMetrics.Size.actionRowCornerRadius))
     }
+
+    @ViewBuilder
+    private var leadingIcon: some View {
+        switch icon {
+        case .symbol(let name) where role == .destructive:
+            Image(systemName: name)
+                .font(.elmsSans(.medium, ScheduleMetrics.Size.actionIcon))
+                .foregroundStyle(Color.destructive)
+                .frame(width: ScheduleMetrics.Size.actionIconColumn)
+                .accessibilityHidden(true)
+        case .symbol(let name):
+            IconBadge(systemName: name)
+        case .asset(let resource):
+            Image(resource)
+                .resizable()
+                .frame(width: ScheduleMetrics.Size.actionLogo, height: ScheduleMetrics.Size.actionLogo)
+                .frame(width: ScheduleMetrics.Size.actionIconColumn)
+                .accessibilityHidden(true)
+        }
+    }
 }
 
 #if DEBUG
 #Preview {
     VStack(spacing: ScheduleMetrics.Spacing.actionSpacing) {
-        BookingActionLabel(titleKey: "schedule.actions.write", systemImage: "bubble.left")
+        BookingActionLabel(titleKey: "schedule.actions.write", icon: .symbol("bubble.left"))
         BookingActionLabel(
-            titleKey: "clients.contact.sms",
-            systemImage: "message",
+            titleKey: "clients.contact.whatsapp",
+            icon: .asset(.whatsAppLogo),
             isChecked: true
         )
         BookingActionLabel(
             titleKey: "schedule.actions.cancelBooking",
-            systemImage: "xmark.circle",
+            icon: .symbol("xmark.circle"),
             role: .destructive
         )
     }

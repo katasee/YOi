@@ -2,11 +2,7 @@ import Foundation
 
 extension Client {
     var displayName: String {
-        presentName ?? instagramNickname ?? ""
-    }
-
-    var instagramNickname: String? {
-        instagram.map { "@" + $0 }
+        presentName ?? handle?.nickname ?? ""
     }
 
     private var presentName: String? {

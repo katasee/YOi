@@ -10,7 +10,7 @@ struct ActionRowButton: View {
         Button(action: action) {
             BookingActionLabel(
                 titleKey: titleKey,
-                systemImage: systemImage,
+                icon: .symbol(systemImage),
                 role: role
             )
         }

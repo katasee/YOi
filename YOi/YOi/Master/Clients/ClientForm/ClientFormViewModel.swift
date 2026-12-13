@@ -12,11 +12,11 @@ final class ClientFormViewModel: Identifiable {
     private var hasSaveFailed = false
 
     private let original: Client?
-    private let takenHandles: Set<String>
+    private let takenHandles: Set<ClientHandle>
     private let clientRepository: ClientRepository
 
     init(
-        takenHandles: Set<String>,
+        takenHandles: Set<ClientHandle>,
         phoneCountry: PhoneCountry,
         clientRepository: ClientRepository
     ) {
@@ -29,13 +29,13 @@ final class ClientFormViewModel: Identifiable {
     init(
         editing client: Client,
         fallbackCountry: PhoneCountry,
-        takenHandles: Set<String>,
+        takenHandles: Set<ClientHandle>,
         clientRepository: ClientRepository
     ) {
         var otherHandles = takenHandles
 
-        if let instagram = client.instagram {
-            otherHandles.remove(Client.normalizedInstagram(instagram))
+        if let handle = client.handle {
+            otherHandles.remove(handle.normalized)
         }
 
         original = client
@@ -50,18 +50,19 @@ final class ClientFormViewModel: Identifiable {
 
     var errors: ClientFormErrors {
         ClientFormErrors(
-            instagram: instagramError,
+            name: hasSubmitted ? nameError : nil,
+            handle: handleError,
             phone: hasSubmitted ? phoneError : nil,
             save: hasSaveFailed ? .saveFailed : nil
         )
     }
 
     func applyMasks() {
-        let instagram = Client.normalizedInstagram(fields.instagram)
+        let handle = Client.normalizedHandle(fields.handle, network: fields.network)
         let phone = PhoneFormat.grouped(nationalPhone, country: fields.country)
 
-        if fields.instagram != instagram {
-            fields.instagram = instagram
+        if fields.handle != handle {
+            fields.handle = handle
         }
 
         if fields.phone != phone {
@@ -112,7 +113,7 @@ final class ClientFormViewModel: Identifiable {
     }
 
     private var handle: String? {
-        Self.nonEmpty(Client.normalizedInstagram(fields.instagram))
+        Self.nonEmpty(Client.normalizedHandle(fields.handle, network: fields.network))
     }
 
     private var name: String? {
@@ -123,18 +124,20 @@ final class ClientFormViewModel: Identifiable {
         PhoneFormat.national(from: fields.phone, country: fields.country)
     }
 
-    private var instagramError: ClientFormError? {
-        if let handle, takenHandles.contains(handle) {
-            .duplicateHandle
-        } else if hasSubmitted, handle == nil, name == nil {
-            .missingNameOrHandle
-        } else {
-            nil
-        }
+    private var nameError: ClientFormError? {
+        handle == nil && name == nil ? .missingNameOrHandle : nil
+    }
+
+    private var handleError: ClientFormError? {
+        guard let handle else { return nil }
+
+        return takenHandles.contains(ClientHandle(network: fields.network, value: handle)) ? .duplicateHandle : nil
     }
 
     private var phoneError: ClientFormError? {
-        if nationalPhone.isEmpty || PhoneFormat.isComplete(nationalPhone, country: fields.country) {
+        if nationalPhone.isEmpty {
+            selectedMessengers.isEmpty ? nil : .missingPhoneForMessengers
+        } else if PhoneFormat.isComplete(nationalPhone, country: fields.country) {
             nil
         } else {
             .incompletePhone
@@ -142,7 +145,7 @@ final class ClientFormViewModel: Identifiable {
     }
 
     private func makeClient() -> Client? {
-        guard instagramError == nil, phoneError == nil else { return nil }
+        guard nameError == nil, handleError == nil, phoneError == nil else { return nil }
 
         var client = original ?? Client(
             id: nil,
@@ -152,10 +155,20 @@ final class ClientFormViewModel: Identifiable {
             createdAt: .now
         )
         client.name = name
-        client.instagram = handle
+        client.instagram = fields.network == .instagram ? handle : nil
+        client.telegram = fields.network == .telegram ? handle : nil
+        client.messengers = storedMessengers
         client.phone = PhoneFormat.stored(national: nationalPhone, country: fields.country)
 
         return client
+    }
+
+    private var selectedMessengers: [ClientMessenger] {
+        fields.offeredMessengers.filter(fields.messengers.contains)
+    }
+
+    private var storedMessengers: [String]? {
+        selectedMessengers.isEmpty ? nil : selectedMessengers.map(\.rawValue)
     }
 
     private static func nonEmpty(_ text: String) -> String? {

@@ -203,6 +203,11 @@
   M-38 deleted together with `blocks` once Статистика was recomputed from slots. With no end time
   there is no duration, so nothing in the app counts hours. `firestore.rules` is deployed manually
   via Firebase Console — no CLI/CI hookup.
+- **A client has one handle, Instagram or Telegram, never both** (Y-101). Read through
+  `Client.handle: ClientHandle?` (Instagram first for a legacy document with both); the form's
+  `update` writes the whole document, so switching the network drops the other key.
+  `Client.messengers` is stored as raw strings and read through `reachableMessengers`, which skips
+  a value this build does not know — a `[ClientMessenger]` would fail the decode of the whole list.
 - **A booking is a client or a typed note, never both** (Y-89). `Slot.note: String?` holds what
   the master typed in "Хто прийде" ("Аня манік", "мама") when she did not pick a client; read
   through `Slot.guest: SlotGuest?` (`.client(id:)` / `.note(_:)`), and a legacy document with both

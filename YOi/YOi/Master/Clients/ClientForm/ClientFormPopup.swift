@@ -2,8 +2,8 @@ import SwiftUI
 
 struct ClientFormPopup: View {
     private enum Field {
-        case instagram
         case name
+        case handle
         case phone
     }
 
@@ -41,8 +41,8 @@ struct ClientFormPopup: View {
     var body: some View {
         PopupContainer(blursBackground: blursBackground, onDismiss: onDismiss) { dismiss in
             title
-            instagramInput
             nameInput
+            handleInput
             phoneInput
             saveError
             actions(dismiss: dismiss)
@@ -66,41 +66,54 @@ struct ClientFormPopup: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private var instagramInput: some View {
-        inputRow(
-            "clients.form.instagram.label",
-            prefix: "@",
-            error: errors.instagram
-        ) {
-            TextField("clients.form.instagram.placeholder", text: $fields.instagram)
-                .keyboardType(.asciiCapable)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .focused($focusedField, equals: .instagram)
-                .submitLabel(.next)
-                .onSubmit { focusedField = .name }
+    private var handleInput: some View {
+        inputRow(ClientChannelItem.fieldLabelKey(for: fields.network), error: errors.handle) {
+            HStack(spacing: ClientsMetrics.Spacing.fieldPrefixSpacing) {
+                HandleNetworkMenu(network: $fields.network)
+
+                Text(verbatim: "@")
+                    .foregroundStyle(Color.textSecondary)
+                    .accessibilityHidden(true)
+
+                TextField("clients.form.instagram.placeholder", text: $fields.handle)
+                    .keyboardType(.asciiCapable)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .focused($focusedField, equals: .handle)
+                    .submitLabel(.next)
+                    .onSubmit { focusedField = .phone }
+            }
         }
     }
 
     private var nameInput: some View {
-        inputRow("clients.form.name.label") {
+        inputRow("clients.form.name.label", error: errors.name) {
             TextField("clients.form.name.placeholder", text: $fields.name)
                 .textInputAutocapitalization(.words)
                 .focused($focusedField, equals: .name)
                 .submitLabel(.next)
-                .onSubmit { focusedField = .phone }
+                .onSubmit { focusedField = .handle }
         }
     }
 
     private var phoneInput: some View {
-        inputRow("clients.form.phone.label", error: errors.phone) {
-            HStack(spacing: ClientsMetrics.Spacing.fieldPrefixSpacing) {
-                PhoneCountryMenu(country: $fields.country)
+        VStack(alignment: .leading, spacing: ClientsMetrics.Spacing.fieldLabelSpacing) {
+            inputRow("clients.form.phone.label", error: errors.phone) {
+                HStack(spacing: ClientsMetrics.Spacing.fieldPrefixSpacing) {
+                    PhoneCountryMenu(country: $fields.country)
 
-                TextField(fields.country.placeholder, text: $fields.phone)
-                    .keyboardType(.numberPad)
-                    .focused($focusedField, equals: .phone)
+                    TextField(fields.country.placeholder, text: $fields.phone)
+                        .keyboardType(.numberPad)
+                        .focused($focusedField, equals: .phone)
+                }
             }
+
+            MessengerChips(
+                offered: fields.offeredMessengers,
+                selected: fields.messengers,
+                onToggle: toggleMessenger
+            )
+            .animation(.default, value: fields.offeredMessengers)
         }
     }
 
@@ -147,15 +160,18 @@ struct ClientFormPopup: View {
         }
     }
 
+    private func toggleMessenger(_ messenger: ClientMessenger) {
+        fields.toggle(messenger)
+    }
+
     private func focusFirstFieldIfAdding() {
         guard mode == .add else { return }
 
-        focusedField = .instagram
+        focusedField = .name
     }
 
     private func inputRow(
         _ labelKey: LocalizedStringKey,
-        prefix: String? = nil,
         error: ClientFormError? = nil,
         @ViewBuilder field: () -> some View
     ) -> some View {
@@ -163,17 +179,9 @@ struct ClientFormPopup: View {
             SectionLabel(titleKey: labelKey)
                 .accessibilityHidden(true)
 
-            HStack(spacing: ClientsMetrics.Spacing.fieldPrefixSpacing) {
-                if let prefix {
-                    Text(verbatim: prefix)
-                        .foregroundStyle(Color.textSecondary)
-                        .accessibilityHidden(true)
-                }
-
-                field()
-                    .accessibilityLabel(Text(labelKey))
-            }
-            .inputFieldStyle()
+            field()
+                .accessibilityLabel(Text(labelKey))
+                .inputFieldStyle()
 
             if let error {
                 errorLine(error)
@@ -206,9 +214,10 @@ private extension PhoneCountry {
 #if DEBUG
 #Preview {
     @Previewable @State var fields = ClientFormFields(
-        instagram: "olya.nails",
+        handle: "olya.nails",
         name: "Оля",
         phone: "50 123",
+        messengers: [.viber],
         country: .ukraine
     )
 
@@ -218,7 +227,8 @@ private extension PhoneCountry {
                 fields: $fields,
                 mode: .edit,
                 errors: ClientFormErrors(
-                    instagram: .duplicateHandle,
+                    name: .missingNameOrHandle,
+                    handle: .duplicateHandle,
                     phone: .incompletePhone
                 ),
                 isSaving: false,

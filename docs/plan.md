@@ -3442,12 +3442,13 @@ this file is just "what's done, what's next," not a design doc.
     client match is `"Anna, @anna.brows"`; a service chip is tapped by its text.
   - Verified: every new flow seen red first, then green; the whole suite green.
 - **Y-100 — Calendar events UI** (user, 2026-12-12; first of the calendar PRs in
-  `docs/superpowers/specs/2026-12-06-google-calendar-design.md`: Y-100 UI, Y-101 the iPhone
-  calendar through EventKit, then Google). In-memory data, visible only in Debug builds.
+  `docs/superpowers/specs/2026-12-06-google-calendar-design.md`: Y-100 UI, the iPhone
+  calendar through EventKit — number not yet assigned, Y-101 went to client messengers — then
+  Google). In-memory data, visible only in Debug builds.
   - Domain (`Models/ExternalCalendar/`): `CalendarSource` (iPhone / Google, with its `name`),
     `ExternalCalendar`, `ExternalEvent` (`Timing`: all-day or `start`/`end` storage strings, one
-    value per day, `id` unique per occurrence — **Y-101 must build it from calendar + event +
-    occurrence**: one invited event shows in two selected calendars with the same source id, and
+    value per day, `id` unique per occurrence — **the EventKit PR must build it from calendar +
+    event + occurrence**: one invited event shows in two selected calendars with the same source id, and
     a repeated id breaks the day list's `ForEach`), `defaultSelection` (owned calendars only),
     `ExternalEvent.isPast(now:)` (timed: once it ends; all-day: once its day is over). `Color(hex:)` (`UICommons`) takes `#RRGGBB` / `RRGGBB` and
     rejects anything else, a `+` sign included.
@@ -3473,6 +3474,36 @@ this file is just "what's done, what's next," not a design doc.
   - Run in Xcode is Release in the shared scheme: switch Run to Debug to see any of this.
   - Verified: every new test seen red first; full suite green; Release build compiles; checked
     on a device (Розклад rows, Profile flow).
+
+- **Y-101 — Client messengers** (user, 2026-12-12). A client's handle can be Instagram or
+  Telegram, and her phone can be marked as reachable in WhatsApp, Viber and Telegram; "Зв'язатися"
+  and "Надіслати графік" offer exactly those. One PR (user: a UI-only PR would ship controls that
+  save nothing).
+  - The form keeps its three fields, now Name → handle → Phone (user, after the simulator pass):
+    a network menu on the handle's prefix (`HandleNetworkMenu`, shaped like `PhoneCountryMenu`)
+    and "Пише в" chips (`MessengerChips`) under the phone, always shown; the Telegram chip hides
+    for a Telegram handle. The master picks the network — nothing is guessed from a pasted link,
+    which is still trimmed to the handle.
+  - Still "a name or a handle", but the handle label says «· необов'язково» and the name's does
+    not; the missing-both error sits under the name. A selected messenger without a phone blocks
+    the save with `missingPhoneForMessengers` under the phone (user: required, not silently
+    dropped or saved without a number).
+  - `Client` gained `telegram` and `messengers` (optional, raw strings). `Client+Instagram` became
+    `Client+Handle`: one `normalizedHandle(_:network:)` with per-network hosts, characters and
+    length, instead of a Telegram copy. Taken handles are per network (`Set<ClientHandle>`).
+  - Contacts: `telegramProfile`, `whatsapp`, `viber`, `telegram` (by phone); all four carry the
+    schedule message, only WhatsApp puts the text in the URL. A Telegram handle replaces the
+    Telegram-by-phone contact.
+  - Icons are the services' colored logos (user, after the simulator pass), `Assets.xcassets/Logo/`,
+    rendered as original images at a 24pt base size — a menu cannot resize an image. Viber's
+    download was a bare outline, so its asset is a purple circle with the glyph in white, to match
+    Telegram; swap in an official badge if one turns up. A row that may show either a symbol or a
+    logo takes `IconSource` (`UICommons`); `BookingActionLabel` draws a logo in place of the
+    `IconBadge` tile.
+  - `firestore.rules`: `telegram` (`^[a-z0-9_]{1,32}$`) and `messengers` (≤ 3 known values) —
+    deploy in the Console before the build reaches a device.
+  - Verified: every new test seen red first, then green; the form checked on iOS 18 and 26
+    simulators; opening WhatsApp / Viber / Telegram is for a device (not installed on simulators).
 
 ## Screens (in order)
 

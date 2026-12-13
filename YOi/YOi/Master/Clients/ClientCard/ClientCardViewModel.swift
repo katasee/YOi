@@ -11,13 +11,13 @@ final class ClientCardViewModel {
     private var visitsListenerFailed = false
 
     private let clientId: String
-    private let takenHandles: Set<String>
+    private let takenHandles: Set<ClientHandle>
     private let clientRepository: ClientRepository
     private let slotRepository: SlotRepository
 
     init(
         clientId: String,
-        takenHandles: Set<String>,
+        takenHandles: Set<ClientHandle>,
         clientRepository: ClientRepository,
         slotRepository: SlotRepository
     ) {

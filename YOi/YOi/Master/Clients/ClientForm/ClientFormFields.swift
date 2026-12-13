@@ -1,8 +1,20 @@
 struct ClientFormFields: Equatable {
-    var instagram = ""
+    var handle = ""
+    var network = ClientNetwork.instagram
     var name = ""
     var phone = ""
+    var messengers: Set<ClientMessenger> = []
     var country: PhoneCountry
+
+    var offeredMessengers: [ClientMessenger] {
+        ClientMessenger.allCases.filter { $0 != .telegram || network != .telegram }
+    }
+
+    mutating func toggle(_ messenger: ClientMessenger) {
+        if messengers.remove(messenger) == nil {
+            messengers.insert(messenger)
+        }
+    }
 }
 
 extension ClientFormFields {
@@ -11,9 +23,11 @@ extension ClientFormFields {
         let country = parsed?.country ?? fallbackCountry
         let national = parsed?.national ?? PhoneFormat.national(from: client.phone ?? "", country: country)
 
-        instagram = client.instagram ?? ""
+        handle = client.handle?.value ?? ""
+        network = client.handle?.network ?? .instagram
         name = client.name ?? ""
         phone = PhoneFormat.grouped(national, country: country)
+        messengers = Set(client.reachableMessengers)
         self.country = country
     }
 }

@@ -16,7 +16,7 @@ struct ClientCard {
     }
 
     private static func makeDetails(for client: Client) -> String? {
-        let parts = [client.instagramNickname, PhoneFormat.display(client.phone)].compactMap { $0 }
+        let parts = [client.handle?.nickname, PhoneFormat.display(client.phone)].compactMap { $0 }
 
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

@@ -1,12 +1,12 @@
 import SwiftUI
 
-struct ClientContactMenu<Label: View>: View {
+struct ClientContactMenu<MenuLabel: View>: View {
     @Environment(\.openURL) private var openURL
 
     let contacts: [ClientContact]
-    @ViewBuilder let label: Label
+    @ViewBuilder let label: MenuLabel
 
-    init(contacts: [ClientContact], @ViewBuilder label: () -> Label) {
+    init(contacts: [ClientContact], @ViewBuilder label: () -> MenuLabel) {
         self.contacts = contacts
         self.label = label()
     }
@@ -16,8 +16,14 @@ struct ClientContactMenu<Label: View>: View {
             ForEach(contacts) { contact in
                 let item = ClientContactItem(contact: contact)
 
-                Button(item.titleKey, systemImage: item.systemImage) {
+                Button {
                     open(contact)
+                } label: {
+                    Label {
+                        Text(item.titleKey)
+                    } icon: {
+                        item.icon.image
+                    }
                 }
             }
         } label: {

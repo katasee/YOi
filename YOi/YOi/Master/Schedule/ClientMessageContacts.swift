@@ -23,7 +23,7 @@ struct ClientMessageContacts: View {
                     } label: {
                         BookingActionLabel(
                             titleKey: item.titleKey,
-                            systemImage: item.systemImage,
+                            icon: item.icon,
                             isChecked: openedContacts.contains(contact)
                         )
                     }

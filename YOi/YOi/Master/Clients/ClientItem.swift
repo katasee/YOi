@@ -18,13 +18,9 @@ struct ClientItem: Identifiable {
     private static func makeSubtitle(for client: Client) -> String? {
         let phone = client.phone.flatMap { $0.isEmpty ? nil : PhoneFormat.display($0) }
 
-        guard
-            client.name?.isEmpty == false,
-            let instagram = client.instagram,
-            instagram.isEmpty == false
-        else { return phone }
+        guard client.name?.isEmpty == false, let handle = client.handle else { return phone }
 
-        return "@" + instagram
+        return handle.nickname
     }
 
     private static func makeInitial(from title: String) -> String {

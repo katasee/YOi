@@ -3455,7 +3455,13 @@ this file is just "what's done, what's next," not a design doc.
     length, instead of a Telegram copy. Taken handles are per network (`Set<ClientHandle>`).
   - Contacts: `telegramProfile`, `whatsapp`, `viber`, `telegram` (by phone); all four carry the
     schedule message, only WhatsApp puts the text in the URL. A Telegram handle replaces the
-    Telegram-by-phone contact. Glyphs are SF Symbols, shared through `ClientChannelItem`.
+    Telegram-by-phone contact.
+  - Icons are the services' colored logos (user, after the simulator pass), `Assets.xcassets/Logo/`,
+    rendered as original images at a 24pt base size — a menu cannot resize an image. Viber's
+    download was a bare outline, so its asset is a purple circle with the glyph in white, to match
+    Telegram; swap in an official badge if one turns up. A row that may show either a symbol or a
+    logo takes `IconSource` (`UICommons`); `BookingActionLabel` draws a logo in place of the
+    `IconBadge` tile.
   - `firestore.rules`: `telegram` (`^[a-z0-9_]{1,32}$`) and `messengers` (≤ 3 known values) —
     deploy in the Console before the build reaches a device.
   - Verified: every new test seen red first, then green; the form checked on iOS 18 and 26

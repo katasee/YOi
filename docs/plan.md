@@ -3774,7 +3774,7 @@ those items are referred to by name, so the list can grow without renumbering an
             (other user content — services, bookings, plans, the client base); all App
             Functionality, linked to the user, no tracking. Must agree with the policy.
          2. Metadata: name, subtitle, description, keywords, category (Business or Productivity),
-            age rating questionnaire, Support URL (required — `https://katasee.github.io/yoi-site/support/`,
+            age rating questionnaire, Support URL (required — `https://getyoi.app/support/`,
             Y-45), Privacy Policy URL (`…/privacy/`), copyright.
          3. Screenshots, at least 6.9" iPhone, from demo data, never real clients.
          4. Availability: phones are Polish or Ukrainian (`+48` / `+380`, `PhoneCountry`, Y-73) —

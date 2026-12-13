@@ -1,5 +1,5 @@
 import Foundation
 
 enum AppLinks {
-    static let privacyPolicy = URL(string: "https://katasee.github.io/yoi-site/privacy/")!
+    static let privacyPolicy = URL(string: "https://getyoi.app/privacy/")!
 }

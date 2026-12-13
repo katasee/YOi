@@ -13,7 +13,8 @@ extension AppRepositories {
             messageTemplates: FakeMessageTemplateRepository(),
             monthlySummaries: FakeMonthlySummaryRepository(),
             onboarding: FakeOnboardingRepository(),
-            currency: FakeCurrencyRepository()
+            currency: FakeCurrencyRepository(),
+            deviceCalendar: FakeDeviceCalendarRepository()
         )
     }
 

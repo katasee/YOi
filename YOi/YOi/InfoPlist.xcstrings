@@ -1,0 +1,29 @@
+{
+  "sourceLanguage" : "uk",
+  "strings" : {
+    "NSCalendarsFullAccessUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOi shows events from your calendars in the Schedule so you don't book a client over busy time. YOi only reads them and never sends them anywhere."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOi pokazuje wydarzenia z twoich kalendarzy w Grafiku, żeby wizyta nie wypadła na zajęty czas. YOi tylko je odczytuje i nigdzie ich nie wysyła."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOi показує події з ваших календарів у Розкладі, щоб ви не записали клієнта на зайнятий час. YOi лише читає їх і нікуди не надсилає."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

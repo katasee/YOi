@@ -8,7 +8,19 @@ struct ClientContactItem {
         switch contact {
         case .instagramProfile:
             titleKey = "clients.contact.instagramProfile"
-            systemImage = "camera"
+            systemImage = ClientChannelItem(network: .instagram).systemImage
+        case .telegramProfile:
+            titleKey = "clients.contact.telegramProfile"
+            systemImage = ClientChannelItem(network: .telegram).systemImage
+        case .whatsapp:
+            titleKey = "clients.contact.whatsapp"
+            systemImage = ClientChannelItem(messenger: .whatsapp).systemImage
+        case .viber:
+            titleKey = "clients.contact.viber"
+            systemImage = ClientChannelItem(messenger: .viber).systemImage
+        case .telegram:
+            titleKey = "clients.contact.telegram"
+            systemImage = ClientChannelItem(messenger: .telegram).systemImage
         case .call:
             titleKey = "clients.contact.call"
             systemImage = "phone"

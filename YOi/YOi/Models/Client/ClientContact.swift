@@ -2,6 +2,10 @@ import Foundation
 
 enum ClientContact: Hashable, Identifiable {
     case instagramProfile(handle: String)
+    case telegramProfile(username: String)
+    case whatsapp(phone: String)
+    case viber(phone: String)
+    case telegram(phone: String)
     case call(phone: String)
     case sms(phone: String)
 
@@ -10,6 +14,10 @@ enum ClientContact: Hashable, Identifiable {
     var url: URL? {
         switch self {
         case .instagramProfile(let handle): URL(string: "https://instagram.com/" + handle)
+        case .telegramProfile(let username): URL(string: "https://t.me/" + username)
+        case .whatsapp(let phone): URL(string: "https://wa.me/" + Self.digits(phone))
+        case .viber(let phone): URL(string: "viber://chat?number=%2B" + Self.digits(phone))
+        case .telegram(let phone): URL(string: "https://t.me/+" + Self.digits(phone))
         case .call(let phone): URL(string: "tel:" + phone)
         case .sms(let phone): URL(string: "sms:" + phone)
         }
@@ -17,16 +25,22 @@ enum ClientContact: Hashable, Identifiable {
 
     var canCarryMessage: Bool {
         switch self {
-        case .instagramProfile, .sms: true
         case .call: false
+        default: true
         }
     }
 
     func url(message: String) -> URL? {
-        guard case .sms(let phone) = self else { return url }
-
         let body = message.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
 
-        return URL(string: "sms:" + phone + "&body=" + body)
+        switch self {
+        case .sms(let phone): return URL(string: "sms:" + phone + "&body=" + body)
+        case .whatsapp(let phone): return URL(string: "https://wa.me/" + Self.digits(phone) + "?text=" + body)
+        default: return url
+        }
+    }
+
+    private static func digits(_ phone: String) -> String {
+        phone.filter(\.isNumber)
     }
 }

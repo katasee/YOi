@@ -2,16 +2,16 @@ import SwiftUI
 
 struct ClientChannelItem {
     let titleKey: LocalizedStringKey
-    let systemImage: String
+    let logo: ImageResource
 
     init(network: ClientNetwork) {
         switch network {
         case .instagram:
             titleKey = "clients.channel.instagram"
-            systemImage = "camera"
+            logo = .instagramLogo
         case .telegram:
             titleKey = "clients.channel.telegram"
-            systemImage = "paperplane"
+            logo = .telegramLogo
         }
     }
 
@@ -19,10 +19,10 @@ struct ClientChannelItem {
         switch messenger {
         case .whatsapp:
             titleKey = "clients.channel.whatsapp"
-            systemImage = "phone.bubble"
+            logo = .whatsAppLogo
         case .viber:
             titleKey = "clients.channel.viber"
-            systemImage = "bubble.left.and.bubble.right"
+            logo = .viberLogo
         case .telegram:
             self = ClientChannelItem(network: .telegram)
         }

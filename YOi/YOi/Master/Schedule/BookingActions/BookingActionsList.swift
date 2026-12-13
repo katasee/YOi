@@ -12,7 +12,7 @@ struct BookingActionsList: View {
         VStack(spacing: ScheduleMetrics.Spacing.actionSpacing) {
             if contacts.isEmpty == false {
                 ClientContactMenu(contacts: contacts) {
-                    BookingActionLabel(titleKey: "schedule.actions.write", systemImage: "bubble.left")
+                    BookingActionLabel(titleKey: "schedule.actions.write", icon: .symbol("bubble.left"))
                 }
             }
 

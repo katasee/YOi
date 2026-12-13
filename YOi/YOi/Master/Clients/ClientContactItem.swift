@@ -2,31 +2,31 @@ import SwiftUI
 
 struct ClientContactItem {
     let titleKey: LocalizedStringKey
-    let systemImage: String
+    let icon: IconSource
 
     init(contact: ClientContact) {
         switch contact {
         case .instagramProfile:
             titleKey = "clients.contact.instagramProfile"
-            systemImage = ClientChannelItem(network: .instagram).systemImage
+            icon = .asset(ClientChannelItem(network: .instagram).logo)
         case .telegramProfile:
             titleKey = "clients.contact.telegramProfile"
-            systemImage = ClientChannelItem(network: .telegram).systemImage
+            icon = .asset(ClientChannelItem(network: .telegram).logo)
         case .whatsapp:
             titleKey = "clients.contact.whatsapp"
-            systemImage = ClientChannelItem(messenger: .whatsapp).systemImage
+            icon = .asset(ClientChannelItem(messenger: .whatsapp).logo)
         case .viber:
             titleKey = "clients.contact.viber"
-            systemImage = ClientChannelItem(messenger: .viber).systemImage
+            icon = .asset(ClientChannelItem(messenger: .viber).logo)
         case .telegram:
             titleKey = "clients.contact.telegram"
-            systemImage = ClientChannelItem(messenger: .telegram).systemImage
+            icon = .asset(ClientChannelItem(messenger: .telegram).logo)
         case .call:
             titleKey = "clients.contact.call"
-            systemImage = "phone"
+            icon = .symbol("phone")
         case .sms:
             titleKey = "clients.contact.sms"
-            systemImage = "message"
+            icon = .symbol("message")
         }
     }
 }

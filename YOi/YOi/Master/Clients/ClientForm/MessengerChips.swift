@@ -44,15 +44,21 @@ struct MessengerChips: View {
         return Button {
             onToggle(messenger)
         } label: {
-            Label(item.titleKey, systemImage: item.systemImage)
-                .font(.elmsSans(.medium, ClientsMetrics.Size.messengerChip))
-                .foregroundStyle(isSelected ? Color.onPrimary : Color.ink)
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, ClientsMetrics.Spacing.messengerChipPadding)
-                .frame(minHeight: ClientsMetrics.Size.messengerChipHeight)
-                .selectableSurface(isSelected: isSelected, in: .capsule)
-                .contentShape(.capsule)
+            Label {
+                Text(item.titleKey)
+            } icon: {
+                Image(item.logo)
+                    .resizable()
+                    .frame(width: ClientsMetrics.Size.channelLogo, height: ClientsMetrics.Size.channelLogo)
+            }
+            .font(.elmsSans(.medium, ClientsMetrics.Size.messengerChip))
+            .foregroundStyle(isSelected ? Color.onPrimary : Color.ink)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, ClientsMetrics.Spacing.messengerChipPadding)
+            .frame(minHeight: ClientsMetrics.Size.messengerChipHeight)
+            .selectableSurface(isSelected: isSelected, in: .capsule)
+            .contentShape(.capsule)
         }
         .buttonStyle(.plain)
     }

@@ -9,16 +9,21 @@ struct HandleNetworkMenu: View {
                 ForEach(ClientNetwork.allCases) { network in
                     let item = ClientChannelItem(network: network)
 
-                    Label(item.titleKey, systemImage: item.systemImage)
-                        .tag(network)
+                    Label {
+                        Text(item.titleKey)
+                    } icon: {
+                        Image(item.logo)
+                    }
+                    .tag(network)
                 }
             } label: {
                 EmptyView()
             }
         } label: {
             HStack(spacing: ClientsMetrics.Spacing.countryMenuSpacing) {
-                Image(systemName: ClientChannelItem(network: network).systemImage)
-                    .foregroundStyle(Color.ink)
+                Image(ClientChannelItem(network: network).logo)
+                    .resizable()
+                    .frame(width: ClientsMetrics.Size.channelLogo, height: ClientsMetrics.Size.channelLogo)
 
                 Image(systemName: "chevron.down")
                     .font(.elmsSans(.semiBold, ClientsMetrics.Size.countryChevron))

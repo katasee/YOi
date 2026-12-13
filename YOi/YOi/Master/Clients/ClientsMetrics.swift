@@ -23,6 +23,7 @@ enum ClientsMetrics {
         static let messengerLabel: CGFloat = 13
         static let messengerChip: CGFloat = 14
         static let messengerChipHeight: CGFloat = 44
+        static let channelLogo: CGFloat = 20
     }
 
     enum Spacing {

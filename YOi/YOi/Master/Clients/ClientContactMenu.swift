@@ -16,8 +16,14 @@ struct ClientContactMenu<Label: View>: View {
             ForEach(contacts) { contact in
                 let item = ClientContactItem(contact: contact)
 
-                Button(item.titleKey, systemImage: item.systemImage) {
+                Button {
                     open(contact)
+                } label: {
+                    SwiftUI.Label {
+                        Text(item.titleKey)
+                    } icon: {
+                        item.icon.image
+                    }
                 }
             }
         } label: {

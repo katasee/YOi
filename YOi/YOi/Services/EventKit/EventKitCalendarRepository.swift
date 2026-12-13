@@ -76,6 +76,7 @@ final class EventKitCalendarRepository: DeviceCalendarRepository, @unchecked Sen
             .sorted { ($0.account, $0.name) < ($1.account, $1.name) }
     }
 
+    @concurrent
     func events(calendarIds: Set<String>, from start: Date, to end: Date) async -> [ExternalEvent] {
         let calendars = store.calendars(for: .event).filter { calendarIds.contains($0.calendarIdentifier) }
 

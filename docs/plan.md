@@ -3442,11 +3442,11 @@ this file is just "what's done, what's next," not a design doc.
     client match is `"Anna, @anna.brows"`; a service chip is tapped by its text.
   - Verified: every new flow seen red first, then green; the whole suite green.
 - **Y-100 — Calendar events UI** (user, 2026-12-12; first of the calendar PRs in
-  `docs/superpowers/specs/2026-12-06-google-calendar-design.md`: Y-100 UI, Y-101 the iPhone
+  `docs/superpowers/specs/2026-12-06-google-calendar-design.md`: Y-100 UI, Y-102 the iPhone
   calendar through EventKit, then Google). In-memory data, visible only in Debug builds.
   - Domain (`Models/ExternalCalendar/`): `CalendarSource` (iPhone / Google, with its `name`),
     `ExternalCalendar`, `ExternalEvent` (`Timing`: all-day or `start`/`end` storage strings, one
-    value per day, `id` unique per occurrence — **Y-101 must build it from calendar + event +
+    value per day, `id` unique per occurrence — **Y-102 must build it from calendar + event +
     occurrence**: one invited event shows in two selected calendars with the same source id, and
     a repeated id breaks the day list's `ForEach`), `defaultSelection` (owned calendars only),
     `ExternalEvent.isPast(now:)` (timed: once it ends; all-day: once its day is over). `Color(hex:)` (`UICommons`) takes `#RRGGBB` / `RRGGBB` and
@@ -3473,6 +3473,44 @@ this file is just "what's done, what's next," not a design doc.
   - Run in Xcode is Release in the shared scheme: switch Run to Debug to see any of this.
   - Verified: every new test seen red first; full suite green; Release build compiles; checked
     on a device (Розклад rows, Profile flow).
+- **Y-102 — iPhone calendar through EventKit** (user, 2026-12-13; second calendar PR, spec
+  `2026-12-06-google-calendar-design.md`). Real events from the iOS calendar store in Розклад,
+  in App Store builds; conflicts with events are the next PR (user), Google stays Debug-only on
+  its Y-100 sample.
+  - `DeviceCalendarRepository` (`Services/Repositories/`, `Sendable`): access, `requestAccess()`,
+    calendars, events of given calendars in a range, a "store changed" stream.
+    `EventKitCalendarRepository` (`Services/EventKit/`, `requestFullAccessToEvents`,
+    `EKEventStoreChanged`) is `@unchecked Sendable` — its only state is the `EKEventStore` — and its
+    `events` is `@concurrent`, so the fetch stays off the main actor even under Swift 6.2's
+    caller-actor default for async functions;
+    `FakeDeviceCalendarRepository` keeps its state in a `Mutex`. `AppRepositories.deviceCalendar`;
+    `.fake()` has no access, so the UI flows are unchanged.
+  - Mapping: cancelled events and invitations she declined are dropped, "free" ones kept.
+    `ExternalEvent.days(...)` (`Models/ExternalCalendar/`) splits an event into one value per day
+    — a piece running to midnight ends `23:59`, an end exactly at midnight adds no next day —
+    with `id` = calendar + event + occurrence start + day.
+  - `DeviceCalendar` (`Calendars/`, `@Observable`, owned by `MasterRootView`): status
+    (disconnected / connected / denied from the iOS access and our flag), calendars, selection,
+    events from `Slot.liveMonthsStartDate(now:)` to a year ahead. Connection and selection live in
+    `UserDefaults` (`deviceCalendar.isConnected`, `deviceCalendar.selectedIds`), per device; no
+    reset on YOi sign-out (user: one master, one phone). Connect applies `defaultSelection`;
+    «Відключити» clears ours, iOS keeps its permission, so a reconnect shows no prompt. A calendar
+    created later starts unselected. One load at a time: a new one cancels the previous, which
+    then writes nothing (`lastToggleWins`). `observeChanges()` runs in the router's `.task`, so a
+    change made in Profile reaches Розклад at once.
+  - Розклад reads it through `ExternalEventFeed` (`Models/`); the Debug sample events are gone.
+    The red «Календар iPhone недоступний» line shows only when a connected calendar lost access,
+    not after a denied prompt.
+  - Profile: «Календарі» ships in Release; the iPhone row runs on `DeviceCalendar`, the Google row
+    stays `#if DEBUG`. `CalendarSourceView` is generic over `CalendarSourceControl`, so one screen
+    serves both. A third status «Немає доступу» (`calendars.status.denied`); its tap opens the
+    app's page in Settings.
+  - `NSCalendarsFullAccessUsageDescription` in `Info.plist`, translated in a new
+    `InfoPlist.xcstrings`; Xcode added `CFBundleName`/`CFBundleDisplayName` there, marked
+    `shouldTranslate: false`.
+  - Verified: every new test seen red first (the race tests also fail with the cancellation guard
+    removed); full suite green; Release build compiles; checked on a device by the user (connect,
+    toggle, a new event, disconnect, denied access).
 
 ## Screens (in order)
 

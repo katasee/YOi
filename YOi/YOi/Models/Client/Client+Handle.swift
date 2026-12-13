@@ -53,7 +53,7 @@ private extension ClientNetwork {
 }
 
 extension Sequence where Element == Client {
-    var takenHandles: Set<String> {
-        Set(compactMap { $0.instagram.map { Client.normalizedHandle($0, network: .instagram) } })
+    var takenHandles: Set<ClientHandle> {
+        Set(compactMap { $0.handle?.normalized })
     }
 }

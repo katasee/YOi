@@ -25,9 +25,11 @@ extension ClientFormFields {
         let country = parsed?.country ?? fallbackCountry
         let national = parsed?.national ?? PhoneFormat.national(from: client.phone ?? "", country: country)
 
-        handle = client.instagram ?? ""
+        handle = client.handle?.value ?? ""
+        network = client.handle?.network ?? .instagram
         name = client.name ?? ""
         phone = PhoneFormat.grouped(national, country: country)
+        messengers = Set(client.reachableMessengers)
         self.country = country
     }
 }

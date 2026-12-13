@@ -5,4 +5,8 @@ struct ClientHandle: Hashable {
     var nickname: String {
         "@" + value
     }
+
+    var normalized: ClientHandle {
+        ClientHandle(network: network, value: Client.normalizedHandle(value, network: network))
+    }
 }

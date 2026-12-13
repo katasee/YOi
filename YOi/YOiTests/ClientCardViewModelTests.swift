@@ -161,7 +161,10 @@ struct ClientCardViewModelTests {
     ) -> ClientCardViewModel {
         ClientCardViewModel(
             clientId: clientId,
-            takenHandles: ["anna.nails", "kate"],
+            takenHandles: [
+                ClientHandle(network: .instagram, value: "anna.nails"),
+                ClientHandle(network: .instagram, value: "kate")
+            ],
             clientRepository: clients ?? FakeClientRepository(clients: [anna]),
             slotRepository: slots
         )

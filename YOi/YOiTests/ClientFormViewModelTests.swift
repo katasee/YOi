@@ -21,7 +21,7 @@ struct ClientFormViewModelTests {
 
     @Test func duplicateHandleShowsBeforeSubmitAndBlocksSave() async {
         let repository = FakeClientRepository()
-        let viewModel = makeAdd(takenHandles: ["anna"], repository: repository)
+        let viewModel = makeAdd(takenHandles: [instagram("anna")], repository: repository)
         viewModel.fields.handle = "@Anna"
 
         #expect(viewModel.errors.handle == .duplicateHandle)
@@ -33,7 +33,7 @@ struct ClientFormViewModelTests {
     }
 
     @Test func editAllowsOwnHandleButNotAnothers() {
-        let viewModel = makeEdit(client(), takenHandles: ["anna", "bella"])
+        let viewModel = makeEdit(client(), takenHandles: [instagram("anna"), instagram("bella")])
 
         #expect(viewModel.errors.handle == nil)
 
@@ -97,6 +97,96 @@ struct ClientFormViewModelTests {
         let stored = try #require(repository.clients.first)
         #expect(stored.instagram == nil)
         #expect(stored.phone == nil)
+    }
+
+    @Test func savesTelegramHandle() async throws {
+        let repository = FakeClientRepository()
+        let viewModel = makeAdd(repository: repository)
+        viewModel.fields.network = .telegram
+        viewModel.fields.handle = "@Anna_K"
+
+        let saved = await viewModel.submit()
+
+        #expect(saved)
+
+        let stored = try #require(repository.clients.first)
+        #expect(stored.telegram == "anna_k")
+        #expect(stored.instagram == nil)
+    }
+
+    @Test func switchingToTelegramDropsInstagram() async throws {
+        let existing = client()
+        let repository = FakeClientRepository(clients: [existing])
+        let viewModel = makeEdit(existing, repository: repository)
+        viewModel.fields.network = .telegram
+
+        let saved = await viewModel.submit()
+
+        #expect(saved)
+
+        let stored = try #require(repository.clients.first)
+        #expect(stored.instagram == nil)
+        #expect(stored.telegram == "anna")
+    }
+
+    @Test(arguments: [
+        ("600 123 456", ["whatsapp", "viber"]),
+        ("", nil)
+    ] as [(String, [String]?)])
+    func savesOfferedMessengersOnly(phone: String, expected: [String]?) async throws {
+        let repository = FakeClientRepository()
+        let viewModel = makeAdd(repository: repository)
+        viewModel.fields.name = "Anna"
+        viewModel.fields.phone = phone
+        viewModel.fields.messengers = [.viber, .whatsapp]
+
+        let saved = await viewModel.submit()
+
+        #expect(saved)
+
+        let stored = try #require(repository.clients.first)
+        #expect(stored.messengers == expected)
+    }
+
+    @Test func telegramMessengerDroppedForTelegramHandle() async throws {
+        let repository = FakeClientRepository()
+        let viewModel = makeAdd(repository: repository)
+        viewModel.fields.network = .telegram
+        viewModel.fields.handle = "anna_k"
+        viewModel.fields.phone = "600 123 456"
+        viewModel.fields.messengers = [.telegram, .viber]
+
+        let saved = await viewModel.submit()
+
+        #expect(saved)
+
+        let stored = try #require(repository.clients.first)
+        #expect(stored.messengers == ["viber"])
+    }
+
+    @Test func duplicateIsPerNetwork() {
+        let viewModel = makeAdd(takenHandles: [instagram("anna")])
+        viewModel.fields.network = .telegram
+        viewModel.fields.handle = "anna"
+
+        #expect(viewModel.errors.handle == nil)
+    }
+
+    @Test func editAllowsOwnTelegramHandle() {
+        let viewModel = makeEdit(
+            client(instagram: nil, telegram: "anna_k"),
+            takenHandles: [ClientHandle(network: .telegram, value: "anna_k")]
+        )
+
+        #expect(viewModel.errors.handle == nil)
+    }
+
+    @Test func editLoadsNetworkAndMessengers() {
+        let viewModel = makeEdit(client(instagram: nil, telegram: "anna_k", messengers: ["viber"]))
+
+        #expect(viewModel.fields.network == .telegram)
+        #expect(viewModel.fields.handle == "anna_k")
+        #expect(viewModel.fields.messengers == [.viber])
     }
 
     @Test func editClearsPhone() async throws {
@@ -189,7 +279,7 @@ struct ClientFormViewModelTests {
     }
 
     private func makeAdd(
-        takenHandles: Set<String> = [],
+        takenHandles: Set<ClientHandle> = [],
         repository: FakeClientRepository = FakeClientRepository()
     ) -> ClientFormViewModel {
         ClientFormViewModel(
@@ -201,7 +291,7 @@ struct ClientFormViewModelTests {
 
     private func makeEdit(
         _ client: Client,
-        takenHandles: Set<String> = [],
+        takenHandles: Set<ClientHandle> = [],
         repository: FakeClientRepository = FakeClientRepository()
     ) -> ClientFormViewModel {
         ClientFormViewModel(
@@ -212,13 +302,24 @@ struct ClientFormViewModelTests {
         )
     }
 
-    private func client(phone: String? = nil) -> Client {
+    private func client(
+        instagram: String? = "anna",
+        telegram: String? = nil,
+        phone: String? = nil,
+        messengers: [String]? = nil
+    ) -> Client {
         Client(
             id: "c1",
             name: "Anna",
-            instagram: "anna",
+            instagram: instagram,
+            telegram: telegram,
             phone: phone,
+            messengers: messengers,
             createdAt: createdAt
         )
+    }
+
+    private func instagram(_ value: String) -> ClientHandle {
+        ClientHandle(network: .instagram, value: value)
     }
 }

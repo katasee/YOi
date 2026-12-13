@@ -12,11 +12,11 @@ final class ClientFormViewModel: Identifiable {
     private var hasSaveFailed = false
 
     private let original: Client?
-    private let takenHandles: Set<String>
+    private let takenHandles: Set<ClientHandle>
     private let clientRepository: ClientRepository
 
     init(
-        takenHandles: Set<String>,
+        takenHandles: Set<ClientHandle>,
         phoneCountry: PhoneCountry,
         clientRepository: ClientRepository
     ) {
@@ -29,13 +29,13 @@ final class ClientFormViewModel: Identifiable {
     init(
         editing client: Client,
         fallbackCountry: PhoneCountry,
-        takenHandles: Set<String>,
+        takenHandles: Set<ClientHandle>,
         clientRepository: ClientRepository
     ) {
         var otherHandles = takenHandles
 
-        if let instagram = client.instagram {
-            otherHandles.remove(Client.normalizedHandle(instagram, network: .instagram))
+        if let handle = client.handle {
+            otherHandles.remove(handle.normalized)
         }
 
         original = client
@@ -57,11 +57,11 @@ final class ClientFormViewModel: Identifiable {
     }
 
     func applyMasks() {
-        let instagram = Client.normalizedHandle(fields.handle, network: .instagram)
+        let handle = Client.normalizedHandle(fields.handle, network: fields.network)
         let phone = PhoneFormat.grouped(nationalPhone, country: fields.country)
 
-        if fields.handle != instagram {
-            fields.handle = instagram
+        if fields.handle != handle {
+            fields.handle = handle
         }
 
         if fields.phone != phone {
@@ -112,7 +112,7 @@ final class ClientFormViewModel: Identifiable {
     }
 
     private var handle: String? {
-        Self.nonEmpty(Client.normalizedHandle(fields.handle, network: .instagram))
+        Self.nonEmpty(Client.normalizedHandle(fields.handle, network: fields.network))
     }
 
     private var name: String? {
@@ -124,7 +124,7 @@ final class ClientFormViewModel: Identifiable {
     }
 
     private var handleError: ClientFormError? {
-        if let handle, takenHandles.contains(handle) {
+        if let handle, takenHandles.contains(ClientHandle(network: fields.network, value: handle)) {
             .duplicateHandle
         } else if hasSubmitted, handle == nil, name == nil {
             .missingNameOrHandle
@@ -152,10 +152,18 @@ final class ClientFormViewModel: Identifiable {
             createdAt: .now
         )
         client.name = name
-        client.instagram = handle
+        client.instagram = fields.network == .instagram ? handle : nil
+        client.telegram = fields.network == .telegram ? handle : nil
+        client.messengers = storedMessengers
         client.phone = PhoneFormat.stored(national: nationalPhone, country: fields.country)
 
         return client
+    }
+
+    private var storedMessengers: [String]? {
+        let offered = fields.offeredMessengers.filter(fields.messengers.contains)
+
+        return offered.isEmpty ? nil : offered.map(\.rawValue)
     }
 
     private static func nonEmpty(_ text: String) -> String? {

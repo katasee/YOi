@@ -35,7 +35,9 @@ the master books them herself.
   it. The welcome card also shows the cabinet currency (the regional guess) and changes it
   (Y-84).
 - Her iPhone calendar in Розклад (Y-102): connected from Profile → «Календарі» with the system
-  permission, she picks calendars and their events show in the day list beside windows and plans.
+  permission, she picks calendars and their events show in the day list beside windows and plans,
+  as cells in the Month table, and as a blue dot under the day in Fill month, My plan and Jump to
+  date (Y-103).
   Read only, on the device, never stored or sent. Google Calendar directly is built but hidden
   until Google verifies the app (`2026-12-06-google-calendar-design.md`).
 - The interface in Ukrainian, Polish (Y-85) and English, following the iPhone's language; any

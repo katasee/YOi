@@ -5,5 +5,6 @@ struct MonthDay: Identifiable {
     let isToday: Bool
     let isSelected: Bool
     let hasSlots: Bool
+    let hasEvents: Bool
     let conflict: PlanConflict?
 }

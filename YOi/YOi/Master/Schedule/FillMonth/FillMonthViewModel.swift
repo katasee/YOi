@@ -20,13 +20,15 @@ final class FillMonthViewModel: Identifiable {
         month: Date,
         existing: [Slot],
         plans: [PlanEvent],
+        eventDays: Set<String> = [],
         now: Date,
         slotRepository: SlotRepository
     ) {
         days = MonthDaySelection(
             month: month,
             now: now,
-            markedDays: Set(existing.map(\.date))
+            markedDays: Set(existing.map(\.date)),
+            eventDays: eventDays
         )
         existingIds = Set(existing.map { Slot.documentId(date: $0.date, time: $0.time) })
         self.plans = plans

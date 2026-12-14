@@ -104,15 +104,19 @@ struct CalendarSourceView<Control: CalendarSourceControl>: View {
 
 #if DEBUG
 #Preview {
-    let control = CalendarSourceViewModel(
-        source: .google,
-        sampleAccount: CalendarsPreviewData.googleAccount,
-        sampleCalendars: CalendarsPreviewData.calendars.filter { $0.source == .google }
+    @Previewable @State var control = GoogleCalendar(
+        repository: FakeGoogleCalendarRepository(
+            session: CalendarsPreviewData.googleAccount,
+            calendars: CalendarsPreviewData.calendars.filter { $0.source == .google }
+        ),
+        toastCenter: ToastCenter()
     )
-    control.connect()
 
-    return NavigationStack {
+    NavigationStack {
         CalendarSourceView(control: control)
+    }
+    .task {
+        await control.restore()
     }
 }
 #endif

@@ -1327,6 +1327,50 @@
         }
       }
     },
+    "calendars.failure.connect" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't connect the calendar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się połączyć kalendarza"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося підключити календар"
+          }
+        }
+      }
+    },
+    "calendars.failure.scopes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow YOi to see your calendars and events"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól YOi widzieć kalendarze i wydarzenia"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте YOi бачити календарі та події"
+          }
+        }
+      }
+    },
     "calendars.section.account" : {
       "localizations" : {
         "en" : {

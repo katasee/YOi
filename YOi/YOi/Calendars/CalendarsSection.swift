@@ -37,16 +37,9 @@ private struct CalendarSourceRow: View {
 
 struct CalendarsSection: View {
     @Environment(DeviceCalendar.self) private var deviceCalendar
+    @Environment(GoogleCalendar.self) private var googleCalendar
     @Environment(\.openURL) private var openURL
     @State private var openSource: CalendarSource?
-
-    #if DEBUG
-    @State private var googleCalendar = CalendarSourceViewModel(
-        source: .google,
-        sampleAccount: CalendarsPreviewData.googleAccount,
-        sampleCalendars: CalendarsPreviewData.calendars.filter { $0.source == .google }
-    )
-    #endif
 
     var body: some View {
         VStack(alignment: .leading, spacing: ProfileMetrics.Spacing.sectionLabelSpacing) {
@@ -85,11 +78,7 @@ struct CalendarsSection: View {
         case .iPhone:
             CalendarSourceView(control: deviceCalendar)
         case .google:
-            #if DEBUG
             CalendarSourceView(control: googleCalendar)
-            #else
-            EmptyView()
-            #endif
         }
     }
 
@@ -112,11 +101,16 @@ struct CalendarsSection: View {
 
     #if DEBUG
     private func openGoogleCalendar() {
-        if googleCalendar.isConnected == false {
-            googleCalendar.connect()
+        guard googleCalendar.isConnected == false else {
+            openSource = .google
+            return
         }
 
-        openSource = .google
+        Task { @MainActor in
+            if await googleCalendar.connect() {
+                openSource = .google
+            }
+        }
     }
     #endif
 }
@@ -135,6 +129,12 @@ struct CalendarsSection: View {
                 access: .granted,
                 calendars: CalendarsPreviewData.calendars.filter { $0.source == .iPhone }
             )
+        )
+    )
+    .environment(
+        GoogleCalendar(
+            repository: FakeGoogleCalendarRepository(),
+            toastCenter: ToastCenter()
         )
     )
 }

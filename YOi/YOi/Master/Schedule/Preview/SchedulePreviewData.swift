@@ -32,13 +32,14 @@ enum SchedulePreviewData {
     }
 
     static let dayStates: [MonthDay] = [
-        MonthDay(id: "past", numberText: "12", isEnabled: false, isToday: false, isSelected: false, hasSlots: true, conflict: nil),
-        MonthDay(id: "today", numberText: "17", isEnabled: true, isToday: true, isSelected: false, hasSlots: false, conflict: nil),
-        MonthDay(id: "slots", numberText: "19", isEnabled: true, isToday: false, isSelected: false, hasSlots: true, conflict: nil),
-        MonthDay(id: "selected", numberText: "20", isEnabled: true, isToday: false, isSelected: true, hasSlots: false, conflict: nil),
-        MonthDay(id: "both", numberText: "26", isEnabled: true, isToday: false, isSelected: true, hasSlots: true, conflict: nil),
-        MonthDay(id: "overlap", numberText: "27", isEnabled: true, isToday: false, isSelected: true, hasSlots: true, conflict: .overlap),
-        MonthDay(id: "near", numberText: "28", isEnabled: true, isToday: false, isSelected: true, hasSlots: false, conflict: .near)
+        MonthDay(id: "past", numberText: "12", isEnabled: false, isToday: false, isSelected: false, hasSlots: true, hasEvents: false, conflict: nil),
+        MonthDay(id: "today", numberText: "17", isEnabled: true, isToday: true, isSelected: false, hasSlots: false, hasEvents: true, conflict: nil),
+        MonthDay(id: "slots", numberText: "19", isEnabled: true, isToday: false, isSelected: false, hasSlots: true, hasEvents: false, conflict: nil),
+        MonthDay(id: "slotsAndEvents", numberText: "21", isEnabled: true, isToday: false, isSelected: false, hasSlots: true, hasEvents: true, conflict: nil),
+        MonthDay(id: "selected", numberText: "20", isEnabled: true, isToday: false, isSelected: true, hasSlots: false, hasEvents: false, conflict: nil),
+        MonthDay(id: "both", numberText: "26", isEnabled: true, isToday: false, isSelected: true, hasSlots: true, hasEvents: true, conflict: nil),
+        MonthDay(id: "overlap", numberText: "27", isEnabled: true, isToday: false, isSelected: true, hasSlots: true, hasEvents: true, conflict: .overlap),
+        MonthDay(id: "near", numberText: "28", isEnabled: true, isToday: false, isSelected: true, hasSlots: false, hasEvents: false, conflict: .near)
     ]
 
     static let overlapNotice = ConflictNotice.overlap(ConflictEntry(id: "overlap", text: "5.10 о 10:00 · 🥊 Бокс"))
@@ -254,6 +255,7 @@ enum SchedulePreviewData {
         JumpToDateViewModel(
             selectedDate: .now,
             datesWithSlots: [today],
+            eventDays: [today],
             now: .now
         )
     }

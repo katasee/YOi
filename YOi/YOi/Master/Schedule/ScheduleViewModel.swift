@@ -345,11 +345,16 @@ final class ScheduleViewModel {
         }
     }
 
+    private var eventDays: Set<String> {
+        Set((eventFeed?.events ?? []).map(\.date))
+    }
+
     func makeFillMonthViewModel(now: Date = .now) -> FillMonthViewModel {
         FillMonthViewModel(
             month: selectedDate,
             existing: slots,
             plans: plans,
+            eventDays: eventDays,
             now: now,
             slotRepository: slotRepository
         )
@@ -360,6 +365,7 @@ final class ScheduleViewModel {
             month: selectedDate,
             templates: templates,
             plannedDays: Set(plans.map(\.date)),
+            eventDays: eventDays,
             slots: slots,
             now: now,
             directory: directory,
@@ -391,6 +397,7 @@ final class ScheduleViewModel {
             day: selectedDate,
             templates: templates,
             plannedDays: Set(plans.map(\.date)),
+            eventDays: eventDays,
             slots: slots,
             now: now,
             directory: directory,
@@ -483,6 +490,7 @@ final class ScheduleViewModel {
         JumpToDateViewModel(
             selectedDate: selectedDate,
             datesWithSlots: Set(slots.map(\.date)),
+            eventDays: eventDays,
             now: now
         )
     }

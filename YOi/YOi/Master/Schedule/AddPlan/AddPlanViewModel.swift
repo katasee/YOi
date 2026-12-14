@@ -20,6 +20,7 @@ final class AddPlanViewModel {
         month: Date,
         templates: [EventTemplate],
         plannedDays: Set<String>,
+        eventDays: Set<String> = [],
         slots: [Slot],
         now: Date,
         directory: ClientDirectory,
@@ -28,7 +29,8 @@ final class AddPlanViewModel {
         days = MonthDaySelection(
             month: month,
             now: now,
-            markedDays: plannedDays
+            markedDays: plannedDays,
+            eventDays: eventDays
         )
         planChoice = PlanChoice(templates: templates)
         self.slots = slots
@@ -41,6 +43,7 @@ final class AddPlanViewModel {
         day: Date,
         templates: [EventTemplate],
         plannedDays: Set<String>,
+        eventDays: Set<String> = [],
         slots: [Slot],
         now: Date,
         directory: ClientDirectory,
@@ -50,6 +53,7 @@ final class AddPlanViewModel {
             month: day,
             templates: templates,
             plannedDays: plannedDays,
+            eventDays: eventDays,
             slots: slots,
             now: now,
             directory: directory,

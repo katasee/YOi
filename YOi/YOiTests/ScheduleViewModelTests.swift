@@ -133,6 +133,32 @@ struct ScheduleViewModelTests {
         #expect(day?.items.map(\.id) == ["dentist"])
     }
 
+    @Test func fillMonthMarksEventDays() {
+        let viewModel = viewModelWithFeedEvent()
+
+        #expect(eventDays(viewModel.makeFillMonthViewModel(now: now).days.days(conflicts: [:])) == ["2026-12-11"])
+    }
+
+    @Test func addPlanMarksEventDays() {
+        let viewModel = viewModelWithFeedEvent()
+        let addPlan = viewModel.makeAddPlanViewModel(currency: .pln, now: now)
+
+        #expect(eventDays(addPlan.days.days(conflicts: [:])) == ["2026-12-11"])
+    }
+
+    @Test func jumpToDateMarksEventDays() {
+        let viewModel = viewModelWithFeedEvent()
+
+        #expect(eventDays(viewModel.makeJumpToDateViewModel(now: now).days) == ["2026-12-11"])
+    }
+
+    @Test func noFeedMarksNoEventDays() {
+        let viewModel = Fixture().viewModel
+        viewModel.select(dayId: "2026-12-11")
+
+        #expect(eventDays(viewModel.makeJumpToDateViewModel(now: now).days).isEmpty)
+    }
+
     @Test func unavailableSourcesComeFromFeed() {
         let feed = StubFeed()
         feed.unavailableSources = [.iPhone]
@@ -565,6 +591,19 @@ struct ScheduleViewModelTests {
             emoji: "🥊",
             name: "Бокс"
         )
+    }
+
+    private func viewModelWithFeedEvent() -> ScheduleViewModel {
+        let feed = StubFeed()
+        feed.events = [externalEvent(date: "2026-12-11")]
+        let viewModel = Fixture(eventFeed: feed).viewModel
+        viewModel.select(dayId: "2026-12-11")
+
+        return viewModel
+    }
+
+    private func eventDays(_ days: [MonthDay]) -> [String] {
+        days.filter(\.hasEvents).map(\.id)
     }
 
     private func externalEvent(date: String) -> ExternalEvent {

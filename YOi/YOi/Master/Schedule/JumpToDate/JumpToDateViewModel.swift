@@ -11,16 +11,19 @@ final class JumpToDateViewModel: Identifiable {
     private let selectedDayId: String
     private let today: String
     private let datesWithSlots: Set<String>
+    private let eventDays: Set<String>
 
     init(
         selectedDate: Date,
         datesWithSlots: Set<String>,
+        eventDays: Set<String>,
         now: Date
     ) {
         pager = MonthPager(showing: selectedDate, earliest: Slot.historyStartDate(now: now))
         selectedDayId = DateFormat.date.string(from: selectedDate)
         today = DateFormat.date.string(from: now)
         self.datesWithSlots = datesWithSlots
+        self.eventDays = eventDays
     }
 
     var monthTitle: String {
@@ -57,6 +60,7 @@ final class JumpToDateViewModel: Identifiable {
                 isToday: id == today,
                 isSelected: id == selectedDayId,
                 hasSlots: datesWithSlots.contains(id),
+                hasEvents: eventDays.contains(id),
                 conflict: nil
             )
         }

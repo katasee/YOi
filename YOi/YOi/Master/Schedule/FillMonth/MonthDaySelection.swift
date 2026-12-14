@@ -6,11 +6,18 @@ struct MonthDaySelection {
     private var pager: MonthPager
     private let today: String
     private let markedDays: Set<String>
+    private let eventDays: Set<String>
 
-    init(month: Date, now: Date, markedDays: Set<String>) {
+    init(
+        month: Date,
+        now: Date,
+        markedDays: Set<String>,
+        eventDays: Set<String> = []
+    ) {
         pager = MonthPager(showing: month, earliest: now)
         today = DateFormat.date.string(from: now)
         self.markedDays = markedDays
+        self.eventDays = eventDays
     }
 
     var monthTitle: String {
@@ -36,6 +43,7 @@ struct MonthDaySelection {
                 isToday: id == today,
                 isSelected: selected.contains(id),
                 hasSlots: markedDays.contains(id),
+                hasEvents: eventDays.contains(id),
                 conflict: conflicts[id]
             )
         }

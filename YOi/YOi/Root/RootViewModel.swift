@@ -15,9 +15,14 @@ final class RootViewModel {
     private(set) var failure: AuthFailure?
 
     private let repository: AuthRepository
+    private let googleCalendar: GoogleCalendarRepository
 
-    init(repository: AuthRepository = FirebaseAuthRepository()) {
+    init(
+        repository: AuthRepository = FirebaseAuthRepository(),
+        googleCalendar: GoogleCalendarRepository = GoogleCalendarAPIRepository()
+    ) {
         self.repository = repository
+        self.googleCalendar = googleCalendar
     }
 
     func refresh() async {
@@ -52,12 +57,15 @@ final class RootViewModel {
     }
 
     func reset() async {
+        await googleCalendar.disconnect()
         try? await repository.signOut()
         failure = nil
         state = .signedOut
     }
 
     func signOut() async {
+        await googleCalendar.disconnect()
+
         do {
             try await repository.signOut()
             failure = nil

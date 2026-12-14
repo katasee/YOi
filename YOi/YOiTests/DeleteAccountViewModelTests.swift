@@ -99,17 +99,37 @@ struct DeleteAccountViewModelTests {
         #expect(account.isDeleted == false)
     }
 
+    @Test func googleReauthDisconnectsCalendar() async {
+        let account = FakeAccountRepository(password: "p", signInMethod: .google)
+        let calendar = FakeGoogleCalendarRepository(session: "kate@gmail.com")
+        let viewModel = makeViewModel(account, googleCalendar: calendar)
+
+        #expect(await viewModel.delete())
+        #expect(calendar.disconnectCount == 1)
+    }
+
+    @Test func passwordDeletionLeavesCalendarToSignOut() async {
+        let calendar = FakeGoogleCalendarRepository(session: "kate@gmail.com")
+        let viewModel = makeViewModel(FakeAccountRepository(password: "p"), googleCalendar: calendar)
+        viewModel.password = "p"
+
+        #expect(await viewModel.delete())
+        #expect(calendar.disconnectCount == 0)
+    }
+
     private func makeViewModel(
         _ account: AccountRepository,
         data: FakeUserDataRepository? = nil,
         apple: AppleIDCredential? = appleCredential(code: "c"),
-        google: GoogleIDCredential? = googleCredential()
+        google: GoogleIDCredential? = googleCredential(),
+        googleCalendar: FakeGoogleCalendarRepository = FakeGoogleCalendarRepository()
     ) -> DeleteAccountViewModel {
         DeleteAccountViewModel(
             accountRepository: account,
             userDataRepository: data ?? FakeUserDataRepository(),
             appleProvider: FakeAppleCredentialProvider(result: apple),
-            googleProvider: FakeGoogleCredentialProvider(result: google)
+            googleProvider: FakeGoogleCredentialProvider(result: google),
+            googleCalendar: googleCalendar
         )
     }
 }

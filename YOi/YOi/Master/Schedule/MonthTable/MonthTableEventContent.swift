@@ -28,12 +28,14 @@ struct MonthTableEventContent: View {
     }
 }
 
+#if DEBUG
 #Preview {
     MonthTableEventContent(
         time: Text(verbatim: "10:30–11:30"),
         title: "Стоматолог",
-        color: .blue
+        color: Color(hex: "#039BE5") ?? .accentColor
     )
     .padding()
     .background(Color.background)
 }
+#endif

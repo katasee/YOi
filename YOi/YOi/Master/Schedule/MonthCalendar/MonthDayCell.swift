@@ -20,9 +20,16 @@ struct MonthDayCell: View {
                         }
                     }
 
-                Circle()
-                    .fill(dotColor)
-                    .frame(width: ScheduleMetrics.Size.dayDot, height: ScheduleMetrics.Size.dayDot)
+                HStack(spacing: ScheduleMetrics.Spacing.dayDotSpacing) {
+                    if let dotColor {
+                        dot(dotColor)
+                    }
+
+                    if day.hasEvents {
+                        dot(Color.calendarMark)
+                    }
+                }
+                .frame(height: ScheduleMetrics.Size.dayDot)
             }
             .frame(maxWidth: .infinity, minHeight: ScheduleMetrics.Size.dayCellHeight)
             .contentShape(.rect)
@@ -45,13 +52,19 @@ struct MonthDayCell: View {
         }
     }
 
-    private var dotColor: Color {
+    private func dot(_ color: Color) -> some View {
+        Circle()
+            .fill(color)
+            .frame(width: ScheduleMetrics.Size.dayDot, height: ScheduleMetrics.Size.dayDot)
+    }
+
+    private var dotColor: Color? {
         if let conflict = day.conflict {
             ConflictMark(conflict).color
         } else if day.hasSlots {
             Color.wine
         } else {
-            Color.clear
+            nil
         }
     }
 

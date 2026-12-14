@@ -5672,6 +5672,29 @@
         }
       }
     },
+    "schedule.month.allDay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All day"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cały dzień"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь день"
+          }
+        }
+      }
+    },
     "schedule.month.free" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -32,8 +32,18 @@ struct MonthTableCell: View {
             }
         case .plan(let plan):
             planContent(plan)
-        case .externalEvent, .allDayEvent:
-            EmptyView()
+        case .externalEvent(let event):
+            MonthTableEventContent(
+                time: Text(verbatim: "\(event.timeText)–\(event.endText)"),
+                title: event.title,
+                color: event.color
+            )
+        case .allDayEvent(let event):
+            MonthTableEventContent(
+                time: Text("schedule.month.allDay"),
+                title: event.title,
+                color: event.color
+            )
         }
     }
 
@@ -111,7 +121,9 @@ struct MonthTableCell: View {
                 .fill(Color.raised)
                 .strokeBorder(Color.hairline)
         case .externalEvent, .allDayEvent:
-            EmptyView()
+            shape
+                .fill(Color.background)
+                .strokeBorder(Color.hairline, lineWidth: ScheduleMetrics.Size.rowBorderWidth)
         }
     }
 

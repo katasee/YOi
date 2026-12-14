@@ -146,6 +146,13 @@ struct ScheduleViewModelTests {
         #expect(eventDays(addPlan.days.days(conflicts: [:])) == ["2026-12-11"])
     }
 
+    @Test func quickAddPlanMarksEventDays() throws {
+        let viewModel = viewModelWithFeedEvent()
+        let addPlan = try #require(viewModel.makeQuickAddPlanViewModel(currency: .pln, now: now))
+
+        #expect(eventDays(addPlan.days.days(conflicts: [:])) == ["2026-12-11"])
+    }
+
     @Test func jumpToDateMarksEventDays() {
         let viewModel = viewModelWithFeedEvent()
 

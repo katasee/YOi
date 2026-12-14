@@ -14,7 +14,8 @@ extension AppRepositories {
             monthlySummaries: FakeMonthlySummaryRepository(),
             onboarding: FakeOnboardingRepository(),
             currency: FakeCurrencyRepository(),
-            deviceCalendar: FakeDeviceCalendarRepository()
+            deviceCalendar: FakeDeviceCalendarRepository(),
+            googleCalendar: FakeGoogleCalendarRepository()
         )
     }
 

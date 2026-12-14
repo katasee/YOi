@@ -3888,6 +3888,30 @@ those items are referred to by name, so the list can grow without renumbering an
    34. **Regular booking** (user, 2026-12-06; spec
        `docs/superpowers/specs/2026-12-06-regular-booking-design.md`, local). ~~Y-93 UI~~ —
        **done** (under "Done"). ~~Y-94 logic~~ — **done** (under "Done"). Item 34 is finished.
+   35. **Calendars** (user, 2026-12-12; spec
+       `docs/superpowers/specs/2026-12-06-google-calendar-design.md`, local). ~~Y-100 UI~~,
+       ~~Y-102 iPhone calendar~~ and ~~Y-103 month events~~ — **done** (under "Done"). Order reset by the user on 2026-12-14:
+       Google first, so it can go to Google's review, and conflicts while the review runs.
+       1. **Google: connect + calendar list** — next. A separate `GIDSignIn` with
+          `calendar.calendarlist.readonly` + `calendar.events.readonly`, session restored from the
+          keychain, selection on the device, «Відключити»; YOi sign-out and account deletion call
+          `GIDSignIn.disconnect()` (the privacy policy already promises it). Built on Y-102's
+          `CalendarSourceControl` / `CalendarSourceView`, replacing the Debug sample
+          `CalendarSourceViewModel`; the Google row stays `#if DEBUG`. The plan was not written yet.
+       2. **Google: events in Розклад** — REST client (`calendarList.list`, `events.list` with
+          paging, `singleEvents=true`), refresh on appear / foreground / every 5 min, the red
+          «Google Календар недоступний» line.
+       3. **Demo video and the verification request** (user): a device Debug build, English,
+          showing sign-in → Profile → Google → consent with the app name and scopes → calendars →
+          events in Розклад; then Google Auth Platform → Verification Center.
+       4. **Conflicts with events** — brainstorm paused on 2026-12-14, decisions in the spec's
+          "Conflicts" (events block like plans; new plan ↔ plan and plan ↔ event checks; windows
+          stay points). Resume with the design doc.
+       5. **Release Google** once verified: drop the `#if DEBUG` gate.
+       Done outside the code on 2026-12-14 (details in the spec's "Outside the code"): Calendar API
+       and scopes in `yoi-fb372`, Branding, `getyoi.app` verified in Search Console, the privacy
+       policy's Google Calendar section published, the consent screen moved Testing → In
+       production (Testing had limited Google sign-in to test users).
 
 ## Backlog and tech debt (unordered)
 

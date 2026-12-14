@@ -113,7 +113,7 @@ final class ScheduleViewModel {
             month: monthPager.grid,
             slots: slots,
             plans: plans,
-            events: eventFeed?.events ?? [],
+            events: externalEvents,
             guestName: directory.name(for:),
             now: now,
             currency: currency
@@ -127,7 +127,7 @@ final class ScheduleViewModel {
             day: selectedDayId,
             slots: slots,
             plans: plans,
-            events: eventFeed?.events ?? [],
+            events: externalEvents,
             guestName: directory.name(for:),
             now: now,
             currency: currency
@@ -345,8 +345,12 @@ final class ScheduleViewModel {
         }
     }
 
+    private var externalEvents: [ExternalEvent] {
+        eventFeed?.events ?? []
+    }
+
     private var eventDays: Set<String> {
-        Set((eventFeed?.events ?? []).map(\.date))
+        Set(externalEvents.map(\.date))
     }
 
     func makeFillMonthViewModel(now: Date = .now) -> FillMonthViewModel {

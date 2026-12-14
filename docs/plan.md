@@ -3550,11 +3550,13 @@ this file is just "what's done, what's next," not a design doc.
     then the calendar's colour dot and the title. No tap, like the day row.
   - Month pickers (Заповнити місяць, Своя справа, Перейти до дати): `MonthDay.hasEvents`; a
     second dot in `CalendarMark` (`#2F6FD6` / `#6AA6FF`, one colour for every calendar) beside the
-    wine or conflict dot. `ScheduleViewModel.eventDays` feeds them; `MonthDaySelection` and the
+    wine or conflict dot. `ScheduleViewModel.eventDays` (from `externalEvents`, the feed's events
+    or `[]`) feeds them; `MonthDaySelection` and the
     two popup view models default it to `[]`, so «Регулярний запис» is unchanged.
   - Not yet: the reschedule day scrollers (plan move, booking «Перенести») and «Регулярний
     запис», which draw `WeekDayCell` or build their picker outside `ScheduleViewModel`.
-  - Verified: every new test seen red first; full suite green (409 units, 7 UI flows).
+  - Verified: every new test seen red first (the quick-add «Своя справа» too); full suite green
+    (409 units, 7 UI flows) before the quick-add test was added.
 
 ## Screens (in order)
 

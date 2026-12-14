@@ -3458,7 +3458,7 @@ this file is just "what's done, what's next," not a design doc.
     flat `Background` with a `Hairline` outline instead of `.cardSurface`, a source caption on the
     trailing side, no tap, no swipe. `CalendarUnavailableLine` (red, `ConflictLine`) sits above the
     day's `ZStack`, so it shows on an empty day, and hides while the schedule has failed. The
-    month table and week-strip dots ignore events (`events: []`).
+    month table and the month pickers ignored events (`events: []`) until Y-103.
   - The sample events reach `ScheduleViewModel` through `init` (default `[]`), passed by
     `MasterRootView` in Debug unless `YOiApp.isUITesting` — Claude's call: read inside the view
     model, they made `ScheduleViewModelTests` (fixed 2026-12-10) depend on the day the suite ran.
@@ -3540,6 +3540,21 @@ this file is just "what's done, what's next," not a design doc.
   - Verified: every new test seen red first (the race tests also fail with the cancellation guard
     removed); full suite green; Release build compiles; checked on a device by the user (connect,
     toggle, a new event, disconnect, denied access).
+- **Y-103 — iPhone calendar in Month and the month pickers** (user, 2026-12-14). The calendar is
+  there so the master does not juggle apps, so events show wherever her windows do. Mockup
+  approved in Claude Design; one PR (user: the "logic" is wiring, no repository).
+  - Month table: `MonthTable.make` takes `events` and builds each day through
+    `ScheduleDayItems.make`, so an all-day event comes first as in the day list.
+    `MonthTableEventContent` draws a flat cell (`Background` + `Hairline`): the range
+    `10:30–11:30` (`ExternalEventItem.endText`, new) or «Весь день» (`schedule.month.allDay`),
+    then the calendar's colour dot and the title. No tap, like the day row.
+  - Month pickers (Заповнити місяць, Своя справа, Перейти до дати): `MonthDay.hasEvents`; a
+    second dot in `CalendarMark` (`#2F6FD6` / `#6AA6FF`, one colour for every calendar) beside the
+    wine or conflict dot. `ScheduleViewModel.eventDays` feeds them; `MonthDaySelection` and the
+    two popup view models default it to `[]`, so «Регулярний запис» is unchanged.
+  - Not yet: the reschedule day scrollers (plan move, booking «Перенести») and «Регулярний
+    запис», which draw `WeekDayCell` or build their picker outside `ScheduleViewModel`.
+  - Verified: every new test seen red first; full suite green (409 units, 7 UI flows).
 
 ## Screens (in order)
 

@@ -294,6 +294,7 @@ enum SchedulePreviewData {
             month: MonthGrid(containing: .now),
             slots: monthSlots,
             plans: monthPlans,
+            events: [],
             guestName: { $0.note ?? $0.clientId.flatMap { monthClientNames[$0] } ?? "" },
             now: noon,
             currency: .pln

@@ -13,6 +13,7 @@ struct MonthTable {
         month: MonthGrid,
         slots: [Slot],
         plans: [PlanEvent],
+        events: [ExternalEvent],
         guestName: (SlotGuest) -> String,
         now: Date,
         currency: Currency
@@ -20,6 +21,7 @@ struct MonthTable {
         let todayId = DateFormat.date.string(from: now)
         let slotsByDay = Dictionary(grouping: slots, by: \.date)
         let plansByDay = Dictionary(grouping: plans, by: \.date)
+        let eventsByDay = Dictionary(grouping: events, by: \.date)
 
         let days = month.days.map { date in
             let dayId = DateFormat.date.string(from: date)
@@ -35,7 +37,7 @@ struct MonthTable {
                     day: dayId,
                     slots: slotsByDay[dayId] ?? [],
                     plans: plansByDay[dayId] ?? [],
-                    events: [],
+                    events: eventsByDay[dayId] ?? [],
                     guestName: guestName,
                     now: now,
                     currency: currency

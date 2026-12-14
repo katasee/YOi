@@ -113,6 +113,7 @@ final class ScheduleViewModel {
             month: monthPager.grid,
             slots: slots,
             plans: plans,
+            events: eventFeed?.events ?? [],
             guestName: directory.name(for:),
             now: now,
             currency: currency

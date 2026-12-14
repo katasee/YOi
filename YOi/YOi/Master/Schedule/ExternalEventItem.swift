@@ -3,6 +3,7 @@ import SwiftUI
 struct ExternalEventItem: Identifiable {
     let id: String
     let timeText: String
+    let endText: String
     let title: String
     let detailText: String
     let sourceText: String
@@ -15,10 +16,9 @@ struct ExternalEventItem: Identifiable {
         end: String,
         now: Date
     ) {
-        let endText = DateFormat.displayTime(end)
-
         id = event.id
         timeText = DateFormat.displayTime(start)
+        endText = DateFormat.displayTime(end)
         title = event.displayTitle
         detailText = String(localized: "schedule.externalEvent.detail \(endText) \(event.calendarName)")
         sourceText = event.source.name

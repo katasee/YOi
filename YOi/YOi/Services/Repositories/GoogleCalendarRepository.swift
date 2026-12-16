@@ -1,4 +1,5 @@
 enum GoogleCalendarError: Error {
+    case expired
     case missingScopes
     case unavailable
 }

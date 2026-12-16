@@ -64,12 +64,71 @@ struct GoogleCalendarAPITests {
         #expect(request?.value(forHTTPHeaderField: "Authorization") == "Bearer token")
     }
 
-    @Test func errorStatusThrowsUnavailable() async {
-        let recorder = RecordingFetch([(401, #"{"error":{"code":401}}"#)])
+    @Test func eventsRequestReadsSingleEventsInRange() async throws {
+        let recorder = RecordingFetch([(200, #"{"items":[{"id":"e1"}]}"#)])
+        let from = TestDate.make(2026, 10, 1)
+        let to = TestDate.make(2027, 12, 16)
+
+        let entries = try await api(recorder).events(
+            calendarId: "en.polish#holiday@group.v.calendar.google.com",
+            from: from,
+            to: to,
+            accessToken: "token"
+        )
+        let request = recorder.requests.first
+
+        #expect(entries.map(\.id) == ["e1"])
+        #expect(request?.url?.absoluteString.contains("/calendar/v3/calendars/en.polish%23holiday@group.v.calendar.google.com/events?") == true)
+        #expect(query(request, "singleEvents") == "true")
+        #expect(query(request, "maxResults") == "2500")
+        #expect(query(request, "timeMin") == from.formatted(.iso8601))
+        #expect(query(request, "timeMax") == to.formatted(.iso8601))
+        #expect(request?.value(forHTTPHeaderField: "Authorization") == "Bearer token")
+    }
+
+    @Test func eventsFollowPageTokens() async throws {
+        let recorder = RecordingFetch([
+            (200, #"{"items":[{"id":"a"}],"nextPageToken":"p2"}"#),
+            (200, #"{"items":[{"id":"b"}]}"#)
+        ])
+
+        let entries = try await events(api(recorder))
+
+        #expect(entries.map(\.id) == ["a", "b"])
+        #expect(query(recorder.requests.last, "pageToken") == "p2")
+    }
+
+    @Test func unauthorizedIsExpired() async {
+        let lists = RecordingFetch([(401, #"{"error":{"code":401}}"#)])
+        let events = RecordingFetch([(401, #"{"error":{"code":401}}"#)])
+
+        await #expect(throws: GoogleCalendarError.expired) {
+            try await api(lists).calendarList(accessToken: "token")
+        }
+        await #expect(throws: GoogleCalendarError.expired) {
+            try await self.events(api(events))
+        }
+    }
+
+    @Test func serverErrorIsUnavailable() async {
+        let lists = RecordingFetch([(500, "")])
+        let events = RecordingFetch([(500, "")])
 
         await #expect(throws: GoogleCalendarError.unavailable) {
-            try await api(recorder).calendarList(accessToken: "token")
+            try await api(lists).calendarList(accessToken: "token")
         }
+        await #expect(throws: GoogleCalendarError.unavailable) {
+            try await self.events(api(events))
+        }
+    }
+
+    private func events(_ api: GoogleCalendarAPI) async throws -> [GoogleEventList.Entry] {
+        try await api.events(
+            calendarId: "kate",
+            from: TestDate.make(2026, 10, 1),
+            to: TestDate.make(2027, 12, 16),
+            accessToken: "token"
+        )
     }
 
     private func api(_ recorder: RecordingFetch) -> GoogleCalendarAPI {

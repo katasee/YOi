@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-extension ToastMessage {
+private extension ToastMessage {
     static var calendarConnectFailed: ToastMessage {
         ToastMessage(text: String(localized: "calendars.failure.connect"), style: .failure)
     }

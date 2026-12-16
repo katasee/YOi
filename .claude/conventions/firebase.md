@@ -31,6 +31,11 @@ sets `GIDSignIn.sharedInstance.configuration` from `FirebaseApp.app()?.options.c
   match — rename it before `git add`, or it is committed with the API key (caught in Y-82).
 - `GoogleSignInRequest` calls `GIDSignIn.sharedInstance.signOut()` once it has the tokens: the SDK
   keeps the Google session in the keychain, and YOi needs it only to sign in to Firebase.
+- The Google Calendar connection (Y-104, `GoogleCalendarAPIRepository`) is a second `signIn` on
+  the same `GIDSignIn.sharedInstance`, with the calendar scopes, kept in the keychain and
+  restored at launch. The SDK holds one user, so the two never overlap: YOi sign-in happens only
+  signed out, sign-out and `reset()` call `disconnect()` first, and a Google re-auth for account
+  deletion disconnects the calendar before its `signIn`.
 
 ## Sign in with Apple
 

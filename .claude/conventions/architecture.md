@@ -330,6 +330,9 @@
   top-level `collection(...)`, so protocols and view models never see the uid.
 - `YOi/YOi/Services/EventKit/` (Y-102) — `EventKitCalendarRepository`, the iOS calendar store
   behind `DeviceCalendarRepository`; EventKit is imported only there.
+- `YOi/YOi/Services/GoogleCalendar/` (Y-104) — `GoogleCalendarAPIRepository` behind
+  `GoogleCalendarRepository` (the calendar's own `GIDSignIn` session) and `GoogleCalendarAPI`,
+  a `URLSession` client whose fetch is injected for tests.
 - `YOi/YOi/Services/SignIn/` (Y-83) — the Apple and Google sign-in prompts, behind
   `AppleCredentialProvider` / `GoogleCredentialProvider` so the Auth screen and account deletion
   take them through `init` and previews use fakes. A prompt returns our credential type or `nil`
@@ -359,6 +362,9 @@
   so Розклад does not know where events come from. It runs `observeChanges()` in the router's
   `.task`, not a tab's. Its state is device-wide, like the appearance: `UserDefaults` injected
   through `init` (never `@AppStorage` in an `@Observable` class, which does not publish).
+  `GoogleCalendar` (Y-104) sits beside it: owned by `MasterRootView`, in the environment for
+  Profile, `restore()` in the router's `.task`. YOi sign-out disconnects it through
+  `AppRepositories.googleCalendar` in `RootViewModel`, above the router.
 - One `PBXFileSystemSynchronizedRootGroup`, `YOi/YOi/`, feeds the `YOi` target — app source and
   build resources alike (the fonts sit in `YOi/YOi/Assets/Font/`). It is auto-picked-up like the
   `GoogleService-Info.plist` case (see `firebase.md`); dropping a file into the tree is enough, no

@@ -14,6 +14,7 @@ struct MasterRootView: View {
     @State private var tour: OnboardingTour
     @State private var currencySetting: CurrencySetting
     @State private var deviceCalendar: DeviceCalendar
+    @State private var googleCalendar: GoogleCalendar
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
 
@@ -31,6 +32,12 @@ struct MasterRootView: View {
         _toastCenter = State(initialValue: toastCenter)
         let deviceCalendar = DeviceCalendar(repository: repositories.deviceCalendar)
         _deviceCalendar = State(initialValue: deviceCalendar)
+        _googleCalendar = State(
+            initialValue: GoogleCalendar(
+                repository: repositories.googleCalendar,
+                toastCenter: toastCenter
+            )
+        )
         _scheduleViewModel = State(
             initialValue: ScheduleViewModel(
                 toastCenter: toastCenter,
@@ -94,6 +101,7 @@ struct MasterRootView: View {
                     .environment(tour)
                     .environment(toastCenter)
                     .environment(deviceCalendar)
+                    .environment(googleCalendar)
                     .environment(\.currency, currencySetting.currency)
                     .environment(\.popupPresenceChanged) { [tour, toastCenter] isOpen in
                         tour.popupPresenceChanged(isOpen)
@@ -134,6 +142,9 @@ struct MasterRootView: View {
         }
         .task {
             await deviceCalendar.observeChanges()
+        }
+        .task {
+            await googleCalendar.restore()
         }
     }
 }

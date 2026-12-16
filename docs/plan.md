@@ -3557,6 +3557,33 @@ this file is just "what's done, what's next," not a design doc.
     запис», which draw `WeekDayCell` or build their picker outside `ScheduleViewModel`.
   - Verified: every new test seen red first (the quick-add «Своя справа» too); full suite green
     (409 units, 7 UI flows) before the quick-add test was added.
+- **Y-104 — Google Calendar: connect + calendar list** (plan item 35.1). The Profile's Google row
+  (still `#if DEBUG`) now signs in to Google for real; events in Розклад are Y-105.
+  - `GoogleCalendarRepository` (`Services/Repositories/`, no Google import): `restore`, `connect`
+    (`nil` = cancelled), `calendars`, `disconnect`. `GoogleCalendarAPIRepository`
+    (`Services/GoogleCalendar/`) is a separate `GIDSignIn` with
+    `calendar.calendarlist.readonly` + `calendar.events.readonly`; a sign-in missing either is
+    signed out and throws `missingScopes`. A failed `restore` (offline) keeps the session for the
+    next launch — only missing scopes sign it out. `disconnect` revokes (`try?`) and always signs
+    out locally. `GoogleSignInRequest` still signs the SDK out after YOi sign-in, so the two
+    sessions never meet; the top view controller lookup moved to
+    `UIApplication+TopViewController`.
+  - `GoogleCalendarAPI`: `calendarList.list` with `minAccessRole=reader` (free/busy-only
+    calendars have no event details), `maxResults=250`, paging; the fetch is injected, so it is
+    tested without the network.
+  - `GoogleCalendar` (`Calendars/`, `@Observable`, owned by `MasterRootView`, `restore()` in the
+    router's `.task`) replaced the Debug sample `CalendarSourceViewModel`. Connect is
+    all-or-nothing: a failed calendar list disconnects again and shows
+    «Не вдалося підключити календар»; missing scopes show «Дозвольте YOi бачити календарі та
+    події». A reconnect waits for a pending revoke; a slow restore never overwrites a connect.
+    Selection in `UserDefaults` (`googleCalendar.selectedIds`), owned calendars by default.
+  - `RootViewModel.signOut()` / `reset()` disconnect Google before the Firebase sign-out
+    (the privacy policy promises it). A Google-signed-in account deletion disconnects the
+    calendar before the re-auth prompt, whose `signIn` would replace the calendar session.
+  - Brand logos on the calendar rows were declined (Apple and Google trademark rules, and the
+    pending Google verification); kept the same `calendar` symbol for now.
+  - Verified: every new test seen red first; full suite green; Release build compiles; checked
+    on the simulator by the user (unverified-app screen → Advanced, consent, calendar list).
 
 ## Screens (in order)
 
@@ -3868,10 +3895,12 @@ those items are referred to by name, so the list can grow without renumbering an
           cannot check). Steps 3 and 4 adopt the Firebase CLI and Node, which the project
           deliberately lacks so far (see "Deploy `firestore.rules`" in Backlog) — rules stay
           deployed by hand in the Console, the CLI only runs the emulator.
-       5. **String Catalog check** — a short script: every key in `Localizable.xcstrings` has
+       5. ~~**String Catalog check**~~ — dropped (user, 2026-12-15): no CI to run it. Was: a short script: every key in `Localizable.xcstrings` has
           `uk`, `en` and `pl`, plural keys carry Polish `one`/`few`/`many`/`other`. Catches the
           Y-85 merge that moved a `pl` block onto a neighbouring key.
-       6. **Architecture checks** — a script or a test: nothing in `Services/Repositories/`
+       6. ~~**Architecture checks**~~ — dropped (user, 2026-12-15): the Firebase-import rule guards
+          against a team, not users, and the `collections` list is better replaced by server-side
+          deletion (Backlog). Was: a script or a test: nothing in `Services/Repositories/`
           imports Firebase; every collection under `users/{uid}/` written by a Firestore
           repository is listed in `FirestoreUserDataRepository.collections` (otherwise it
           survives account deletion, an App Store 5.1.1(v) problem).
@@ -3883,11 +3912,31 @@ those items are referred to by name, so the list can grow without renumbering an
           documents without newer optional fields still decode.
        9. **Performance** — `measure` on `StatsCalculator` over three months of slots. Only if
           Статистика ever feels slow.
-       Steps 5 and 6 are cheap scripts and can go in between at any time. The AI simulator
+       The AI simulator
        testers (Backlog) are a separate trial, not part of this.
    34. **Regular booking** (user, 2026-12-06; spec
        `docs/superpowers/specs/2026-12-06-regular-booking-design.md`, local). ~~Y-93 UI~~ —
        **done** (under "Done"). ~~Y-94 logic~~ — **done** (under "Done"). Item 34 is finished.
+   35. **Calendars** (user, 2026-12-12; spec
+       `docs/superpowers/specs/2026-12-06-google-calendar-design.md`, local). ~~Y-100 UI~~,
+       ~~Y-102 iPhone calendar~~ and ~~Y-103 month events~~ — **done** (under "Done"). Order reset by the user on 2026-12-14:
+       Google first, so it can go to Google's review, and conflicts while the review runs.
+       1. ~~**Google: connect + calendar list**~~ — **done as Y-104** (under "Done").
+       2. **Google: events in Розклад** — next. «Підключіть знову» in Profile when the grant is
+          gone comes here too. REST client (`calendarList.list`, `events.list` with
+          paging, `singleEvents=true`), refresh on appear / foreground / every 5 min, the red
+          «Google Календар недоступний» line.
+       3. **Demo video and the verification request** (user): a device Debug build, English,
+          showing sign-in → Profile → Google → consent with the app name and scopes → calendars →
+          events in Розклад; then Google Auth Platform → Verification Center.
+       4. **Conflicts with events** — brainstorm paused on 2026-12-14, decisions in the spec's
+          "Conflicts" (events block like plans; new plan ↔ plan and plan ↔ event checks; windows
+          stay points). Resume with the design doc.
+       5. **Release Google** once verified: drop the `#if DEBUG` gate.
+       Done outside the code on 2026-12-14 (details in the spec's "Outside the code"): Calendar API
+       and scopes in `yoi-fb372`, Branding, `getyoi.app` verified in Search Console, the privacy
+       policy's Google Calendar section published, the consent screen moved Testing → In
+       production (Testing had limited Google sign-in to test users).
 
 ## Backlog and tech debt (unordered)
 
@@ -3895,6 +3944,12 @@ Not a queue. These accumulate as they're found and get picked up when they block
 something nearby is already being touched. **No numbers on purpose** — cite them by name, since
 numbering drifts every time an item is added or closed (it already did once: PR9's entry pointed at
 "step 9" for what was item 10).
+
+- **Server-side account deletion** (user, 2026-12-15, when the project grows). A Cloud Function
+  that runs `recursiveDelete` on `users/{uid}` when the Auth user is deleted, replacing
+  `FirestoreUserDataRepository.collections` — a collection missing from that list survives
+  "Видалити акаунт" (App Store 5.1.1(v)). Needs Cloud Functions and the Firebase CLI, which the
+  project does not have yet.
 
 - **Currency conversion** (deferred in Y-72, user). Showing revenue in another currency at a rate
   needs a rates source (NBP / NBU, the app's first non-Firebase request), an offline fallback,

@@ -15,17 +15,20 @@ final class DeleteAccountViewModel {
     private let userDataRepository: UserDataRepository
     private let appleProvider: AppleCredentialProvider
     private let googleProvider: GoogleCredentialProvider
+    private let googleCalendar: GoogleCalendarRepository
 
     init(
         accountRepository: AccountRepository = FirebaseAccountRepository(),
         userDataRepository: UserDataRepository = FirestoreUserDataRepository(),
         appleProvider: AppleCredentialProvider,
-        googleProvider: GoogleCredentialProvider = GoogleSignInRequest()
+        googleProvider: GoogleCredentialProvider = GoogleSignInRequest(),
+        googleCalendar: GoogleCalendarRepository = GoogleCalendarAPIRepository()
     ) {
         self.accountRepository = accountRepository
         self.userDataRepository = userDataRepository
         self.appleProvider = appleProvider
         self.googleProvider = googleProvider
+        self.googleCalendar = googleCalendar
         signInMethod = accountRepository.signInMethod
     }
 
@@ -69,6 +72,8 @@ final class DeleteAccountViewModel {
             try await accountRepository.reauthenticateWithApple(credential)
             try await accountRepository.revokeAppleToken(authorizationCode: code)
         case .google:
+            await googleCalendar.disconnect()
+
             guard let credential = try await googleProvider.credential() else { return false }
 
             try await accountRepository.reauthenticateWithGoogle(credential)

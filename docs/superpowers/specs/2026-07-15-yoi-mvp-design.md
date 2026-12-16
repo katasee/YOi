@@ -38,8 +38,9 @@ the master books them herself.
   permission, she picks calendars and their events show in the day list beside windows and plans,
   as cells in the Month table, and as a blue dot under the day in Fill month, My plan and Jump to
   date (Y-103).
-  Read only, on the device, never stored or sent. Google Calendar directly is built but hidden
-  until Google verifies the app (`2026-12-06-google-calendar-design.md`).
+  Read only, on the device, never stored or sent. Google Calendar directly is in progress
+  (`docs/plan.md` item 35) and stays hidden until Google verifies the app
+  (`2026-12-06-google-calendar-design.md`).
 - The interface in Ukrainian, Polish (Y-85) and English, following the iPhone's language; any
   other language falls back to English.
 

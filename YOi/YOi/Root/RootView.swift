@@ -8,7 +8,12 @@ struct RootView: View {
 
     init(repositories: AppRepositories) {
         self.repositories = repositories
-        _viewModel = State(initialValue: RootViewModel(repository: repositories.auth))
+        _viewModel = State(
+            initialValue: RootViewModel(
+                repository: repositories.auth,
+                googleCalendar: repositories.googleCalendar
+            )
+        )
     }
 
     var body: some View {

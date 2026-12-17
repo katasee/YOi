@@ -241,10 +241,13 @@
   `Currency.regional(Locale.current.region)`, and `hasValidProfile()` pins the four codes.
   Prices carry no currency of their own — `servicePrice` and `monthlyStats` are plain `Int`s in
   whatever the cabinet currency is, so a switch relabels history too.
-- **Calendar events are never stored** (Y-102). The iPhone calendar's events are read from
-  EventKit into memory each time; nothing of them reaches Firestore, so neither `firestore.rules`
-  nor `FirestoreUserDataRepository.collections` changes. Only the connection flag and the
-  selected calendar ids are kept, in `UserDefaults` on the device.
+- **Calendar events are never stored** (Y-102, Google since Y-105). The iPhone calendar's
+  events are read from EventKit, Google's from `events.list`, into memory each time; nothing of
+  them reaches Firestore, so neither `firestore.rules` nor `FirestoreUserDataRepository.collections`
+  changes. Only the connection flag (iPhone), the connected Google email
+  (`googleCalendar.account`, so a launch offline still knows the account and shows the red line)
+  and the selected calendar ids are kept, in `UserDefaults` on the device; disconnecting — which
+  YOi sign-out does — removes the email.
 - **Every collection under `users/{uid}/` is listed in `FirestoreUserDataRepository.collections`.**
   Account deletion wipes only what is listed, so a collection added without it silently survives
   "Видалити акаунт" — an App Store 5.1.1(v) problem with no visible failure. Add the name in the

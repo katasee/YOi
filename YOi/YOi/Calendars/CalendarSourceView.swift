@@ -116,7 +116,7 @@ struct CalendarSourceView<Control: CalendarSourceControl>: View {
         CalendarSourceView(control: control)
     }
     .task {
-        await control.restore()
+        await control.refresh()
     }
 }
 #endif

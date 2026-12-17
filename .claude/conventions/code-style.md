@@ -58,6 +58,13 @@ listener that fails after a good snapshot — and `holdsSnapshots` (Y-95), which
 listener without yielding until the next write, for a screen read between attach and snapshot. A test that listens starts the view model's `observe…`
 in a `Task`, cancels it in a `defer`, and waits with `eventually { condition }` (polls up to
 2 s); `settle()`, a fixed 50 ms pause, only where the test shows that nothing changed.
+A test of a race — an action while a read is in flight (Y-105, `disconnectDuringRefreshKeepsNothing`)
+— proves itself by failing with the guard it covers removed, not only with a broken expectation:
+its first version passed without the guard. Two traps: the fake must take its answer when the
+request starts and only then delay (as the network does), or the action changes the fake and the
+read fails before the guarded path; and the test waits for the read to start by a counter
+measured from its value before the call (`eventsCount == reads + 1`), never a fixed pause or an
+absolute number earlier calls may already have reached.
 
 **UI tests** (`YOi/YOiUITests/`, Y-98) are XCTest — Swift Testing cannot drive UI — one
 `@MainActor final class <Flow>UITests: XCTestCase` per flow, `continueAfterFailure = false`. Each

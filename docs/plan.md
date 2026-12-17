@@ -3581,9 +3581,46 @@ this file is just "what's done, what's next," not a design doc.
     (the privacy policy promises it). A Google-signed-in account deletion disconnects the
     calendar before the re-auth prompt, whose `signIn` would replace the calendar session.
   - Brand logos on the calendar rows were declined (Apple and Google trademark rules, and the
-    pending Google verification); kept the same `calendar` symbol for now.
+    pending Google verification); kept the same `calendar` symbol for now. (Y-105: the user's
+    own calendar icons replaced the symbol.)
   - Verified: every new test seen red first; full suite green; Release build compiles; checked
     on the simulator by the user (unverified-app screen → Advanced, consent, calendar list).
+- **Y-105 — Google Calendar: events in Розклад** (plan item 35.2). Events from the selected
+  Google calendars show in Розклад beside the iPhone ones; still behind the `#if DEBUG` row.
+  - `GoogleCalendarAPI.events` reads `events.list` (`singleEvents=true`, `maxResults=2500`,
+    paged, the calendar id percent-encoded) over `Slot.liveMonthsStartDate(now:)` … +1 year;
+    both lists share one paging loop (`GooglePage`). A `401` is `.expired`, any other failure
+    `.unavailable`. `GoogleEventList.Entry.events(in:)` maps through `ExternalEvent.days`:
+    all-day ends are Google's exclusive date, cancelled events and invitations the master
+    declined are dropped, a missing title is `""` (as EventKit).
+  - `GoogleCalendarRepository` lost `restore()`: the repository keeps the connected email in
+    `UserDefaults` (`googleCalendar.account`, removed by `disconnect`) and restores the SDK
+    session lazily inside each read. So a launch offline knows the account and shows the red
+    «Google Календар недоступний» line instead of a silently free day. A revoked grant
+    (`invalid_grant`, `refreshTokenExpired`, no keychain session, missing scopes) is `.expired`.
+  - `GoogleCalendar` is an `ExternalEventFeed`: `refresh()` reloads the calendar list and the
+    selected calendars' events (one load at a time; a disconnect, a connect or a toggle cancels
+    the one in flight), keeps the last events on a failure. `.expired` shows
+    «Підключіть знову» in Profile and the row's tap signs in again; the same account keeps its
+    selection.
+  - Unchecking a calendar drops its events at once (by the `calendarId|` prefix of the event id),
+    so an offline toggle does not leave them on screen until the next good read.
+  - `ScheduleViewModel` takes `eventFeeds` (iPhone + Google). The router runs
+    `keepRefreshed()` (every 5 min) while Розклад is the selected tab and `refresh()` when the
+    scene becomes active.
+  - Profile → «Календарі» rows show the user's own icons (`Assets.xcassets/Calendar/`,
+    `iphone-calendar` / `google-calendar`, vector preserved) instead of the `calendar` symbol,
+    chosen by a private `CalendarSource.icon` in `CalendarsSection`.
+  - Independent review (a separate agent: `swiftui-pro`, `swift-concurrency-pro`, SOLID and
+    conventions) found no high-severity issue; its four low ones were fixed: the offline toggle
+    above, a false-green race test (`code-style.md`, tests), untested error mapping
+    (`GoogleCalendarAPIRepository.calendarError`, now `GoogleCalendarAPIRepositoryTests`), one
+    packed 3-argument call.
+  - Not yet: unselecting the iPhone calendars of a Google account connected directly (an event
+    can show twice), the busy flag (`transparency`, conflicts PR).
+  - Verified: every new test seen red first, the race test also with its cancellation guard
+    removed; full suite green before the review fixes, touched suites after them; Release build
+    compiles. Not yet checked on a device or simulator against a real Google account.
 
 ## Screens (in order)
 
@@ -3788,9 +3825,11 @@ those items are referred to by name, so the list can grow without renumbering an
        YOi bundle ID — the rebrand (2026-10-28) renamed everything else but left the bundle ID
        for this step (user). Then check that Auth (email verification links) and Firestore still
        work. Settle it before the first App Store submission: the bundle ID cannot change after.
-   12. **Release the MVP to the App Store** (decided in chat on 2026-10-31; the MVP feature set is
-       done, the focus is now shipping it). Three stages, in order; a stage's items can go in any
-       order inside it.
+   12. ~~**Release the MVP to the App Store**~~ — **done**: YOi is live on the App Store (v1.3 as of
+       2026-12-15; metadata, the App Privacy label — 9 types on purpose — screenshots and the
+       reviewer demo account are filled). The stages below are kept as the record; none is open.
+       (Decided in chat on 2026-10-31; the MVP feature set is done, the focus is now shipping it.)
+       Three stages, in order; a stage's items can go in any order inside it.
        - **P0 — first internal TestFlight build** (one small code PR, then App Store Connect):
          1. ~~Done in Y-43~~ (items 1–3). `PrivacyInfo.xcprivacy` for the app target: `UserDefaults` accessed with reason
             `CA92.1` (`@AppStorage("appearance")`), no tracking, no tracking domains. Firebase
@@ -3922,11 +3961,8 @@ those items are referred to by name, so the list can grow without renumbering an
        ~~Y-102 iPhone calendar~~ and ~~Y-103 month events~~ — **done** (under "Done"). Order reset by the user on 2026-12-14:
        Google first, so it can go to Google's review, and conflicts while the review runs.
        1. ~~**Google: connect + calendar list**~~ — **done as Y-104** (under "Done").
-       2. **Google: events in Розклад** — next. «Підключіть знову» in Profile when the grant is
-          gone comes here too. REST client (`calendarList.list`, `events.list` with
-          paging, `singleEvents=true`), refresh on appear / foreground / every 5 min, the red
-          «Google Календар недоступний» line.
-       3. **Demo video and the verification request** (user): a device Debug build, English,
+       2. ~~**Google: events in Розклад**~~ — **done as Y-105** (under "Done").
+       3. **Demo video and the verification request** (user) — next: a device Debug build, English,
           showing sign-in → Profile → Google → consent with the app name and scopes → calendars →
           events in Розклад; then Google Auth Platform → Verification Center.
        4. **Conflicts with events** — brainstorm paused on 2026-12-14, decisions in the spec's

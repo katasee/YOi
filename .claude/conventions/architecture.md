@@ -363,7 +363,10 @@
   `.task`, not a tab's. Its state is device-wide, like the appearance: `UserDefaults` injected
   through `init` (never `@AppStorage` in an `@Observable` class, which does not publish).
   `GoogleCalendar` (Y-104) sits beside it: owned by `MasterRootView`, in the environment for
-  Profile, `restore()` in the router's `.task`. YOi sign-out disconnects it through
+  Profile, and since Y-105 the second `ExternalEventFeed` (`ScheduleViewModel` takes
+  `eventFeeds`). Google has no change notification, so the router runs `keepRefreshed()` in a
+  `.task(id: selectedTab == .schedule)` — every 5 minutes, only while Розклад is the selected
+  tab — and `refresh()` when the scene becomes active. YOi sign-out disconnects it through
   `AppRepositories.googleCalendar` in `RootViewModel`, above the router.
 - One `PBXFileSystemSynchronizedRootGroup`, `YOi/YOi/`, feeds the `YOi` target — app source and
   build resources alike (the fonts sit in `YOi/YOi/Assets/Font/`). It is auto-picked-up like the

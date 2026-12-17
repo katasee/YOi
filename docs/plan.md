@@ -3581,7 +3581,8 @@ this file is just "what's done, what's next," not a design doc.
     (the privacy policy promises it). A Google-signed-in account deletion disconnects the
     calendar before the re-auth prompt, whose `signIn` would replace the calendar session.
   - Brand logos on the calendar rows were declined (Apple and Google trademark rules, and the
-    pending Google verification); kept the same `calendar` symbol for now.
+    pending Google verification); kept the same `calendar` symbol for now. (Y-105: the user's
+    own calendar icons replaced the symbol.)
   - Verified: every new test seen red first; full suite green; Release build compiles; checked
     on the simulator by the user (unverified-app screen → Advanced, consent, calendar list).
 - **Y-105 — Google Calendar: events in Розклад** (plan item 35.2). Events from the selected
@@ -3602,12 +3603,24 @@ this file is just "what's done, what's next," not a design doc.
     the one in flight), keeps the last events on a failure. `.expired` shows
     «Підключіть знову» in Profile and the row's tap signs in again; the same account keeps its
     selection.
+  - Unchecking a calendar drops its events at once (by the `calendarId|` prefix of the event id),
+    so an offline toggle does not leave them on screen until the next good read.
   - `ScheduleViewModel` takes `eventFeeds` (iPhone + Google). The router runs
     `keepRefreshed()` (every 5 min) while Розклад is the selected tab and `refresh()` when the
     scene becomes active.
+  - Profile → «Календарі» rows show the user's own icons (`Assets.xcassets/Calendar/`,
+    `iphone-calendar` / `google-calendar`, vector preserved) instead of the `calendar` symbol,
+    chosen by a private `CalendarSource.icon` in `CalendarsSection`.
+  - Independent review (a separate agent: `swiftui-pro`, `swift-concurrency-pro`, SOLID and
+    conventions) found no high-severity issue; its four low ones were fixed: the offline toggle
+    above, a false-green race test (`code-style.md`, tests), untested error mapping
+    (`GoogleCalendarAPIRepository.calendarError`, now `GoogleCalendarAPIRepositoryTests`), one
+    packed 3-argument call.
   - Not yet: unselecting the iPhone calendars of a Google account connected directly (an event
     can show twice), the busy flag (`transparency`, conflicts PR).
-  - Verified: every new test seen red first; full suite green; Release build compiles.
+  - Verified: every new test seen red first, the race test also with its cancellation guard
+    removed; full suite green before the review fixes, touched suites after them; Release build
+    compiles. Not yet checked on a device or simulator against a real Google account.
 
 ## Screens (in order)
 

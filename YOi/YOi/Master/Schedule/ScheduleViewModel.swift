@@ -28,10 +28,10 @@ final class ScheduleViewModel {
     private let eventRepository: EventRepository
     private let messageTemplateRepository: MessageTemplateRepository
     private let toastCenter: ToastCenter
-    private let eventFeed: ExternalEventFeed?
+    private let eventFeeds: [ExternalEventFeed]
 
     var unavailableSources: [CalendarSource] {
-        eventFeed?.unavailableSources ?? []
+        eventFeeds.flatMap(\.unavailableSources)
     }
 
     var monthTitle: String {
@@ -66,9 +66,9 @@ final class ScheduleViewModel {
         templateRepository: EventTemplateRepository = FirestoreEventTemplateRepository(),
         eventRepository: EventRepository = FirestoreEventRepository(),
         messageTemplateRepository: MessageTemplateRepository = FirestoreMessageTemplateRepository(),
-        eventFeed: ExternalEventFeed? = nil
+        eventFeeds: [ExternalEventFeed] = []
     ) {
-        self.eventFeed = eventFeed
+        self.eventFeeds = eventFeeds
         self.slotRepository = slotRepository
         self.clientRepository = clientRepository
         self.serviceRepository = serviceRepository
@@ -346,7 +346,7 @@ final class ScheduleViewModel {
     }
 
     private var externalEvents: [ExternalEvent] {
-        eventFeed?.events ?? []
+        eventFeeds.flatMap(\.events)
     }
 
     private var eventDays: Set<String> {

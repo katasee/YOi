@@ -101,7 +101,7 @@ struct CalendarsSection: View {
 
     #if DEBUG
     private func openGoogleCalendar() {
-        guard googleCalendar.isConnected == false else {
+        guard googleCalendar.needsConnect else {
             openSource = .google
             return
         }

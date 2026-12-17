@@ -24,7 +24,7 @@ private struct Fixture {
         plans: [PlanEvent] = [],
         clients: [Client] = [],
         services: [Service] = [],
-        eventFeed: ExternalEventFeed? = nil
+        eventFeeds: [ExternalEventFeed] = []
     ) {
         self.slots = FakeSlotRepository(slots: slots)
         events = FakeEventRepository(events: plans)
@@ -38,7 +38,7 @@ private struct Fixture {
             templateRepository: templates,
             eventRepository: events,
             messageTemplateRepository: messageTemplates,
-            eventFeed: eventFeed
+            eventFeeds: eventFeeds
         )
     }
 
@@ -115,7 +115,7 @@ struct ScheduleViewModelTests {
     @Test func itemsIncludeFeedEvents() {
         let feed = StubFeed()
         feed.events = [externalEvent(date: "2026-12-11")]
-        let viewModel = Fixture(eventFeed: feed).viewModel
+        let viewModel = Fixture(eventFeeds: [feed]).viewModel
         viewModel.select(dayId: "2026-12-11")
 
         #expect(viewModel.items(now: now, currency: .pln).map(\.id) == ["dentist"])
@@ -124,7 +124,7 @@ struct ScheduleViewModelTests {
     @Test func monthTableIncludesFeedEvents() {
         let feed = StubFeed()
         feed.events = [externalEvent(date: "2026-12-11")]
-        let viewModel = Fixture(eventFeed: feed).viewModel
+        let viewModel = Fixture(eventFeeds: [feed]).viewModel
         viewModel.select(dayId: "2026-12-11")
         viewModel.showMonthOfSelectedDate()
 
@@ -169,9 +169,23 @@ struct ScheduleViewModelTests {
     @Test func unavailableSourcesComeFromFeed() {
         let feed = StubFeed()
         feed.unavailableSources = [.iPhone]
-        let viewModel = Fixture(eventFeed: feed).viewModel
+        let viewModel = Fixture(eventFeeds: [feed]).viewModel
 
         #expect(viewModel.unavailableSources == [.iPhone])
+    }
+
+    @Test func eventsComeFromEveryFeed() {
+        let iPhone = StubFeed()
+        iPhone.events = [externalEvent(date: "2026-12-11")]
+        iPhone.unavailableSources = [.iPhone]
+        let google = StubFeed()
+        google.events = [externalEvent(date: "2026-12-11", id: "gym", source: .google)]
+        google.unavailableSources = [.google]
+        let viewModel = Fixture(eventFeeds: [iPhone, google]).viewModel
+        viewModel.select(dayId: "2026-12-11")
+
+        #expect(Set(viewModel.items(now: now, currency: .pln).map(\.id)) == ["dentist", "gym"])
+        #expect(viewModel.unavailableSources == [.iPhone, .google])
     }
 
     @Test func failureStaysUntilTheFirstSnapshot() async throws {
@@ -603,7 +617,7 @@ struct ScheduleViewModelTests {
     private func viewModelWithFeedEvent() -> ScheduleViewModel {
         let feed = StubFeed()
         feed.events = [externalEvent(date: "2026-12-11")]
-        let viewModel = Fixture(eventFeed: feed).viewModel
+        let viewModel = Fixture(eventFeeds: [feed]).viewModel
         viewModel.select(dayId: "2026-12-11")
 
         return viewModel
@@ -613,15 +627,19 @@ struct ScheduleViewModelTests {
         days.filter(\.hasEvents).map(\.id)
     }
 
-    private func externalEvent(date: String) -> ExternalEvent {
+    private func externalEvent(
+        date: String,
+        id: String = "dentist",
+        source: CalendarSource = .iPhone
+    ) -> ExternalEvent {
         ExternalEvent(
-            id: "dentist",
+            id: id,
             title: "Dentist",
             date: date,
             timing: .timed(start: "10:30", end: "11:30"),
             calendarName: "Home",
             colorHex: "#FF9500",
-            source: .iPhone
+            source: source
         )
     }
 }

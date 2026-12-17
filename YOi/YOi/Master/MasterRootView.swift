@@ -6,6 +6,7 @@ struct MasterRootView: View {
     let onSignOut: () -> Void
     let onAccountDeleted: () -> Void
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: MasterTab = .schedule
     @State private var toastCenter: ToastCenter
     @State private var scheduleViewModel: ScheduleViewModel
@@ -32,12 +33,11 @@ struct MasterRootView: View {
         _toastCenter = State(initialValue: toastCenter)
         let deviceCalendar = DeviceCalendar(repository: repositories.deviceCalendar)
         _deviceCalendar = State(initialValue: deviceCalendar)
-        _googleCalendar = State(
-            initialValue: GoogleCalendar(
-                repository: repositories.googleCalendar,
-                toastCenter: toastCenter
-            )
+        let googleCalendar = GoogleCalendar(
+            repository: repositories.googleCalendar,
+            toastCenter: toastCenter
         )
+        _googleCalendar = State(initialValue: googleCalendar)
         _scheduleViewModel = State(
             initialValue: ScheduleViewModel(
                 toastCenter: toastCenter,
@@ -47,7 +47,7 @@ struct MasterRootView: View {
                 templateRepository: repositories.eventTemplates,
                 eventRepository: repositories.events,
                 messageTemplateRepository: repositories.messageTemplates,
-                eventFeed: deviceCalendar
+                eventFeeds: [deviceCalendar, googleCalendar]
             )
         )
         _statsViewModel = State(
@@ -142,6 +142,18 @@ struct MasterRootView: View {
         }
         .task {
             await deviceCalendar.observeChanges()
+        }
+        .task(id: selectedTab == .schedule) {
+            guard selectedTab == .schedule else { return }
+
+            await googleCalendar.keepRefreshed()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, selectedTab == .schedule else { return }
+
+            Task {
+                await googleCalendar.refresh()
+            }
         }
     }
 }

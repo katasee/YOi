@@ -1525,6 +1525,28 @@
         }
       }
     },
+    "calendars.status.reconnect" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnect"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz ponownie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключіть знову"
+          }
+        }
+      }
+    },
     "clients.channel.instagram" : {
       "localizations" : {
         "en" : {

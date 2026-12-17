@@ -143,9 +143,6 @@ struct MasterRootView: View {
         .task {
             await deviceCalendar.observeChanges()
         }
-        .task {
-            await googleCalendar.restore()
-        }
     }
 }
 

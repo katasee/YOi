@@ -3962,10 +3962,14 @@ those items are referred to by name, so the list can grow without renumbering an
        Google first, so it can go to Google's review, and conflicts while the review runs.
        1. ~~**Google: connect + calendar list**~~ — **done as Y-104** (under "Done").
        2. ~~**Google: events in Розклад**~~ — **done as Y-105** (under "Done").
-       3. **Demo video and the verification request** (user) — next: a device Debug build, English,
-          showing sign-in → Profile → Google → consent with the app name and scopes → calendars →
-          events in Розклад; then Google Auth Platform → Verification Center.
-       4. **Conflicts with events** — brainstorm paused on 2026-12-14, decisions in the spec's
+       3. ~~**Demo video and the verification request**~~ — **submitted 2026-12-17**, under review.
+          Branding verified and published first (Verification Center requires it). Video: an
+          iPhone Debug build in English, unlisted `https://www.youtube.com/watch?v=L_4GFpgSsek`
+          (consent with both scopes, calendars, events in Розклад, Disconnect, the iOS client ID
+          at the end). Additional info explains the Firebase Web client (no Calendar scopes) and
+          the `DEBUG` gate. Answer Google's emails on `kotalov.developer@gmail.com` in the same
+          thread. This recording was also Y-105's first check on a device: it worked.
+       4. **Conflicts with events** — next, while the review runs. Brainstorm paused on 2026-12-14, decisions in the spec's
           "Conflicts" (events block like plans; new plan ↔ plan and plan ↔ event checks; windows
           stay points). Resume with the design doc.
        5. **Release Google** once verified: drop the `#if DEBUG` gate.

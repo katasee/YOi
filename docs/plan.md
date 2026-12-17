@@ -3812,9 +3812,11 @@ those items are referred to by name, so the list can grow without renumbering an
        YOi bundle ID — the rebrand (2026-10-28) renamed everything else but left the bundle ID
        for this step (user). Then check that Auth (email verification links) and Firestore still
        work. Settle it before the first App Store submission: the bundle ID cannot change after.
-   12. **Release the MVP to the App Store** (decided in chat on 2026-10-31; the MVP feature set is
-       done, the focus is now shipping it). Three stages, in order; a stage's items can go in any
-       order inside it.
+   12. ~~**Release the MVP to the App Store**~~ — **done**: YOi is live on the App Store (v1.3 as of
+       2026-12-15; metadata, the App Privacy label — 9 types on purpose — screenshots and the
+       reviewer demo account are filled). The stages below are kept as the record; none is open.
+       (Decided in chat on 2026-10-31; the MVP feature set is done, the focus is now shipping it.)
+       Three stages, in order; a stage's items can go in any order inside it.
        - **P0 — first internal TestFlight build** (one small code PR, then App Store Connect):
          1. ~~Done in Y-43~~ (items 1–3). `PrivacyInfo.xcprivacy` for the app target: `UserDefaults` accessed with reason
             `CA92.1` (`@AppStorage("appearance")`), no tracking, no tracking domains. Firebase

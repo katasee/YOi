@@ -116,6 +116,11 @@ final class GoogleCalendar: ExternalEventFeed, CalendarSourceControl {
 
     func toggle(_ id: String) {
         selectedIds.formSymmetricDifference([id])
+
+        if selectedIds.contains(id) == false {
+            events.removeAll { $0.id.hasPrefix("\(id)|") }
+        }
+
         save()
         startRefresh()
     }

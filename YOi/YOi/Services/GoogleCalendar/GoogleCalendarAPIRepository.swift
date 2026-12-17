@@ -118,7 +118,7 @@ struct GoogleCalendarAPIRepository: GoogleCalendarRepository {
         }
     }
 
-    private static func calendarError(_ error: Error) -> GoogleCalendarError {
+    static func calendarError(_ error: Error) -> GoogleCalendarError {
         if let error = error as? GoogleCalendarError {
             return error
         }

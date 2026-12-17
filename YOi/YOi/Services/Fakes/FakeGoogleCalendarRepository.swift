@@ -30,7 +30,13 @@ final class FakeGoogleCalendarRepository: GoogleCalendarRepository {
         calendars: [ExternalCalendar] = [],
         eventsByCalendar: [String: [ExternalEvent]] = [:]
     ) {
-        state = Mutex(State(session: session, calendarList: calendars, eventsByCalendar: eventsByCalendar))
+        state = Mutex(
+            State(
+                session: session,
+                calendarList: calendars,
+                eventsByCalendar: eventsByCalendar
+            )
+        )
     }
 
     var account: String? {
@@ -102,15 +108,17 @@ final class FakeGoogleCalendarRepository: GoogleCalendarRepository {
     }
 
     func events(in calendars: [ExternalCalendar], from start: Date, to end: Date) async throws -> [ExternalEvent] {
-        if let delay = eventsDelay {
+        let (events, delay) = try state.withLock { state in
+            state.eventsCount += 1
+            try state.checkRead()
+            return (calendars.flatMap { state.eventsByCalendar[$0.id] ?? [] }, state.eventsDelay)
+        }
+
+        if let delay {
             try? await Task.sleep(for: delay)
         }
 
-        return try state.withLock { state in
-            state.eventsCount += 1
-            try state.checkRead()
-            return calendars.flatMap { state.eventsByCalendar[$0.id] ?? [] }
-        }
+        return events
     }
 
     func disconnect() async {

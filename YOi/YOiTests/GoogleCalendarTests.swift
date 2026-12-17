@@ -154,6 +154,19 @@ struct GoogleCalendarTests {
         #expect(calendar.selectedIds == ["kate", "family"])
     }
 
+    @Test func uncheckedCalendarLeavesAtOnceOffline() async {
+        let repository = makeRepository()
+        let calendar = makeCalendar(repository)
+        _ = await calendar.connect()
+        calendar.toggle("holidays")
+        await eventually { calendar.events.count == 2 }
+        repository.readError = .unavailable
+
+        calendar.toggle("holidays")
+
+        #expect(calendar.events == [kateEvent])
+    }
+
     @Test func toggleReloadsEvents() async {
         let repository = makeRepository()
         let calendar = makeCalendar(repository)
@@ -170,9 +183,10 @@ struct GoogleCalendarTests {
         _ = await calendar.connect()
         await calendar.refresh()
         repository.eventsDelay = .milliseconds(200)
+        let reads = repository.eventsCount
 
         let refresh = Task { await calendar.refresh() }
-        await settle()
+        await eventually { repository.eventsCount == reads + 1 }
         calendar.disconnect()
         await refresh.value
 
@@ -222,7 +236,7 @@ struct GoogleCalendarTests {
     }
 
     private var kateEvent: ExternalEvent {
-        event("kate-1", calendar: "kate@gmail.com")
+        event("kate|e1|2026-12-16", calendar: "kate@gmail.com")
     }
 
     private func event(_ id: String, calendar: String) -> ExternalEvent {
@@ -245,7 +259,7 @@ struct GoogleCalendarTests {
         ])
         repository.eventsByCalendar = [
             "kate": [kateEvent],
-            "holidays": [event("holidays-1", calendar: "Holidays")]
+            "holidays": [event("holidays|e2|2026-12-16", calendar: "Holidays")]
         ]
         repository.connectEmail = "kate@gmail.com"
         return repository

@@ -3584,6 +3584,30 @@ this file is just "what's done, what's next," not a design doc.
     pending Google verification); kept the same `calendar` symbol for now.
   - Verified: every new test seen red first; full suite green; Release build compiles; checked
     on the simulator by the user (unverified-app screen → Advanced, consent, calendar list).
+- **Y-105 — Google Calendar: events in Розклад** (plan item 35.2). Events from the selected
+  Google calendars show in Розклад beside the iPhone ones; still behind the `#if DEBUG` row.
+  - `GoogleCalendarAPI.events` reads `events.list` (`singleEvents=true`, `maxResults=2500`,
+    paged, the calendar id percent-encoded) over `Slot.liveMonthsStartDate(now:)` … +1 year;
+    both lists share one paging loop (`GooglePage`). A `401` is `.expired`, any other failure
+    `.unavailable`. `GoogleEventList.Entry.events(in:)` maps through `ExternalEvent.days`:
+    all-day ends are Google's exclusive date, cancelled events and invitations the master
+    declined are dropped, a missing title is `""` (as EventKit).
+  - `GoogleCalendarRepository` lost `restore()`: the repository keeps the connected email in
+    `UserDefaults` (`googleCalendar.account`, removed by `disconnect`) and restores the SDK
+    session lazily inside each read. So a launch offline knows the account and shows the red
+    «Google Календар недоступний» line instead of a silently free day. A revoked grant
+    (`invalid_grant`, `refreshTokenExpired`, no keychain session, missing scopes) is `.expired`.
+  - `GoogleCalendar` is an `ExternalEventFeed`: `refresh()` reloads the calendar list and the
+    selected calendars' events (one load at a time; a disconnect, a connect or a toggle cancels
+    the one in flight), keeps the last events on a failure. `.expired` shows
+    «Підключіть знову» in Profile and the row's tap signs in again; the same account keeps its
+    selection.
+  - `ScheduleViewModel` takes `eventFeeds` (iPhone + Google). The router runs
+    `keepRefreshed()` (every 5 min) while Розклад is the selected tab and `refresh()` when the
+    scene becomes active.
+  - Not yet: unselecting the iPhone calendars of a Google account connected directly (an event
+    can show twice), the busy flag (`transparency`, conflicts PR).
+  - Verified: every new test seen red first; full suite green; Release build compiles.
 
 ## Screens (in order)
 
@@ -3922,11 +3946,8 @@ those items are referred to by name, so the list can grow without renumbering an
        ~~Y-102 iPhone calendar~~ and ~~Y-103 month events~~ — **done** (under "Done"). Order reset by the user on 2026-12-14:
        Google first, so it can go to Google's review, and conflicts while the review runs.
        1. ~~**Google: connect + calendar list**~~ — **done as Y-104** (under "Done").
-       2. **Google: events in Розклад** — next. «Підключіть знову» in Profile when the grant is
-          gone comes here too. REST client (`calendarList.list`, `events.list` with
-          paging, `singleEvents=true`), refresh on appear / foreground / every 5 min, the red
-          «Google Календар недоступний» line.
-       3. **Demo video and the verification request** (user): a device Debug build, English,
+       2. ~~**Google: events in Розклад**~~ — **done as Y-105** (under "Done").
+       3. **Demo video and the verification request** (user) — next: a device Debug build, English,
           showing sign-in → Profile → Google → consent with the app name and scopes → calendars →
           events in Розклад; then Google Auth Platform → Verification Center.
        4. **Conflicts with events** — brainstorm paused on 2026-12-14, decisions in the spec's

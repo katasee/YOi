@@ -1,17 +1,27 @@
 import SwiftUI
 
+private extension CalendarSource {
+    var icon: ImageResource {
+        switch self {
+        case .iPhone: .iphoneCalendar
+        case .google: .googleCalendar
+        }
+    }
+}
+
 private struct CalendarSourceRow: View {
     let name: String
+    let icon: ImageResource
     let statusText: String
     let onOpen: () -> Void
 
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: ProfileMetrics.Spacing.rowSpacing) {
-                Image(systemName: "calendar")
-                    .font(.elmsSans(.medium, ProfileMetrics.Size.rowIcon))
+                Image(icon)
+                    .resizable()
+                    .frame(width: CalendarsMetrics.Size.sourceIcon, height: CalendarsMetrics.Size.sourceIcon)
                     .frame(width: ProfileMetrics.Size.rowIconColumn)
-                    .foregroundStyle(Color.ink)
 
                 Text(verbatim: name)
                     .font(.elmsSans(.semiBold, CalendarsMetrics.Size.rowTitle))
@@ -69,7 +79,12 @@ struct CalendarsSection: View {
     }
 
     private func row(_ control: some CalendarSourceControl, onOpen: @escaping () -> Void) -> some View {
-        CalendarSourceRow(name: control.source.name, statusText: control.statusText, onOpen: onOpen)
+        CalendarSourceRow(
+            name: control.source.name,
+            icon: control.source.icon,
+            statusText: control.statusText,
+            onOpen: onOpen
+        )
     }
 
     @ViewBuilder

@@ -24,7 +24,7 @@ the master books them herself.
   writable only by her.
   Kept behind repository protocols so it can be swapped for SwiftData + CloudKit later.
 - No push notifications, no reminders to clients, no payments, nothing sent automatically to
-  Instagram. The one notification is the master's own local morning digest (Y-107): today's
+  Instagram. The one notification is the master's own local daily digest (Y-107): today's
   bookings and plans at a time she picks in Profile, per device, no server.
 - Light and dark themes (System / Light / Dark, per device), chosen on the Profile screen, which
   the round person button next to the "Статистика" title opens.

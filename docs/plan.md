@@ -3622,7 +3622,7 @@ this file is just "what's done, what's next," not a design doc.
     removed; full suite green before the review fixes, touched suites after them; Release build
     compiles. Not yet checked on a device or simulator against a real Google account.
 - **Y-106 — Morning digest: Profile section** (UI, in memory). Profile → «Сповіщення» with the
-  «Ранковий графік» toggle, a «Час» row that opens a `TimeWheel` (`hours: 0...23`), the footer and
+  «Ранковий графік» toggle (renamed «Графік дня» in Y-107), a «Час» row that opens a `TimeWheel` (`hours: 0...23`), the footer and
   the denied line with «Відкрити Налаштування». `TimeWheel` lost its minute step: every wheel
   lists all 60 minutes (`WorkHours.minuteStep` removed).
 - **Y-107 — Morning digest: logic.** A local notification each day at the chosen time with that

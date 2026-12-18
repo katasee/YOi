@@ -230,5 +230,13 @@ struct ProfileView: View {
     }
     .environment(DeviceCalendar(repository: FakeDeviceCalendarRepository()))
     .environment(GoogleCalendar(repository: FakeGoogleCalendarRepository(), toastCenter: ToastCenter()))
+    .environment(
+        MorningDigest(
+            scheduler: FakeNotificationScheduler(),
+            slotRepository: FakeSlotRepository(),
+            eventRepository: FakeEventRepository(),
+            clientRepository: FakeClientRepository()
+        )
+    )
 }
 #endif

@@ -13,6 +13,7 @@ struct AppRepositories {
     let currency: CurrencyRepository
     let deviceCalendar: DeviceCalendarRepository
     let googleCalendar: GoogleCalendarRepository
+    let notifications: NotificationScheduler
 
     static var firestore: AppRepositories {
         AppRepositories(
@@ -27,7 +28,8 @@ struct AppRepositories {
             onboarding: FirestoreOnboardingRepository(),
             currency: FirestoreCurrencyRepository(),
             deviceCalendar: EventKitCalendarRepository(),
-            googleCalendar: GoogleCalendarAPIRepository()
+            googleCalendar: GoogleCalendarAPIRepository(),
+            notifications: UserNotificationScheduler()
         )
     }
 }

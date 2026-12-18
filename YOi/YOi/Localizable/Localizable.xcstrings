@@ -2879,6 +2879,286 @@
         }
       }
     },
+    "digest.greeting.coffee" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "☕ Coffee ready?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "☕ Kawa gotowa?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "☕ Кава готова?"
+          }
+        }
+      }
+    },
+    "digest.greeting.deepBreath" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌿 Deep breath, here we go"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌿 Głęboki wdech i do dzieła"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌿 Глибокий вдих і вперед"
+          }
+        }
+      }
+    },
+    "digest.greeting.goodDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💪 Today's going to be a good day"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💪 Dziś będzie dobry dzień"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💪 Сьогодні буде гарний день"
+          }
+        }
+      }
+    },
+    "digest.greeting.lovelyDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌸 Have a lovely day!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌸 Miłego dnia!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌸 Гарного вам дня!"
+          }
+        }
+      }
+    },
+    "digest.greeting.newDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✨ New day, new plans"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✨ Nowy dzień, nowe plany"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✨ Новий день, нові справи"
+          }
+        }
+      }
+    },
+    "digest.greeting.shine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🙌 Time to shine!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🙌 Czas zabłysnąć!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🙌 Час сяяти!"
+          }
+        }
+      }
+    },
+    "digest.greeting.todaysSchedule" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📋 Today's schedule is ready"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📋 Grafik na dziś gotowy"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📋 Графік на сьогодні готовий"
+          }
+        }
+      }
+    },
+    "digest.greeting.yourDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🗓️ Here's your day"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🗓️ Oto twój dzień"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🗓️ Ось ваш день"
+          }
+        }
+      }
+    },
+    "digest.summary.clients %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Today %lld client is coming:"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Today %lld clients are coming:"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dziś czeka na ciebie %lld klient:"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dziś czekają na ciebie %lld klienci:"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dziś czeka na ciebie %lld klientów:"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dziś czeka na ciebie %lld klienta:"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сьогодні на вас чекає %lld клієнт:"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сьогодні на вас чекають %lld клієнти:"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сьогодні на вас чекають %lld клієнтів:"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сьогодні на вас чекають %lld клієнта:"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "digest.summary.plansOnly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plans for today:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje plany na dziś:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші плани на сьогодні:"
+          }
+        }
+      }
+    },
     "myBookings.cancel.confirm" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3942,19 +4222,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifications are off in iPhone Settings."
+            "value" : "To get your daily schedule, turn on notifications for YOi in iPhone Settings."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiadomienia są wyłączone w ustawieniach iPhone'a."
+            "value" : "Aby dostawać grafik dnia, włącz powiadomienia dla YOi w ustawieniach iPhone'a."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сповіщення вимкнені в налаштуваннях iPhone."
+            "value" : "Щоб отримувати графік дня, увімкніть сповіщення для YOi в налаштуваннях iPhone."
           }
         }
       }
@@ -3964,19 +4244,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every day at this time — today's bookings and plans."
+            "value" : "Every day at this time, YOi will tell you who's coming and what's planned for your day."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codziennie o tej porze — wizyty i plany na dziś."
+            "value" : "Codziennie o tej porze YOi przypomni, kto do ciebie przyjdzie i co masz zaplanowane na dziś."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щодня у цей час — записи й плани на сьогодні."
+            "value" : "Щодня в цей час YOi нагадає, хто до вас прийде і що заплановано на день."
           }
         }
       }
@@ -4030,19 +4310,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morning schedule"
+            "value" : "Daily schedule"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poranny grafik"
+            "value" : "Grafik dnia"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ранковий графік"
+            "value" : "Графік дня"
           }
         }
       }

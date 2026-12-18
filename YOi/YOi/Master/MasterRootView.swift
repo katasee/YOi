@@ -3,6 +3,7 @@ import SwiftUI
 struct MasterRootView: View {
     let profile: UserProfile
     let repositories: AppRepositories
+    let notificationTaps: NotificationTaps
     let onSignOut: () -> Void
     let onAccountDeleted: () -> Void
 
@@ -16,17 +17,20 @@ struct MasterRootView: View {
     @State private var currencySetting: CurrencySetting
     @State private var deviceCalendar: DeviceCalendar
     @State private var googleCalendar: GoogleCalendar
+    @State private var morningDigest: MorningDigest
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
 
     init(
         profile: UserProfile,
         repositories: AppRepositories,
+        notificationTaps: NotificationTaps,
         onSignOut: @escaping () -> Void,
         onAccountDeleted: @escaping () -> Void
     ) {
         self.profile = profile
         self.repositories = repositories
+        self.notificationTaps = notificationTaps
         self.onSignOut = onSignOut
         self.onAccountDeleted = onAccountDeleted
         let toastCenter = ToastCenter()
@@ -38,6 +42,14 @@ struct MasterRootView: View {
             toastCenter: toastCenter
         )
         _googleCalendar = State(initialValue: googleCalendar)
+        _morningDigest = State(
+            initialValue: MorningDigest(
+                scheduler: repositories.notifications,
+                slotRepository: repositories.slots,
+                eventRepository: repositories.events,
+                clientRepository: repositories.clients
+            )
+        )
         _scheduleViewModel = State(
             initialValue: ScheduleViewModel(
                 toastCenter: toastCenter,
@@ -102,6 +114,7 @@ struct MasterRootView: View {
                     .environment(toastCenter)
                     .environment(deviceCalendar)
                     .environment(googleCalendar)
+                    .environment(morningDigest)
                     .environment(\.currency, currencySetting.currency)
                     .environment(\.popupPresenceChanged) { [tour, toastCenter] isOpen in
                         tour.popupPresenceChanged(isOpen)
@@ -143,18 +156,38 @@ struct MasterRootView: View {
         .task {
             await deviceCalendar.observeChanges()
         }
+        .task {
+            await morningDigest.observe()
+        }
         .task(id: selectedTab == .schedule) {
             guard selectedTab == .schedule else { return }
 
             await googleCalendar.keepRefreshed()
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active, selectedTab == .schedule else { return }
+            guard phase == .active else { return }
+
+            Task {
+                await morningDigest.refreshAccess()
+            }
+
+            guard selectedTab == .schedule else { return }
 
             Task {
                 await googleCalendar.refresh()
             }
         }
+        .onChange(of: notificationTaps.opensToday, initial: true) { _, opensToday in
+            guard opensToday else { return }
+
+            openToday()
+        }
+    }
+
+    private func openToday() {
+        selectedTab = .schedule
+        scheduleViewModel.openDay(DateFormat.date.string(from: .now))
+        notificationTaps.consume()
     }
 }
 
@@ -163,6 +196,7 @@ struct MasterRootView: View {
     MasterRootView(
         profile: ProfilePreviewData.profile,
         repositories: .fake(),
+        notificationTaps: NotificationTaps(),
         onSignOut: {},
         onAccountDeleted: {}
     )

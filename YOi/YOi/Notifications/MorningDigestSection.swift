@@ -2,18 +2,12 @@ import SwiftUI
 
 struct MorningDigestSection: View {
     @Environment(\.openURL) private var openURL
-    @State private var isEnabled: Bool
-    @State private var time = ClockTime(minutesOfDay: 480)
-    @State private var isDenied: Bool
+    @Environment(MorningDigest.self) private var digest
+    @State private var isEnabled = false
+    @State private var time = MorningDigest.defaultTime
     @State private var showsWheel: Bool
 
-    init(
-        isEnabled: Bool = false,
-        isDenied: Bool = false,
-        showsWheel: Bool = false
-    ) {
-        _isEnabled = State(initialValue: isEnabled)
-        _isDenied = State(initialValue: isDenied)
+    init(showsWheel: Bool = false) {
         _showsWheel = State(initialValue: showsWheel)
     }
 
@@ -37,7 +31,7 @@ struct MorningDigestSection: View {
             .padding(.vertical, ProfileMetrics.Spacing.listVerticalPadding)
             .cardSurface(padding: 0, cornerRadius: ProfileMetrics.Size.cardCornerRadius)
 
-            if isDenied {
+            if digest.isDenied {
                 deniedNotice
             }
 
@@ -49,6 +43,18 @@ struct MorningDigestSection: View {
         }
         .animation(.default, value: isEnabled)
         .animation(.default, value: showsWheel)
+        .onAppear(perform: loadSettings)
+        .onChange(of: isEnabled) { _, isOn in
+            switchDigest(isOn)
+        }
+        .onChange(of: digest.isEnabled) { _, isOn in
+            isEnabled = isOn
+        }
+        .onChange(of: time) { _, time in
+            guard time != digest.time else { return }
+
+            digest.setTime(time)
+        }
     }
 
     private var toggleRow: some View {
@@ -57,6 +63,7 @@ struct MorningDigestSection: View {
                 .font(.elmsSans(.semiBold, NotificationsMetrics.Size.rowTitle))
                 .foregroundStyle(Color.ink)
         }
+        .tint(Color.primaryFill)
         .frame(minHeight: ProfileMetrics.Size.rowMinHeight)
     }
 
@@ -107,6 +114,29 @@ struct MorningDigestSection: View {
             .frame(height: ProfileMetrics.Size.dividerHeight)
     }
 
+    private func loadSettings() {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            isEnabled = digest.isEnabled
+            time = digest.time
+        }
+    }
+
+    private func switchDigest(_ isOn: Bool) {
+        guard isOn != digest.isEnabled else { return }
+
+        guard isOn else {
+            digest.disable()
+            return
+        }
+
+        Task { @MainActor in
+            await digest.enable()
+            isEnabled = digest.isEnabled
+        }
+    }
+
     private func toggleWheel() {
         showsWheel.toggle()
     }
@@ -118,9 +148,20 @@ struct MorningDigestSection: View {
     }
 }
 
+#if DEBUG
 #Preview {
-    MorningDigestSection(isEnabled: true, isDenied: true, showsWheel: true)
+    let digest = MorningDigest(
+        scheduler: FakeNotificationScheduler(access: .granted),
+        slotRepository: FakeSlotRepository(),
+        eventRepository: FakeEventRepository(),
+        clientRepository: FakeClientRepository()
+    )
+
+    MorningDigestSection(showsWheel: true)
+        .environment(digest)
+        .task { await digest.enable() }
         .padding()
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Color.background)
 }
+#endif

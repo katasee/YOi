@@ -333,6 +333,9 @@
 - `YOi/YOi/Services/GoogleCalendar/` (Y-104) — `GoogleCalendarAPIRepository` behind
   `GoogleCalendarRepository` (the calendar's own `GIDSignIn` session) and `GoogleCalendarAPI`,
   a `URLSession` client whose fetch is injected for tests.
+- `YOi/YOi/Services/Notifications/` (Y-107) — `UserNotificationScheduler` behind
+  `NotificationScheduler`, the local-notification queue; `UserNotifications` is imported only
+  there and in `Notifications/AppDelegate.swift`.
 - `YOi/YOi/Services/SignIn/` (Y-83) — the Apple and Google sign-in prompts, behind
   `AppleCredentialProvider` / `GoogleCredentialProvider` so the Auth screen and account deletion
   take them through `init` and previews use fakes. A prompt returns our credential type or `nil`
@@ -368,6 +371,16 @@
   `.task(id: selectedTab == .schedule)` — every 5 minutes, only while Розклад is the selected
   tab — and `refresh()` when the scene becomes active. YOi sign-out disconnects it through
   `AppRepositories.googleCalendar` in `RootViewModel`, above the router.
+  `Notifications/` (Y-106, Y-107) is the fourth: `MorningDigest`, owned by `MasterRootView`
+  and in the environment for Profile's `MorningDigestSection`, device-wide in `UserDefaults`
+  like the calendars. It listens to `slots`, `events` and `clients` itself in the router's
+  `.task` (identical queries share one Firestore watch target, so no extra reads) and rebuilds
+  the notification queue only when all three have delivered and none has failed. Sign-out removes
+  the queue through `AppRepositories.notifications` in `RootViewModel`. The folder also holds the
+  app's only `UIApplicationDelegate` (`AppDelegate`, via `@UIApplicationDelegateAdaptor` in
+  `YOiApp`), the notification-center delegate: it must be set in `didFinishLaunching` or a tap
+  that launched the app is lost, and it reports a tap to `NotificationTaps`, which `YOiApp`
+  passes down through `RootView` to the router.
 - One `PBXFileSystemSynchronizedRootGroup`, `YOi/YOi/`, feeds the `YOi` target — app source and
   build resources alike (the fonts sit in `YOi/YOi/Assets/Font/`). It is auto-picked-up like the
   `GoogleService-Info.plist` case (see `firebase.md`); dropping a file into the tree is enough, no

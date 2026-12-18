@@ -3621,6 +3621,45 @@ this file is just "what's done, what's next," not a design doc.
   - Verified: every new test seen red first, the race test also with its cancellation guard
     removed; full suite green before the review fixes, touched suites after them; Release build
     compiles. Not yet checked on a device or simulator against a real Google account.
+- **Y-106 — Morning digest: Profile section** (UI, in memory). Profile → «Сповіщення» with the
+  «Ранковий графік» toggle, a «Час» row that opens a `TimeWheel` (`hours: 0...23`), the footer and
+  the denied line with «Відкрити Налаштування». `TimeWheel` lost its minute step: every wheel
+  lists all 60 minutes (`WorkHours.minuteStep` removed).
+- **Y-107 — Morning digest: logic.** A local notification each day at the chosen time with that
+  day's bookings and plans; opt-in, per device, no server.
+  - `DigestPlanner` (`Models/MorningDigest/`) turns slots + plans + clients into `DigestDay`s for
+    the next 30 days (`horizonDays`): booked slots and plans only, merged by time; an empty day
+    gets nothing, and today only while the chosen time is still ahead. `DigestNotification` makes
+    the title, one of eight `DigestGreeting`s («☕ Кава готова?», …) picked by the day's number
+    so consecutive days never repeat and a rebuild keeps the day's text; a summary line ending
+    in a colon («Сьогодні на вас чекають 3 клієнти:», «Ваші плани на сьогодні:» on a day of plans
+    only), one line per entry (`time guest · service`, `time emoji name`) and a calendar
+    trigger with no zone. The toggle is «Графік дня» (not «Ранковий графік»): any hour can be
+    chosen, so no copy assumes morning. Free windows
+    and calendar events stay out of the text. `ClientDirectory` moved to `Models/Client/`.
+  - `NotificationScheduler` (`Services/Repositories/`), `UserNotificationScheduler`
+    (`Services/Notifications/`, ids `digest-yyyy-MM-dd`) and a fake in `AppRepositories`.
+    `replaceDigests` removes the stale ids and adds the rest; sign-out and account reset remove
+    every digest from `RootViewModel`.
+  - `MorningDigest` (`Notifications/`, owned by `MasterRootView` like `DeviceCalendar`) keeps the
+    toggle and time in `UserDefaults` (`morningDigest.isEnabled`, `morningDigest.minutes`, default
+    08:00), asks permission when turned on, and listens to `slots`, `events` and `clients` itself
+    in the router's `.task`, so the queue follows changes made on any tab. It rebuilds only once
+    all three have delivered and none has failed since; a new rebuild cancels the one before it,
+    and the end of `observe()` (sign-out) cancels what is pending. The scene becoming active
+    rechecks permission (revoked → toggle off, denied line) and rebuilds, which slides the 30-day
+    window forward.
+  - Tapping a digest opens Розклад on today from any tab: `AppDelegate`
+    (`UIApplicationDelegateAdaptor`, the `UNUserNotificationCenter` delegate, set in
+    `didFinishLaunching` so a cold-start tap is not lost) reports to `NotificationTaps`, which the
+    router reads with `onChange(initial: true)`. A digest arriving in the foreground shows as a
+    banner.
+  - Review (`swift-concurrency-pro`, `swiftui-pro`, SOLID) fixes: superseded rebuilds cancelled
+    and the scheduler stops between adds once cancelled; the listener tasks are `@MainActor` (key
+    paths to main-actor state, an error in Swift 6); the section seeds its toggle without
+    animation.
+  - Verified: every new test seen red first; full suite green (units and UI flows). Not yet seen
+    on the simulator: a delivered banner and its tap.
 
 ## Screens (in order)
 
@@ -4065,7 +4104,9 @@ numbering drifts every time an item is added or closed (it already did once: PR9
   marked on the slot, and whether its text joins "Editor for the texts sent to clients". The
   rejected option 2 — a Cloud Function sending SMS through a provider (SMSAPI.pl) — needs the
   Blaze plan, paid messages and GDPR consent; Instagram cannot be automated at all (Meta's API
-  allows replies only within 24 hours of the client's last message).
+  allows replies only within 24 hours of the client's last message). iOS keeps at most 64
+  pending notifications per app and the morning digest (Y-107) takes up to 30: if both ship,
+  shorten `DigestPlanner.horizonDays` to 21.
 
 - **"Надіслати прайс"** (moved out of M-35 on 2026-10-18). The price list as text (and later an
   image) from Мої послуги, copied or sent like the schedule — reuse the popup's recipient and

@@ -16,13 +16,16 @@ final class RootViewModel {
 
     private let repository: AuthRepository
     private let googleCalendar: GoogleCalendarRepository
+    private let notifications: NotificationScheduler
 
     init(
         repository: AuthRepository = FirebaseAuthRepository(),
-        googleCalendar: GoogleCalendarRepository = GoogleCalendarAPIRepository()
+        googleCalendar: GoogleCalendarRepository = GoogleCalendarAPIRepository(),
+        notifications: NotificationScheduler = UserNotificationScheduler()
     ) {
         self.repository = repository
         self.googleCalendar = googleCalendar
+        self.notifications = notifications
     }
 
     func refresh() async {
@@ -58,6 +61,7 @@ final class RootViewModel {
 
     func reset() async {
         await googleCalendar.disconnect()
+        await notifications.removeDigests()
         try? await repository.signOut()
         failure = nil
         state = .signedOut
@@ -68,6 +72,7 @@ final class RootViewModel {
 
         do {
             try await repository.signOut()
+            await notifications.removeDigests()
             failure = nil
             state = .signedOut
         } catch {

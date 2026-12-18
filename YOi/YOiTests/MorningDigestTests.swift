@@ -117,8 +117,24 @@ struct MorningDigestTests {
         digest.setTime(ClockTime(minutesOfDay: 420))
         digest.setTime(ClockTime(minutesOfDay: 570))
 
-        await eventually { scheduler.replaceCount == replaces + 2 }
-        #expect(scheduler.scheduled.first?.fireDate.hour == 9)
+        await eventually { scheduler.scheduled.first?.fireDate.hour == 9 }
+        await settle()
+        #expect(scheduler.replaceCount == replaces + 1)
+    }
+
+    @Test func stoppedObservingSchedulesNothing() async {
+        let digest = makeDigest()
+        let observing = Task { await digest.observe() }
+        await digest.enable()
+        await eventually { scheduler.scheduled.isEmpty == false }
+        let replaces = scheduler.replaceCount
+
+        observing.cancel()
+        await settle()
+        digest.setTime(ClockTime(minutesOfDay: 435))
+        await settle()
+
+        #expect(scheduler.replaceCount == replaces)
     }
 
     @Test func revokedAccessShowsDenied() async {

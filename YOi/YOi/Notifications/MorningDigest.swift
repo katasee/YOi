@@ -93,11 +93,18 @@ final class MorningDigest {
     }
 
     func observe() async {
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask { await self.listen(.slots, to: self.slotRepository.observeSlots(), into: \.slots) }
-            group.addTask { await self.listen(.plans, to: self.eventRepository.observeEvents(), into: \.plans) }
-            group.addTask { await self.listen(.clients, to: self.clientRepository.observeClients(), into: \.clients) }
+        await withDiscardingTaskGroup { group in
+            group.addTask { @MainActor in
+                await self.listen(.slots, to: self.slotRepository.observeSlots(), into: \.slots)
+            }
+            group.addTask { @MainActor in
+                await self.listen(.plans, to: self.eventRepository.observeEvents(), into: \.plans)
+            }
+            group.addTask { @MainActor in
+                await self.listen(.clients, to: self.clientRepository.observeClients(), into: \.clients)
+            }
         }
+        stop()
     }
 
     private func listen<Value>(
@@ -133,10 +140,21 @@ final class MorningDigest {
 
     private func enqueue(_ work: @escaping @Sendable (NotificationScheduler) async -> Void) {
         let previous = pendingWork
+        previous?.cancel()
         pendingWork = Task { [scheduler] in
             await previous?.value
+
+            guard Task.isCancelled == false else { return }
+
             await work(scheduler)
         }
+    }
+
+    private func stop() {
+        slots = nil
+        plans = nil
+        clients = nil
+        pendingWork?.cancel()
     }
 
     private func save(isEnabled: Bool) {

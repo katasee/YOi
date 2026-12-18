@@ -114,8 +114,12 @@ struct MorningDigestSection: View {
     }
 
     private func loadSettings() {
-        isEnabled = digest.isEnabled
-        time = digest.time
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            isEnabled = digest.isEnabled
+            time = digest.time
+        }
     }
 
     private func switchDigest(_ isOn: Bool) {

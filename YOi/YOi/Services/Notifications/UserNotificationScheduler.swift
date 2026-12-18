@@ -22,6 +22,8 @@ struct UserNotificationScheduler: NotificationScheduler {
         center.removePendingNotificationRequests(withIdentifiers: stale)
 
         for notification in notifications {
+            guard Task.isCancelled == false else { return }
+
             try? await center.add(request(for: notification))
         }
     }

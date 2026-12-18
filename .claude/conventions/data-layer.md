@@ -248,6 +248,10 @@
   (`googleCalendar.account`, so a launch offline still knows the account and shows the red line)
   and the selected calendar ids are kept, in `UserDefaults` on the device; disconnecting — which
   YOi sign-out does — removes the email.
+- **The morning digest stores nothing in Firestore** (Y-107). Its toggle and time are
+  `UserDefaults` on the device (`morningDigest.isEnabled`, `morningDigest.minutes`); the
+  notifications themselves live only in iOS's pending queue (ids `digest-yyyy-MM-dd`), with
+  their text fixed when scheduled. No rules or `collections` change.
 - **Every collection under `users/{uid}/` is listed in `FirestoreUserDataRepository.collections`.**
   Account deletion wipes only what is listed, so a collection added without it silently survives
   "Видалити акаунт" — an App Store 5.1.1(v) problem with no visible failure. Add the name in the

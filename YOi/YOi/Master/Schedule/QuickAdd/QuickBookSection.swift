@@ -11,11 +11,7 @@ struct QuickBookSection: View {
 
             SectionLabel(titleKey: "schedule.plan.time")
 
-            TimeWheel(
-                time: $viewModel.time,
-                hours: WorkHours.customHours,
-                minuteStep: WorkHours.minuteStep
-            )
+            TimeWheel(time: $viewModel.time, hours: WorkHours.customHours)
         }
     }
 }

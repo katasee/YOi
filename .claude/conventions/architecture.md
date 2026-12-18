@@ -18,7 +18,7 @@
   **domain layer** — the M of MVVM — not "files that contain a struct": it also holds derived properties of
   domain types (`Slot/Slot+StartDate.swift`, `Slot/Slot+Past.swift`) and domain
   configuration with no fields at all (`WorkHours.swift`: the Заповнити місяць hour chips, the
-  "Свій час" wheel range and minute step, and a new plan's default start and length). **A domain rule that two features must
+  "Свій час" wheel range (every wheel lists all 60 minutes since Y-106), and a new plan's default start and length). **A domain rule that two features must
   agree on lives here too, even when it is one line.** `Block+Completed.swift`
   (`isCompleted(now:)` — `confirmed` and already ended; `Block` was deleted in M-38) was read by
   both the master's `StatsCalculator` and the client's `AccountStats` (the client cabinet, removed

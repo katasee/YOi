@@ -41,6 +41,7 @@ struct ProfileView: View {
                     themeSection
                     currencySection
                     CalendarsSection()
+                    MorningDigestSection()
                     accountSection
                     aboutSection
                 }

@@ -15,7 +15,8 @@ extension AppRepositories {
             onboarding: FakeOnboardingRepository(),
             currency: FakeCurrencyRepository(),
             deviceCalendar: FakeDeviceCalendarRepository(),
-            googleCalendar: FakeGoogleCalendarRepository()
+            googleCalendar: FakeGoogleCalendarRepository(),
+            notifications: FakeNotificationScheduler()
         )
     }
 

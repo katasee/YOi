@@ -23,10 +23,32 @@ struct RootViewModelTests {
         #expect(isSignedOut(viewModel.state))
     }
 
-    private func makeViewModel(_ calendar: FakeGoogleCalendarRepository) -> RootViewModel {
+    @Test func signOutRemovesDigests() async {
+        let notifications = FakeNotificationScheduler()
+        let viewModel = makeViewModel(notifications: notifications)
+
+        await viewModel.signOut()
+
+        #expect(notifications.removeCount == 1)
+    }
+
+    @Test func resetRemovesDigests() async {
+        let notifications = FakeNotificationScheduler()
+        let viewModel = makeViewModel(notifications: notifications)
+
+        await viewModel.reset()
+
+        #expect(notifications.removeCount == 1)
+    }
+
+    private func makeViewModel(
+        _ calendar: FakeGoogleCalendarRepository = FakeGoogleCalendarRepository(),
+        notifications: FakeNotificationScheduler = FakeNotificationScheduler()
+    ) -> RootViewModel {
         RootViewModel(
             repository: FakeAuthRepository(profile: profile),
-            googleCalendar: calendar
+            googleCalendar: calendar,
+            notifications: notifications
         )
     }
 

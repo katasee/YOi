@@ -11,7 +11,8 @@ struct RootView: View {
         _viewModel = State(
             initialValue: RootViewModel(
                 repository: repositories.auth,
-                googleCalendar: repositories.googleCalendar
+                googleCalendar: repositories.googleCalendar,
+                notifications: repositories.notifications
             )
         )
     }

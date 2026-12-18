@@ -2879,7 +2879,183 @@
         }
       }
     },
-    "digest.title.bookings %lld" : {
+    "digest.greeting.coffee" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "☕ Coffee ready?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "☕ Kawa gotowa?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "☕ Кава готова?"
+          }
+        }
+      }
+    },
+    "digest.greeting.deepBreath" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌿 Deep breath, here we go"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌿 Głęboki wdech i do dzieła"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌿 Глибокий вдих — і вперед"
+          }
+        }
+      }
+    },
+    "digest.greeting.goodDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💪 Today's going to be a good day"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💪 Dziś będzie dobry dzień"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💪 Сьогодні буде гарний день"
+          }
+        }
+      }
+    },
+    "digest.greeting.lovelyDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌸 Have a lovely day!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌸 Miłego dnia!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🌸 Гарного вам дня!"
+          }
+        }
+      }
+    },
+    "digest.greeting.newDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✨ New day, new plans"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✨ Nowy dzień, nowe plany"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✨ Новий день — нові справи"
+          }
+        }
+      }
+    },
+    "digest.greeting.shine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🙌 Time to shine!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🙌 Czas zabłysnąć!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🙌 Час сяяти!"
+          }
+        }
+      }
+    },
+    "digest.greeting.todaysSchedule" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📋 Today's schedule is ready"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📋 Grafik na dziś gotowy"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📋 Графік на сьогодні готовий"
+          }
+        }
+      }
+    },
+    "digest.greeting.yourDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🗓️ Here's your day"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🗓️ Oto twój dzień"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🗓️ Ось ваш день"
+          }
+        }
+      }
+    },
+    "digest.summary.clients %lld" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -2887,13 +3063,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld client"
+                  "value" : "Today %lld client is coming."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld clients"
+                  "value" : "Today %lld clients are coming."
                 }
               }
             }
@@ -2902,28 +3078,28 @@
         "pl" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dziś czeka na ciebie %lld klient."
+                }
+              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld klientów"
+                  "value" : "Dziś czekają na ciebie %lld klienci."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld klientów"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld klient"
+                  "value" : "Dziś czeka na ciebie %lld klientów."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld klienta"
+                  "value" : "Dziś czeka na ciebie %lld klienta."
                 }
               }
             }
@@ -2932,28 +3108,28 @@
         "uk" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сьогодні на вас чекає %lld клієнт."
+                }
+              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клієнти"
+                  "value" : "Сьогодні на вас чекають %lld клієнти."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клієнтів"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld клієнт"
+                  "value" : "Сьогодні на вас чекають %lld клієнтів."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клієнта"
+                  "value" : "Сьогодні на вас чекають %lld клієнта."
                 }
               }
             }
@@ -2961,106 +3137,46 @@
         }
       }
     },
-    "digest.title.plans %lld" : {
+    "digest.summary.plans %lld" : {
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld plan"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld plans"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans for today: %lld."
           }
         },
         "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld plany"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld planów"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld plan"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld planu"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planów na dziś: %lld."
           }
         },
         "uk" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld плани"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld планів"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld план"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld плану"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Планів на сьогодні: %lld."
           }
         }
       }
     },
-    "digest.title.today %@" : {
+    "digest.summary.start %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "☀️ Your day: %@"
+            "value" : "First up at %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "☀️ Twój dzień: %@"
+            "value" : "Zaczynasz o %@."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "☀️ Ваш день: %@"
+            "value" : "Починаємо о %@."
           }
         }
       }
@@ -4128,19 +4244,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To get your morning schedule, turn on notifications for YOi in iPhone Settings."
+            "value" : "To get your daily schedule, turn on notifications for YOi in iPhone Settings."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby dostawać poranny grafik, włącz powiadomienia dla YOi w ustawieniach iPhone'a."
+            "value" : "Aby dostawać grafik dnia, włącz powiadomienia dla YOi w ustawieniach iPhone'a."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щоб отримувати ранковий графік, увімкніть сповіщення для YOi в налаштуваннях iPhone."
+            "value" : "Щоб отримувати графік дня, увімкніть сповіщення для YOi в налаштуваннях iPhone."
           }
         }
       }
@@ -4150,19 +4266,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every morning at this time, YOi will tell you who's coming and what's planned for your day."
+            "value" : "Every day at this time, YOi will tell you who's coming and what's planned for your day."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co rano o tej porze YOi przypomni, kto do ciebie przyjdzie i co masz zaplanowane na dziś."
+            "value" : "Codziennie o tej porze YOi przypomni, kto do ciebie przyjdzie i co masz zaplanowane na dziś."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щоранку в цей час YOi нагадає, хто до вас прийде і що заплановано на день."
+            "value" : "Щодня в цей час YOi нагадає, хто до вас прийде і що заплановано на день."
           }
         }
       }
@@ -4216,19 +4332,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morning schedule"
+            "value" : "Daily schedule"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poranny grafik"
+            "value" : "Grafik dnia"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ранковий графік"
+            "value" : "Графік дня"
           }
         }
       }

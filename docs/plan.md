@@ -3630,8 +3630,12 @@ this file is just "what's done, what's next," not a design doc.
   - `DigestPlanner` (`Models/MorningDigest/`) turns slots + plans + clients into `DigestDay`s for
     the next 30 days (`horizonDays`): booked slots and plans only, merged by time; an empty day
     gets nothing, and today only while the chosen time is still ahead. `DigestNotification` makes
-    the title («☀️ Ваш день: 3 клієнти, 1 план», a zero part left out), one body line per entry
-    (`time guest · service`, `time emoji name`) and a calendar trigger with no zone. Free windows
+    the title — one of eight `DigestGreeting`s («☕ Кава готова?», …), picked by the day's number
+    so consecutive days never repeat and a rebuild keeps the day's text — a summary line
+    («Сьогодні на вас чекають 3 клієнти. Планів на сьогодні: 1. Починаємо о 10:00.», a zero part
+    left out), one line per entry (`time guest · service`, `time emoji name`) and a calendar
+    trigger with no zone. The toggle is «Графік дня» (not «Ранковий графік»): any hour can be
+    chosen, so no copy assumes morning. Free windows
     and calendar events stay out of the text. `ClientDirectory` moved to `Models/Client/`.
   - `NotificationScheduler` (`Services/Repositories/`), `UserNotificationScheduler`
     (`Services/Notifications/`, ids `digest-yyyy-MM-dd`) and a fake in `AppRepositories`.

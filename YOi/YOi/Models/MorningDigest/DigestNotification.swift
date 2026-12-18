@@ -11,8 +11,8 @@ struct DigestNotification: Equatable, Sendable {
     init(day: DigestDay, time: ClockTime) {
         id = Self.idPrefix + day.date
         fireDate = Self.components(date: day.date, time: time)
-        title = Self.summary(of: day)
-        body = day.entries.map(Self.line).joined(separator: "\n")
+        title = DigestGreeting(date: day.date).title
+        body = ([Self.summary(of: day)] + day.entries.map(Self.line)).joined(separator: "\n")
     }
 
     private static func components(date: String, time: ClockTime) -> DateComponents {
@@ -25,16 +25,18 @@ struct DigestNotification: Equatable, Sendable {
     }
 
     private static func summary(of day: DigestDay) -> String {
-        var parts: [String] = []
+        var sentences: [String] = []
         if day.bookingCount > 0 {
-            parts.append(String(localized: "digest.title.bookings \(day.bookingCount)"))
+            sentences.append(String(localized: "digest.summary.clients \(day.bookingCount)"))
         }
         if day.planCount > 0 {
-            parts.append(String(localized: "digest.title.plans \(day.planCount)"))
+            sentences.append(String(localized: "digest.summary.plans \(day.planCount)"))
         }
-        let summary = parts.joined(separator: ", ")
+        if let first = day.entries.first {
+            sentences.append(String(localized: "digest.summary.start \(DateFormat.displayTime(first.time))"))
+        }
 
-        return String(localized: "digest.title.today \(summary)")
+        return sentences.joined(separator: " ")
     }
 
     private static func line(_ entry: DigestEntry) -> String {

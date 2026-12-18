@@ -17,7 +17,7 @@ struct DigestNotificationTests {
         #expect(notification.fireDate.timeZone == nil)
     }
 
-    @Test func bodyHasOneLinePerEntry() {
+    @Test func bodyHasSummaryThenOneLinePerEntry() {
         let entries = [
             booking("10:00", guest: "Anna", service: "Manicure"),
             booking("13:00", guest: "Olha", service: "Pedicure"),
@@ -26,33 +26,42 @@ struct DigestNotificationTests {
 
         let lines = DigestNotification(day: day(entries), time: quarterToEight).body.split(separator: "\n")
 
-        #expect(lines.count == 3)
-        #expect(lines[0].hasPrefix(DateFormat.displayTime("10:00")))
-        #expect(lines[0].hasSuffix("Anna · Manicure"))
-        #expect(lines[2].hasSuffix("🏋️ Gym"))
+        #expect(lines.count == 4)
+        #expect(lines[1].hasPrefix(DateFormat.displayTime("10:00")))
+        #expect(lines[1].hasSuffix("Anna · Manicure"))
+        #expect(lines[3].hasSuffix("🏋️ Gym"))
     }
 
     @Test func noteWithoutServiceHasNoSeparator() {
         let body = DigestNotification(day: day([booking("15:30", guest: "мама")]), time: quarterToEight).body
 
-        #expect(body == "\(DateFormat.displayTime("15:30")) мама")
+        #expect(body.split(separator: "\n").last == "\(DateFormat.displayTime("15:30")) мама")
     }
 
-    @Test func titleLeavesOutZeroParts() {
+    @Test func summaryLeavesOutZeroPartsAndNamesFirstTime() {
         let notification = DigestNotification(
             day: day([booking("10:00"), booking("11:00")]),
             time: quarterToEight
         )
 
-        let bookings = String(localized: "digest.title.bookings \(2)")
-        #expect(notification.title == String(localized: "digest.title.today \(bookings)"))
+        let clients = String(localized: "digest.summary.clients \(2)")
+        let start = String(localized: "digest.summary.start \(DateFormat.displayTime("10:00"))")
+        #expect(notification.body.split(separator: "\n").first == "\(clients) \(start)")
     }
 
-    @Test func titleJoinsBookingsAndPlans() {
-        let notification = DigestNotification(day: day([booking("10:00"), plan("18:00")]), time: quarterToEight)
+    @Test func summaryJoinsClientsAndPlans() {
+        let notification = DigestNotification(day: day([plan("09:00"), booking("10:00")]), time: quarterToEight)
 
-        let parts = "\(String(localized: "digest.title.bookings \(1)")), \(String(localized: "digest.title.plans \(1)"))"
-        #expect(notification.title == String(localized: "digest.title.today \(parts)"))
+        let clients = String(localized: "digest.summary.clients \(1)")
+        let plans = String(localized: "digest.summary.plans \(1)")
+        let start = String(localized: "digest.summary.start \(DateFormat.displayTime("09:00"))")
+        #expect(notification.body.split(separator: "\n").first == "\(clients) \(plans) \(start)")
+    }
+
+    @Test func titleIsTheDaysGreeting() {
+        let notification = DigestNotification(day: day([booking("10:00")]), time: quarterToEight)
+
+        #expect(notification.title == DigestGreeting(date: "2026-12-20").title)
     }
 
     private func day(_ entries: [DigestEntry]) -> DigestDay {

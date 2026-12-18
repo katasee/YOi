@@ -86,8 +86,8 @@ having to ask for it:
    M-32.5's "the user writes, Claude coaches": writing every gap with dosed hints was slow and
    still did not stick). Claude implements the plan task by task and runs its check (a throwaway
    `swiftc` script in the scratchpad, or the build). After each task Claude explains the one or two
-   decisions in it worth remembering — briefly, not a lesson — lists the files to commit and waits
-   for the user's commit before the next task. No questions after a task (user, Y-86: removed for
+   decisions in it worth remembering — briefly, not a lesson — commits the task itself and goes on
+   to the next one (user, Y-107; see "Git"). No questions after a task (user, Y-86: removed for
    good).
    **New or changed logic ships with its tests in the same PR** (user, Y-93): a view model, a pure
    type, a calculation — each gets a `YOiTests` suite (or new cases in its existing one), written
@@ -111,11 +111,11 @@ having to ask for it:
 
 ## Git
 
-**The user creates branches, commits and pushes themselves.** Don't run `git switch -c`/`git branch`,
-`git commit` (including `--amend`) or `git push`, and don't merge or cherry-pick into `main` —
-leave the changes in the working tree and say what is ready to commit. Read-only git (`status`,
-`diff`, `log`) is fine. If a skill's workflow says to commit after a step, skip that step and
-mention it instead.
+**Claude commits each finished task itself** (user, Y-107): one commit per task, in order,
+`Y-NN <imperative summary>`, no co-author line, then straight on to the next task. Never
+`git commit --amend`. The user creates branches and merges them; Claude runs `git push`, a merge or
+a cherry-pick into `main` only when the user asks for it. Read-only git (`status`, `diff`, `log`)
+is always fine.
 
 **At the end of every PR, give the user a short PR description, entirely in English** — including
 screen and button names ("Reschedule", "Send schedule", "Schedule"), which are translated here

@@ -12,11 +12,7 @@ struct CustomTimePopup: View {
                 .foregroundStyle(Color.ink)
                 .accessibilityAddTraits(.isHeader)
 
-            TimeWheel(
-                time: $time,
-                hours: WorkHours.customHours,
-                minuteStep: WorkHours.minuteStep
-            )
+            TimeWheel(time: $time, hours: WorkHours.customHours)
 
             HStack {
                 PopupDismissButton(titleKey: "common.action.cancel", action: dismiss)

@@ -20,17 +20,9 @@ struct PlanTimeFields: View {
             }
 
             if times.editing == .start {
-                TimeWheel(
-                    time: $times.start,
-                    hours: WorkHours.customHours,
-                    minuteStep: WorkHours.minuteStep
-                )
+                TimeWheel(time: $times.start, hours: WorkHours.customHours)
             } else {
-                TimeWheel(
-                    time: $times.end,
-                    hours: WorkHours.customHours,
-                    minuteStep: WorkHours.minuteStep
-                )
+                TimeWheel(time: $times.end, hours: WorkHours.customHours)
             }
         }
     }

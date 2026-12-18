@@ -18,6 +18,7 @@ struct YOiApp: App {
     private static let isHostingTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
 
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     private let repositories: AppRepositories
 
     init() {
@@ -36,7 +37,7 @@ struct YOiApp: App {
             if Self.isHostingTests {
                 Color.clear
             } else {
-                RootView(repositories: repositories)
+                RootView(repositories: repositories, notificationTaps: appDelegate.taps)
                     .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
             }
         }

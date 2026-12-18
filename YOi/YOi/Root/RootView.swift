@@ -5,9 +5,11 @@ struct RootView: View {
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
     private let repositories: AppRepositories
+    private let notificationTaps: NotificationTaps
 
-    init(repositories: AppRepositories) {
+    init(repositories: AppRepositories, notificationTaps: NotificationTaps) {
         self.repositories = repositories
+        self.notificationTaps = notificationTaps
         _viewModel = State(
             initialValue: RootViewModel(
                 repository: repositories.auth,
@@ -45,6 +47,7 @@ struct RootView: View {
                 MasterRootView(
                     profile: profile,
                     repositories: repositories,
+                    notificationTaps: notificationTaps,
                     onSignOut: { Task { await viewModel.signOut() } },
                     onAccountDeleted: { Task { await viewModel.reset() } }
                 )
@@ -60,6 +63,6 @@ struct RootView: View {
 
 #if DEBUG
 #Preview {
-    RootView(repositories: .fake())
+    RootView(repositories: .fake(), notificationTaps: NotificationTaps())
 }
 #endif

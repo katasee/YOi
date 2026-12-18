@@ -3,6 +3,7 @@ import SwiftUI
 struct MasterRootView: View {
     let profile: UserProfile
     let repositories: AppRepositories
+    let notificationTaps: NotificationTaps
     let onSignOut: () -> Void
     let onAccountDeleted: () -> Void
 
@@ -23,11 +24,13 @@ struct MasterRootView: View {
     init(
         profile: UserProfile,
         repositories: AppRepositories,
+        notificationTaps: NotificationTaps,
         onSignOut: @escaping () -> Void,
         onAccountDeleted: @escaping () -> Void
     ) {
         self.profile = profile
         self.repositories = repositories
+        self.notificationTaps = notificationTaps
         self.onSignOut = onSignOut
         self.onAccountDeleted = onAccountDeleted
         let toastCenter = ToastCenter()
@@ -162,12 +165,29 @@ struct MasterRootView: View {
             await googleCalendar.keepRefreshed()
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active, selectedTab == .schedule else { return }
+            guard phase == .active else { return }
+
+            Task {
+                await morningDigest.refreshAccess()
+            }
+
+            guard selectedTab == .schedule else { return }
 
             Task {
                 await googleCalendar.refresh()
             }
         }
+        .onChange(of: notificationTaps.opensToday, initial: true) { _, opensToday in
+            guard opensToday else { return }
+
+            openToday()
+        }
+    }
+
+    private func openToday() {
+        selectedTab = .schedule
+        scheduleViewModel.openDay(DateFormat.date.string(from: .now))
+        notificationTaps.consume()
     }
 }
 
@@ -176,6 +196,7 @@ struct MasterRootView: View {
     MasterRootView(
         profile: ProfilePreviewData.profile,
         repositories: .fake(),
+        notificationTaps: NotificationTaps(),
         onSignOut: {},
         onAccountDeleted: {}
     )

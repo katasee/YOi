@@ -16,6 +16,7 @@ struct MasterRootView: View {
     @State private var currencySetting: CurrencySetting
     @State private var deviceCalendar: DeviceCalendar
     @State private var googleCalendar: GoogleCalendar
+    @State private var morningDigest: MorningDigest
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
 
@@ -38,6 +39,14 @@ struct MasterRootView: View {
             toastCenter: toastCenter
         )
         _googleCalendar = State(initialValue: googleCalendar)
+        _morningDigest = State(
+            initialValue: MorningDigest(
+                scheduler: repositories.notifications,
+                slotRepository: repositories.slots,
+                eventRepository: repositories.events,
+                clientRepository: repositories.clients
+            )
+        )
         _scheduleViewModel = State(
             initialValue: ScheduleViewModel(
                 toastCenter: toastCenter,
@@ -102,6 +111,7 @@ struct MasterRootView: View {
                     .environment(toastCenter)
                     .environment(deviceCalendar)
                     .environment(googleCalendar)
+                    .environment(morningDigest)
                     .environment(\.currency, currencySetting.currency)
                     .environment(\.popupPresenceChanged) { [tour, toastCenter] isOpen in
                         tour.popupPresenceChanged(isOpen)
@@ -142,6 +152,9 @@ struct MasterRootView: View {
         }
         .task {
             await deviceCalendar.observeChanges()
+        }
+        .task {
+            await morningDigest.observe()
         }
         .task(id: selectedTab == .schedule) {
             guard selectedTab == .schedule else { return }

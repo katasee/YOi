@@ -17,6 +17,11 @@ final class FakeClientRepository: ClientRepository {
         set { collection.failsWrites = newValue }
     }
 
+    var holdsSnapshots: Bool {
+        get { collection.holdsSnapshots }
+        set { collection.holdsSnapshots = newValue }
+    }
+
     func observeClients() -> AsyncThrowingStream<[Client], Error> {
         collection.observe { $0 }
     }

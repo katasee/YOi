@@ -3048,19 +3048,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today: %@"
+            "value" : "☀️ Your day: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dziś: %@"
+            "value" : "☀️ Twój dzień: %@"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сьогодні: %@"
+            "value" : "☀️ Ваш день: %@"
           }
         }
       }
@@ -4128,19 +4128,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifications are off in iPhone Settings."
+            "value" : "To get your morning schedule, turn on notifications for YOi in iPhone Settings."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiadomienia są wyłączone w ustawieniach iPhone'a."
+            "value" : "Aby dostawać poranny grafik, włącz powiadomienia dla YOi w ustawieniach iPhone'a."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сповіщення вимкнені в налаштуваннях iPhone."
+            "value" : "Щоб отримувати ранковий графік, увімкніть сповіщення для YOi в налаштуваннях iPhone."
           }
         }
       }
@@ -4150,19 +4150,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every day at this time — today's bookings and plans."
+            "value" : "Every morning at this time, YOi will tell you who's coming and what's planned for your day."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codziennie o tej porze — wizyty i plany na dziś."
+            "value" : "Co rano o tej porze YOi przypomni, kto do ciebie przyjdzie i co masz zaplanowane na dziś."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щодня у цей час — записи й плани на сьогодні."
+            "value" : "Щоранку в цей час YOi нагадає, хто до вас прийде і що заплановано на день."
           }
         }
       }

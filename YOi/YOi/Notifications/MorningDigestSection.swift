@@ -63,6 +63,7 @@ struct MorningDigestSection: View {
                 .font(.elmsSans(.semiBold, NotificationsMetrics.Size.rowTitle))
                 .foregroundStyle(Color.ink)
         }
+        .tint(Color.primaryFill)
         .frame(minHeight: ProfileMetrics.Size.rowMinHeight)
     }
 

@@ -38,24 +38,18 @@ struct DigestNotificationTests {
         #expect(body.split(separator: "\n").last == "\(DateFormat.displayTime("15:30")) мама")
     }
 
-    @Test func summaryLeavesOutZeroPartsAndNamesFirstTime() {
-        let notification = DigestNotification(
-            day: day([booking("10:00"), booking("11:00")]),
-            time: quarterToEight
-        )
-
-        let clients = String(localized: "digest.summary.clients \(2)")
-        let start = String(localized: "digest.summary.start \(DateFormat.displayTime("10:00"))")
-        #expect(notification.body.split(separator: "\n").first == "\(clients) \(start)")
-    }
-
-    @Test func summaryJoinsClientsAndPlans() {
+    @Test func summaryCountsClientsEvenWithPlans() {
         let notification = DigestNotification(day: day([plan("09:00"), booking("10:00")]), time: quarterToEight)
 
         let clients = String(localized: "digest.summary.clients \(1)")
-        let plans = String(localized: "digest.summary.plans \(1)")
-        let start = String(localized: "digest.summary.start \(DateFormat.displayTime("09:00"))")
-        #expect(notification.body.split(separator: "\n").first == "\(clients) \(plans) \(start)")
+        #expect(notification.body.split(separator: "\n").first.map(String.init) == clients)
+    }
+
+    @Test func plansOnlyDayHasItsOwnSummary() {
+        let notification = DigestNotification(day: day([plan("09:00")]), time: quarterToEight)
+
+        let plans = String(localized: "digest.summary.plansOnly")
+        #expect(notification.body.split(separator: "\n").first.map(String.init) == plans)
     }
 
     @Test func titleIsTheDaysGreeting() {

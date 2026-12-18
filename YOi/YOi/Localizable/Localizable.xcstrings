@@ -2918,7 +2918,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "🌿 Глибокий вдих — і вперед"
+            "value" : "🌿 Глибокий вдих і вперед"
           }
         }
       }
@@ -2984,7 +2984,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✨ Новий день — нові справи"
+            "value" : "✨ Новий день, нові справи"
           }
         }
       }
@@ -3063,13 +3063,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Today %lld client is coming."
+                  "value" : "Today %lld client is coming:"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Today %lld clients are coming."
+                  "value" : "Today %lld clients are coming:"
                 }
               }
             }
@@ -3081,25 +3081,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Dziś czeka na ciebie %lld klient."
+                  "value" : "Dziś czeka na ciebie %lld klient:"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Dziś czekają na ciebie %lld klienci."
+                  "value" : "Dziś czekają na ciebie %lld klienci:"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Dziś czeka na ciebie %lld klientów."
+                  "value" : "Dziś czeka na ciebie %lld klientów:"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Dziś czeka na ciebie %lld klienta."
+                  "value" : "Dziś czeka na ciebie %lld klienta:"
                 }
               }
             }
@@ -3111,25 +3111,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Сьогодні на вас чекає %lld клієнт."
+                  "value" : "Сьогодні на вас чекає %lld клієнт:"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Сьогодні на вас чекають %lld клієнти."
+                  "value" : "Сьогодні на вас чекають %lld клієнти:"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Сьогодні на вас чекають %lld клієнтів."
+                  "value" : "Сьогодні на вас чекають %lld клієнтів:"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Сьогодні на вас чекають %lld клієнта."
+                  "value" : "Сьогодні на вас чекають %lld клієнта:"
                 }
               }
             }
@@ -3137,46 +3137,24 @@
         }
       }
     },
-    "digest.summary.plans %lld" : {
+    "digest.summary.plansOnly" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plans for today: %lld."
+            "value" : "Your plans for today:"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planów na dziś: %lld."
+            "value" : "Twoje plany na dziś:"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Планів на сьогодні: %lld."
-          }
-        }
-      }
-    },
-    "digest.summary.start %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First up at %@."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaczynasz o %@."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Починаємо о %@."
+            "value" : "Ваші плани на сьогодні:"
           }
         }
       }

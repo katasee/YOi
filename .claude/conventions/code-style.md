@@ -44,7 +44,7 @@ take `ToastCenter? = nil` and build it in the body. A check two suites share is 
 `ToastCenter.showsSaveFailure` (`ToastCenter+SaveFailure.swift`, the save-failed toast). A new test is shown to fail before it is trusted:
 break the expected values of every new test of the task at once, run them in one red run with
 both values in each message, restore them (Y-92: one cycle per test made a task several full runs
-long). A test only lightly changed is not broken again. The app
+long). A test only lightly changed is not broken again. A copy-only change (a String Catalog value, a key or title rename) runs no tests at all (user, Y-107). The app
 skips Firebase and `RootView` when it hosts tests (`YOiApp.isHostingTests`), so a test never
 touches production data; a test that needs Firebase belongs to the emulator steps of the plan.
 A view-model test drives the `#if DEBUG` fakes in `Services/Fakes/` (Y-91): a fake fails every
@@ -167,6 +167,8 @@ shows English on a Polish iPhone, with no warning. Plural keys carry Polish
 `one`/`few`/`many`/`other`. After merging `main` into a branch that touched the catalog, check
 every key's `pl` against its `uk`, not just the conflict markers: git merges the JSON as text, and
 in Y-85 it silently moved a `pl` block onto a neighbouring key added on `main`.
+
+**New copy has no long dash** (— or –), in any language (user, Y-107): a comma, a colon or a new sentence instead.
 
 **Ukrainian copy addresses the master formally** («Спробуйте ще раз», «Додайте нік або телефон»,
 «Або впишіть свою справу»), never «ти». The catalog was checked in Y-57: one string was on «ти»

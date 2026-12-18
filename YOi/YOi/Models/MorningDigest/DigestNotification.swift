@@ -25,18 +25,9 @@ struct DigestNotification: Equatable, Sendable {
     }
 
     private static func summary(of day: DigestDay) -> String {
-        var sentences: [String] = []
-        if day.bookingCount > 0 {
-            sentences.append(String(localized: "digest.summary.clients \(day.bookingCount)"))
-        }
-        if day.planCount > 0 {
-            sentences.append(String(localized: "digest.summary.plans \(day.planCount)"))
-        }
-        if let first = day.entries.first {
-            sentences.append(String(localized: "digest.summary.start \(DateFormat.displayTime(first.time))"))
-        }
+        guard day.bookingCount > 0 else { return String(localized: "digest.summary.plansOnly") }
 
-        return sentences.joined(separator: " ")
+        return String(localized: "digest.summary.clients \(day.bookingCount)")
     }
 
     private static func line(_ entry: DigestEntry) -> String {

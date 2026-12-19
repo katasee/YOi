@@ -16,23 +16,6 @@ struct YOiAPITests {
         #expect(request?.timeoutInterval == 30)
     }
 
-    @Test func unauthorizedThrowsUnauthorized() async {
-        let recorder = RecordingFetch([(401, "")])
-
-        await #expect(throws: YOiAPIError.unauthorized) {
-            try await api(recorder).deleteAccount(idToken: "token")
-        }
-    }
-
-    @Test(arguments: [404, 500, 503])
-    func otherStatusThrowsUnavailable(status: Int) async {
-        let recorder = RecordingFetch([(status, "")])
-
-        await #expect(throws: YOiAPIError.unavailable) {
-            try await api(recorder).deleteAccount(idToken: "token")
-        }
-    }
-
     private func api(_ recorder: RecordingFetch) -> YOiAPI {
         YOiAPI(webService: WebService { recorder.respond(to: $0) })
     }

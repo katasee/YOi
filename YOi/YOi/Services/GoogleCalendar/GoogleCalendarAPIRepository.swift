@@ -123,6 +123,10 @@ struct GoogleCalendarAPIRepository: GoogleCalendarRepository {
             return error
         }
 
+        if let error = error as? HTTPError, error == .status(401) {
+            return .expired
+        }
+
         if let error = error as? GIDSignInError, [.hasNoAuthInKeychain, .refreshTokenExpired].contains(error.code) {
             return .expired
         }

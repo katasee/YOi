@@ -337,12 +337,15 @@
   takes its fetch through `init` (tests pass `RecordingFetch`), and a `Resource<Response>`: URL,
   `HTTPMethod` (`.get(query)`, `.delete`), bearer token, timeout and how to decode. A
   `Decodable` response decodes JSON, `Resource<Void>` accepts an empty `204`. Any non-2xx
-  throws `HTTPError.status(code)`; each client turns that into its own error (Google's `401` is
-  `.expired`, ours is `.unauthorized`), so `WebService` knows no service. A new method
-  (`.post(body)`) is added with its first caller.
+  throws `HTTPError.status(code)`, and the API clients pass it on untouched: the **repository**
+  maps it to its domain error, once, beside every other error source it already maps
+  (`GoogleCalendarAPIRepository.calendarError`: `401` → `.expired`; `ServerUserDataRepository`:
+  `401` → `AccountError.requiresRecentLogin`). No per-client error type in between, so
+  `WebService` knows no service and a client knows no domain. A new method (`.post(body)`) is
+  added with its first caller.
 - `YOi/YOi/Services/API/` (Y-109) — `YOiAPI`, the client of our own server on `WebService`
-  (`https://api.getyoi.app`, a constant: the app never knows a Railway address); it throws
-  `YOiAPIError` (`unauthorized` for `401`, `unavailable` for any other non-2xx). `ServerUserDataRepository` sits behind
+  (`https://api.getyoi.app`, a constant: the app never knows a Railway address).
+  `ServerUserDataRepository` sits behind
   `UserDataRepository`, takes a fresh ID token from `AccountRepository.idToken()` and maps the
   errors to `AccountError` (`401` → `requiresRecentLogin`). No Firebase import there.
 - `YOi/YOi/Services/Notifications/` (Y-107) — `UserNotificationScheduler` behind

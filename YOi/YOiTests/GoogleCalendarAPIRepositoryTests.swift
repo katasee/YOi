@@ -21,6 +21,15 @@ struct GoogleCalendarAPIRepositoryTests {
         #expect(GoogleCalendarAPIRepository.calendarError(error) == .unavailable)
     }
 
+    @Test func unauthorizedResponseIsExpired() {
+        #expect(GoogleCalendarAPIRepository.calendarError(HTTPError.status(401)) == .expired)
+    }
+
+    @Test(arguments: [HTTPError.status(403), .status(500), .invalidResponse])
+    func otherResponseIsUnavailable(_ error: HTTPError) {
+        #expect(GoogleCalendarAPIRepository.calendarError(error) == .unavailable)
+    }
+
     @Test func calendarErrorPassesThrough() {
         #expect(GoogleCalendarAPIRepository.calendarError(GoogleCalendarError.expired) == .expired)
         #expect(GoogleCalendarAPIRepository.calendarError(GoogleCalendarError.unavailable) == .unavailable)

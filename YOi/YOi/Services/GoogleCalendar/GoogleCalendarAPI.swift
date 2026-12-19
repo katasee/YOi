@@ -67,21 +67,11 @@ struct GoogleCalendarAPI: Sendable {
 
         repeat {
             let pageQuery = query + (pageToken.map { [URLQueryItem(name: "pageToken", value: $0)] } ?? [])
-            let next = try await get(Resource<Page>(url: url, method: .get(pageQuery), token: accessToken))
+            let next = try await webService.call(Resource<Page>(url: url, method: .get(pageQuery), token: accessToken))
             items += next.items ?? []
             pageToken = next.nextPageToken
         } while pageToken != nil
 
         return items
-    }
-
-    private func get<Page>(_ resource: Resource<Page>) async throws -> Page {
-        do {
-            return try await webService.call(resource)
-        } catch HTTPError.status(401) {
-            throw GoogleCalendarError.expired
-        } catch is HTTPError {
-            throw GoogleCalendarError.unavailable
-        }
     }
 }

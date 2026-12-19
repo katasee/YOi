@@ -65,26 +65,26 @@ struct GoogleCalendarAPITests {
         #expect(query(recorder.requests.last, "pageToken") == "p2")
     }
 
-    @Test func unauthorizedIsExpired() async {
+    @Test func unauthorizedThrowsItsStatus() async {
         let lists = RecordingFetch([(401, #"{"error":{"code":401}}"#)])
         let events = RecordingFetch([(401, #"{"error":{"code":401}}"#)])
 
-        await #expect(throws: GoogleCalendarError.expired) {
+        await #expect(throws: HTTPError.status(401)) {
             try await api(lists).calendarList(accessToken: "token")
         }
-        await #expect(throws: GoogleCalendarError.expired) {
+        await #expect(throws: HTTPError.status(401)) {
             try await self.events(api(events))
         }
     }
 
-    @Test func serverErrorIsUnavailable() async {
+    @Test func serverErrorThrowsItsStatus() async {
         let lists = RecordingFetch([(500, "")])
         let events = RecordingFetch([(500, "")])
 
-        await #expect(throws: GoogleCalendarError.unavailable) {
+        await #expect(throws: HTTPError.status(500)) {
             try await api(lists).calendarList(accessToken: "token")
         }
-        await #expect(throws: GoogleCalendarError.unavailable) {
+        await #expect(throws: HTTPError.status(500)) {
             try await self.events(api(events))
         }
     }

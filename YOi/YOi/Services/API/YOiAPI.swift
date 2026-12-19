@@ -1,10 +1,5 @@
 import Foundation
 
-enum YOiAPIError: Error {
-    case unauthorized
-    case unavailable
-}
-
 struct YOiAPI: Sendable {
     private static let baseURL = URL(string: "https://api.getyoi.app")!
     private static let timeout: TimeInterval = 30
@@ -23,12 +18,6 @@ struct YOiAPI: Sendable {
             timeout: Self.timeout
         )
 
-        do {
-            try await webService.call(resource)
-        } catch HTTPError.status(401) {
-            throw YOiAPIError.unauthorized
-        } catch is HTTPError {
-            throw YOiAPIError.unavailable
-        }
+        try await webService.call(resource)
     }
 }

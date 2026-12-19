@@ -7,7 +7,7 @@ describe('GET /health', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
-    app = await createTestApp();
+    ({ app } = await createTestApp());
   });
 
   afterEach(async () => {

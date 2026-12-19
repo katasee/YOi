@@ -37,7 +37,7 @@ export class PublicBookingController {
     const slug = normalizeSlug(raw);
     const found = slug === null ? null : await this.store.findPage(slug);
 
-    if (found === null) {
+    if (found === null || found.page.slug !== slug) {
       throw new NotFoundException();
     }
     return found;

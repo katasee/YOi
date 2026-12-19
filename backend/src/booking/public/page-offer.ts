@@ -36,11 +36,16 @@ export function openOffer(
   offer: StoredOffer,
   now: Date,
 ): PageOffer {
+  const services = offeredServices(offer.services);
+
+  if (services.length === 0) {
+    return closedOffer(page);
+  }
   return {
     status: 'open',
     master: master(page),
     currency: offer.currency,
-    services: offeredServices(offer.services),
+    services,
     windows: offeredWindows(offer.slots, now, page.timeZone).map(
       ({ id, date, time }) => ({ id, date, time }),
     ),

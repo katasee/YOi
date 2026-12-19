@@ -1,23 +1,28 @@
 export type Network = 'instagram' | 'telegram';
 
+export type SocialNetwork = Network | 'facebook';
+
 export type Messenger = 'whatsapp' | 'viber' | 'telegram';
 
-const PROFILE_HOSTS: Record<Network, string[]> = {
+const PROFILE_HOSTS: Record<SocialNetwork, string[]> = {
   instagram: ['instagram.com/'],
   telegram: ['telegram.me/', 't.me/'],
+  facebook: ['facebook.com/', 'fb.com/'],
 };
 
-const HANDLE_CHARACTER: Record<Network, RegExp> = {
+const HANDLE_CHARACTER: Record<SocialNetwork, RegExp> = {
   instagram: /[a-z0-9._]/,
   telegram: /[a-z0-9_]/,
+  facebook: /[a-z0-9.]/,
 };
 
-const HANDLE_MAX_LENGTH: Record<Network, number> = {
+const HANDLE_MAX_LENGTH: Record<SocialNetwork, number> = {
   instagram: 30,
   telegram: 32,
+  facebook: 50,
 };
 
-export function normalizeHandle(text: string, network: Network): string {
+export function normalizeHandle(text: string, network: SocialNetwork): string {
   const handle = profileHandle(text, PROFILE_HOSTS[network]) ?? text;
   const allowed = [...handle.toLowerCase()]
     .filter((character) => HANDLE_CHARACTER[network].test(character))

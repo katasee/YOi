@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { internationalPhone, Network, normalizeHandle } from '../contact';
+import { internationalPhone, normalizeHandle, SocialNetwork } from '../contact';
 import { normalizeSlug } from '../slug';
 
 export interface Socials {
@@ -43,7 +43,7 @@ function socials(value: unknown): { socials?: Socials } {
   const socials: Socials = {
     ...handle(input, 'instagram'),
     ...handle(input, 'telegram'),
-    ...optionalText(input, 'facebook', 100),
+    ...handle(input, 'facebook'),
     ...phone(input, 'whatsapp'),
     ...phone(input, 'viber'),
   };
@@ -70,7 +70,7 @@ function optionalText(input: Input, field: string, maxLength: number): Input {
   return value.length > 0 ? { [field]: value } : {};
 }
 
-function handle(input: Input, network: Network): Input {
+function handle(input: Input, network: SocialNetwork): Input {
   const typed = optionalText(input, network, 200)[network];
 
   if (typeof typed !== 'string') {
@@ -89,9 +89,14 @@ function phone(input: Input, field: 'whatsapp' | 'viber'): Input {
   return { [field]: internationalPhone(typed) ?? refuse(field) };
 }
 
+const FIXED_OFFSET_ZONE = /^([+-]|etc\/)/i;
+
 function timeZone(input: Input): string {
   const value = text(input, 'timeZone');
 
+  if (FIXED_OFFSET_ZONE.test(value)) {
+    refuse('timeZone');
+  }
   try {
     new Intl.DateTimeFormat('en', { timeZone: value });
   } catch {

@@ -12,7 +12,7 @@ function body(changes: Record<string, unknown> = {}): Record<string, unknown> {
     socials: {
       instagram: '@Olena',
       telegram: 't.me/olena_k',
-      facebook: 'facebook.com/olena',
+      facebook: 'https://www.facebook.com/Olena.K/',
       whatsapp: '+48 600 123 456',
       viber: '+49 1512 3456789',
     },
@@ -45,7 +45,7 @@ describe('parseBookingPage', () => {
       socials: {
         instagram: 'olena',
         telegram: 'olena_k',
-        facebook: 'facebook.com/olena',
+        facebook: 'olena.k',
         whatsapp: '+48600123456',
         viber: '+4915123456789',
       },
@@ -89,6 +89,13 @@ describe('parseBookingPage', () => {
     ],
     ['socials that are not an object', body({ socials: 'x' }), 'socials'],
     ['an unknown zone', body({ timeZone: 'Mars/Base' }), 'timeZone'],
+    ['a fixed offset', body({ timeZone: '+01:00' }), 'timeZone'],
+    ['an Etc zone', body({ timeZone: 'Etc/GMT-1' }), 'timeZone'],
+    [
+      'a facebook link with no name',
+      body({ socials: { facebook: 'facebook.com/' } }),
+      'facebook',
+    ],
   ])('refuses %s', (_name, input, field) => {
     expect(refusedField(input)).toBe(field);
   });

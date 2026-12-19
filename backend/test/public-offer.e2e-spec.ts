@@ -87,6 +87,23 @@ describe('GET /book/:slug/data', () => {
     });
   });
 
+  it('closes a page whose services are all switched off', async () => {
+    bookingStore.services.set('u1', [
+      { id: 's3', name: 'Брови', price: 200, isActive: false },
+    ]);
+
+    const response = await offer('anya').expect(200);
+
+    expect(response.body).toMatchObject({ status: 'closed' });
+    expect(response.body).not.toHaveProperty('windows');
+  });
+
+  it('answers 404 for a slug the master no longer uses', async () => {
+    bookingStore.slugOwners.set('old', 'u1');
+
+    await offer('old').expect(404);
+  });
+
   it.each(['olena', 'ad'])('answers 404 for the slug %p', async (slug) => {
     await offer(slug).expect(404);
   });

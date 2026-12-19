@@ -1,12 +1,17 @@
 import {
   ExecutionContext,
   Logger,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { FirebaseAuthGuard } from './firebase-auth.guard';
 import { Public } from './public.decorator';
-import { TokenVerifier, VerifiedToken } from './token-verifier';
+import {
+  TokenVerifier,
+  VerifiedToken,
+  VerifierUnavailableError,
+} from './token-verifier';
 
 class FakeVerifier implements TokenVerifier {
   verify(token: string): Promise<VerifiedToken> {
@@ -26,7 +31,9 @@ class FakeVerifier implements TokenVerifier {
           authTime: 1700000000,
         });
       case 'boom':
-        return Promise.reject(new Error('network'));
+        return Promise.reject(
+          new VerifierUnavailableError('app/network-error'),
+        );
       default:
         return Promise.reject(new Error('auth/argument-error'));
     }
@@ -92,12 +99,23 @@ describe('FirebaseAuthGuard', () => {
     );
   });
 
-  it('turns a verifier failure into 401 and logs it without the token', async () => {
+  it('turns a refused token into 401 and logs it without the token', async () => {
     const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
 
-    await expect(check('Bearer boom')).rejects.toThrow(UnauthorizedException);
+    await expect(check('Bearer bad')).rejects.toThrow(UnauthorizedException);
 
     expect(warn).toHaveBeenCalled();
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('bad');
+  });
+
+  it('answers 503 when the verifier is unavailable, without logging the token', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+
+    await expect(check('Bearer boom')).rejects.toThrow(
+      ServiceUnavailableException,
+    );
+
+    expect(JSON.stringify(warn.mock.calls)).toContain('app/network-error');
     expect(JSON.stringify(warn.mock.calls)).not.toContain('boom');
   });
 

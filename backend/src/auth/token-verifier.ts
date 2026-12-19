@@ -12,3 +12,10 @@ export interface TokenVerifier {
 export const TOKEN_VERIFIER = Symbol('TOKEN_VERIFIER');
 
 export type VerifiedUser = Pick<VerifiedToken, 'uid' | 'email' | 'authTime'>;
+
+export class VerifierUnavailableError extends Error {
+  constructor(readonly code: string) {
+    super(`Token check unavailable: ${code}`);
+    this.name = 'VerifierUnavailableError';
+  }
+}

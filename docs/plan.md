@@ -3660,6 +3660,24 @@ this file is just "what's done, what's next," not a design doc.
     animation.
   - Verified: every new test seen red first; full suite green (units and UI flows). Not yet seen
     on the simulator: a delivered banner and its tap.
+- **Y-108 — Backend: the server** (item 36, step 1). A NestJS server in `backend/` on Railway at
+  `https://api.getyoi.app`; no app change. Conventions in `.claude/conventions/backend.md`.
+  - `GET /health` (public) and `GET /me` (`{uid, email}` of the caller). A global
+    `FirebaseAuthGuard` verifies `Authorization: Bearer <Firebase ID token>` through
+    `TokenVerifier` (`verifyIdToken(token, true)` + `email_verified`); every failure is `401`
+    and is logged by error code only. `@Public()` opts a route out, `@CurrentUser()` hands the
+    caller to a controller. `FirebaseModule` builds the Admin SDK from
+    `FIREBASE_SERVICE_ACCOUNT` and refuses to start without it.
+  - Railway: deployed from GitHub, settings in the Railway UI (`railway.json` was written, then
+    removed: Railway's Config as Code is deprecated and closed to new services). Custom domain
+    through a DNS-only `CNAME` + `TXT` in Cloudflare, Let's Encrypt certificate.
+  - Found on the way: App Check is enforced for Authentication and the API key is restricted to
+    the iOS app (`firebase.md` corrected); Jest cannot load `jose` (ESM-only), so tests compile
+    through `tsconfig.jest.json`.
+  - Verified: guard, Firebase-app and HTTP tests seen red first, then green (18). Live, locally
+    and on Railway with the test account's token: `/health` 200, `/me` 200 with the token, 401
+    without one or with a bad one; on `api.getyoi.app` `/health` 200, `/me` 401 for the expired
+    token and without one.
 
 ## Screens (in order)
 
@@ -4016,6 +4034,14 @@ those items are referred to by name, so the list can grow without renumbering an
        and scopes in `yoi-fb372`, Branding, `getyoi.app` verified in Search Console, the privacy
        policy's Google Calendar section published, the consent screen moved Testing → In
        production (Testing had limited Google sign-in to test users).
+   36. **Backend** (user, 2026-12-18; spec `docs/superpowers/specs/2026-12-18-backend-design.md`,
+       local). Stage 2 of the YOi Pro roadmap: our own server for what the phone cannot do.
+       Stage order (user, 2026-12-18): server → account deletion → online booking → SMS →
+       subscription; SMS last as the only one that costs per use.
+       1. ~~**Y-108 the server**~~ — **done** (under "Done").
+       2. **Y-109 account deletion on the server** — next. `DELETE /account` (`recursiveDelete`
+          of `users/{uid}`, recent sign-in required); the app calls it instead of
+          `FirestoreUserDataRepository.collections`, which is deleted.
 
 ## Backlog and tech debt (unordered)
 
@@ -4024,11 +4050,10 @@ something nearby is already being touched. **No numbers on purpose** — cite th
 numbering drifts every time an item is added or closed (it already did once: PR9's entry pointed at
 "step 9" for what was item 10).
 
-- **Server-side account deletion** (user, 2026-12-15, when the project grows). A Cloud Function
-  that runs `recursiveDelete` on `users/{uid}` when the Auth user is deleted, replacing
-  `FirestoreUserDataRepository.collections` — a collection missing from that list survives
-  "Видалити акаунт" (App Store 5.1.1(v)). Needs Cloud Functions and the Firebase CLI, which the
-  project does not have yet.
+- **Server-side account deletion** (user, 2026-12-15, when the project grows). Now planned as
+  Y-109 (item 36) on our own server instead of a Cloud Function: `recursiveDelete` on
+  `users/{uid}` replaces `FirestoreUserDataRepository.collections` — a collection missing from
+  that list survives "Видалити акаунт" (App Store 5.1.1(v)). Closed by Y-109.
 
 - **Currency conversion** (deferred in Y-72, user). Showing revenue in another currency at a rate
   needs a rates source (NBP / NBU, the app's first non-Firebase request), an offline fallback,

@@ -29,6 +29,16 @@ before the code review. For repeated runs within a task, build once with `build-
 rerun with `test-without-building` (same flags), so a red/green check does not rebuild. Prefix `TEST_RUNNER_TZ=<zone>` to run in
 another time zone — it reaches the host app, and UI tests forward it to the app they launch (`launchedOnFakes()`). There is no linter or formatter configured yet.
 
+Backend (`backend/`, NestJS on Node 24; see `backend.md`):
+
+```bash
+cd backend && npm test && npm run test:e2e   # units, then HTTP tests; no network
+cd backend && npm run start:local            # local server on :3000, key from the gitignored .env
+```
+
+Deploy is a push to `main` that touches `backend/`; Railway builds it and serves
+`https://api.getyoi.app`.
+
 ## Project
 
 YOi is an iOS calendar for any master who books clients (it started as one for nail masters and
@@ -131,3 +141,4 @@ Detailed conventions live in topic files — all still load at launch:
 - @.claude/conventions/data-layer.md — `Slot` model, `DateFormat`, Firestore encoding, realtime, security rules
 - @.claude/conventions/code-style.md — argument formatting, localization, fonts
 - @.claude/conventions/firebase.md — Firebase SDK package, `GoogleService-Info.plist`
+- @.claude/conventions/backend.md — NestJS server, auth guard, secrets, Railway, `api.getyoi.app`

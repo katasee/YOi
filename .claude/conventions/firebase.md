@@ -71,5 +71,11 @@ belongs to the emulator steps of `docs/plan.md` item 33. A launch with `-uiTesti
 - **Device: App Attest**, which needs `YOi/YOi.entitlements`
   (`com.apple.developer.devicecheck.appattest-environment` = `production`, both configurations).
   Without the entitlement the provider is created but iOS refuses the attestation.
-- **Enforcement is a Console switch** (App Check → APIs), off since Y-77. Once on, a build without
-  App Check — every build before Y-77 — gets every Firestore and Auth request rejected.
+- **Enforcement is a Console switch** (App Check → APIs). It was off in Y-77; found **on for
+  Authentication** in Y-108 (a REST sign-in without an App Check token answers
+  `401 Firebase App Check token is invalid`). With it on, a build without App Check — every
+  build before Y-77 — gets every Auth request rejected; check Firestore's switch before relying
+  on either state.
+- **The API key is restricted to the iOS app** (`app.yoi.kate`): a request from outside the app
+  needs `X-Ios-Bundle-Identifier`, or Google answers `403 Permission denied` (`backend.md` has
+  the full `curl` sign-in).

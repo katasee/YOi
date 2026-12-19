@@ -28,5 +28,9 @@ final class FakeAccountRepository: AccountRepository {
     func deleteAccount() async throws {
         isDeleted = true
     }
+
+    func idToken() async throws -> String {
+        "token"
+    }
 }
 #endif

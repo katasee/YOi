@@ -6,4 +6,5 @@ protocol AccountRepository {
     func reauthenticateWithGoogle(_ credential: GoogleIDCredential) async throws
     func revokeAppleToken(authorizationCode: String) async throws
     func deleteAccount() async throws
+    func idToken() async throws -> String
 }

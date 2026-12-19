@@ -19,7 +19,7 @@ final class DeleteAccountViewModel {
 
     init(
         accountRepository: AccountRepository = FirebaseAccountRepository(),
-        userDataRepository: UserDataRepository = FirestoreUserDataRepository(),
+        userDataRepository: UserDataRepository = ServerUserDataRepository(),
         appleProvider: AppleCredentialProvider,
         googleProvider: GoogleCredentialProvider = GoogleSignInRequest(),
         googleCalendar: GoogleCalendarRepository = GoogleCalendarAPIRepository()

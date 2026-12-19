@@ -31,5 +31,9 @@ final class FailingAccountRepository: AccountRepository {
     func deleteAccount() async throws {
         throw error
     }
+
+    func idToken() async throws -> String {
+        throw error
+    }
 }
 #endif

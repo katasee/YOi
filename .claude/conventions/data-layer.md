@@ -243,16 +243,17 @@
   whatever the cabinet currency is, so a switch relabels history too.
 - **Calendar events are never stored** (Y-102, Google since Y-105). The iPhone calendar's
   events are read from EventKit, Google's from `events.list`, into memory each time; nothing of
-  them reaches Firestore, so neither `firestore.rules` nor `FirestoreUserDataRepository.collections`
-  changes. Only the connection flag (iPhone), the connected Google email
+  them reaches Firestore, so `firestore.rules` does not change. Only the connection flag (iPhone), the connected Google email
   (`googleCalendar.account`, so a launch offline still knows the account and shows the red line)
   and the selected calendar ids are kept, in `UserDefaults` on the device; disconnecting — which
   YOi sign-out does — removes the email.
 - **The morning digest stores nothing in Firestore** (Y-107). Its toggle and time are
   `UserDefaults` on the device (`morningDigest.isEnabled`, `morningDigest.minutes`); the
   notifications themselves live only in iOS's pending queue (ids `digest-yyyy-MM-dd`), with
-  their text fixed when scheduled. No rules or `collections` change.
-- **Every collection under `users/{uid}/` is listed in `FirestoreUserDataRepository.collections`.**
-  Account deletion wipes only what is listed, so a collection added without it silently survives
-  "Видалити акаунт" — an App Store 5.1.1(v) problem with no visible failure. Add the name in the
-  same PR that adds the collection.
+  their text fixed when scheduled. No rules change.
+- **Account data is deleted on the server** (Y-109). "Видалити акаунт" calls
+  `DELETE https://api.getyoi.app/account` (`ServerUserDataRepository`), which runs
+  `recursiveDelete` on `users/{uid}`: every subcollection goes, whatever its name, so a new
+  collection needs no list (the app's `FirestoreUserDataRepository.collections` was deleted).
+  Old app versions still delete through their own list, which the rules still allow. A failed
+  call deletes nothing else: the Auth user stays, and the master can retry.

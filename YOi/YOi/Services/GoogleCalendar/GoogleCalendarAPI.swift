@@ -12,14 +12,12 @@ extension GoogleCalendarList: GooglePage {}
 extension GoogleEventList: GooglePage {}
 
 struct GoogleCalendarAPI: Sendable {
-    typealias Fetch = @Sendable (URLRequest) async throws -> (Data, URLResponse)
-
     private static let baseURL = URL(string: "https://www.googleapis.com/calendar/v3")!
 
-    private let fetch: Fetch
+    private let webService: WebService
 
-    init(fetch: @escaping Fetch = { try await URLSession.shared.data(for: $0) }) {
-        self.fetch = fetch
+    init(webService: WebService = WebService()) {
+        self.webService = webService
     }
 
     func calendarList(accessToken: String) async throws -> [GoogleCalendarList.Entry] {
@@ -69,26 +67,11 @@ struct GoogleCalendarAPI: Sendable {
 
         repeat {
             let pageQuery = query + (pageToken.map { [URLQueryItem(name: "pageToken", value: $0)] } ?? [])
-            let next: Page = try await get(url.appending(queryItems: pageQuery), accessToken: accessToken)
+            let next = try await webService.call(Resource<Page>(url: url, method: .get(pageQuery), token: accessToken))
             items += next.items ?? []
             pageToken = next.nextPageToken
         } while pageToken != nil
 
         return items
-    }
-
-    private func get<Page: Decodable>(_ url: URL, accessToken: String) async throws -> Page {
-        var request = URLRequest(url: url)
-        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-        let (data, response) = try await fetch(request)
-
-        switch (response as? HTTPURLResponse)?.statusCode {
-        case .some(200..<300):
-            return try JSONDecoder().decode(Page.self, from: data)
-        case .some(401):
-            throw GoogleCalendarError.expired
-        default:
-            throw GoogleCalendarError.unavailable
-        }
     }
 }

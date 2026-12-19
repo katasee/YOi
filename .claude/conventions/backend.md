@@ -13,9 +13,22 @@ but account deletion, so an outage never locks a master out.
 - **Every route needs a Firebase ID token** unless it is marked `@Public()` (only `/health`).
   `FirebaseAuthGuard` is the global `APP_GUARD`: `Authorization: Bearer <token>`, scheme
   case-insensitive, `verifyIdToken(token, true)` (revoked tokens refused) and `email_verified`,
-  the same gate as `isVerifiedOwner` in `firestore.rules`. Anything wrong is `401`, never `500`,
-  including Google failing to answer. A controller reads the caller with `@CurrentUser()`
-  (`uid`, `email`, `authTime`). `GET /me` is the cheapest "am I signed in to the server" probe.
+  the same gate as `isVerifiedOwner` in `firestore.rules`. A refused token is `401`; Google
+  failing to answer is `503` (Y-109), so the app never tells a master to sign in again over an
+  outage. `FirebaseTokenVerifier` decides which with `isVerifierOutage` and throws our
+  `VerifierUnavailableError`; the guard knows only that class. The code alone is not enough:
+  a failed public-key fetch arrives as `auth/argument-error`, the same code as a garbage token,
+  told apart only by its message (`Error fetching public keys for Google certs:`, `Error
+  fetching Json Web Keys:`, `Error while making request:`). So `401` is an allowlist of known
+  refusals (`id-token-expired`, `id-token-revoked`, `user-disabled`, `user-not-found`, the other
+  `argument-error`s) and anything unknown is `503`. Re-check the list when `firebase-admin` has
+  a major update. A controller reads the caller with `@CurrentUser()` (`uid`, `email`,
+  `authTime`). `GET /me` is the cheapest "am I signed in to the server" probe.
+- **`DELETE /account`** (Y-109, `src/account/`) runs `recursiveDelete` on `users/{uid}` through
+  `AccountStore` (`ACCOUNT_STORE`), `204`, and again `204` on an empty account. It also carries
+  `RecentSignInGuard`: `auth_time` at most `RECENT_SIGN_IN_SECONDS` (300) old, else `401`, so a
+  token stolen hours earlier cannot wipe an account; the app re-authenticates right before.
+  It does not delete the Auth user: the app still does that after a `204`.
 - **Google auth is reached only through `TokenVerifier`** (`FirebaseTokenVerifier` on
   `firebase-admin`). `FirebaseModule` is `@Global()` and provides `FIREBASE_APP`, built once
   from `FIREBASE_SERVICE_ACCOUNT` (the whole service-account JSON on one line); without it, or
@@ -27,7 +40,7 @@ but account deletion, so an outage never locks a master out.
   error code (`Token rejected: auth/id-token-expired`), never a token, an email or client data.
 - **Tests** (`cd backend`): `npm test` runs the units beside the code (`*.spec.ts`),
   `npm run test:e2e` the HTTP tests in `test/` on `createTestApp()`, which overrides
-  `FIREBASE_APP` and `TOKEN_VERIFIER`, so no test calls Google. `jose` (inside `firebase-admin`)
+  `FIREBASE_APP`, `TOKEN_VERIFIER` and `ACCOUNT_STORE`, so no test calls Google. `jose` (inside `firebase-admin`)
   is ESM-only, which Jest cannot `require`: both Jest configs compile through
   `tsconfig.jest.json` (CommonJS, `allowJs`) and transform `jose`. Node 24 loads it natively, so
   the server itself needs neither.

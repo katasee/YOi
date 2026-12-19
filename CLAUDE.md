@@ -32,9 +32,15 @@ another time zone — it reaches the host app, and UI tests forward it to the ap
 Backend (`backend/`, NestJS on Node 24; see `backend.md`):
 
 ```bash
-cd backend && npm test && npm run test:e2e   # units, then HTTP tests; no network
+cd backend && npm run lint && npm run build && npm test && npm run test:e2e   # after every backend task
 cd backend && npm run start:local            # local server on :3000, key from the gitignored .env
 ```
+
+The check after every task that touches `backend/` (user, Y-109) is all four, the backend's
+`xcodebuild build` + tests: `lint` (ESLint with typed rules: a floating promise, a missing
+`await`, compiles in TypeScript and loses its error; `--fix` rewrites formatting, so run it before
+the commit), `build` (type-checks every file, while tests check only the ones they import), units,
+then HTTP tests (no network).
 
 Deploy is a push to `main` that touches `backend/`; Railway builds it and serves
 `https://api.getyoi.app`.
@@ -91,7 +97,7 @@ having to ask for it:
 1. `superpowers:brainstorming` — agree on the design, unless the feature's spec already settles it.
 2. `superpowers:writing-plans` — write the plan to `docs/superpowers/plans/`.
 3. `swiftui-pro` — review the Swift code in the plan, and fold the accepted fixes into the plan
-   before any implementation starts.
+   before any implementation starts. A plan with no Swift code (backend only) skips this step.
 4. Implementation — **Claude writes the code, the user reads** (user decision, M-33.1, replacing
    M-32.5's "the user writes, Claude coaches": writing every gap with dosed hints was slow and
    still did not stick). Claude implements the plan task by task and runs its check (a throwaway
@@ -111,11 +117,16 @@ having to ask for it:
       implementation: `swiftui-pro` when the diff has SwiftUI views or view models,
       `swift-concurrency-pro` when it has async code, streams, tasks, actors or a timer, both when
       it touches both.
+      **The `backend/` part of the diff gets `/code-review` on a fresh agent instead** (user,
+      Y-109): the Swift skills do not apply to TypeScript, and a reviewer without this
+      conversation's context does not share the implementer's assumptions. Claude starts a
+      subagent that runs `/code-review` over the branch diff of `backend/` against `main`, then
+      checks each finding against the code before fixing it. A PR that touches both gets both.
    2. A SOLID and clean-code pass: one responsibility per type; dependencies through protocols,
       not concrete repositories; no type that has to change for a reason that is not its own;
       small functions at one level of abstraction; names that say what the code does; no
       duplication and no dead code; every rule in `.claude/conventions/` (`architecture.md`,
-      `code-style.md`) followed.
+      `code-style.md`, and `backend.md` for `backend/`) followed.
 
    Fix everything the review finds, then write the PR description.
 

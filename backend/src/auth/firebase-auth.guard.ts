@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
@@ -13,6 +14,7 @@ import {
   VerifiedToken,
   type TokenVerifier,
   VerifiedUser,
+  VerifierUnavailableError,
 } from './token-verifier';
 
 interface AuthenticatedRequest {
@@ -61,6 +63,10 @@ export class FirebaseAuthGuard implements CanActivate {
     try {
       return await this.verifier.verify(token);
     } catch (error) {
+      if (error instanceof VerifierUnavailableError) {
+        this.logger.warn(error.message);
+        throw new ServiceUnavailableException();
+      }
       this.logger.warn(`Token rejected: ${errorKind(error)}`);
       throw new UnauthorizedException();
     }

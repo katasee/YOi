@@ -56,6 +56,16 @@ final class FirebaseAccountRepository: AccountRepository {
         }
     }
 
+    func idToken() async throws -> String {
+        let user = try currentUser()
+
+        do {
+            return try await user.getIDToken(forcingRefresh: true)
+        } catch {
+            throw AccountError(firebase: error)
+        }
+    }
+
     private func reauthenticate(with credential: AuthCredential) async throws {
         let user = try currentUser()
 

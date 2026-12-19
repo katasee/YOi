@@ -312,7 +312,7 @@
 - `YOi/YOi/Services/Firestore/` — concrete implementations (`FirebaseAuthRepository`, `FirebaseAccountRepository`,
   `FirestoreServiceRepository`, `FirestoreClientRepository`,
   `FirestoreSlotRepository`, `FirestoreEventTemplateRepository`, `FirestoreEventRepository`,
-  `FirestoreMessageTemplateRepository`, `FirestoreUserDataRepository`).
+  `FirestoreMessageTemplateRepository`).
   `Firestore.firestore()`/`Auth.auth()`
   are singletons managed by the Firebase SDK itself; that's fine and expected — what we avoid is
   wrapping *our own* repository classes in `.shared` singletons. ViewModels take a repository
@@ -332,7 +332,22 @@
   behind `DeviceCalendarRepository`; EventKit is imported only there.
 - `YOi/YOi/Services/GoogleCalendar/` (Y-104) — `GoogleCalendarAPIRepository` behind
   `GoogleCalendarRepository` (the calendar's own `GIDSignIn` session) and `GoogleCalendarAPI`,
-  a `URLSession` client whose fetch is injected for tests.
+  its HTTP client on `WebService`; paging stays in `GoogleCalendarAPI`.
+- `YOi/YOi/Services/Networking/` (Y-109) — every HTTP call goes through `WebService`, which
+  takes its fetch through `init` (tests pass `RecordingFetch`), and a `Resource<Response>`: URL,
+  `HTTPMethod` (`.get(query)`, `.delete`), bearer token, timeout and how to decode. A
+  `Decodable` response decodes JSON, `Resource<Void>` accepts an empty `204`. Any non-2xx
+  throws `HTTPError.status(code)`, and the API clients pass it on untouched: the **repository**
+  maps it to its domain error, once, beside every other error source it already maps
+  (`GoogleCalendarAPIRepository.calendarError`: `401` → `.expired`; `ServerUserDataRepository`:
+  `401` → `AccountError.requiresRecentLogin`). No per-client error type in between, so
+  `WebService` knows no service and a client knows no domain. A new method (`.post(body)`) is
+  added with its first caller.
+- `YOi/YOi/Services/API/` (Y-109) — `YOiAPI`, the client of our own server on `WebService`
+  (`https://api.getyoi.app`, a constant: the app never knows a Railway address).
+  `ServerUserDataRepository` sits behind
+  `UserDataRepository`, takes a fresh ID token from `AccountRepository.idToken()` and maps the
+  errors to `AccountError` (`401` → `requiresRecentLogin`). No Firebase import there.
 - `YOi/YOi/Services/Notifications/` (Y-107) — `UserNotificationScheduler` behind
   `NotificationScheduler`, the local-notification queue; `UserNotifications` is imported only
   there and in `Notifications/AppDelegate.swift`.

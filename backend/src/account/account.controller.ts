@@ -1,0 +1,27 @@
+import {
+  Controller,
+  Delete,
+  HttpCode,
+  Inject,
+  Logger,
+  UseGuards,
+} from '@nestjs/common';
+import { CurrentUser } from '../auth/current-user.decorator';
+import type { VerifiedUser } from '../auth/token-verifier';
+import { ACCOUNT_STORE, type AccountStore } from './account-store';
+import { RecentSignInGuard } from './recent-sign-in.guard';
+
+@Controller('account')
+export class AccountController {
+  private readonly logger = new Logger(AccountController.name);
+
+  constructor(@Inject(ACCOUNT_STORE) private readonly store: AccountStore) {}
+
+  @Delete()
+  @HttpCode(204)
+  @UseGuards(RecentSignInGuard)
+  async delete(@CurrentUser() user: VerifiedUser): Promise<void> {
+    await this.store.deleteUserData(user.uid);
+    this.logger.log(`Account data deleted: ${user.uid}`);
+  }
+}

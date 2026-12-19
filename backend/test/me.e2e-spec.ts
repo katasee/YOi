@@ -7,7 +7,7 @@ describe('GET /me', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
-    app = await createTestApp();
+    ({ app } = await createTestApp());
   });
 
   afterEach(async () => {
@@ -29,4 +29,10 @@ describe('GET /me', () => {
       .get('/me')
       .set('Authorization', 'Bearer bad')
       .expect(401));
+
+  it('answers 503 when Google cannot be reached', () =>
+    request(app.getHttpServer())
+      .get('/me')
+      .set('Authorization', 'Bearer down')
+      .expect(503));
 });

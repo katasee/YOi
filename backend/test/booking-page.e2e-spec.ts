@@ -1,0 +1,90 @@
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { App } from 'supertest/types';
+import { FakeBookingStore } from './fake-booking-store';
+import { createTestApp } from './test-app';
+
+describe('PUT /booking-page', () => {
+  let app: INestApplication<App>;
+  let bookingStore: FakeBookingStore;
+
+  beforeEach(async () => {
+    ({ app, bookingStore } = await createTestApp());
+    bookingStore.offeredServices.add('u1');
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  function savePage(changes: Record<string, unknown> = {}, token = 'good') {
+    return request(app.getHttpServer())
+      .put('/booking-page')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        isEnabled: true,
+        slug: 'Anya.Nails',
+        displayName: 'Аня',
+        timeZone: 'Europe/Warsaw',
+        ...changes,
+      });
+  }
+
+  it('saves the page and answers with what was saved', async () => {
+    const expected = {
+      isEnabled: true,
+      slug: 'anya.nails',
+      displayName: 'Аня',
+      timeZone: 'Europe/Warsaw',
+    };
+
+    const response = await savePage().expect(200);
+
+    expect(response.body).toEqual(expected);
+    expect(bookingStore.pages.get('u1')).toEqual(expected);
+    expect(bookingStore.slugOwners.get('anya.nails')).toBe('u1');
+  });
+
+  it('frees the old slug when the slug changes', async () => {
+    await savePage().expect(200);
+    await savePage({ slug: 'anya' }).expect(200);
+
+    expect([...bookingStore.slugOwners]).toEqual([['anya', 'u1']]);
+  });
+
+  it("refuses another master's slug", async () => {
+    bookingStore.slugOwners.set('anya.nails', 'u2');
+
+    const response = await savePage().expect(409);
+
+    expect(response.body).toMatchObject({ code: 'slug-taken' });
+    expect(bookingStore.pages.size).toBe(0);
+  });
+
+  it('refuses to open a page without an offered service', async () => {
+    bookingStore.offeredServices.clear();
+
+    const response = await savePage().expect(422);
+
+    expect(response.body).toMatchObject({ code: 'no-offered-service' });
+    expect(bookingStore.pages.size).toBe(0);
+  });
+
+  it('saves a closed page without an offered service', async () => {
+    bookingStore.offeredServices.clear();
+
+    await savePage({ isEnabled: false }).expect(200);
+  });
+
+  it('names the field it refuses', async () => {
+    const response = await savePage({ slug: 'ab' }).expect(400);
+
+    expect(response.body).toMatchObject({ code: 'invalid', field: 'slug' });
+  });
+
+  it('answers 401 without a valid token', async () => {
+    await savePage({}, 'nope').expect(401);
+
+    expect(bookingStore.pages.size).toBe(0);
+  });
+});

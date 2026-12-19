@@ -4,17 +4,21 @@ import { App } from 'supertest/types';
 import { ACCOUNT_STORE } from '../src/account/account-store';
 import { AppModule } from '../src/app.module';
 import { TOKEN_VERIFIER } from '../src/auth/token-verifier';
+import { BOOKING_STORE } from '../src/booking/booking-store';
 import { FIREBASE_APP } from '../src/firebase/firebase-app';
 import { FakeAccountStore } from './fake-account-store';
+import { FakeBookingStore } from './fake-booking-store';
 import { FakeTokenVerifier } from './fake-token-verifier';
 
 export interface TestApp {
   app: INestApplication<App>;
   accountStore: FakeAccountStore;
+  bookingStore: FakeBookingStore;
 }
 
 export async function createTestApp(): Promise<TestApp> {
   const accountStore = new FakeAccountStore();
+  const bookingStore = new FakeBookingStore();
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
   })
@@ -24,8 +28,10 @@ export async function createTestApp(): Promise<TestApp> {
     .useValue(new FakeTokenVerifier())
     .overrideProvider(ACCOUNT_STORE)
     .useValue(accountStore)
+    .overrideProvider(BOOKING_STORE)
+    .useValue(bookingStore)
     .compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>();
   await app.init();
-  return { app, accountStore };
+  return { app, accountStore, bookingStore };
 }

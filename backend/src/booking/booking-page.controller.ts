@@ -1,0 +1,50 @@
+import {
+  Body,
+  ConflictException,
+  Controller,
+  Inject,
+  Logger,
+  Put,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import { CurrentUser } from '../auth/current-user.decorator';
+import type { VerifiedUser } from '../auth/token-verifier';
+import { BookingPage, parseBookingPage } from './booking-page';
+import {
+  BOOKING_STORE,
+  type BookingStore,
+  SlugTakenError,
+} from './booking-store';
+
+@Controller('booking-page')
+export class BookingPageController {
+  private readonly logger = new Logger(BookingPageController.name);
+
+  constructor(@Inject(BOOKING_STORE) private readonly store: BookingStore) {}
+
+  @Put()
+  async save(
+    @CurrentUser() user: VerifiedUser,
+    @Body() body: unknown,
+  ): Promise<BookingPage> {
+    const page = parseBookingPage(body);
+
+    if (page.isEnabled && !(await this.store.hasOfferedService(user.uid))) {
+      throw new UnprocessableEntityException({ code: 'no-offered-service' });
+    }
+    await this.savePage(user.uid, page);
+    this.logger.log(`Booking page saved: ${user.uid}`);
+    return page;
+  }
+
+  private async savePage(uid: string, page: BookingPage): Promise<void> {
+    try {
+      await this.store.savePage(uid, page);
+    } catch (error) {
+      if (error instanceof SlugTakenError) {
+        throw new ConflictException({ code: 'slug-taken' });
+      }
+      throw error;
+    }
+  }
+}

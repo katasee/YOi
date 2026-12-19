@@ -9,6 +9,9 @@ export class FirestoreAccountStore implements AccountStore {
   constructor(@Inject(FIREBASE_APP) private readonly app: App) {}
 
   async deleteUserData(uid: string): Promise<void> {
+    if (uid === '' || uid.includes('/')) {
+      throw new Error('Invalid uid');
+    }
     const firestore = getFirestore(this.app);
     await firestore.recursiveDelete(firestore.doc(`users/${uid}`));
   }

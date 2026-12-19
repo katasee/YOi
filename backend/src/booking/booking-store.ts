@@ -1,4 +1,4 @@
-import { BookingPage } from './booking-page';
+import { BookingPage } from './page/booking-page';
 
 export interface BookingStore {
   savePage(uid: string, page: BookingPage): Promise<void>;

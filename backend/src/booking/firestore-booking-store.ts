@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { App } from 'firebase-admin/app';
 import { Firestore, getFirestore } from 'firebase-admin/firestore';
 import { FIREBASE_APP } from '../firebase/firebase-app';
-import { BookingPage } from './booking-page';
+import { BookingPage } from './page/booking-page';
 import { BookingStore, SlugTakenError } from './booking-store';
 
 @Injectable()

@@ -1,4 +1,4 @@
-import { BookingPage } from '../src/booking/booking-page';
+import { BookingPage } from '../src/booking/page/booking-page';
 import { BookingStore, SlugTakenError } from '../src/booking/booking-store';
 
 export class FakeBookingStore implements BookingStore {

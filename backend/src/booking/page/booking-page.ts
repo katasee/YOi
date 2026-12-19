@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
-import { internationalPhone, Network, normalizeHandle } from './contact';
-import { normalizeSlug } from './slug';
+import { internationalPhone, Network, normalizeHandle } from '../contact';
+import { normalizeSlug } from '../slug';
 
 export interface Socials {
   instagram?: string;

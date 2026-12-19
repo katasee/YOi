@@ -7,14 +7,14 @@ import {
   Put,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { CurrentUser } from '../auth/current-user.decorator';
-import type { VerifiedUser } from '../auth/token-verifier';
+import { CurrentUser } from '../../auth/current-user.decorator';
+import type { VerifiedUser } from '../../auth/token-verifier';
 import { BookingPage, parseBookingPage } from './booking-page';
 import {
   BOOKING_STORE,
   type BookingStore,
   SlugTakenError,
-} from './booking-store';
+} from '../booking-store';
 
 @Controller('booking-page')
 export class BookingPageController {

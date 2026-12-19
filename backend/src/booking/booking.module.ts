@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { BookingPageController } from './booking-page.controller';
+import { BookingPageController } from './page/booking-page.controller';
 import { BOOKING_STORE } from './booking-store';
 import { FirestoreBookingStore } from './firestore-booking-store';
 

@@ -83,3 +83,22 @@ function nationalDigits(digits: string, country: PhoneCountry): string | null {
 
   return null;
 }
+
+const INTERNATIONAL_PHONE = /^\+[1-9]\d{6,14}$/;
+
+const KAZAKHSTAN = /^\+7[67]/;
+
+const BELARUS = '+375';
+
+export function internationalPhone(text: string): string | null {
+  const phone = text.trim().replace(/[\s().-]/g, '');
+
+  if (!INTERNATIONAL_PHONE.test(phone)) {
+    return null;
+  }
+  return isRussian(phone) || phone.startsWith(BELARUS) ? null : phone;
+}
+
+function isRussian(phone: string): boolean {
+  return phone.startsWith('+7') && !KAZAKHSTAN.test(phone);
+}

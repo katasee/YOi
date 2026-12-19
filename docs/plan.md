@@ -3678,6 +3678,23 @@ this file is just "what's done, what's next," not a design doc.
     and on Railway with the test account's token: `/health` 200, `/me` 200 with the token, 401
     without one or with a bad one; on `api.getyoi.app` `/health` 200, `/me` 401 for the expired
     token and without one.
+- **Y-109 — Account deletion on the server** (item 36, step 2). "Видалити акаунт" deletes the
+  master's data through `DELETE https://api.getyoi.app/account`; the app's list of collections
+  is gone. Conventions in `backend.md`, `architecture.md` (`Services/API/`) and `data-layer.md`.
+  - Server: `DELETE /account` → `recursiveDelete` of `users/{uid}`, `204`, idempotent;
+    `RecentSignInGuard` refuses a sign-in older than 5 minutes (`401`). The guard now answers
+    `503` when Google cannot be reached: a failed key fetch arrives as `auth/argument-error`,
+    so `isVerifierOutage` reads the message too, and only known refusals are `401`.
+  - App: `YOiAPI` (`Services/API/`, fetch injected, 30 s timeout for a Railway cold start) and
+    `ServerUserDataRepository` behind `UserDataRepository`, with a fresh token from the new
+    `AccountRepository.idToken()`; a `401` shows "sign in again", anything else the generic
+    failure, and the Auth user is not deleted. `FirestoreUserDataRepository` deleted;
+    `RecordingFetch` moved to `YOiTests/` for the two API suites.
+  - Workflow (user): a backend task's check is `lint` + `build` + units + HTTP tests; the
+    `backend/` diff is reviewed by `/code-review` on a fresh agent (`CLAUDE.md`).
+  - Verified: every new test seen red first, then green (backend 33 units + 9 HTTP; app
+    `YOiAPITests`, `ServerUserDataRepositoryTests`). Not yet seen live: the deletion on
+    `api.getyoi.app` with a throwaway account, which needs the server deployed first.
 
 ## Screens (in order)
 
@@ -4039,13 +4056,8 @@ those items are referred to by name, so the list can grow without renumbering an
        Stage order (user, 2026-12-18): server → account deletion → online booking → SMS →
        subscription; SMS last as the only one that costs per use.
        1. ~~**Y-108 the server**~~ — **done** (under "Done").
-       2. **Y-109 account deletion on the server** — next. `DELETE /account` (`recursiveDelete`
-          of `users/{uid}`, recent sign-in required); the app calls it instead of
-          `FirestoreUserDataRepository.collections`, which is deleted. From Y-108's review: the
-          guard answers `401` also when Google cannot be reached (`verifyIdToken` checks
-          revocation online); once the app reads status codes, answer `503` for an outage, with
-          tests on `firebase-admin`'s real error codes (a network failure can arrive as
-          `auth/internal-error`, so "`auth/*` means 401" is not enough).
+       2. ~~**Y-109 account deletion on the server**~~ — **done** (under "Done"). Deploy the
+          server before the app build that uses it reaches the App Store.
 
 ## Backlog and tech debt (unordered)
 
@@ -4053,11 +4065,6 @@ Not a queue. These accumulate as they're found and get picked up when they block
 something nearby is already being touched. **No numbers on purpose** — cite them by name, since
 numbering drifts every time an item is added or closed (it already did once: PR9's entry pointed at
 "step 9" for what was item 10).
-
-- **Server-side account deletion** (user, 2026-12-15, when the project grows). Now planned as
-  Y-109 (item 36) on our own server instead of a Cloud Function: `recursiveDelete` on
-  `users/{uid}` replaces `FirestoreUserDataRepository.collections` — a collection missing from
-  that list survives "Видалити акаунт" (App Store 5.1.1(v)). Closed by Y-109.
 
 - **Deleting an account whose email is not verified** (Y-108 review). "Видалити акаунт" lives
   only in Profile, which an unverified master never reaches: `VerifyEmailView` offers only

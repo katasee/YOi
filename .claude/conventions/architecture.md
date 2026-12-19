@@ -312,7 +312,7 @@
 - `YOi/YOi/Services/Firestore/` — concrete implementations (`FirebaseAuthRepository`, `FirebaseAccountRepository`,
   `FirestoreServiceRepository`, `FirestoreClientRepository`,
   `FirestoreSlotRepository`, `FirestoreEventTemplateRepository`, `FirestoreEventRepository`,
-  `FirestoreMessageTemplateRepository`, `FirestoreUserDataRepository`).
+  `FirestoreMessageTemplateRepository`).
   `Firestore.firestore()`/`Auth.auth()`
   are singletons managed by the Firebase SDK itself; that's fine and expected — what we avoid is
   wrapping *our own* repository classes in `.shared` singletons. ViewModels take a repository
@@ -333,6 +333,12 @@
 - `YOi/YOi/Services/GoogleCalendar/` (Y-104) — `GoogleCalendarAPIRepository` behind
   `GoogleCalendarRepository` (the calendar's own `GIDSignIn` session) and `GoogleCalendarAPI`,
   a `URLSession` client whose fetch is injected for tests.
+- `YOi/YOi/Services/API/` (Y-109) — `YOiAPI`, the `URLSession` client of our own server
+  (`https://api.getyoi.app`, a constant: the app never knows a Railway address), fetch injected
+  for tests like `GoogleCalendarAPI`; it throws `YOiAPIError` (`unauthorized` for `401`,
+  `unavailable` for any other non-2xx). `ServerUserDataRepository` sits behind
+  `UserDataRepository`, takes a fresh ID token from `AccountRepository.idToken()` and maps the
+  errors to `AccountError` (`401` → `requiresRecentLogin`). No Firebase import there.
 - `YOi/YOi/Services/Notifications/` (Y-107) — `UserNotificationScheduler` behind
   `NotificationScheduler`, the local-notification queue; `UserNotifications` is imported only
   there and in `Notifications/AppDelegate.swift`.

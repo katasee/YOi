@@ -1,10 +1,15 @@
 import { Module } from '@nestjs/common';
-import { BookingPageController } from './page/booking-page.controller';
 import { BOOKING_STORE } from './booking-store';
 import { FirestoreBookingStore } from './firestore-booking-store';
+import { BookingPageController } from './page/booking-page.controller';
+import { CLOCK, systemClock } from './public/clock';
+import { PublicBookingController } from './public/public-booking.controller';
 
 @Module({
-  controllers: [BookingPageController],
-  providers: [{ provide: BOOKING_STORE, useClass: FirestoreBookingStore }],
+  controllers: [BookingPageController, PublicBookingController],
+  providers: [
+    { provide: BOOKING_STORE, useClass: FirestoreBookingStore },
+    { provide: CLOCK, useValue: systemClock },
+  ],
 })
 export class BookingModule {}

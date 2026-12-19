@@ -5,10 +5,13 @@ import { ACCOUNT_STORE } from '../src/account/account-store';
 import { AppModule } from '../src/app.module';
 import { TOKEN_VERIFIER } from '../src/auth/token-verifier';
 import { BOOKING_STORE } from '../src/booking/booking-store';
+import { CLOCK } from '../src/booking/public/clock';
 import { FIREBASE_APP } from '../src/firebase/firebase-app';
 import { FakeAccountStore } from './fake-account-store';
 import { FakeBookingStore } from './fake-booking-store';
 import { FakeTokenVerifier } from './fake-token-verifier';
+
+export const TEST_NOW = new Date('2026-12-21T08:00:00Z');
 
 export interface TestApp {
   app: INestApplication<App>;
@@ -30,6 +33,8 @@ export async function createTestApp(): Promise<TestApp> {
     .useValue(accountStore)
     .overrideProvider(BOOKING_STORE)
     .useValue(bookingStore)
+    .overrideProvider(CLOCK)
+    .useValue({ now: () => TEST_NOW })
     .compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>();
   await app.init();

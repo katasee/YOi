@@ -2,8 +2,15 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { App } from 'firebase-admin/app';
 import { Firestore, getFirestore } from 'firebase-admin/firestore';
 import { FIREBASE_APP } from '../firebase/firebase-app';
+import {
+  BookingStore,
+  FoundPage,
+  SlugTakenError,
+  StoredOffer,
+} from './booking-store';
 import { BookingPage } from './page/booking-page';
-import { BookingStore, SlugTakenError } from './booking-store';
+import { StoredService } from './public/offered-services';
+import { StoredSlot } from './public/offered-windows';
 
 @Injectable()
 export class FirestoreBookingStore implements BookingStore {
@@ -41,6 +48,43 @@ export class FirestoreBookingStore implements BookingStore {
       .get();
 
     return services.docs.some((service) => service.get('isActive') !== false);
+  }
+
+  async findPage(slug: string): Promise<FoundPage | null> {
+    const index = await this.firestore.doc(`bookingPages/${slug}`).get();
+    const uid: unknown = index.get('uid');
+    if (typeof uid !== 'string') {
+      return null;
+    }
+    const settingsPath = `${userPath(uid)}/settings/bookingPage`;
+    const settings = await this.firestore.doc(settingsPath).get();
+
+    return settings.exists
+      ? { uid, page: settings.data() as BookingPage }
+      : null;
+  }
+
+  async loadOffer(uid: string, fromDate: string): Promise<StoredOffer> {
+    const path = userPath(uid);
+    const [user, services, slots] = await Promise.all([
+      this.firestore.doc(path).get(),
+      this.firestore.collection(`${path}/services`).get(),
+      this.firestore
+        .collection(`${path}/slots`)
+        .where('date', '>=', fromDate)
+        .get(),
+    ]);
+    const currency: unknown = user.get('currency');
+
+    return {
+      currency: typeof currency === 'string' ? currency : 'PLN',
+      services: services.docs.map(
+        (service) => ({ ...service.data(), id: service.id }) as StoredService,
+      ),
+      slots: slots.docs.map(
+        (slot) => ({ ...slot.data(), id: slot.id }) as StoredSlot,
+      ),
+    };
   }
 }
 

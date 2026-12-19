@@ -32,9 +32,15 @@ another time zone — it reaches the host app, and UI tests forward it to the ap
 Backend (`backend/`, NestJS on Node 24; see `backend.md`):
 
 ```bash
-cd backend && npm test && npm run test:e2e   # units, then HTTP tests; no network
+cd backend && npm run lint && npm run build && npm test && npm run test:e2e   # after every backend task
 cd backend && npm run start:local            # local server on :3000, key from the gitignored .env
 ```
+
+The check after every task that touches `backend/` (user, Y-109) is all four, the backend's
+`xcodebuild build` + tests: `lint` (ESLint with typed rules: a floating promise, a missing
+`await`, compiles in TypeScript and loses its error; `--fix` rewrites formatting, so run it before
+the commit), `build` (type-checks every file, while tests check only the ones they import), units,
+then HTTP tests (no network).
 
 Deploy is a push to `main` that touches `backend/`; Railway builds it and serves
 `https://api.getyoi.app`.

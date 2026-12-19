@@ -3685,7 +3685,9 @@ this file is just "what's done, what's next," not a design doc.
     `RecentSignInGuard` refuses a sign-in older than 5 minutes (`401`). The guard now answers
     `503` when Google cannot be reached: a failed key fetch arrives as `auth/argument-error`,
     so `isVerifierOutage` reads the message too, and only known refusals are `401`.
-  - App: `YOiAPI` (`Services/API/`, fetch injected, 30 s timeout for a Railway cold start) and
+  - App: `WebService` + `Resource<Response>` (`Services/Networking/`, user: one generic HTTP
+    client instead of one per service), fetch injected; `GoogleCalendarAPI` moved onto it.
+    `YOiAPI` (`Services/API/`, 30 s timeout for a Railway cold start) and
     `ServerUserDataRepository` behind `UserDataRepository`, with a fresh token from the new
     `AccountRepository.idToken()`; a `401` shows "sign in again", anything else the generic
     failure, and the Auth user is not deleted. `FirestoreUserDataRepository` deleted;
@@ -3693,7 +3695,8 @@ this file is just "what's done, what's next," not a design doc.
   - Workflow (user): a backend task's check is `lint` + `build` + units + HTTP tests; the
     `backend/` diff is reviewed by `/code-review` on a fresh agent (`CLAUDE.md`).
   - Verified: every new test seen red first, then green (backend 33 units + 9 HTTP; app
-    `YOiAPITests`, `ServerUserDataRepositoryTests`). Not yet seen live: the deletion on
+    `WebServiceTests`, `YOiAPITests`, `ServerUserDataRepositoryTests`; Google's suites unchanged
+    and green on the new client). Not yet seen live: the deletion on
     `api.getyoi.app` with a throwaway account, which needs the server deployed first.
 
 ## Screens (in order)

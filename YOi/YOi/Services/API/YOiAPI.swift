@@ -6,29 +6,28 @@ enum YOiAPIError: Error {
 }
 
 struct YOiAPI: Sendable {
-    typealias Fetch = @Sendable (URLRequest) async throws -> (Data, URLResponse)
-
     private static let baseURL = URL(string: "https://api.getyoi.app")!
     private static let timeout: TimeInterval = 30
 
-    private let fetch: Fetch
+    private let webService: WebService
 
-    init(fetch: @escaping Fetch = { try await URLSession.shared.data(for: $0) }) {
-        self.fetch = fetch
+    init(webService: WebService = WebService()) {
+        self.webService = webService
     }
 
     func deleteAccount(idToken: String) async throws {
-        var request = URLRequest(url: Self.baseURL.appending(path: "account"), timeoutInterval: Self.timeout)
-        request.httpMethod = "DELETE"
-        request.setValue("Bearer \(idToken)", forHTTPHeaderField: "Authorization")
-        let (_, response) = try await fetch(request)
+        let resource = Resource<Void>(
+            url: Self.baseURL.appending(path: "account"),
+            method: .delete,
+            token: idToken,
+            timeout: Self.timeout
+        )
 
-        switch (response as? HTTPURLResponse)?.statusCode {
-        case .some(200..<300):
-            return
-        case .some(401):
+        do {
+            try await webService.call(resource)
+        } catch HTTPError.status(401) {
             throw YOiAPIError.unauthorized
-        default:
+        } catch is HTTPError {
             throw YOiAPIError.unavailable
         }
     }

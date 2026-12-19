@@ -34,6 +34,6 @@ struct YOiAPITests {
     }
 
     private func api(_ recorder: RecordingFetch) -> YOiAPI {
-        YOiAPI { recorder.respond(to: $0) }
+        YOiAPI(webService: WebService { recorder.respond(to: $0) })
     }
 }

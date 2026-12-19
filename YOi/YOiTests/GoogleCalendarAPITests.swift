@@ -99,7 +99,7 @@ struct GoogleCalendarAPITests {
     }
 
     private func api(_ recorder: RecordingFetch) -> GoogleCalendarAPI {
-        GoogleCalendarAPI(fetch: { recorder.respond(to: $0) })
+        GoogleCalendarAPI(webService: WebService { recorder.respond(to: $0) })
     }
 
     private func query(_ request: URLRequest?, _ name: String) -> String? {

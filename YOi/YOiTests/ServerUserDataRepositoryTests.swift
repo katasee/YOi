@@ -31,7 +31,7 @@ struct ServerUserDataRepositoryTests {
     @Test func offlineIsNetwork() async {
         let repository = ServerUserDataRepository(
             accountRepository: FakeAccountRepository(password: "p"),
-            api: YOiAPI { _ in throw URLError(.notConnectedToInternet) }
+            api: YOiAPI(webService: WebService { _ in throw URLError(.notConnectedToInternet) })
         )
 
         await #expect(throws: AccountError.network) {
@@ -43,7 +43,7 @@ struct ServerUserDataRepositoryTests {
         let recorder = RecordingFetch([(204, "")])
         let repository = ServerUserDataRepository(
             accountRepository: FailingAccountRepository(error: .requiresRecentLogin),
-            api: YOiAPI { recorder.respond(to: $0) }
+            api: YOiAPI(webService: WebService { recorder.respond(to: $0) })
         )
 
         await #expect(throws: AccountError.requiresRecentLogin) {
@@ -55,7 +55,7 @@ struct ServerUserDataRepositoryTests {
     private func repository(_ recorder: RecordingFetch) -> ServerUserDataRepository {
         ServerUserDataRepository(
             accountRepository: FakeAccountRepository(password: "p"),
-            api: YOiAPI { recorder.respond(to: $0) }
+            api: YOiAPI(webService: WebService { recorder.respond(to: $0) })
         )
     }
 }

@@ -4041,7 +4041,11 @@ those items are referred to by name, so the list can grow without renumbering an
        1. ~~**Y-108 the server**~~ — **done** (under "Done").
        2. **Y-109 account deletion on the server** — next. `DELETE /account` (`recursiveDelete`
           of `users/{uid}`, recent sign-in required); the app calls it instead of
-          `FirestoreUserDataRepository.collections`, which is deleted.
+          `FirestoreUserDataRepository.collections`, which is deleted. From Y-108's review: the
+          guard answers `401` also when Google cannot be reached (`verifyIdToken` checks
+          revocation online); once the app reads status codes, answer `503` for an outage, with
+          tests on `firebase-admin`'s real error codes (a network failure can arrive as
+          `auth/internal-error`, so "`auth/*` means 401" is not enough).
 
 ## Backlog and tech debt (unordered)
 
@@ -4054,6 +4058,12 @@ numbering drifts every time an item is added or closed (it already did once: PR9
   Y-109 (item 36) on our own server instead of a Cloud Function: `recursiveDelete` on
   `users/{uid}` replaces `FirestoreUserDataRepository.collections` — a collection missing from
   that list survives "Видалити акаунт" (App Store 5.1.1(v)). Closed by Y-109.
+
+- **Deleting an account whose email is not verified** (Y-108 review). "Видалити акаунт" lives
+  only in Profile, which an unverified master never reaches: `VerifyEmailView` offers only
+  sign-out, and the rules and the server's guard both require a verified email. Decide whether
+  App Store 5.1.1(v) needs a delete on that screen too; it would need its own route without the
+  `email_verified` check.
 
 - **Currency conversion** (deferred in Y-72, user). Showing revenue in another currency at a rate
   needs a rates source (NBP / NBU, the app's first non-Firebase request), an offline fallback,

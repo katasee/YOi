@@ -167,7 +167,7 @@ export function serviceStep(services, currency, picks, locale, actions) {
     );
     row.setAttribute('aria-pressed', String(isPicked));
     row.append(
-      el('span', 'emo', service.emoji ?? initials(service.name).charAt(0)),
+      el('span', 'emo', service.emoji ?? Array.from(initials(service.name))[0]),
       el('span', 'nm', service.name),
       el('span', 'pr', formatPrice(service.price, currency, locale.lang)),
     );

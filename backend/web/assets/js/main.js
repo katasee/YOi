@@ -24,7 +24,7 @@ let locale = localeFor(
     ...(navigator.languages ?? [navigator.language]),
   ]),
 );
-const slug = location.pathname.split('/')[2] ?? '';
+const slug = pageSlug(location.pathname);
 const root = /** @type {HTMLElement} */ (document.getElementById('app'));
 
 /** @type {Load} */
@@ -77,6 +77,19 @@ const actions = {
 function localeFor(lang) {
   document.documentElement.lang = lang;
   return { lang, strings: STRINGS[lang] };
+}
+
+/**
+ * @param {string} path
+ * @returns {string}
+ */
+function pageSlug(path) {
+  const segment = path.split('/')[2] ?? '';
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
 }
 
 /** @returns {string} */

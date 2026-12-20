@@ -45,6 +45,6 @@ export function initials(name) {
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((word) => word.charAt(0).toLocaleUpperCase())
+    .map((word) => (Array.from(word)[0] ?? '').toLocaleUpperCase())
     .join('');
 }

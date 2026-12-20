@@ -37,6 +37,7 @@ describe('initials', () => {
     ['Аня Коваль', 'АК'],
     ['аня', 'А'],
     ['  Olena  Maria Nowak ', 'OM'],
+    ['💅 Аня', '💅А'],
   ])('reads %p as %p', (name, letters) => {
     expect(initials(name)).toBe(letters);
   });

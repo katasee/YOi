@@ -29,6 +29,7 @@ import { parseBookingRequest } from './booking-request';
 import { BookingRefusedError, checkBooking } from './check-booking';
 import { CLOCK, type Clock } from './clock';
 import { localNow } from './offered-windows';
+import { BookingPage } from '../page/booking-page';
 import { closedOffer, openOffer, PageOffer } from './page-offer';
 import { PAGE_TEMPLATE, pageLanguage, pageMeta, renderPage } from './page-html';
 import { BOOKING_LIMIT } from './throttling';
@@ -52,13 +53,10 @@ export class PublicBookingController {
     @Headers('accept-language') acceptLanguage: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<string> {
-    const found = await this.lookupPage(slug);
+    const lang = pageLanguage(acceptLanguage);
+    const page = await this.previewPage(slug, response);
 
-    if (found === null) {
-      response.status(HttpStatus.NOT_FOUND);
-    }
-    const meta = pageMeta(found?.page ?? null, pageLanguage(acceptLanguage));
-    return renderPage(PAGE_TEMPLATE, meta);
+    return renderPage(PAGE_TEMPLATE, pageMeta(page, lang));
   }
 
   @Get(':slug/data')
@@ -101,6 +99,23 @@ export class PublicBookingController {
     return found;
   }
 
+  private async previewPage(
+    slug: string,
+    response: Response,
+  ): Promise<BookingPage | null> {
+    try {
+      const found = await this.lookupPage(slug);
+
+      if (found === null) {
+        response.status(HttpStatus.NOT_FOUND);
+      }
+      return found?.page ?? null;
+    } catch (error) {
+      this.logger.warn(`Page preview without the master: ${errorName(error)}`);
+      return null;
+    }
+  }
+
   private async lookupPage(raw: string): Promise<FoundPage | null> {
     const slug = normalizeSlug(raw);
     const found = slug === null ? null : await this.store.findPage(slug);
@@ -124,4 +139,8 @@ export class PublicBookingController {
       throw error;
     }
   }
+}
+
+function errorName(error: unknown): string {
+  return error instanceof Error ? error.name : 'unknown';
 }

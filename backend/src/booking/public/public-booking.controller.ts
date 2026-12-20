@@ -8,7 +8,9 @@ import {
   NotFoundException,
   Param,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { Public } from '../../auth/public.decorator';
 import {
   BookedSlot,
@@ -23,8 +25,10 @@ import { BookingRefusedError, checkBooking } from './check-booking';
 import { CLOCK, type Clock } from './clock';
 import { localNow } from './offered-windows';
 import { closedOffer, openOffer, PageOffer } from './page-offer';
+import { BOOKING_LIMIT } from './throttling';
 
 @Public()
+@UseGuards(ThrottlerGuard)
 @Controller('book')
 export class PublicBookingController {
   private readonly logger = new Logger(PublicBookingController.name);
@@ -48,6 +52,7 @@ export class PublicBookingController {
   }
 
   @Post(':slug/bookings')
+  @Throttle(BOOKING_LIMIT)
   async book(
     @Param('slug') slug: string,
     @Body() body: unknown,

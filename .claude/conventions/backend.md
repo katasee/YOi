@@ -29,6 +29,23 @@ but account deletion, so an outage never locks a master out.
   `RecentSignInGuard`: `auth_time` at most `RECENT_SIGN_IN_SECONDS` (300) old, else `401`, so a
   token stolen hours earlier cannot wipe an account; the app re-authenticates right before.
   It does not delete the Auth user: the app still does that after a `204`.
+- **Online booking** (Y-110, `src/booking/`): `page/` holds what the master saves, `public/`
+  what a client's page reads; the handle, phone and slug rules and the store are shared at the
+  module root. `BookingStore` (`BOOKING_STORE`) is the only code that reads Firestore there.
+  - `PUT /booking-page` validates the whole body in `parseBookingPage` (`400 {code: 'invalid',
+    field}`) and writes `users/{uid}/settings/bookingPage` whole (no merge, so a removed social
+    disappears) together with the public index `bookingPages/{slug}` → `{uid}` in one
+    transaction, freeing the old slug. Both documents are written only by the server.
+  - `GET /book/:slug/data` is `@Public()` and returns only what the page shows: the profile,
+    offered services (`isActive !== false`, the app's `sortedByOrder`) and free windows at least
+    `LEAD_MINUTES` (120) ahead, both "today" and the lead in the page's saved `timeZone`. A
+    closed page or one with no offered service returns the profile only; a slug that is not the
+    page's current one is `404`, so a leftover index entry never serves a page.
+  - Free windows cannot be queried: a free slot has no `clientId`/`note` field, and Firestore
+    matches no missing field (`== null` matches only an explicit `null`). Slots are read from
+    today and filtered in code.
+  - Time comes from `CLOCK`; tests override it with `TEST_NOW` in `createTestApp()`, beside
+    `BOOKING_STORE`.
 - **Google auth is reached only through `TokenVerifier`** (`FirebaseTokenVerifier` on
   `firebase-admin`). `FirebaseModule` is `@Global()` and provides `FIREBASE_APP`, built once
   from `FIREBASE_SERVICE_ACCOUNT` (the whole service-account JSON on one line); without it, or
@@ -40,7 +57,7 @@ but account deletion, so an outage never locks a master out.
   error code (`Token rejected: auth/id-token-expired`), never a token, an email or client data.
 - **Tests** (`cd backend`): `npm test` runs the units beside the code (`*.spec.ts`),
   `npm run test:e2e` the HTTP tests in `test/` on `createTestApp()`, which overrides
-  `FIREBASE_APP`, `TOKEN_VERIFIER` and `ACCOUNT_STORE`, so no test calls Google. `jose` (inside `firebase-admin`)
+  `FIREBASE_APP`, `TOKEN_VERIFIER`, `ACCOUNT_STORE`, `BOOKING_STORE` and `CLOCK`, so no test calls Google. `jose` (inside `firebase-admin`)
   is ESM-only, which Jest cannot `require`: both Jest configs compile through
   `tsconfig.jest.json` (CommonJS, `allowJs`) and transform `jose`. Node 24 loads it natively, so
   the server itself needs neither.

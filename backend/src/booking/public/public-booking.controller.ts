@@ -3,14 +3,19 @@ import {
   ConflictException,
   Controller,
   Get,
+  Header,
+  Headers,
+  HttpStatus,
   Inject,
   Logger,
   NotFoundException,
   Param,
   Post,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import type { Response } from 'express';
 import { Public } from '../../auth/public.decorator';
 import {
   BookedSlot,
@@ -25,6 +30,7 @@ import { BookingRefusedError, checkBooking } from './check-booking';
 import { CLOCK, type Clock } from './clock';
 import { localNow } from './offered-windows';
 import { closedOffer, openOffer, PageOffer } from './page-offer';
+import { PAGE_TEMPLATE, pageLanguage, pageMeta, renderPage } from './page-html';
 import { BOOKING_LIMIT } from './throttling';
 
 @Public()
@@ -38,6 +44,23 @@ export class PublicBookingController {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
+  @Get(':slug')
+  @Header('Content-Type', 'text/html; charset=utf-8')
+  @Header('Cache-Control', 'no-cache')
+  async page(
+    @Param('slug') slug: string,
+    @Headers('accept-language') acceptLanguage: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<string> {
+    const found = await this.lookupPage(slug);
+
+    if (found === null) {
+      response.status(HttpStatus.NOT_FOUND);
+    }
+    const meta = pageMeta(found?.page ?? null, pageLanguage(acceptLanguage));
+    return renderPage(PAGE_TEMPLATE, meta);
+  }
+
   @Get(':slug/data')
   async offer(@Param('slug') slug: string): Promise<PageOffer> {
     const { uid, page } = await this.findPage(slug);
@@ -48,7 +71,7 @@ export class PublicBookingController {
     const now = this.clock.now();
     const today = localNow(now, page.timeZone).date;
     const offer = await this.store.loadOffer(uid, today);
-    return openOffer(page, offer, now);
+    return openOffer(page, offer, now, today);
   }
 
   @Post(':slug/bookings')
@@ -70,13 +93,19 @@ export class PublicBookingController {
   }
 
   private async findPage(raw: string): Promise<FoundPage> {
-    const slug = normalizeSlug(raw);
-    const found = slug === null ? null : await this.store.findPage(slug);
+    const found = await this.lookupPage(raw);
 
-    if (found === null || found.page.slug !== slug) {
+    if (found === null) {
       throw new NotFoundException();
     }
     return found;
+  }
+
+  private async lookupPage(raw: string): Promise<FoundPage | null> {
+    const slug = normalizeSlug(raw);
+    const found = slug === null ? null : await this.store.findPage(slug);
+
+    return found?.page.slug === slug ? found : null;
   }
 
   private async bookSlot(

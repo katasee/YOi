@@ -57,6 +57,7 @@ describe('GET /book/:slug/data', () => {
         { id: 's2', name: 'Педикюр', price: 500 },
       ],
       windows: [{ id: 'free', date: '2026-12-22', time: '10:00' }],
+      today: '2026-12-21',
     });
   });
 

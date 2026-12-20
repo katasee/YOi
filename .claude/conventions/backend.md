@@ -59,13 +59,13 @@ but account deletion, so an outage never locks a master out.
   - **Throttling** (`@nestjs/throttler`, in-memory, one Railway instance) guards only
     `PublicBookingController`: 60 requests/min per address, `BOOKING_LIMIT` 30 posts per 10 min.
     The address is `clientIp`: `x-client-ip` only when `x-proxy-secret` equals `PROXY_SECRET`
-    (`timingSafeEqual`; the Cloudflare Worker sends both, Y-113), else Express `req.ip`, which
+    (`timingSafeEqual`; the Cloudflare Worker sends both, Y-114), else Express `req.ip`, which
     `configureApp` reads through `trust proxy` 1 (Railway's edge). Without the secret the server
     trusts no header a client could forge.
   - Time comes from `CLOCK`; tests override it with `TEST_NOW` in `createTestApp()`, beside
     `BOOKING_STORE`. `GET /data` sends `today` in the page's zone, so the page never reads the
     browser clock.
-  - **The public page** (Y-112): `GET /book/:slug` renders `web/page.html` (`PAGE_TEMPLATE`, read
+  - **The public page** (Y-112, Y-113): `GET /book/:slug` renders `web/page.html` (`PAGE_TEMPLATE`, read
     once at start) with the master's name and specialty as escaped Open Graph tags, through
     `pageMeta` and `renderPage`; an unknown slug is a `404` page titled "YOi", a failed lookup a
     `200` page without her, never JSON. Everything else on the page comes from `/data` in the
@@ -103,7 +103,7 @@ but account deletion, so an outage never locks a master out.
   touches `backend/`. Its settings live in the Railway UI, not in the repo (Config as Code is
   deprecated and closed to new services): root directory `/backend`, build `npm run build`,
   start `npm start` (`node dist/main`), watch paths `/backend/**`, healthcheck `/health`,
-  restart on failure (10 retries), variables `FIREBASE_SERVICE_ACCOUNT` and, from Y-113,
+  restart on failure (10 retries), variables `FIREBASE_SERVICE_ACCOUNT` and, from Y-114,
   `PROXY_SECRET`. Railway sets `PORT`
   and the domain targets 8080; the code reads `process.env.PORT`.
 - **Address**: `https://api.getyoi.app`, a Railway custom domain: `CNAME api` and

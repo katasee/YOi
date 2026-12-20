@@ -1,4 +1,6 @@
 import { BookingPage } from './page/booking-page';
+import { BookingRequest } from './public/booking-request';
+import { BookingTarget, Refusal } from './public/check-booking';
 import { StoredService } from './public/offered-services';
 import { StoredSlot } from './public/offered-windows';
 
@@ -13,11 +15,30 @@ export interface StoredOffer {
   slots: StoredSlot[];
 }
 
+export interface NewBooking {
+  request: BookingRequest;
+  now: Date;
+}
+
+export interface BookedSlot {
+  date: string;
+  time: string;
+  serviceName: string;
+  servicePrice: number;
+}
+
+export type BookingCheck = (target: BookingTarget) => Refusal | null;
+
 export interface BookingStore {
   savePage(uid: string, page: BookingPage): Promise<void>;
   hasOfferedService(uid: string): Promise<boolean>;
   findPage(slug: string): Promise<FoundPage | null>;
   loadOffer(uid: string, fromDate: string): Promise<StoredOffer>;
+  book(
+    uid: string,
+    booking: NewBooking,
+    check: BookingCheck,
+  ): Promise<BookedSlot>;
 }
 
 export const BOOKING_STORE = Symbol('BOOKING_STORE');

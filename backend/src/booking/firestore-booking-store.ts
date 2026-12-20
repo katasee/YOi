@@ -1,14 +1,27 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { App } from 'firebase-admin/app';
-import { Firestore, getFirestore } from 'firebase-admin/firestore';
+import {
+  CollectionReference,
+  DocumentSnapshot,
+  FieldValue,
+  Firestore,
+  getFirestore,
+  Timestamp,
+  Transaction,
+} from 'firebase-admin/firestore';
 import { FIREBASE_APP } from '../firebase/firebase-app';
 import {
+  BookedSlot,
+  BookingCheck,
   BookingStore,
   FoundPage,
+  NewBooking,
   SlugTakenError,
   StoredOffer,
 } from './booking-store';
 import { BookingPage } from './page/booking-page';
+import { BookingRequest, ClientContact } from './public/booking-request';
+import { BookingRefusedError } from './public/check-booking';
 import { StoredService } from './public/offered-services';
 import { StoredSlot } from './public/offered-windows';
 
@@ -86,6 +99,95 @@ export class FirestoreBookingStore implements BookingStore {
       ),
     };
   }
+
+  async book(
+    uid: string,
+    booking: NewBooking,
+    check: BookingCheck,
+  ): Promise<BookedSlot> {
+    const path = userPath(uid);
+    const { request, now } = booking;
+    const slotRef = this.firestore.doc(`${path}/slots/${request.slotId}`);
+    const serviceRef = this.firestore.doc(
+      `${path}/services/${request.serviceId}`,
+    );
+    const clients = this.firestore.collection(`${path}/clients`);
+    const [field, value] = clientKey(request.contact);
+
+    return this.firestore.runTransaction(async (transaction) => {
+      const [slotDoc, serviceDoc] = await transaction.getAll(
+        slotRef,
+        serviceRef,
+      );
+      const found = await transaction.get(
+        clients.where(field, '==', value).limit(1),
+      );
+      const slot = stored<StoredSlot>(slotDoc);
+      const service = stored<StoredService>(serviceDoc);
+      const refusal = check({ slot, service });
+
+      if (refusal !== null || slot === null || service === null) {
+        throw new BookingRefusedError(refusal ?? 'taken');
+      }
+      const existing = found.docs.at(0);
+      const clientId =
+        existing?.id ?? addClient(transaction, clients, request, now);
+
+      if (existing !== undefined && 'phone' in request.contact) {
+        transaction.update(existing.ref, {
+          messengers: FieldValue.arrayUnion(...request.contact.messengers),
+        });
+      }
+      transaction.update(slotRef, {
+        clientId,
+        serviceId: service.id,
+        serviceName: service.name,
+        servicePrice: service.price,
+        note: FieldValue.delete(),
+        bookedOnline: true,
+      });
+      return {
+        date: slot.date,
+        time: slot.time,
+        serviceName: service.name,
+        servicePrice: service.price,
+      };
+    });
+  }
+}
+
+function clientKey(contact: ClientContact): [string, string] {
+  return 'network' in contact
+    ? [contact.network, contact.handle]
+    : ['phone', contact.phone];
+}
+
+function contactFields(contact: ClientContact): Record<string, unknown> {
+  return 'network' in contact
+    ? { [contact.network]: contact.handle }
+    : { phone: contact.phone, messengers: contact.messengers };
+}
+
+function addClient(
+  transaction: Transaction,
+  clients: CollectionReference,
+  request: BookingRequest,
+  now: Date,
+): string {
+  const client = clients.doc();
+
+  transaction.create(client, {
+    name: request.name,
+    ...contactFields(request.contact),
+    createdAt: Timestamp.fromDate(now),
+  });
+  return client.id;
+}
+
+function stored<T>(document: DocumentSnapshot): T | null {
+  return document.exists
+    ? ({ ...document.data(), id: document.id } as T)
+    : null;
 }
 
 function userPath(uid: string): string {

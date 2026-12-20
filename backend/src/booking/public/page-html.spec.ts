@@ -28,7 +28,9 @@ describe('pageLanguage', () => {
     ['uk-UA,uk;q=0.9,en;q=0.8', 'uk'],
     ['pl', 'pl'],
     ['PL-pl', 'pl'],
-    ['ru-RU,uk;q=0.9', 'en'],
+    ['ru-RU,uk;q=0.9', 'uk'],
+    ['de-DE, pl;q=0.5', 'pl'],
+    ['de-DE,fr', 'en'],
     ['', 'en'],
     [undefined, 'en'],
   ])('reads %p as %p', (header, language) => {

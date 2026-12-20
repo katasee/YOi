@@ -54,6 +54,16 @@ describe('GET /book/:slug', () => {
     await page('Anya').expect(200);
   });
 
+  it('serves the page without the master when the lookup fails', async () => {
+    bookingStore.findPage = () => Promise.reject(new Error('unavailable'));
+
+    const response = await page('anya')
+      .expect(200)
+      .expect('Content-Type', /text\/html/);
+
+    expect(response.text).toContain('<title>YOi</title>');
+  });
+
   it.each(['nobody', 'old', '_'])('answers a 404 page for %p', async (slug) => {
     bookingStore.slugOwners.set('old', 'u1');
 

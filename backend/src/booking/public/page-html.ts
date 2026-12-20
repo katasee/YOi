@@ -32,9 +32,12 @@ const ESCAPES: Record<string, string> = {
 };
 
 export function pageLanguage(acceptLanguage: string | undefined): PageLanguage {
-  const primary = (acceptLanguage ?? '').split(/[,;-]/)[0].trim().toLowerCase();
+  const supported = (acceptLanguage ?? '')
+    .split(',')
+    .map((tag) => tag.split(/[;-]/)[0].trim().toLowerCase())
+    .find((primary) => primary === 'uk' || primary === 'pl');
 
-  return primary === 'uk' || primary === 'pl' ? primary : 'en';
+  return supported ?? 'en';
 }
 
 export function pageMeta(

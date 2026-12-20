@@ -28,3 +28,13 @@ describe('STRINGS', () => {
     expect(texts.filter((text) => /[—–]/.test(text) || !text)).toEqual([]);
   });
 });
+
+describe('pickLanguage with a saved choice', () => {
+  it('puts the saved language before the browser ones', () => {
+    expect(pickLanguage(['pl', 'uk-UA'])).toBe('pl');
+  });
+
+  it('skips a saved value it does not know', () => {
+    expect(pickLanguage(['xx', 'uk-UA'])).toBe('uk');
+  });
+});

@@ -59,11 +59,25 @@ but account deletion, so an outage never locks a master out.
   - **Throttling** (`@nestjs/throttler`, in-memory, one Railway instance) guards only
     `PublicBookingController`: 60 requests/min per address, `BOOKING_LIMIT` 30 posts per 10 min.
     The address is `clientIp`: `x-client-ip` only when `x-proxy-secret` equals `PROXY_SECRET`
-    (`timingSafeEqual`; the Cloudflare Worker sends both, Y-112), else Express `req.ip`, which
-    `main.ts` reads through `trust proxy` 1 (Railway's edge). Without the secret the server
+    (`timingSafeEqual`; the Cloudflare Worker sends both, Y-114), else Express `req.ip`, which
+    `configureApp` reads through `trust proxy` 1 (Railway's edge). Without the secret the server
     trusts no header a client could forge.
   - Time comes from `CLOCK`; tests override it with `TEST_NOW` in `createTestApp()`, beside
-    `BOOKING_STORE`.
+    `BOOKING_STORE`. `GET /data` sends `today` in the page's zone, so the page never reads the
+    browser clock.
+  - **The public page** (Y-112, Y-113): `GET /book/:slug` renders `web/page.html` (`PAGE_TEMPLATE`, read
+    once at start) with the master's name and specialty as escaped Open Graph tags, through
+    `pageMeta` and `renderPage`; an unknown slug is a `404` page titled "YOi", a failed lookup a
+    `200` page without her, never JSON. Everything else on the page comes from `/data` in the
+    browser. `configureApp` (shared by `main.ts` and `createTestApp()`) serves `web/assets/` under
+    `/book/_/` (no index, no redirect: a slug cannot start with `_`); the files bypass the guard
+    and the throttler. `WEB_ROOT` resolves from `__dirname`, so `src/` and `dist/` find the same
+    folder; `tsconfig.build.json` compiles only `src`.
+  - The page's JS is plain ES modules, no build step; master data reaches the DOM only through
+    `textContent`. Pure logic (`calendar`, `times`, `format`, `strings`, `links`, `summary`) is
+    unit-tested from `web/spec/` (outside `assets/`, so specs are never served), dates formatted
+    in UTC from the stored strings; `npm run lint` also runs `tsc -p web/tsconfig.json`
+    (`checkJs`).
 - **Google auth is reached only through `TokenVerifier`** (`FirebaseTokenVerifier` on
   `firebase-admin`). `FirebaseModule` is `@Global()` and provides `FIREBASE_APP`, built once
   from `FIREBASE_SERVICE_ACCOUNT` (the whole service-account JSON on one line); without it, or
@@ -89,7 +103,7 @@ but account deletion, so an outage never locks a master out.
   touches `backend/`. Its settings live in the Railway UI, not in the repo (Config as Code is
   deprecated and closed to new services): root directory `/backend`, build `npm run build`,
   start `npm start` (`node dist/main`), watch paths `/backend/**`, healthcheck `/health`,
-  restart on failure (10 retries), variables `FIREBASE_SERVICE_ACCOUNT` and, from Y-112,
+  restart on failure (10 retries), variables `FIREBASE_SERVICE_ACCOUNT` and, from Y-114,
   `PROXY_SECRET`. Railway sets `PORT`
   and the domain targets 8080; the code reads `process.env.PORT`.
 - **Address**: `https://api.getyoi.app`, a Railway custom domain: `CNAME api` and

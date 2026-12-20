@@ -1,0 +1,436 @@
+import { monthCells } from './calendar.js';
+import {
+  dayTitle,
+  formatPrice,
+  formatTime,
+  monthTitle,
+  weekdayNames,
+} from './format.js';
+import { icon } from './icons.js';
+import { initials, mapsUrl, socialLinks } from './links.js';
+import { LANGUAGE_NAMES } from './strings.js';
+import { bookingSummary } from './summary.js';
+import { dayParts } from './times.js';
+
+/**
+ * @typedef {import('./links.js').Socials} Socials
+ * @typedef {{ displayName: string, specialty?: string, about?: string, address?: string, socials?: Socials }} Master
+ * @typedef {{ id: string, name: string, price: number, emoji?: string }} Service
+ * @typedef {{ id: string, date: string, time: string }} Window
+ * @typedef {{ status: 'closed', master: Master } | { status: 'open', master: Master, currency: string, services: Service[], windows: Window[], today: string }} Offer
+ * @typedef {{ serviceId: string | null, isPickingService: boolean, month: string | null, date: string | null, windowId: string | null }} Picks
+ * @typedef {{ previous: string | null, next: string | null }} MonthNeighbours
+ * @typedef {{ pickService: (id: string) => void, changeService: () => void, pickDay: (date: string) => void, pickWindow: (id: string) => void, showMonth: (month: string) => void }} Actions
+ * @typedef {typeof import('./strings.js').STRINGS.en} Strings
+ * @typedef {import('./strings.js').Language} Language
+ * @typedef {{ lang: Language, strings: Strings }} Locale
+ */
+
+const NETWORK_NAMES = {
+  instagram: 'Instagram',
+  telegram: 'Telegram',
+  facebook: 'Facebook',
+  whatsapp: 'WhatsApp',
+  viber: 'Viber',
+};
+
+/**
+ * @param {string} tag
+ * @param {string} [className]
+ * @param {string} [text]
+ * @returns {HTMLElement}
+ */
+function el(tag, className, text) {
+  const element = document.createElement(tag);
+
+  if (className) {
+    element.className = className;
+  }
+  if (text !== undefined) {
+    element.textContent = text;
+  }
+  return element;
+}
+
+/**
+ * @param {string} className
+ * @param {() => void} onClick
+ * @returns {HTMLButtonElement}
+ */
+function button(className, onClick) {
+  const element = /** @type {HTMLButtonElement} */ (el('button', className));
+  element.type = 'button';
+  element.addEventListener('click', onClick);
+
+  return element;
+}
+
+/**
+ * @param {Master} master
+ * @param {Strings} strings
+ * @returns {HTMLElement}
+ */
+export function header(master, strings) {
+  const root = el('header', 'header');
+  const who = el('div', 'who');
+  const names = el('div');
+  names.append(el('h1', 'name', master.displayName));
+  if (master.specialty) {
+    names.append(el('p', 'specialty', master.specialty));
+  }
+  who.append(el('div', 'photo', initials(master.displayName)), names);
+  root.append(who);
+
+  const details = el('div', 'details');
+  if (master.about) {
+    details.append(el('p', 'about', master.about));
+  }
+  if (master.address) {
+    details.append(address(master.address, strings));
+  }
+  if (details.childElementCount > 0) {
+    root.append(details);
+  }
+
+  const links = socialLinks(master.socials);
+  if (links.length > 0) {
+    const socials = el('div', 'socials');
+    for (const { network, href } of links) {
+      const link = /** @type {HTMLAnchorElement} */ (el('a', 'social raised'));
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.append(icon(network), NETWORK_NAMES[network]);
+      socials.append(link);
+    }
+    root.append(socials);
+  }
+  root.append(el('span', 'badge', strings.noSignUp));
+  return root;
+}
+
+/**
+ * @param {string} text
+ * @param {Strings} strings
+ * @returns {HTMLElement}
+ */
+function address(text, strings) {
+  const root = el('p', 'address');
+  const line = el('span', undefined, `${text} · `);
+  const map = /** @type {HTMLAnchorElement} */ (el('a', undefined, strings.map));
+  map.href = mapsUrl(text);
+  map.target = '_blank';
+  map.rel = 'noopener';
+  line.append(map);
+  root.append(icon('pin'), line);
+
+  return root;
+}
+
+/**
+ * @param {number} number
+ * @param {boolean} isDone
+ * @param {string} title
+ * @param {HTMLElement} [trailing]
+ * @returns {HTMLElement}
+ */
+function stepTitle(number, isDone, title, trailing) {
+  const root = el('div', 'step');
+  const badge = el('span', isDone ? 'num ok' : 'num');
+  badge.append(isDone ? icon('check') : String(number));
+  root.append(badge, el('h2', 'h2', title));
+  if (trailing) {
+    root.append(trailing);
+  }
+  return root;
+}
+
+/**
+ * @param {Service[]} services
+ * @param {string} currency
+ * @param {Picks} picks
+ * @param {Locale} locale
+ * @param {Actions} actions
+ * @returns {HTMLElement}
+ */
+export function serviceStep(services, currency, picks, locale, actions) {
+  const root = el('section', 'card service-step');
+  const rows = el('div', 'rows');
+  const isCollapsed = picks.serviceId !== null && !picks.isPickingService;
+  const shown = isCollapsed
+    ? services.filter(({ id }) => id === picks.serviceId)
+    : services;
+  for (const service of shown) {
+    const isPicked = service.id === picks.serviceId;
+    const row = button(`row ${isPicked ? 'sel' : 'raised'}`, () =>
+      actions.pickService(service.id),
+    );
+    row.setAttribute('aria-pressed', String(isPicked));
+    row.append(
+      el('span', 'emo', service.emoji ?? Array.from(initials(service.name))[0]),
+      el('span', 'nm', service.name),
+      el('span', 'pr', formatPrice(service.price, currency, locale.lang)),
+    );
+    rows.append(row);
+  }
+  const change = isCollapsed
+    ? button('change', actions.changeService)
+    : undefined;
+  if (change) {
+    change.textContent = locale.strings.change;
+  }
+  root.append(
+    stepTitle(1, picks.serviceId !== null, locale.strings.service, change),
+    rows,
+  );
+  return root;
+}
+
+/**
+ * @param {Extract<Offer, { status: 'open' }>} offer
+ * @param {Picks} picks
+ * @param {MonthNeighbours} neighbours
+ * @param {Locale} locale
+ * @param {Actions} actions
+ * @returns {HTMLElement}
+ */
+export function timeStep(offer, picks, neighbours, locale, actions) {
+  const { strings } = locale;
+  const root = el('section', 'card time-step');
+  root.append(
+    stepTitle(2, picks.windowId !== null, strings.dayAndTime),
+  );
+
+  if (picks.serviceId === null) {
+    root.append(el('p', 'hint', strings.pickService));
+  } else if (picks.month === null) {
+    root.append(el('p', 'hint', strings.noWindows));
+  } else {
+    const slots = el('div', 'slots');
+    const side = el('div', 'slot-times');
+    side.append(
+      el('div', 'divider'),
+      picks.date === null
+        ? el('p', 'hint', strings.pickDay)
+        : times(offer.windows, picks, locale, actions),
+    );
+    slots.append(
+      calendar(offer, picks.month, picks.date, neighbours, locale, actions),
+      side,
+    );
+    root.append(slots);
+  }
+  return root;
+}
+
+/**
+ * @param {Extract<Offer, { status: 'open' }>} offer
+ * @param {string} month
+ * @param {string | null} pickedDate
+ * @param {MonthNeighbours} neighbours
+ * @param {Locale} locale
+ * @param {Actions} actions
+ * @returns {HTMLElement}
+ */
+function calendar(offer, month, pickedDate, neighbours, locale, actions) {
+  const root = el('div', 'calendar');
+  const top = el('div', 'month');
+  const arrows = el('div', 'arrows');
+  arrows.append(
+    arrow('back', locale.strings.prevMonth, neighbours.previous, actions),
+    arrow('forward', locale.strings.nextMonth, neighbours.next, actions),
+  );
+  top.append(el('span', 'month-title', monthTitle(month, locale.lang)), arrows);
+
+  const weekdays = el('div', 'grid');
+  weekdays.append(
+    ...weekdayNames(locale.lang).map((name) => el('span', 'wd', name)),
+  );
+
+  const openDates = new Set(offer.windows.map(({ date }) => date));
+  const days = el('div', 'grid');
+  for (const cell of monthCells(month, offer.today, openDates)) {
+    days.append(cell === null ? el('span') : dayCell(cell, pickedDate, locale, actions));
+  }
+
+  root.append(top, weekdays, days);
+  return root;
+}
+
+/**
+ * @param {'back' | 'forward'} glyph
+ * @param {string} label
+ * @param {string | null} target
+ * @param {Actions} actions
+ * @returns {HTMLButtonElement}
+ */
+function arrow(glyph, label, target, actions) {
+  const root = button('arrow raised', () => {
+    if (target !== null) {
+      actions.showMonth(target);
+    }
+  });
+  root.disabled = target === null;
+  root.setAttribute('aria-label', label);
+  root.append(icon(glyph));
+
+  return root;
+}
+
+/**
+ * @param {import('./calendar.js').DayCell} cell
+ * @param {string | null} pickedDate
+ * @param {Locale} locale
+ * @param {Actions} actions
+ * @returns {HTMLElement}
+ */
+function dayCell(cell, pickedDate, locale, actions) {
+  const classes = ['day'];
+  if (cell.isPast) classes.push('past');
+  if (cell.isOpen) classes.push('open');
+  if (cell.isToday) classes.push('today');
+  if (cell.date === pickedDate) classes.push('sel');
+
+  const root = cell.isOpen
+    ? button(classes.join(' '), () => actions.pickDay(cell.date))
+    : el('span', classes.join(' '));
+  if (cell.isOpen) {
+    root.setAttribute('aria-label', dayTitle(cell.date, locale.lang));
+  }
+  root.append(String(cell.day), el('span', 'dot'));
+
+  return root;
+}
+
+/**
+ * @param {Window[]} windows
+ * @param {Picks} picks
+ * @param {Locale} locale
+ * @param {Actions} actions
+ * @returns {HTMLElement}
+ */
+function times(windows, picks, locale, actions) {
+  const { strings, lang } = locale;
+  const date = /** @type {string} */ (picks.date);
+  const root = el('div', 'times');
+  root.append(
+    el('p', 'times-title', `${strings.freeTime} ${dayTitle(date, lang)}`),
+  );
+
+  for (const { part, windows: partWindows } of dayParts(
+    windows.filter((window) => window.date === date),
+  )) {
+    const group = el('div', 'part');
+    const chips = el('div', 'chips');
+    for (const window of partWindows) {
+      const isPicked = window.id === picks.windowId;
+      const chip = button(`chip ${isPicked ? 'sel' : 'raised'}`, () =>
+        actions.pickWindow(window.id),
+      );
+      chip.setAttribute('aria-pressed', String(isPicked));
+      chip.textContent = formatTime(window.time, lang);
+      chips.append(chip);
+    }
+    group.append(el('p', 'lbl', strings[part]), chips);
+    root.append(group);
+  }
+  return root;
+}
+
+/**
+ * @param {string} title
+ * @param {string} hint
+ * @param {{ isFailure?: boolean, retry?: { label: string, action: () => void } }} [options]
+ * @returns {HTMLElement}
+ */
+export function statusCard(title, hint, options = {}) {
+  const root = el('section', 'card status');
+  if (options.isFailure) {
+    const glyph = el('span', 'status-icon');
+    glyph.append(icon('offline'));
+    root.append(glyph);
+  }
+  root.append(el('h2', 'status-title', title), el('p', 'hint', hint));
+  if (options.retry) {
+    const retry = button('cta', options.retry.action);
+    retry.textContent = options.retry.label;
+    root.append(retry);
+  }
+  return root;
+}
+
+/**
+ * @param {Extract<Offer, { status: 'open' }>} offer
+ * @param {Picks} picks
+ * @param {Locale} locale
+ * @returns {HTMLElement}
+ */
+export function summaryCard(offer, picks, locale) {
+  const { strings, lang } = locale;
+  const { service, window, missing } = bookingSummary(offer, picks);
+  const root = el('aside', 'card summary');
+  const when =
+    window === null
+      ? strings.notChosen
+      : `${dayTitle(window.date, lang)}, ${formatTime(window.time, lang)}`;
+  const book = button('cta', () => {});
+  book.textContent = strings.book;
+  book.disabled = true;
+
+  root.append(
+    el('h2', 'h2', strings.yourBooking),
+    summaryLine(strings.summaryService, service?.name ?? strings.notChosen),
+    summaryLine(strings.summaryWhen, when),
+  );
+  if (service !== null) {
+    const total = el('div', 'sum total');
+    total.append(
+      el('span', 'k', strings.summaryTotal),
+      el('span', 'v', formatPrice(service.price, offer.currency, lang)),
+    );
+    root.append(total);
+  }
+  root.append(book);
+  if (missing !== null) {
+    const hint = missing === 'service' ? strings.missingService : strings.missingTime;
+    root.append(el('p', 'hint center', hint));
+  }
+  return root;
+}
+
+/**
+ * @param {string} key
+ * @param {string} value
+ * @returns {HTMLElement}
+ */
+function summaryLine(key, value) {
+  const root = el('div', 'sum');
+  root.append(el('span', 'k', key), el('span', 'v', value));
+
+  return root;
+}
+
+/**
+ * @param {Locale} locale
+ * @param {(lang: Language) => void} onChange
+ * @returns {HTMLElement}
+ */
+export function languageMenu(locale, onChange) {
+  const root = el('div', 'topbar');
+  const menu = el('div', 'lang-menu');
+  const select = /** @type {HTMLSelectElement} */ (el('select', 'lang raised'));
+  select.setAttribute('aria-label', locale.strings.language);
+  for (const [code, name] of Object.entries(LANGUAGE_NAMES)) {
+    const option = /** @type {HTMLOptionElement} */ (el('option', undefined, name));
+    option.value = code;
+    option.selected = code === locale.lang;
+    select.append(option);
+  }
+  select.addEventListener('change', () =>
+    onChange(/** @type {Language} */ (select.value)),
+  );
+  menu.append(select, icon('chevron'));
+  root.append(menu);
+
+  return root;
+}

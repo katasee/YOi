@@ -2,14 +2,16 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { FakeAccountStore } from './fake-account-store';
+import { FakeBookingStore } from './fake-booking-store';
 import { createTestApp } from './test-app';
 
 describe('DELETE /account', () => {
   let app: INestApplication<App>;
   let accountStore: FakeAccountStore;
+  let bookingStore: FakeBookingStore;
 
   beforeEach(async () => {
-    ({ app, accountStore } = await createTestApp());
+    ({ app, accountStore, bookingStore } = await createTestApp());
   });
 
   afterEach(async () => {
@@ -27,6 +29,42 @@ describe('DELETE /account', () => {
     await deleteAccount('good').expect(204);
 
     expect(accountStore.deletedUids).toEqual(['u1']);
+  });
+
+  it("frees the caller's booking link", async () => {
+    bookingStore.slugOwners.set('anya', 'u1');
+    bookingStore.pages.set('u1', {
+      isEnabled: true,
+      slug: 'anya',
+      displayName: 'Аня',
+      timeZone: 'Europe/Warsaw',
+    });
+
+    await deleteAccount('good').expect(204);
+
+    expect(bookingStore.slugOwners.has('anya')).toBe(false);
+  });
+
+  it('keeps a link another master holds', async () => {
+    bookingStore.slugOwners.set('anya', 'u2');
+    bookingStore.pages.set('u1', {
+      isEnabled: false,
+      slug: 'anya',
+      displayName: 'Аня',
+      timeZone: 'Europe/Warsaw',
+    });
+
+    await deleteAccount('good').expect(204);
+
+    expect(bookingStore.slugOwners.get('anya')).toBe('u2');
+  });
+
+  it('keeps the booking link when the sign-in is stale', async () => {
+    bookingStore.slugOwners.set('anya', 'u1');
+
+    await deleteAccount('stale').expect(401);
+
+    expect(bookingStore.slugOwners.get('anya')).toBe('u1');
   });
 
   it('answers 204 again on an empty account', async () => {

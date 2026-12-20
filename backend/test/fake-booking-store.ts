@@ -1,12 +1,36 @@
 import { BookingPage } from '../src/booking/page/booking-page';
 import {
+  BookedSlot,
+  BookingCheck,
   BookingStore,
   FoundPage,
+  NewBooking,
   SlugTakenError,
   StoredOffer,
 } from '../src/booking/booking-store';
+import {
+  BookingRequest,
+  ClientContact,
+} from '../src/booking/public/booking-request';
+import { BookingRefusedError } from '../src/booking/public/check-booking';
 import { StoredService } from '../src/booking/public/offered-services';
 import { StoredSlot } from '../src/booking/public/offered-windows';
+
+export interface StoredClient {
+  id: string;
+  name: string;
+  instagram?: string;
+  telegram?: string;
+  phone?: string;
+  messengers?: string[];
+}
+
+export interface BookedStoredSlot extends StoredSlot {
+  serviceId?: string;
+  serviceName?: string;
+  servicePrice?: number;
+  bookedOnline?: boolean;
+}
 
 export class FakeBookingStore implements BookingStore {
   readonly pages = new Map<string, BookingPage>();
@@ -14,7 +38,8 @@ export class FakeBookingStore implements BookingStore {
   readonly offeredServices = new Set<string>();
   readonly currencies = new Map<string, string>();
   readonly services = new Map<string, StoredService[]>();
-  readonly slots = new Map<string, StoredSlot[]>();
+  readonly slots = new Map<string, BookedStoredSlot[]>();
+  readonly clients = new Map<string, StoredClient[]>();
 
   savePage(uid: string, page: BookingPage): Promise<void> {
     const owner = this.slugOwners.get(page.slug);
@@ -51,4 +76,84 @@ export class FakeBookingStore implements BookingStore {
       ),
     });
   }
+
+  releasePage(uid: string): Promise<void> {
+    const slug = this.pages.get(uid)?.slug;
+    if (slug !== undefined && this.slugOwners.get(slug) === uid) {
+      this.slugOwners.delete(slug);
+    }
+    return Promise.resolve();
+  }
+
+  book(
+    uid: string,
+    booking: NewBooking,
+    check: BookingCheck,
+  ): Promise<BookedSlot> {
+    const { request } = booking;
+    const slots = this.slots.get(uid) ?? [];
+    const slot = slots.find((stored) => stored.id === request.slotId) ?? null;
+    const service =
+      (this.services.get(uid) ?? []).find(
+        (stored) => stored.id === request.serviceId,
+      ) ?? null;
+    const refusal = check({ slot, service });
+
+    if (refusal !== null || slot === null || service === null) {
+      return Promise.reject(new BookingRefusedError(refusal ?? 'taken'));
+    }
+    const client = this.findOrAddClient(uid, request);
+    delete slot.note;
+    Object.assign(slot, {
+      clientId: client.id,
+      serviceId: service.id,
+      serviceName: service.name,
+      servicePrice: service.price,
+      bookedOnline: true,
+    });
+    return Promise.resolve({
+      date: slot.date,
+      time: slot.time,
+      serviceName: service.name,
+      servicePrice: service.price,
+    });
+  }
+
+  private findOrAddClient(uid: string, request: BookingRequest): StoredClient {
+    const clients = this.clients.get(uid) ?? [];
+    const found = clients.find((client) => matches(client, request.contact));
+
+    if (found !== undefined) {
+      if ('phone' in request.contact) {
+        found.messengers = [
+          ...new Set([
+            ...(found.messengers ?? []),
+            ...request.contact.messengers,
+          ]),
+        ];
+      }
+      return found;
+    }
+    const added: StoredClient =
+      'network' in request.contact
+        ? {
+            id: `client-${clients.length + 1}`,
+            name: request.name,
+            [request.contact.network]: request.contact.handle,
+          }
+        : {
+            id: `client-${clients.length + 1}`,
+            name: request.name,
+            phone: request.contact.phone,
+            messengers: request.contact.messengers,
+          };
+    this.clients.set(uid, [...clients, added]);
+    return added;
+  }
+}
+
+function matches(client: StoredClient, contact: ClientContact): boolean {
+  return 'network' in contact
+    ? client[contact.network] === contact.handle
+    : client.phone === contact.phone;
 }

@@ -28,7 +28,9 @@ but account deletion, so an outage never locks a master out.
   `AccountStore` (`ACCOUNT_STORE`), `204`, and again `204` on an empty account. It also carries
   `RecentSignInGuard`: `auth_time` at most `RECENT_SIGN_IN_SECONDS` (300) old, else `401`, so a
   token stolen hours earlier cannot wipe an account; the app re-authenticates right before.
-  It does not delete the Auth user: the app still does that after a `204`.
+  It does not delete the Auth user: the app still does that after a `204`. Before the data goes
+  it calls `BookingStore.releasePage` (Y-111), which frees `bookingPages/{slug}` if it still
+  points at this uid, so a deleted master's link can be claimed again.
 - **Online booking** (Y-110, `src/booking/`): `page/` holds what the master saves, `public/`
   what a client's page reads; the handle, phone and slug rules and the store are shared at the
   module root. `BookingStore` (`BOOKING_STORE`) is the only code that reads Firestore there.
@@ -44,6 +46,22 @@ but account deletion, so an outage never locks a master out.
   - Free windows cannot be queried: a free slot has no `clientId`/`note` field, and Firestore
     matches no missing field (`== null` matches only an explicit `null`). Slots are read from
     today and filtered in code.
+  - `POST /book/:slug/bookings` (Y-111, `@Public()`): `parseBookingRequest` (field checks
+    shared with the page in `booking/input.ts`; ids also refuse `.`, `..` and `__x__`, which
+    Firestore reserves), then `BookingStore.book`, one transaction: read the slot, the service
+    and the client (`instagram`/`telegram` = normalized handle, or `phone` = canonical), call the
+    `check` it is given (`checkBooking`: the window rule of `GET /data`, the service still
+    offered), reuse or create the client in the shape `hasValidClientFormat()` checks, and book
+    the slot like the app's `bookingFields` plus `bookedOnline: true`. The store takes the rule
+    as a function so the fake runs the same one. A conflicting write makes Firestore retry the
+    transaction, and the retry refuses `taken`. `201` summary, `400 invalid`, `404`,
+    `409 {code: 'closed' | 'taken' | 'service-gone'}`. No daily cap (user).
+  - **Throttling** (`@nestjs/throttler`, in-memory, one Railway instance) guards only
+    `PublicBookingController`: 60 requests/min per address, `BOOKING_LIMIT` 30 posts per 10 min.
+    The address is `clientIp`: `x-client-ip` only when `x-proxy-secret` equals `PROXY_SECRET`
+    (`timingSafeEqual`; the Cloudflare Worker sends both, Y-112), else Express `req.ip`, which
+    `main.ts` reads through `trust proxy` 1 (Railway's edge). Without the secret the server
+    trusts no header a client could forge.
   - Time comes from `CLOCK`; tests override it with `TEST_NOW` in `createTestApp()`, beside
     `BOOKING_STORE`.
 - **Google auth is reached only through `TokenVerifier`** (`FirebaseTokenVerifier` on
@@ -71,7 +89,8 @@ but account deletion, so an outage never locks a master out.
   touches `backend/`. Its settings live in the Railway UI, not in the repo (Config as Code is
   deprecated and closed to new services): root directory `/backend`, build `npm run build`,
   start `npm start` (`node dist/main`), watch paths `/backend/**`, healthcheck `/health`,
-  restart on failure (10 retries), variable `FIREBASE_SERVICE_ACCOUNT`. Railway sets `PORT`
+  restart on failure (10 retries), variables `FIREBASE_SERVICE_ACCOUNT` and, from Y-112,
+  `PROXY_SECRET`. Railway sets `PORT`
   and the domain targets 8080; the code reads `process.env.PORT`.
 - **Address**: `https://api.getyoi.app`, a Railway custom domain: `CNAME api` and
   `TXT _railway-verify.api` in the `getyoi.app` Cloudflare zone, proxy off (DNS only), so

@@ -1,5 +1,5 @@
-import { BadRequestException } from '@nestjs/common';
 import { internationalPhone, normalizeHandle, SocialNetwork } from '../contact';
+import { flag, Input, record, refuse, requiredText, text } from '../input';
 import { normalizeSlug } from '../slug';
 
 export interface Socials {
@@ -20,8 +20,6 @@ export interface BookingPage {
   socials?: Socials;
   timeZone: string;
 }
-
-type Input = Record<string, unknown>;
 
 export function parseBookingPage(body: unknown): BookingPage {
   const input = record(body, 'body');
@@ -53,12 +51,6 @@ function socials(value: unknown): { socials?: Socials } {
 
 function slug(input: Input): string {
   return normalizeSlug(text(input, 'slug')) ?? refuse('slug');
-}
-
-function requiredText(input: Input, field: string, maxLength: number): string {
-  const value = text(input, field).trim();
-
-  return value.length > 0 && value.length <= maxLength ? value : refuse(field);
 }
 
 function optionalText(input: Input, field: string, maxLength: number): Input {
@@ -103,26 +95,4 @@ function timeZone(input: Input): string {
     refuse('timeZone');
   }
   return value;
-}
-
-function flag(input: Input, field: string): boolean {
-  const value = input[field];
-
-  return typeof value === 'boolean' ? value : refuse(field);
-}
-
-function text(input: Input, field: string): string {
-  const value = input[field];
-
-  return typeof value === 'string' ? value : refuse(field);
-}
-
-function record(value: unknown, field: string): Input {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Input)
-    : refuse(field);
-}
-
-function refuse(field: string): never {
-  throw new BadRequestException({ code: 'invalid', field });
 }

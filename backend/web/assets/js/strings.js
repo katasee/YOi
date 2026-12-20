@@ -14,8 +14,24 @@ export function pickLanguage(languages) {
   return /** @type {Language} */ (primary ?? 'en');
 }
 
+export const LANGUAGE_NAMES = {
+  uk: 'Українська',
+  pl: 'Polski',
+  en: 'English',
+};
+
 export const STRINGS = {
   uk: {
+    language: 'Мова',
+    change: 'Змінити',
+    yourBooking: 'Ваш запис',
+    summaryService: 'Послуга',
+    summaryWhen: 'Коли',
+    summaryTotal: 'Разом',
+    notChosen: 'Не обрано',
+    book: 'Записатися',
+    missingService: 'Оберіть послугу, день і час.',
+    missingTime: 'Оберіть день і час.',
     noSignUp: 'Без реєстрації',
     map: 'Карта',
     service: 'Послуга',
@@ -38,6 +54,16 @@ export const STRINGS = {
     retry: 'Спробувати ще раз',
   },
   pl: {
+    language: 'Język',
+    change: 'Zmień',
+    yourBooking: 'Twoja wizyta',
+    summaryService: 'Usługa',
+    summaryWhen: 'Kiedy',
+    summaryTotal: 'Razem',
+    notChosen: 'Nie wybrano',
+    book: 'Umów',
+    missingService: 'Wybierz usługę, dzień i godzinę.',
+    missingTime: 'Wybierz dzień i godzinę.',
     noSignUp: 'Bez rejestracji',
     map: 'Mapa',
     service: 'Usługa',
@@ -60,6 +86,16 @@ export const STRINGS = {
     retry: 'Spróbuj ponownie',
   },
   en: {
+    language: 'Language',
+    change: 'Change',
+    yourBooking: 'Your booking',
+    summaryService: 'Service',
+    summaryWhen: 'When',
+    summaryTotal: 'Total',
+    notChosen: 'Not chosen',
+    book: 'Book',
+    missingService: 'Pick a service, a day and a time.',
+    missingTime: 'Pick a day and a time.',
     noSignUp: 'No sign-up',
     map: 'Map',
     service: 'Service',

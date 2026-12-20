@@ -1,0 +1,30 @@
+import { pickLanguage, STRINGS } from '../assets/js/strings.js';
+
+describe('pickLanguage', () => {
+  it.each([
+    [['ru-RU', 'uk-UA'], 'uk'],
+    [['pl-PL', 'en'], 'pl'],
+    [['en-GB'], 'en'],
+    [['de'], 'en'],
+    [[], 'en'],
+  ])('picks %p as %p', (languages, language) => {
+    expect(pickLanguage(languages)).toBe(language);
+  });
+});
+
+describe('STRINGS', () => {
+  it('has the same keys in every language', () => {
+    const keys = Object.keys(STRINGS.uk).sort();
+
+    expect(Object.keys(STRINGS.pl).sort()).toEqual(keys);
+    expect(Object.keys(STRINGS.en).sort()).toEqual(keys);
+  });
+
+  it('has no long dash and no empty text', () => {
+    const texts = Object.values(STRINGS).flatMap((strings) =>
+      Object.values(strings),
+    );
+
+    expect(texts.filter((text) => /[—–]/.test(text) || !text)).toEqual([]);
+  });
+});

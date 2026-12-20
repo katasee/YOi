@@ -1,13 +1,25 @@
 import {
+  Body,
+  ConflictException,
   Controller,
   Get,
   Inject,
+  Logger,
   NotFoundException,
   Param,
+  Post,
 } from '@nestjs/common';
 import { Public } from '../../auth/public.decorator';
-import { BOOKING_STORE, type BookingStore, FoundPage } from '../booking-store';
+import {
+  BookedSlot,
+  BOOKING_STORE,
+  type BookingStore,
+  FoundPage,
+  NewBooking,
+} from '../booking-store';
 import { normalizeSlug } from '../slug';
+import { parseBookingRequest } from './booking-request';
+import { BookingRefusedError, checkBooking } from './check-booking';
 import { CLOCK, type Clock } from './clock';
 import { localNow } from './offered-windows';
 import { closedOffer, openOffer, PageOffer } from './page-offer';
@@ -15,6 +27,8 @@ import { closedOffer, openOffer, PageOffer } from './page-offer';
 @Public()
 @Controller('book')
 export class PublicBookingController {
+  private readonly logger = new Logger(PublicBookingController.name);
+
   constructor(
     @Inject(BOOKING_STORE) private readonly store: BookingStore,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -33,6 +47,23 @@ export class PublicBookingController {
     return openOffer(page, offer, now);
   }
 
+  @Post(':slug/bookings')
+  async book(
+    @Param('slug') slug: string,
+    @Body() body: unknown,
+  ): Promise<BookedSlot> {
+    const { uid, page } = await this.findPage(slug);
+    const request = parseBookingRequest(body);
+
+    if (!page.isEnabled || !(await this.store.hasOfferedService(uid))) {
+      throw new ConflictException({ code: 'closed' });
+    }
+    const booking = { request, now: this.clock.now() };
+    const booked = await this.bookSlot(uid, booking, page.timeZone);
+    this.logger.log(`Online booking: ${uid}`);
+    return booked;
+  }
+
   private async findPage(raw: string): Promise<FoundPage> {
     const slug = normalizeSlug(raw);
     const found = slug === null ? null : await this.store.findPage(slug);
@@ -41,5 +72,22 @@ export class PublicBookingController {
       throw new NotFoundException();
     }
     return found;
+  }
+
+  private async bookSlot(
+    uid: string,
+    booking: NewBooking,
+    timeZone: string,
+  ): Promise<BookedSlot> {
+    try {
+      return await this.store.book(uid, booking, (target) =>
+        checkBooking(target, booking.now, timeZone),
+      );
+    } catch (error) {
+      if (error instanceof BookingRefusedError) {
+        throw new ConflictException({ code: error.refusal });
+      }
+      throw error;
+    }
   }
 }

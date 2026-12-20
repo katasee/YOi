@@ -3698,6 +3698,31 @@ this file is just "what's done, what's next," not a design doc.
     `WebServiceTests`, `YOiAPITests`, `ServerUserDataRepositoryTests`; Google's suites unchanged
     and green on the new client). Not yet seen live: the deletion on
     `api.getyoi.app` with a throwaway account, which needs the server deployed first.
+- **Y-110 — Online booking server: settings and public offer** (item 36, step 3, first half;
+  spec `docs/superpowers/specs/2026-12-19-online-booking-design.md`, local). No app change yet.
+  Conventions in `backend.md`.
+  - `booking/` module, split (user) into `page/` (the master's settings) and `public/` (what a
+    client sees); `BookingStore` behind `BOOKING_STORE`, `FirestoreBookingStore`; `CLOCK` so
+    tests pin "now".
+  - `PUT /booking-page`: `parseBookingPage` validates every field (`400 {code: 'invalid',
+    field}`); Instagram/Telegram/Facebook handles normalized like `Client.normalizedHandle`;
+    the master's WhatsApp/Viber accept any international number except Russia and Belarus
+    (user); a fixed-offset zone is refused; empty optional fields and an empty `socials` are
+    left out (user). One transaction saves `users/{uid}/settings/bookingPage` and claims
+    `bookingPages/{slug}` → `{uid}`, freeing the old slug; `409 slug-taken`,
+    `422 no-offered-service`.
+  - `GET /book/:slug/data` (public): profile, offered services in the master's order, free
+    windows at least 2 h ahead in her zone. Closed, or no offered service → profile only;
+    unknown or outdated slug → `404`.
+  - Decided on the way (user): windows are **not** filtered by plans, because the app never lets
+    a window and a plan overlap; free windows cannot be queried (a free slot has no `clientId`
+    field, which Firestore cannot match), so the server reads slots from today and filters.
+    The PR was split: the booking POST, throttling and slug freeing on account deletion moved
+    to the next PR.
+  - Verified: every new test seen red first, then green (91 units + 24 HTTP). `/code-review` on a
+    fresh agent: four findings fixed (outdated slug index, open page without services, Facebook
+    free text, fixed-offset zones). Not yet seen live: the transaction, until the app saves a
+    page.
 
 ## Screens (in order)
 
@@ -4061,6 +4086,18 @@ those items are referred to by name, so the list can grow without renumbering an
        1. ~~**Y-108 the server**~~ — **done** (under "Done").
        2. ~~**Y-109 account deletion on the server**~~ — **done** (under "Done"). Deploy the
           server before the app build that uses it reaches the App Store.
+       3. **Online booking** (spec `docs/superpowers/specs/2026-12-19-online-booking-design.md`,
+          local; backend steps one at a time with the user).
+          1. ~~**Y-110 server: settings and public offer**~~ — **done** (under "Done").
+          2. **Y-111 server: the booking** — `POST /book/:slug/bookings` in one transaction
+             (find or create the client, book the window, `bookedOnline: true`, daily cap),
+             throttling of the public routes (`@nestjs/throttler`, `CF-Connecting-IP` trusted
+             with `PROXY_SECRET`), the slug freed on account deletion.
+          3. **Y-112 page + Worker** — the HTML/CSS/JS page served by the server, the
+             Cloudflare Worker on `getyoi.app/book/*`.
+          4. **Y-113 app UI** — Профіль → «Онлайн-запис», the service emoji picker, in memory.
+          5. **Y-114 app logic** — settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`
+             cleared on the knowing edit paths, rules.
 
 ## Backlog and tech debt (unordered)
 

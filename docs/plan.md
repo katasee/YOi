@@ -3723,6 +3723,28 @@ this file is just "what's done, what's next," not a design doc.
     fresh agent: four findings fixed (outdated slug index, open page without services, Facebook
     free text, fixed-offset zones). Not yet seen live: the transaction, until the app saves a
     page.
+- **Y-111 — Online booking server: the booking** (item 36, step 3; spec
+  `docs/superpowers/specs/2026-12-19-online-booking-design.md`, local). No app change yet.
+  Conventions in `backend.md`.
+  - `POST /book/:slug/bookings` (public): `parseBookingRequest` (shared field checks moved to
+    `booking/input.ts`), then `BookingStore.book` in one transaction: read the slot, the
+    service and the client (normalized handle or canonical phone), ask `checkBooking` (the
+    window rule of `GET /data` again, the service still offered), reuse or create the client
+    (a returning phone client gets the new messengers, keeps her name), book the slot like the
+    app's `bookingFields` plus `bookedOnline: true`. `201` summary, `400 invalid`, `404`,
+    `409 closed | taken | service-gone`.
+  - Throttling (`@nestjs/throttler`) on the public controller only: 60 requests/min, 30
+    bookings per 10 min per address; `x-client-ip` trusted only with `x-proxy-secret` =
+    `PROXY_SECRET`, otherwise Express `req.ip` with `trust proxy` 1.
+  - Account deletion frees the slug (`BookingStore.releasePage`) before the data goes.
+  - Decided on the way (user): **no daily cap**, neither per master (a month published at once
+    is booked in a day) nor per client (classes several times a week); a phone without a
+    country code is refused, so the page (Y-112) gets a +48/+380 picker.
+  - Verified: every new test seen red first, then green (125 units + 43 HTTP). `/code-review`
+    on a fresh agent: reserved Firestore ids (`..`, `__x__`) refused, the extra read of every
+    service per booking dropped, the slug release moved into `BookingStore` with tests; two
+    findings carried to Y-112/Y-114 (below). Not yet seen live: the transaction, and that
+    Railway is one proxy hop.
 
 ## Screens (in order)
 
@@ -4089,15 +4111,17 @@ those items are referred to by name, so the list can grow without renumbering an
        3. **Online booking** (spec `docs/superpowers/specs/2026-12-19-online-booking-design.md`,
           local; backend steps one at a time with the user).
           1. ~~**Y-110 server: settings and public offer**~~ — **done** (under "Done").
-          2. **Y-111 server: the booking** — `POST /book/:slug/bookings` in one transaction
-             (find or create the client, book the window, `bookedOnline: true`, daily cap),
-             throttling of the public routes (`@nestjs/throttler`, `CF-Connecting-IP` trusted
-             with `PROXY_SECRET`), the slug freed on account deletion.
+          2. ~~**Y-111 server: the booking**~~ — **done** (under "Done").
           3. **Y-112 page + Worker** — the HTML/CSS/JS page served by the server, the
-             Cloudflare Worker on `getyoi.app/book/*`.
+             Cloudflare Worker on `getyoi.app/book/*`. The Worker sends `x-client-ip` and
+             `x-proxy-secret`; `PROXY_SECRET` goes to Railway, and the server should refuse to
+             start without it once the Worker is live (Y-111 review). Log `req.ip` once on
+             Railway to confirm `trust proxy` 1. The phone field gets a +48/+380 picker.
           4. **Y-113 app UI** — Профіль → «Онлайн-запис», the service emoji picker, in memory.
           5. **Y-114 app logic** — settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`
-             cleared on the knowing edit paths, rules.
+             cleared on the knowing edit paths, rules. The rule must refuse only when the stored
+             slot is **still booked** and `bookedOnline`: a slot booked online and cancelled by an
+             app without Y-114 keeps the flag while free (Y-111 review).
 
 ## Backlog and tech debt (unordered)
 

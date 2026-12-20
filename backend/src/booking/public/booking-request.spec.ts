@@ -56,6 +56,8 @@ describe('parseBookingRequest', () => {
     ['a long name', body({ name: 'а'.repeat(201) }), 'name'],
     ['a slot path', body({ slotId: 'a/b' }), 'slotId'],
     ['a long slot id', body({ slotId: 'a'.repeat(129) }), 'slotId'],
+    ['a parent path slot id', body({ slotId: '..' }), 'slotId'],
+    ['a reserved service id', body({ serviceId: '__all__' }), 'serviceId'],
     ['no service', body({ serviceId: undefined }), 'serviceId'],
     [
       'an empty handle',

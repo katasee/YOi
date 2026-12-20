@@ -100,6 +100,25 @@ export class FirestoreBookingStore implements BookingStore {
     };
   }
 
+  async releasePage(uid: string): Promise<void> {
+    const path = `${userPath(uid)}/settings/bookingPage`;
+    const settings = this.firestore.doc(path);
+
+    await this.firestore.runTransaction(async (transaction) => {
+      const slug: unknown = (await transaction.get(settings)).get('slug');
+
+      if (typeof slug !== 'string') {
+        return;
+      }
+      const index = this.firestore.doc(`bookingPages/${slug}`);
+      const owner: unknown = (await transaction.get(index)).get('uid');
+
+      if (owner === uid) {
+        transaction.delete(index);
+      }
+    });
+  }
+
   async book(
     uid: string,
     booking: NewBooking,
@@ -115,13 +134,10 @@ export class FirestoreBookingStore implements BookingStore {
     const [field, value] = clientKey(request.contact);
 
     return this.firestore.runTransaction(async (transaction) => {
-      const [slotDoc, serviceDoc] = await transaction.getAll(
-        slotRef,
-        serviceRef,
-      );
-      const found = await transaction.get(
-        clients.where(field, '==', value).limit(1),
-      );
+      const [[slotDoc, serviceDoc], found] = await Promise.all([
+        transaction.getAll(slotRef, serviceRef),
+        transaction.get(clients.where(field, '==', value).limit(1)),
+      ]);
       const slot = stored<StoredSlot>(slotDoc);
       const service = stored<StoredService>(serviceDoc);
       const refusal = check({ slot, service });

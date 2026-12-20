@@ -18,5 +18,6 @@ import { throttlerOptions } from './public/throttling';
     { provide: BOOKING_STORE, useClass: FirestoreBookingStore },
     { provide: CLOCK, useValue: systemClock },
   ],
+  exports: [BOOKING_STORE],
 })
 export class BookingModule {}

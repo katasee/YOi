@@ -34,6 +34,7 @@ export interface BookingStore {
   hasOfferedService(uid: string): Promise<boolean>;
   findPage(slug: string): Promise<FoundPage | null>;
   loadOffer(uid: string, fromDate: string): Promise<StoredOffer>;
+  releasePage(uid: string): Promise<void>;
   book(
     uid: string,
     booking: NewBooking,

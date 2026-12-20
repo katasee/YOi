@@ -60,7 +60,7 @@ export class PublicBookingController {
     const { uid, page } = await this.findPage(slug);
     const request = parseBookingRequest(body);
 
-    if (!page.isEnabled || !(await this.store.hasOfferedService(uid))) {
+    if (!page.isEnabled) {
       throw new ConflictException({ code: 'closed' });
     }
     const booking = { request, now: this.clock.now() };

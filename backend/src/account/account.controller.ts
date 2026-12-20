@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { VerifiedUser } from '../auth/token-verifier';
+import { BOOKING_STORE, type BookingStore } from '../booking/booking-store';
 import { ACCOUNT_STORE, type AccountStore } from './account-store';
 import { RecentSignInGuard } from './recent-sign-in.guard';
 
@@ -15,12 +16,16 @@ import { RecentSignInGuard } from './recent-sign-in.guard';
 export class AccountController {
   private readonly logger = new Logger(AccountController.name);
 
-  constructor(@Inject(ACCOUNT_STORE) private readonly store: AccountStore) {}
+  constructor(
+    @Inject(ACCOUNT_STORE) private readonly store: AccountStore,
+    @Inject(BOOKING_STORE) private readonly bookingStore: BookingStore,
+  ) {}
 
   @Delete()
   @HttpCode(204)
   @UseGuards(RecentSignInGuard)
   async delete(@CurrentUser() user: VerifiedUser): Promise<void> {
+    await this.bookingStore.releasePage(user.uid);
     await this.store.deleteUserData(user.uid);
     this.logger.log(`Account data deleted: ${user.uid}`);
   }

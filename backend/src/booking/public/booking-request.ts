@@ -38,10 +38,12 @@ export function parseBookingRequest(body: unknown): BookingRequest {
   };
 }
 
+const RESERVED_ID = /^(\.{1,2}|__.*__)$/;
+
 function id(input: Input, field: string): string {
   const value = requiredText(input, field, 128);
 
-  return value.includes('/') ? refuse(field) : value;
+  return value.includes('/') || RESERVED_ID.test(value) ? refuse(field) : value;
 }
 
 function contact(input: Input): ClientContact {

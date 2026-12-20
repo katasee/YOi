@@ -144,14 +144,6 @@ describe('POST /book/:slug/bookings', () => {
     expect(response.body).toMatchObject({ code: 'closed' });
   });
 
-  it('refuses on a page with no offered service left', async () => {
-    bookingStore.offeredServices.clear();
-
-    const response = await book().expect(409);
-
-    expect(response.body).toMatchObject({ code: 'closed' });
-  });
-
   it('answers 404 for an unknown page', async () => {
     await book({}, 'nobody').expect(404);
   });

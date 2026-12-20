@@ -77,6 +77,14 @@ export class FakeBookingStore implements BookingStore {
     });
   }
 
+  releasePage(uid: string): Promise<void> {
+    const slug = this.pages.get(uid)?.slug;
+    if (slug !== undefined && this.slugOwners.get(slug) === uid) {
+      this.slugOwners.delete(slug);
+    }
+    return Promise.resolve();
+  }
+
   book(
     uid: string,
     booking: NewBooking,

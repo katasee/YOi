@@ -3739,12 +3739,37 @@ this file is just "what's done, what's next," not a design doc.
   - Account deletion frees the slug (`BookingStore.releasePage`) before the data goes.
   - Decided on the way (user): **no daily cap**, neither per master (a month published at once
     is booked in a day) nor per client (classes several times a week); a phone without a
-    country code is refused, so the page (Y-112) gets a +48/+380 picker.
+    country code is refused, so the page's form (Y-113) gets a +48/+380 picker.
   - Verified: every new test seen red first, then green (125 units + 43 HTTP). `/code-review`
     on a fresh agent: reserved Firestore ids (`..`, `__x__`) refused, the extra read of every
     service per booking dropped, the slug release moved into `BookingStore` with tests; two
-    findings carried to Y-112/Y-114 (below). Not yet seen live: the transaction, and that
-    Railway is one proxy hop.
+    findings carried to Y-113/Y-115 (below; renumbered in Y-112). Not yet seen live: the
+    transaction, and that Railway is one proxy hop.
+- **Y-112 — Online booking page: the read-only half** (item 36, step 3; spec
+  `docs/superpowers/specs/2026-12-19-online-booking-design.md`, local). No app change yet.
+  Conventions in `backend.md`.
+  - `GET /book/:slug` (public) fills one HTML template (`backend/web/page.html`) with the
+    master's name and specialty as escaped Open Graph tags, so a link pasted in Instagram or
+    Telegram previews as her; an unknown slug is a `404` page titled "YOi", a failed lookup a
+    `200` page without her (the browser then shows its retry). Static files from
+    `backend/web/assets/` under `/book/_/` (`configureApp`, shared by `main.ts` and the tests).
+    `GET /data` gains `today` in the page's zone.
+  - The page is plain ES modules, no build step: header, step 1 Послуга, step 2 День і час
+    (Monday-first month, arrows only between months with windows, times grouped Ранок / День /
+    Вечір), "Ваш запис" with a disabled "Записатися", and the closed / not found / no windows /
+    load-failed states. Pure logic in its own modules, unit-tested from `backend/web/spec/` in
+    `America/New_York`; `npm run lint` also type-checks the JS (`web/tsconfig.json`, `checkJs`).
+  - Decided on the way (user): the PR was split, the form, booking and Worker moved to Y-113 (the
+    app PRs became Y-114/Y-115); on a laptop the page is two columns like Clientum (steps left,
+    sticky "Ваш запис" right, calendar beside the times), on a phone the summary closes the page;
+    the picked service collapses with "Змінити"; a language menu (uk / pl / en, remembered in the
+    browser), no theme toggle; card moves animate through View Transitions without a crossfade.
+  - Verified: every new test seen red first, then green (176 units + 52 HTTP). Clicked through on
+    a fake server in Chrome (390 px and a laptop, light and dark, three languages). `/code-review`
+    on a fresh agent: a failed lookup no longer answers JSON, server and page pick the language
+    by one rule, emoji initials, a percent-encoded slug, Polish «okienko», JS type-checking. Kept:
+    the throttle on the HTML route (an unthrottled route is a billed read anyone can loop). Not
+    yet seen live: the page on Railway.
 
 ## Screens (in order)
 
@@ -4112,16 +4137,19 @@ those items are referred to by name, so the list can grow without renumbering an
           local; backend steps one at a time with the user).
           1. ~~**Y-110 server: settings and public offer**~~ — **done** (under "Done").
           2. ~~**Y-111 server: the booking**~~ — **done** (under "Done").
-          3. **Y-112 page + Worker** — the HTML/CSS/JS page served by the server, the
-             Cloudflare Worker on `getyoi.app/book/*`. The Worker sends `x-client-ip` and
+          3. ~~**Y-112 page: the read-only half**~~ — **done** (under "Done").
+          4. **Y-113 page: the booking + Worker** — step 3 Ваші дані (+48/+380 picker),
+             "Записатися" posts, "Ви записані" with the `.ics`, the taken-window error back to
+             step 2. The Cloudflare Worker on `getyoi.app/book/*` sends `x-client-ip` and
              `x-proxy-secret`; `PROXY_SECRET` goes to Railway, and the server should refuse to
              start without it once the Worker is live (Y-111 review). Log `req.ip` once on
-             Railway to confirm `trust proxy` 1. The phone field gets a +48/+380 picker.
-          4. **Y-113 app UI** — Профіль → «Онлайн-запис», the service emoji picker, in memory.
-          5. **Y-114 app logic** — settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`
+             Railway to confirm `trust proxy` 1. Consider versioned asset URLs: today every visit
+             revalidates each ES module (Y-112 review).
+          5. **Y-114 app UI** — Профіль → «Онлайн-запис», the service emoji picker, in memory.
+          6. **Y-115 app logic** — settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`
              cleared on the knowing edit paths, rules. The rule must refuse only when the stored
              slot is **still booked** and `bookedOnline`: a slot booked online and cancelled by an
-             app without Y-114 keeps the flag while free (Y-111 review).
+             app without Y-115 keeps the flag while free (Y-111 review).
 
 ## Backlog and tech debt (unordered)
 

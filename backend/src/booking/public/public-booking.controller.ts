@@ -71,7 +71,7 @@ export class PublicBookingController {
     const now = this.clock.now();
     const today = localNow(now, page.timeZone).date;
     const offer = await this.store.loadOffer(uid, today);
-    return openOffer(page, offer, now);
+    return openOffer(page, offer, now, today);
   }
 
   @Post(':slug/bookings')

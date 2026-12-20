@@ -25,6 +25,7 @@ export type PageOffer =
       currency: string;
       services: OfferedService[];
       windows: OfferedWindow[];
+      today: string;
     };
 
 export function closedOffer(page: BookingPage): PageOffer {
@@ -35,6 +36,7 @@ export function openOffer(
   page: BookingPage,
   offer: StoredOffer,
   now: Date,
+  today: string,
 ): PageOffer {
   const services = offeredServices(offer.services);
 
@@ -49,6 +51,7 @@ export function openOffer(
     windows: offeredWindows(offer.slots, now, page.timeZone).map(
       ({ id, date, time }) => ({ id, date, time }),
     ),
+    today,
   };
 }
 

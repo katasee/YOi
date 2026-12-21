@@ -28,11 +28,16 @@ import { normalizeSlug } from '../slug';
 import { parseBookingRequest } from './booking-request';
 import { BookingRefusedError, checkBooking } from './check-booking';
 import { CLOCK, type Clock } from './clock';
+import { zonedInstant } from './local-time';
 import { localNow } from './offered-windows';
 import { BookingPage } from '../page/booking-page';
 import { closedOffer, openOffer, PageOffer } from './page-offer';
 import { PAGE_TEMPLATE, pageLanguage, pageMeta, renderPage } from './page-html';
 import { BOOKING_LIMIT } from './throttling';
+
+export interface BookingConfirmation extends BookedSlot {
+  startsAt: string;
+}
 
 @Public()
 @UseGuards(ThrottlerGuard)
@@ -77,7 +82,7 @@ export class PublicBookingController {
   async book(
     @Param('slug') slug: string,
     @Body() body: unknown,
-  ): Promise<BookedSlot> {
+  ): Promise<BookingConfirmation> {
     const { uid, page } = await this.findPage(slug);
     const request = parseBookingRequest(body);
 
@@ -87,7 +92,8 @@ export class PublicBookingController {
     const booking = { request, now: this.clock.now() };
     const booked = await this.bookSlot(uid, booking, page.timeZone);
     this.logger.log(`Online booking: ${uid}`);
-    return booked;
+    const startsAt = zonedInstant(booked.date, booked.time, page.timeZone);
+    return { ...booked, startsAt: startsAt.toISOString() };
   }
 
   private async findPage(raw: string): Promise<FoundPage> {

@@ -1,12 +1,13 @@
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { join } from 'node:path';
-import { WEB_ROOT } from './web-root';
+import { ASSETS_ROOT } from './asset-version';
 
 export function configureApp(app: NestExpressApplication): void {
   app.set('trust proxy', 1);
-  app.useStaticAssets(join(WEB_ROOT, 'assets'), {
-    prefix: '/book/_/',
+  app.useStaticAssets(ASSETS_ROOT, {
+    prefix: '/book/_/:version',
     index: false,
     redirect: false,
+    immutable: true,
+    maxAge: '365d',
   });
 }

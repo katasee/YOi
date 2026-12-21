@@ -5,12 +5,12 @@ import { FirestoreBookingStore } from './firestore-booking-store';
 import { BookingPageController } from './page/booking-page.controller';
 import { CLOCK, systemClock } from './public/clock';
 import { PublicBookingController } from './public/public-booking.controller';
-import { throttlerOptions } from './public/throttling';
+import { proxySecret, throttlerOptions } from './public/throttling';
 
 @Module({
   imports: [
     ThrottlerModule.forRootAsync({
-      useFactory: () => throttlerOptions(process.env.PROXY_SECRET),
+      useFactory: () => throttlerOptions(proxySecret(process.env)),
     }),
   ],
   controllers: [BookingPageController, PublicBookingController],

@@ -60,7 +60,7 @@ but account deletion, so an outage never locks a master out.
   - **Throttling** (`@nestjs/throttler`, in-memory, one Railway instance) guards only
     `PublicBookingController`: 60 requests/min per address, `BOOKING_LIMIT` 30 posts per 10 min.
     The address is `clientIp`: `x-client-ip` only when `x-proxy-secret` equals `PROXY_SECRET`
-    (`timingSafeEqual`; the Cloudflare Worker sends both, Y-114), else Express `req.ip`, which
+    (`timingSafeEqual`; the Cloudflare Worker sends both, Y-116), else Express `req.ip`, which
     `configureApp` reads through `trust proxy` 1 (Railway's edge). On Railway
     (`RAILWAY_ENVIRONMENT_NAME` is set) `proxySecret` refuses to start with no secret; elsewhere
     the server then trusts no header a client could forge.
@@ -87,7 +87,7 @@ but account deletion, so an outage never locks a master out.
     unit-tested from `web/spec/` (outside `assets/`, so specs are never served), dates formatted
     in UTC from the stored strings; `npm run lint` also runs `tsc -p web/tsconfig.json`
     (`checkJs`).
-- **The Worker** (`worker/`, Y-114) puts the booking page on `https://getyoi.app/book/<slug>`:
+- **The Worker** (`worker/`, Y-116) puts the booking page on `https://getyoi.app/book/<slug>`:
   the Cloudflare route `getyoi.app/book/*` forwards path, query, method and body to
   `https://api.getyoi.app` and sets `x-client-ip` (from `cf-connecting-ip`) and `x-proxy-secret`,
   overwriting whatever the client sent. No `workers.dev` address. Railway does not deploy it:
@@ -121,7 +121,7 @@ but account deletion, so an outage never locks a master out.
   touches `backend/`. Its settings live in the Railway UI, not in the repo (Config as Code is
   deprecated and closed to new services): root directory `/backend`, build `npm run build`,
   start `npm start` (`node dist/main`), watch paths `/backend/**`, healthcheck `/health`,
-  restart on failure (10 retries), variables `FIREBASE_SERVICE_ACCOUNT` and, from Y-114,
+  restart on failure (10 retries), variables `FIREBASE_SERVICE_ACCOUNT` and, from Y-116,
   `PROXY_SECRET`. Railway sets `PORT`
   and the domain targets 8080; the code reads `process.env.PORT`.
 - **Address**: `https://api.getyoi.app`, a Railway custom domain: `CNAME api` and

@@ -2,7 +2,7 @@ import { loadOffer, sendBooking } from './api.js';
 import { adjacentMonth, windowMonths } from './calendar.js';
 import { detailsStep, detailsTitle } from './details.js';
 import { el } from './dom.js';
-import { doneCard } from './done.js';
+import { doneScreen } from './done.js';
 import { downloadFile } from './download.js';
 import {
   bookingBody,
@@ -22,12 +22,15 @@ import {
 } from './session.js';
 import { pickLanguage, STRINGS } from './strings.js';
 import {
+  footer,
   header,
   languageMenu,
+  masterHeader,
   serviceStep,
   statusCard,
   summaryCard,
   timeStep,
+  topBar,
 } from './view.js';
 
 /**
@@ -264,13 +267,13 @@ function redrawProgress() {
 }
 
 function draw() {
-  const page = document.createElement('div');
-  page.className = 'page';
-  if (booked === null) {
-    page.append(languageMenu(locale, setLanguage));
-  }
+  const page = el('div', 'page');
   page.append(...content());
-  root.replaceChildren(page);
+  root.replaceChildren(
+    topBar(languageMenu(locale, setLanguage)),
+    page,
+    ...(load.phase === 'loading' ? [] : [footer(locale.strings)]),
+  );
 }
 
 /** @returns {HTMLElement[]} */
@@ -310,7 +313,8 @@ function offerContent(offer) {
   if (booked !== null) {
     const booking = booked;
     return [
-      doneCard(booking, offer.master, offer.currency, locale, {
+      masterHeader(offer.master),
+      doneScreen(booking, offer.master, offer.currency, locale, {
         addToCalendar: () => downloadCalendar(booking, offer.master),
         bookAgain,
       }),

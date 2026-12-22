@@ -23,6 +23,12 @@ describe('GET /book/_/', () => {
       .expect('Cache-Control', /max-age=31536000/)
       .expect('Cache-Control', /immutable/));
 
+  it('serves the logo as an image', () =>
+    request(app.getHttpServer())
+      .get(`/book/_/${ASSET_VERSION}/img/logo.png`)
+      .expect(200)
+      .expect('Content-Type', /image\/png/));
+
   it('serves a file under another version without caching it', () =>
     request(app.getHttpServer())
       .get('/book/_/0000000000/js/main.js')

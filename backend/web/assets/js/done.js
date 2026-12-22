@@ -1,7 +1,7 @@
-import { button, el, externalLink, summaryLine } from './dom.js';
+import { button, el, summaryLine } from './dom.js';
 import { dayTitle, formatPrice, formatTime } from './format.js';
 import { icon } from './icons.js';
-import { NETWORK_NAMES, socialLinks } from './links.js';
+import { mapLink, socialButtons } from './view.js';
 
 /**
  * @typedef {import('./outcome.js').Booked} Booked
@@ -18,20 +18,13 @@ import { NETWORK_NAMES, socialLinks } from './links.js';
  * @param {DoneActions} actions
  * @returns {HTMLElement}
  */
-export function doneCard(booked, master, currency, locale, actions) {
-  const { strings } = locale;
-  const root = el('section', 'done');
-  const mark = el('div', 'done-mark');
-  mark.append(icon('check'));
-  const again = button('again', actions.bookAgain);
-  again.textContent = strings.bookAgain;
+export function doneScreen(booked, master, currency, locale, actions) {
+  const again = button('ghost raised', actions.bookAgain);
+  again.textContent = locale.strings.bookAgain;
+  const root = el('div', 'done');
   root.append(
-    mark,
-    el('h1', 'name', strings.doneTitle),
-    el('p', 'hint', strings.doneSeen(master.displayName)),
-    bookedSummary(booked, master, currency, locale),
-    ...links(master, locale, actions),
-    el('p', 'hint', strings.changeHint),
+    confirmation(booked, master, currency, locale, actions),
+    plansChanged(master, locale),
     again,
   );
 
@@ -43,43 +36,69 @@ export function doneCard(booked, master, currency, locale, actions) {
  * @param {Master} master
  * @param {string} currency
  * @param {Locale} locale
+ * @param {DoneActions} actions
  * @returns {HTMLElement}
  */
-function bookedSummary(booked, master, currency, { lang, strings }) {
-  const root = el('div', 'card done-summary');
+function confirmation(booked, master, currency, locale, actions) {
+  const { lang, strings } = locale;
+  const root = el('section', 'card');
+  const mark = el('span', 'done-mark');
+  mark.append(icon('check'));
   const when = `${dayTitle(booked.date, lang)}, ${formatTime(booked.time, lang)}`;
+  const calendar = button('cta', actions.addToCalendar);
+  calendar.textContent = strings.addToCalendar;
   root.append(
+    mark,
+    titled('done-title', strings.doneTitle, strings.doneSeen(master.displayName)),
     summaryLine(strings.summaryService, booked.serviceName),
     summaryLine(strings.summaryWhen, when),
     summaryLine(
       strings.price,
       formatPrice(booked.servicePrice, currency, lang),
     ),
+    ...(master.address ? [addressLine(master.address, strings)] : []),
+    calendar,
   );
-  if (master.address) {
-    root.append(summaryLine(strings.address, master.address));
-  }
+
+  return root;
+}
+
+/**
+ * @param {string} address
+ * @param {Locale['strings']} strings
+ * @returns {HTMLElement}
+ */
+function addressLine(address, strings) {
+  const root = summaryLine(strings.address, address);
+  root.lastElementChild?.append(el('br'), mapLink(address, strings));
+
   return root;
 }
 
 /**
  * @param {Master} master
  * @param {Locale} locale
- * @param {DoneActions} actions
- * @returns {HTMLElement[]}
+ * @returns {HTMLElement}
  */
-function links(master, { strings }, actions) {
-  const calendar = button('cta', actions.addToCalendar);
-  calendar.textContent = strings.addToCalendar;
-  const social = socialLinks(master.socials)[0];
-  if (social === undefined) {
-    return [calendar];
-  }
-  const write = externalLink('ghost raised', social.href);
-  write.append(
-    icon(social.network),
-    strings.writeIn(NETWORK_NAMES[social.network]),
+function plansChanged(master, { strings }) {
+  const root = el('section', 'card');
+  root.append(
+    titled('h2', strings.plansChanged, strings.changeHint),
+    ...socialButtons(master.socials),
   );
 
-  return [calendar, write];
+  return root;
+}
+
+/**
+ * @param {string} className
+ * @param {string} title
+ * @param {string} hint
+ * @returns {HTMLElement}
+ */
+function titled(className, title, hint) {
+  const root = el('div', 'titled');
+  root.append(el('h2', className, title), el('p', 'hint', hint));
+
+  return root;
 }

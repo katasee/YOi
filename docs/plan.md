@@ -3802,7 +3802,11 @@ this file is just "what's done, what's next," not a design doc.
     to the next step in one transition, step 2 keeps its height while the client changes dates,
     Safari no longer loses the scroll position, and the calendar event lasts an hour. Checked with
     real taps in simulator Safari, in Safari 27 and in Chrome; not on Android. The rules found on
-    the way are in `backend.md`.
+    the way are in `backend.md`. The page then got its design
+    (user, on a Claude Design canvas): the app icon at the top beside the language menu and at the
+    bottom, both opening `getyoi.app` in a new tab; the app's own colours in light (black fills,
+    small wine marks) and a wine glow at the top and bottom in dark; free days filled instead of
+    dotted; "Запис підтверджено" with the calendar button and a "Плани змінилися?" card.
 
 ## Screens (in order)
 

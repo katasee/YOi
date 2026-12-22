@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { ASSET_VERSION } from '../src/asset-version';
 import { App } from 'supertest/types';
 import { FakeBookingStore } from './fake-booking-store';
 import { createTestApp } from './test-app';
@@ -39,7 +40,7 @@ describe('GET /book/:slug', () => {
       '<meta property="og:title" content="Аня · Манікюр">',
     );
     expect(response.text).toContain('og-uk.png');
-    expect(response.text).toContain('/book/_/js/main.js');
+    expect(response.text).toContain(`/book/_/${ASSET_VERSION}/js/main.js`);
   });
 
   it('names the master on a closed page too', async () => {

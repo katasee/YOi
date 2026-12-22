@@ -1,3 +1,4 @@
+import { ASSET_VERSION } from '../../asset-version';
 import { BookingPage } from '../page/booking-page';
 import {
   PAGE_TEMPLATE,
@@ -21,6 +22,7 @@ const meta: PageMeta = {
   description: 'Онлайн-запис без реєстрації',
   url: 'https://getyoi.app/book/anya',
   image: 'https://getyoi.app/img/og-uk.png',
+  assetsUrl: '/book/_/0123456789',
 };
 
 describe('pageLanguage', () => {
@@ -46,6 +48,7 @@ describe('pageMeta', () => {
       description: 'Онлайн-запис без реєстрації',
       url: 'https://getyoi.app/book/anya',
       image: 'https://getyoi.app/img/og-uk.png',
+      assetsUrl: `/book/_/${ASSET_VERSION}`,
     });
   });
 
@@ -69,6 +72,7 @@ describe('pageMeta', () => {
       description: 'Online booking, no sign-up',
       url: 'https://getyoi.app/',
       image: 'https://getyoi.app/img/og-en.png',
+      assetsUrl: `/book/_/${ASSET_VERSION}`,
     });
   });
 });
@@ -88,5 +92,7 @@ describe('renderPage', () => {
     expect(html).not.toContain('{{');
     expect(html).toContain('<html lang="uk">');
     expect(html).toContain('<meta property="og:title" content="Аня">');
+    expect(html).toContain('href="/book/_/0123456789/page.css"');
+    expect(html).toContain('src="/book/_/0123456789/js/main.js"');
   });
 });

@@ -59,6 +59,7 @@ describe('POST /book/:slug/bookings', () => {
       time: '10:00',
       serviceName: 'Манікюр',
       servicePrice: 450,
+      startsAt: '2026-12-22T09:00:00.000Z',
     });
     expect(bookingStore.clients.get('u1')).toEqual([
       { id: 'client-1', name: 'Оля', instagram: 'olya' },

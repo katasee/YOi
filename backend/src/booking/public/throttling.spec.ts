@@ -1,4 +1,4 @@
-import { clientIp } from './throttling';
+import { clientIp, proxySecret } from './throttling';
 
 const ip = '203.0.113.7';
 
@@ -25,5 +25,27 @@ describe('clientIp', () => {
 
   it('uses the connection address when the Worker sends none', () => {
     expect(clientIp({ 'x-proxy-secret': 'secret' }, ip, 'secret')).toBe(ip);
+  });
+});
+
+describe('proxySecret', () => {
+  it('returns the secret', () => {
+    expect(proxySecret({ PROXY_SECRET: 's' })).toBe('s');
+  });
+
+  it('allows no secret outside Railway', () => {
+    expect(proxySecret({})).toBeUndefined();
+  });
+
+  it('refuses to start on Railway without it', () => {
+    expect(() => proxySecret({ RAILWAY_ENVIRONMENT: 'production' })).toThrow(
+      'PROXY_SECRET',
+    );
+  });
+
+  it('refuses an empty secret on Railway', () => {
+    const env = { RAILWAY_ENVIRONMENT: 'production', PROXY_SECRET: '' };
+
+    expect(() => proxySecret(env)).toThrow('PROXY_SECRET');
   });
 });

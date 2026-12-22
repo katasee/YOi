@@ -7,6 +7,18 @@ export const PAGE_REQUESTS_PER_MINUTE = 60;
 
 export const BOOKING_LIMIT = { default: { ttl: 10 * 60_000, limit: 30 } };
 
+export function proxySecret(env: NodeJS.ProcessEnv): string | undefined {
+  const secret = env.PROXY_SECRET;
+
+  if (secret) {
+    return secret;
+  }
+  if (env.RAILWAY_ENVIRONMENT) {
+    throw new Error('PROXY_SECRET is required on Railway');
+  }
+  return undefined;
+}
+
 export function throttlerOptions(
   proxySecret: string | undefined,
 ): ThrottlerModuleOptions {

@@ -23,10 +23,11 @@ describe('GET /book/_/', () => {
       .expect('Cache-Control', /max-age=31536000/)
       .expect('Cache-Control', /immutable/));
 
-  it('serves a file under an old version', () =>
+  it('serves a file under another version without caching it', () =>
     request(app.getHttpServer())
       .get('/book/_/0000000000/js/main.js')
-      .expect(200));
+      .expect(200)
+      .expect('Cache-Control', 'no-store'));
 
   it('answers 404 for a missing file', () =>
     request(app.getHttpServer())

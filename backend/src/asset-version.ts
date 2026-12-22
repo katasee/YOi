@@ -20,3 +20,5 @@ export function assetVersion(root: string): string {
 }
 
 export const ASSET_VERSION = assetVersion(ASSETS_ROOT);
+
+export const ASSETS_URL = `/book/_/${ASSET_VERSION}`;

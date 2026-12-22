@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ASSET_VERSION } from '../../asset-version';
+import { ASSETS_URL } from '../../asset-version';
 import { WEB_ROOT } from '../../web-root';
 import { BookingPage } from '../page/booking-page';
 
@@ -52,7 +52,7 @@ export function pageMeta(
     description: DESCRIPTIONS[lang],
     url: page === null ? `${SITE}/` : `${SITE}/book/${page.slug}`,
     image: `${SITE}/img/og-${lang === 'uk' ? 'uk' : 'en'}.png`,
-    assetsUrl: `/book/_/${ASSET_VERSION}`,
+    assetsUrl: ASSETS_URL,
   };
 }
 

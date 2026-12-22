@@ -1,5 +1,6 @@
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { ASSETS_ROOT } from './asset-version';
+import type { Response } from 'express';
+import { ASSETS_ROOT, ASSETS_URL } from './asset-version';
 
 export function configureApp(app: NestExpressApplication): void {
   app.set('trust proxy', 1);
@@ -9,5 +10,10 @@ export function configureApp(app: NestExpressApplication): void {
     redirect: false,
     immutable: true,
     maxAge: '365d',
+    setHeaders: (response: Response) => {
+      if (response.req.baseUrl !== ASSETS_URL) {
+        response.setHeader('Cache-Control', 'no-store');
+      }
+    },
   });
 }

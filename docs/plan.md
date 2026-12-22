@@ -3785,9 +3785,10 @@ this file is just "what's done, what's next," not a design doc.
   - Static files moved to `/book/_/<version>/`, cached for a year.
   - Decided on the way (user): the Worker lives in the repo and is deployed by hand with
     Wrangler (`cf` looked at and not adopted: more files, same result); typing redraws only the
-    summary and the step badge; no duration in the `.ics`; the calendar collapses once a time is
-    picked, like the service; cards resize smoothly (`motion.js`) instead of View Transitions,
-    which jerked; no language menu on "Ви записані".
+    summary and the step badge; the `.ics` event lasts one hour (user, after the first live
+    booking; visits still have no duration in the app); the calendar collapses once a time is
+    picked, like the service; the page moves to the next step in one View Transition (they jerked
+    at first because of a container query, see `backend.md`); no language menu on "Ви записані".
   - Verified: every new test seen red first, then green (294 units + 53 HTTP + 3 Worker). Clicked through
     on a fake server in Chrome (390 px and a laptop, three languages): taken time, lost answer,
     offline, too many attempts, double click. `/code-review` on a fresh agent: a number typed

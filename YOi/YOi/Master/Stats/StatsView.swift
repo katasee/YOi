@@ -61,8 +61,14 @@ struct StatsView: View {
                         viewModel: ProfileViewModel(),
                         profile: profile,
                         onSelectCurrency: onSelectCurrency,
+                        onOpenOnlineBooking: showOnlineBooking,
                         onSignOut: onSignOut,
                         onAccountDeleted: onAccountDeleted
+                    )
+                case .onlineBooking:
+                    OnlineBookingView(
+                        viewModel: OnlineBookingViewModel(displayName: profile.name),
+                        onOpenServices: showServices
                     )
                 }
             }
@@ -80,6 +86,14 @@ struct StatsView: View {
 
     private func showProfile() {
         path.append(.profile)
+    }
+
+    private func showOnlineBooking() {
+        path.append(.onlineBooking)
+    }
+
+    private func showServices() {
+        path.append(.services)
     }
 
     private var monthRow: some View {

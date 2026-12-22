@@ -16,6 +16,7 @@ struct ProfileView: View {
 
     private let profile: UserProfile
     private let onSelectCurrency: (Currency) -> Void
+    private let onOpenOnlineBooking: () -> Void
     private let onSignOut: () -> Void
     private let onAccountDeleted: () -> Void
 
@@ -23,12 +24,14 @@ struct ProfileView: View {
         viewModel: ProfileViewModel,
         profile: UserProfile,
         onSelectCurrency: @escaping (Currency) -> Void,
+        onOpenOnlineBooking: @escaping () -> Void,
         onSignOut: @escaping () -> Void,
         onAccountDeleted: @escaping () -> Void
     ) {
         _viewModel = State(initialValue: viewModel)
         self.profile = profile
         self.onSelectCurrency = onSelectCurrency
+        self.onOpenOnlineBooking = onOpenOnlineBooking
         self.onSignOut = onSignOut
         self.onAccountDeleted = onAccountDeleted
     }
@@ -38,6 +41,9 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: ProfileMetrics.Spacing.sectionSpacing) {
                     profileCard
+                    #if DEBUG
+                    onlineBookingSection
+                    #endif
                     themeSection
                     currencySection
                     CalendarsSection()
@@ -88,6 +94,18 @@ struct ProfileView: View {
             padding: ProfileMetrics.Spacing.cardPadding,
             cornerRadius: ProfileMetrics.Size.cardCornerRadius
         )
+    }
+
+    private var onlineBookingSection: some View {
+        ProfileActionRow(
+            titleKey: "onlineBooking.title",
+            systemImage: "calendar.badge.plus",
+            showsChevron: true,
+            action: onOpenOnlineBooking
+        )
+        .padding(.horizontal, ProfileMetrics.Spacing.cardPadding)
+        .padding(.vertical, ProfileMetrics.Spacing.listVerticalPadding)
+        .cardSurface(padding: 0, cornerRadius: ProfileMetrics.Size.cardCornerRadius)
     }
 
     private var themeSection: some View {
@@ -224,6 +242,7 @@ struct ProfileView: View {
             ),
             profile: ProfilePreviewData.profile,
             onSelectCurrency: { _ in },
+            onOpenOnlineBooking: {},
             onSignOut: {},
             onAccountDeleted: {}
         )

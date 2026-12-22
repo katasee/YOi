@@ -4,6 +4,7 @@ enum StatsRoute: Hashable {
     case services
     case plans
     case profile
+    case onlineBooking
 }
 
 struct StatsLinkRow: View {

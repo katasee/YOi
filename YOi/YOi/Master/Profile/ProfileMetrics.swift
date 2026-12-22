@@ -4,6 +4,7 @@ enum ProfileMetrics {
     enum Size {
         static let cardCornerRadius: CGFloat = 24
         static let rowIcon: CGFloat = 18
+        static let chevron: CGFloat = 13
         static let rowIconColumn: CGFloat = 24
         static let rowMinHeight: CGFloat = 48
         static let dividerHeight: CGFloat = 1

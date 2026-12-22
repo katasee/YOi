@@ -157,6 +157,9 @@ function groupedNumber(digits, country) {
   let rest = digits.slice(hasTrunk ? trunkPrefix.length : 0);
   const parts = [];
 
+  if (rest.length > NATIONAL_LENGTH) {
+    return digits.slice(0, INTERNATIONAL_LENGTH);
+  }
   for (const length of groups) {
     parts.push(rest.slice(0, length));
     rest = rest.slice(length);

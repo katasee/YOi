@@ -72,6 +72,8 @@ export const STRINGS = {
     missingConsent: 'Погодьтеся на обробку даних.',
     booking: 'Записуємо…',
     taken: 'Цей час щойно зайняли. Оберіть інший.',
+    maybeBooked:
+      'Можливо, ви вже записані на цей час. Перш ніж обирати інший, напишіть майстру.',
     serviceGone: 'Ця послуга вже недоступна. Оберіть іншу.',
     tooMany: 'Забагато спроб. Спробуйте за кілька хвилин.',
     bookFailed: 'Не вдалося записатися. Спробуйте ще раз.',
@@ -139,6 +141,8 @@ export const STRINGS = {
     missingConsent: 'Zaznacz zgodę na przetwarzanie danych.',
     booking: 'Umawiamy…',
     taken: 'To okienko właśnie zostało zajęte. Wybierz inne.',
+    maybeBooked:
+      'Ta wizyta mogła już zostać umówiona. Zanim wybierzesz inne okienko, wyślij wiadomość.',
     serviceGone: 'Ta usługa nie jest już dostępna. Wybierz inną.',
     tooMany: 'Za dużo prób. Spróbuj za kilka minut.',
     bookFailed: 'Nie udało się umówić wizyty. Spróbuj ponownie.',
@@ -206,6 +210,8 @@ export const STRINGS = {
     missingConsent: 'Agree to the data processing.',
     booking: 'Booking…',
     taken: 'This time was just taken. Pick another one.',
+    maybeBooked:
+      'You may already be booked for this time. Message the master before picking another one.',
     serviceGone: 'This service is no longer available. Pick another one.',
     tooMany: 'Too many attempts. Try again in a few minutes.',
     bookFailed: 'Could not book. Try again.',

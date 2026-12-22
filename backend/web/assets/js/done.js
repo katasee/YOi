@@ -1,8 +1,7 @@
-import { button, el } from './dom.js';
+import { button, el, externalLink, summaryLine } from './dom.js';
 import { dayTitle, formatPrice, formatTime } from './format.js';
 import { icon } from './icons.js';
 import { NETWORK_NAMES, socialLinks } from './links.js';
-import { summaryLine } from './view.js';
 
 /**
  * @typedef {import('./outcome.js').Booked} Booked
@@ -76,10 +75,7 @@ function links(master, { strings }, actions) {
   if (social === undefined) {
     return [calendar];
   }
-  const write = /** @type {HTMLAnchorElement} */ (el('a', 'ghost raised'));
-  write.href = social.href;
-  write.target = '_blank';
-  write.rel = 'noopener';
+  const write = externalLink('ghost raised', social.href);
   write.append(
     icon(social.network),
     strings.writeIn(NETWORK_NAMES[social.network]),

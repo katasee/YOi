@@ -1,4 +1,4 @@
-import { button, el, stepTitle } from './dom.js';
+import { button, el, externalLink, stepTitle } from './dom.js';
 import { caretPosition, missingDetail, readPhoneInput } from './form.js';
 import { icon } from './icons.js';
 import { NETWORK_NAMES } from './links.js';
@@ -261,12 +261,7 @@ function consent(form, strings, actions) {
   input.checked = form.consent;
   input.addEventListener('change', () => actions.setConsent(input.checked));
 
-  const link = /** @type {HTMLAnchorElement} */ (
-    el('a', undefined, strings.privacyPolicy)
-  );
-  link.href = PRIVACY_POLICY;
-  link.target = '_blank';
-  link.rel = 'noopener';
+  const link = externalLink('', PRIVACY_POLICY, strings.privacyPolicy);
   const text = el('span', undefined, `${strings.consent} `);
   text.append(link, ' ', el('span', 'req', '*'));
   root.append(input, text);
@@ -281,10 +276,13 @@ function consent(form, strings, actions) {
  */
 function trap(form, actions) {
   const root = el('div', 'trap');
-  const input = textInput('guest-website', form.website, (value) =>
+  const input = textInput('guest-extra', form.website, (value) =>
     actions.type('website', value),
   );
-  input.name = 'website';
+  input.name = 'extra';
+  input.setAttribute('data-1p-ignore', '');
+  input.setAttribute('data-lpignore', 'true');
+  input.setAttribute('data-bwignore', '');
   input.tabIndex = -1;
   input.autocomplete = 'off';
   root.setAttribute('aria-hidden', 'true');

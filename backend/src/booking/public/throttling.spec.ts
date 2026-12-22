@@ -38,13 +38,13 @@ describe('proxySecret', () => {
   });
 
   it('refuses to start on Railway without it', () => {
-    expect(() => proxySecret({ RAILWAY_ENVIRONMENT: 'production' })).toThrow(
-      'PROXY_SECRET',
-    );
+    expect(() =>
+      proxySecret({ RAILWAY_ENVIRONMENT_NAME: 'production' }),
+    ).toThrow('PROXY_SECRET');
   });
 
   it('refuses an empty secret on Railway', () => {
-    const env = { RAILWAY_ENVIRONMENT: 'production', PROXY_SECRET: '' };
+    const env = { RAILWAY_ENVIRONMENT_NAME: 'production', PROXY_SECRET: '' };
 
     expect(() => proxySecret(env)).toThrow('PROXY_SECRET');
   });

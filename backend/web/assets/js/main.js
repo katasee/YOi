@@ -1,6 +1,8 @@
+import { loadOffer, sendBooking } from './api.js';
 import { adjacentMonth, windowMonths } from './calendar.js';
 import { detailsStep, detailsTitle } from './details.js';
 import { doneCard } from './done.js';
+import { downloadFile } from './download.js';
 import {
   bookingBody,
   defaultCountry,
@@ -9,9 +11,15 @@ import {
 } from './form.js';
 import { calendarFile } from './ics.js';
 import { animateSteps } from './motion.js';
-import { bookingOutcome } from './outcome.js';
+import { savedLanguage, saveLanguage } from './saved-language.js';
+import {
+  IDLE,
+  needsFreshOffer,
+  NO_PICKS,
+  settled,
+  withoutFormProblem,
+} from './session.js';
 import { pickLanguage, STRINGS } from './strings.js';
-import { refreshedPicks } from './summary.js';
 import {
   header,
   languageMenu,
@@ -23,14 +31,8 @@ import {
 
 /**
  * @typedef {import('./view.js').Offer} Offer
- * @typedef {import('./view.js').Picks} Picks
- * @typedef {import('./view.js').Sending} Sending
- * @typedef {import('./outcome.js').Booked} Booked
- * @typedef {import('./outcome.js').Outcome} Outcome
- * @typedef {{ phase: 'loading' | 'notFound' | 'failed' } | { phase: 'ready', offer: Offer }} Load
+ * @typedef {import('./session.js').Session} Session
  */
-
-const LANGUAGE_KEY = 'yoi.book.language';
 
 /** @type {import('./view.js').Locale} */
 let locale = localeFor(
@@ -42,23 +44,12 @@ let locale = localeFor(
 const slug = pageSlug(location.pathname);
 const root = /** @type {HTMLElement} */ (document.getElementById('app'));
 
-/** @type {Load} */
+/** @type {Session['load']} */
 let load = { phase: 'loading' };
-/** @type {Picks} */
-const NO_PICKS = {
-  serviceId: null,
-  isPickingService: false,
-  month: null,
-  date: null,
-  windowId: null,
-  isPickingTime: false,
-};
-
 let picks = NO_PICKS;
 let form = emptyForm(locale.lang);
-/** @type {Sending} */
-let sending = { isSending: false, problem: null };
-/** @type {Booked | null} */
+let sending = IDLE;
+/** @type {Session['booked']} */
 let booked = null;
 
 const actions = {
@@ -133,7 +124,7 @@ const formActions = {
 /** @param {Partial<import('./form.js').Form>} changes */
 function editForm(changes) {
   form = { ...form, ...changes };
-  clearProblem();
+  sending = withoutFormProblem(sending);
 }
 
 function clearProblem() {
@@ -162,15 +153,6 @@ function pageSlug(path) {
   }
 }
 
-/** @returns {string} */
-function savedLanguage() {
-  try {
-    return localStorage.getItem(LANGUAGE_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
 /** @param {import('./view.js').Language} lang */
 function setLanguage(lang) {
   saveLanguage(lang);
@@ -179,15 +161,6 @@ function setLanguage(lang) {
     form = { ...form, country: defaultCountry(lang) };
   }
   render();
-}
-
-/** @param {string} lang */
-function saveLanguage(lang) {
-  try {
-    localStorage.setItem(LANGUAGE_KEY, lang);
-  } catch {
-    return;
-  }
 }
 
 /** @returns {string[]} */
@@ -205,105 +178,30 @@ function firstMonth() {
 async function fetchOffer() {
   load = { phase: 'loading' };
   render();
-  load = await loadOffer();
+  load = await loadOffer(slug);
   render();
-}
-
-/** @returns {Promise<Load>} */
-async function loadOffer() {
-  try {
-    const response = await fetch(`/book/${encodeURIComponent(slug)}/data`);
-    if (response.status === 404) {
-      return { phase: 'notFound' };
-    }
-    return response.ok
-      ? { phase: 'ready', offer: /** @type {Offer} */ (await response.json()) }
-      : { phase: 'failed' };
-  } catch {
-    return { phase: 'failed' };
-  }
 }
 
 async function book() {
-  if (sending.isSending) {
+  const { windowId, serviceId } = picks;
+  if (sending.isSending || windowId === null || serviceId === null) {
     return;
   }
-  sending = { isSending: true, problem: null };
+  sending = { ...sending, isSending: true, problem: null };
   render();
-  const outcome = await sendBooking();
-  await settle(outcome);
-  sending = { ...sending, isSending: false };
+  const body = bookingBody(form, windowId, serviceId);
+  const outcome = await sendBooking(slug, body);
+  const fresh = needsFreshOffer(outcome) ? await loadOffer(slug) : null;
+  ({ load, picks, sending, booked } = settled(
+    { load, picks, sending, booked },
+    outcome,
+    fresh,
+  ));
   render();
   showOutcome(outcome);
 }
 
-/** @returns {Promise<Outcome>} */
-async function sendBooking() {
-  const { windowId, serviceId } = picks;
-  if (windowId === null || serviceId === null) {
-    return { kind: 'failed' };
-  }
-  try {
-    const response = await fetch(
-      `/book/${encodeURIComponent(slug)}/bookings`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bookingBody(form, windowId, serviceId)),
-      },
-    );
-    const body = await response.json().catch(() => null);
-    return bookingOutcome(response.status, body);
-  } catch {
-    return { kind: 'failed' };
-  }
-}
-
-/** @param {Outcome} outcome */
-async function settle(outcome) {
-  switch (outcome.kind) {
-    case 'booked':
-      booked = outcome.booked;
-      return;
-    case 'invalid':
-      sending = { ...sending, problem: outcome.field };
-      return;
-    case 'notFound':
-      load = { phase: 'notFound' };
-      return;
-    case 'closed':
-      if (load.phase === 'ready') {
-        load = {
-          phase: 'ready',
-          offer: { status: 'closed', master: load.offer.master },
-        };
-      }
-      return;
-    case 'taken':
-      picks = { ...picks, windowId: null };
-      break;
-    case 'serviceGone':
-      picks = { ...picks, serviceId: null };
-      break;
-  }
-  sending = { ...sending, problem: outcome.kind };
-  if (outcome.kind === 'taken' || outcome.kind === 'serviceGone') {
-    await refreshOffer();
-  }
-}
-
-async function refreshOffer() {
-  const fresh = await loadOffer();
-  if (fresh.phase === 'failed') {
-    return;
-  }
-  load = fresh;
-  if (fresh.phase === 'ready' && fresh.offer.status === 'open') {
-    picks = refreshedPicks(picks, fresh.offer);
-  }
-}
-
-/** @param {Outcome} outcome */
+/** @param {import('./outcome.js').Outcome} outcome */
 function showOutcome(outcome) {
   switch (outcome.kind) {
     case 'booked':
@@ -312,6 +210,7 @@ function showOutcome(outcome) {
       scrollTo(0, 0);
       return;
     case 'taken':
+    case 'maybeBooked':
     case 'serviceGone':
     case 'invalid':
       root
@@ -321,7 +220,7 @@ function showOutcome(outcome) {
 }
 
 /**
- * @param {Booked} booking
+ * @param {import('./outcome.js').Booked} booking
  * @param {import('./view.js').Master} master
  */
 function downloadCalendar(booking, master) {
@@ -332,19 +231,13 @@ function downloadCalendar(booking, master) {
     location: master.address,
     now: new Date(),
   });
-  const url = URL.createObjectURL(
-    new Blob([file], { type: 'text/calendar;charset=utf-8' }),
-  );
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'yoi-booking.ics';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  downloadFile('yoi-booking.ics', 'text/calendar;charset=utf-8', file);
 }
 
 function bookAgain() {
   booked = null;
   picks = NO_PICKS;
+  form = { ...form, consent: false };
   void fetchOffer();
 }
 

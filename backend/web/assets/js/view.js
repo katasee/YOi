@@ -1,5 +1,5 @@
 import { monthCells } from './calendar.js';
-import { button, el, stepTitle } from './dom.js';
+import { button, el, externalLink, stepTitle, summaryLine } from './dom.js';
 import { missingDetail } from './form.js';
 import {
   dayTitle,
@@ -23,8 +23,8 @@ import { dayParts } from './times.js';
  * @typedef {{ serviceId: string | null, isPickingService: boolean, month: string | null, date: string | null, windowId: string | null, isPickingTime: boolean }} Picks
  * @typedef {import('./form.js').Form} Form
  * @typedef {import('./outcome.js').InvalidField} InvalidField
- * @typedef {'taken' | 'serviceGone' | 'tooMany' | 'failed' | InvalidField} Problem
- * @typedef {{ isSending: boolean, problem: Problem | null }} Sending
+ * @typedef {'taken' | 'serviceGone' | 'maybeBooked' | 'tooMany' | 'failed' | InvalidField} Problem
+ * @typedef {{ isSending: boolean, problem: Problem | null, unsureWindowId: string | null }} Sending
  * @typedef {{ previous: string | null, next: string | null }} MonthNeighbours
  * @typedef {{ pickService: (id: string) => void, changeService: () => void, pickDay: (date: string) => void, pickWindow: (id: string) => void, changeTime: () => void, showMonth: (month: string) => void }} Actions
  * @typedef {typeof import('./strings.js').STRINGS.en} Strings
@@ -72,10 +72,7 @@ export function header(master, strings) {
   if (links.length > 0) {
     const socials = el('div', 'socials');
     for (const { network, href } of links) {
-      const link = /** @type {HTMLAnchorElement} */ (el('a', 'social raised'));
-      link.href = href;
-      link.target = '_blank';
-      link.rel = 'noopener';
+      const link = externalLink('social raised', href);
       link.append(icon(network), NETWORK_NAMES[network]);
       socials.append(link);
     }
@@ -93,11 +90,7 @@ export function header(master, strings) {
 function address(text, strings) {
   const root = el('p', 'address');
   const line = el('span', undefined, `${text} · `);
-  const map = /** @type {HTMLAnchorElement} */ (el('a', undefined, strings.map));
-  map.href = mapsUrl(text);
-  map.target = '_blank';
-  map.rel = 'noopener';
-  line.append(map);
+  line.append(externalLink('', mapsUrl(text), strings.map));
   root.append(icon('pin'), line);
 
   return root;
@@ -186,8 +179,8 @@ export function timeStep(
     return root;
   }
   root.append(stepTitle(2, picked !== undefined, strings.dayAndTime));
-  if (problem === 'taken') {
-    root.append(el('p', 'problem', strings.taken));
+  if (problem === 'taken' || problem === 'maybeBooked') {
+    root.append(el('p', 'problem', strings[problem]));
   }
 
   if (picks.serviceId === null) {
@@ -423,18 +416,6 @@ export function summaryCard(offer, picks, form, sending, locale, onBook) {
   if (missing !== null) {
     root.append(el('p', 'hint center', strings[MISSING_HINTS[missing]]));
   }
-  return root;
-}
-
-/**
- * @param {string} key
- * @param {string} value
- * @returns {HTMLElement}
- */
-export function summaryLine(key, value) {
-  const root = el('div', 'sum');
-  root.append(el('span', 'k', key), el('span', 'v', value));
-
   return root;
 }
 

@@ -13,7 +13,7 @@ export function proxySecret(env: NodeJS.ProcessEnv): string | undefined {
   if (secret) {
     return secret;
   }
-  if (env.RAILWAY_ENVIRONMENT) {
+  if (env.RAILWAY_ENVIRONMENT_NAME) {
     throw new Error('PROXY_SECRET is required on Railway');
   }
   return undefined;

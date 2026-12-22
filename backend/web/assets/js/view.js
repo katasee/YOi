@@ -22,6 +22,9 @@ import { dayParts } from './times.js';
  * @typedef {{ status: 'closed', master: Master } | { status: 'open', master: Master, currency: string, services: Service[], windows: Window[], today: string }} Offer
  * @typedef {{ serviceId: string | null, isPickingService: boolean, month: string | null, date: string | null, windowId: string | null, isPickingTime: boolean }} Picks
  * @typedef {import('./form.js').Form} Form
+ * @typedef {import('./outcome.js').InvalidField} InvalidField
+ * @typedef {'taken' | 'serviceGone' | 'tooMany' | 'failed' | InvalidField} Problem
+ * @typedef {{ isSending: boolean, problem: Problem | null }} Sending
  * @typedef {{ previous: string | null, next: string | null }} MonthNeighbours
  * @typedef {{ pickService: (id: string) => void, changeService: () => void, pickDay: (date: string) => void, pickWindow: (id: string) => void, changeTime: () => void, showMonth: (month: string) => void }} Actions
  * @typedef {typeof import('./strings.js').STRINGS.en} Strings
@@ -104,11 +107,19 @@ function address(text, strings) {
  * @param {Service[]} services
  * @param {string} currency
  * @param {Picks} picks
+ * @param {Problem | null} problem
  * @param {Locale} locale
  * @param {Actions} actions
  * @returns {HTMLElement}
  */
-export function serviceStep(services, currency, picks, locale, actions) {
+export function serviceStep(
+  services,
+  currency,
+  picks,
+  problem,
+  locale,
+  actions,
+) {
   const root = el('section', 'card service-step');
   const rows = el('div', 'rows');
   const isCollapsed = picks.serviceId !== null && !picks.isPickingService;
@@ -133,6 +144,9 @@ export function serviceStep(services, currency, picks, locale, actions) {
     : undefined;
   root.append(
     stepTitle(1, picks.serviceId !== null, locale.strings.service, change),
+    ...(problem === 'serviceGone'
+      ? [el('p', 'problem', locale.strings.serviceGone)]
+      : []),
     rows,
   );
   return root;
@@ -142,11 +156,19 @@ export function serviceStep(services, currency, picks, locale, actions) {
  * @param {Extract<Offer, { status: 'open' }>} offer
  * @param {Picks} picks
  * @param {MonthNeighbours} neighbours
+ * @param {Problem | null} problem
  * @param {Locale} locale
  * @param {Actions} actions
  * @returns {HTMLElement}
  */
-export function timeStep(offer, picks, neighbours, locale, actions) {
+export function timeStep(
+  offer,
+  picks,
+  neighbours,
+  problem,
+  locale,
+  actions,
+) {
   const { strings } = locale;
   const root = el('section', 'card time-step');
   const picked = offer.windows.find(({ id }) => id === picks.windowId);
@@ -164,6 +186,9 @@ export function timeStep(offer, picks, neighbours, locale, actions) {
     return root;
   }
   root.append(stepTitle(2, picked !== undefined, strings.dayAndTime));
+  if (problem === 'taken') {
+    root.append(el('p', 'problem', strings.taken));
+  }
 
   if (picks.serviceId === null) {
     root.append(el('p', 'hint', strings.pickService));
@@ -358,10 +383,12 @@ export function statusCard(title, hint, options = {}) {
  * @param {Extract<Offer, { status: 'open' }>} offer
  * @param {Picks} picks
  * @param {Form} form
+ * @param {Sending} sending
  * @param {Locale} locale
+ * @param {() => void} onBook
  * @returns {HTMLElement}
  */
-export function summaryCard(offer, picks, form, locale) {
+export function summaryCard(offer, picks, form, sending, locale, onBook) {
   const { strings, lang } = locale;
   const { service, window, missing: missingPick } = bookingSummary(offer, picks);
   const missing = missingPick ?? missingDetail(form);
@@ -370,9 +397,9 @@ export function summaryCard(offer, picks, form, locale) {
     window === null
       ? strings.notChosen
       : `${dayTitle(window.date, lang)}, ${formatTime(window.time, lang)}`;
-  const book = button('cta', () => {});
-  book.textContent = strings.book;
-  book.disabled = true;
+  const book = button('cta', onBook);
+  book.textContent = sending.isSending ? strings.booking : strings.book;
+  book.disabled = missing !== null || sending.isSending;
 
   root.append(
     el('h2', 'h2', strings.yourBooking),
@@ -387,6 +414,11 @@ export function summaryCard(offer, picks, form, locale) {
     );
     root.append(total);
   }
+  if (sending.problem === 'tooMany' || sending.problem === 'failed') {
+    const text =
+      sending.problem === 'tooMany' ? strings.tooMany : strings.bookFailed;
+    root.append(el('p', 'problem', text));
+  }
   root.append(book);
   if (missing !== null) {
     root.append(el('p', 'hint center', strings[MISSING_HINTS[missing]]));
@@ -399,7 +431,7 @@ export function summaryCard(offer, picks, form, locale) {
  * @param {string} value
  * @returns {HTMLElement}
  */
-function summaryLine(key, value) {
+export function summaryLine(key, value) {
   const root = el('div', 'sum');
   root.append(el('span', 'k', key), el('span', 'v', value));
 

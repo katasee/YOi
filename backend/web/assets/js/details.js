@@ -10,6 +10,7 @@ import { NETWORK_NAMES } from './links.js';
  * @typedef {import('./form.js').Messenger} Messenger
  * @typedef {import('./view.js').Locale} Locale
  * @typedef {import('./view.js').Picks} Picks
+ * @typedef {import('./view.js').Problem} Problem
  * @typedef {import('./view.js').Strings} Strings
  * @typedef {{ type: (field: 'name' | 'handle' | 'website', value: string) => void, typePhone: (country: Country, phone: string) => void, setConsent: (consent: boolean) => void, setNetwork: (network: ContactWay) => void, setCountry: (country: Country) => void, toggleMessenger: (messenger: Messenger) => void }} FormActions
  */
@@ -31,11 +32,12 @@ const PHONE_PLACEHOLDERS = {
 /**
  * @param {Form} form
  * @param {Picks} picks
+ * @param {Problem | null} problem
  * @param {Locale} locale
  * @param {FormActions} actions
  * @returns {HTMLElement}
  */
-export function detailsStep(form, picks, locale, actions) {
+export function detailsStep(form, picks, problem, locale, actions) {
   const { strings } = locale;
   const root = el('section', 'card details-step');
   root.append(detailsTitle(form, strings));
@@ -47,11 +49,14 @@ export function detailsStep(form, picks, locale, actions) {
   root.append(
     requiredNote(strings),
     nameField(form, strings, actions),
+    ...problemLine(problem === 'name', strings.invalidName),
     contactWay(form, strings, actions),
     ...(form.network === 'phone'
       ? [phoneField(form, strings, actions), messengers(form, strings, actions)]
       : [handleField(form, form.network, strings, actions)]),
+    ...problemLine(problem === 'contact', strings.invalidContact),
     consent(form, strings, actions),
+    ...problemLine(problem === 'consent', strings.missingConsent),
     trap(form, actions),
   );
   return root;
@@ -64,6 +69,15 @@ export function detailsStep(form, picks, locale, actions) {
  */
 export function detailsTitle(form, strings) {
   return stepTitle(3, missingDetail(form) === null, strings.details);
+}
+
+/**
+ * @param {boolean} isShown
+ * @param {string} text
+ * @returns {HTMLElement[]}
+ */
+function problemLine(isShown, text) {
+  return isShown ? [el('p', 'problem', text)] : [];
 }
 
 /**

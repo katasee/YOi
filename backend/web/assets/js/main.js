@@ -1,8 +1,17 @@
 import { adjacentMonth, windowMonths } from './calendar.js';
 import { detailsStep, detailsTitle } from './details.js';
-import { defaultCountry, emptyForm, readPhoneInput } from './form.js';
+import { doneCard } from './done.js';
+import {
+  bookingBody,
+  defaultCountry,
+  emptyForm,
+  readPhoneInput,
+} from './form.js';
+import { calendarFile } from './ics.js';
 import { animateSteps } from './motion.js';
+import { bookingOutcome } from './outcome.js';
 import { pickLanguage, STRINGS } from './strings.js';
+import { refreshedPicks } from './summary.js';
 import {
   header,
   languageMenu,
@@ -15,6 +24,9 @@ import {
 /**
  * @typedef {import('./view.js').Offer} Offer
  * @typedef {import('./view.js').Picks} Picks
+ * @typedef {import('./view.js').Sending} Sending
+ * @typedef {import('./outcome.js').Booked} Booked
+ * @typedef {import('./outcome.js').Outcome} Outcome
  * @typedef {{ phase: 'loading' | 'notFound' | 'failed' } | { phase: 'ready', offer: Offer }} Load
  */
 
@@ -33,7 +45,7 @@ const root = /** @type {HTMLElement} */ (document.getElementById('app'));
 /** @type {Load} */
 let load = { phase: 'loading' };
 /** @type {Picks} */
-let picks = {
+const NO_PICKS = {
   serviceId: null,
   isPickingService: false,
   month: null,
@@ -42,11 +54,17 @@ let picks = {
   isPickingTime: false,
 };
 
+let picks = NO_PICKS;
 let form = emptyForm(locale.lang);
+/** @type {Sending} */
+let sending = { isSending: false, problem: null };
+/** @type {Booked | null} */
+let booked = null;
 
 const actions = {
   /** @param {string} serviceId */
   pickService(serviceId) {
+    clearProblem();
     picks = {
       ...picks,
       serviceId,
@@ -66,6 +84,7 @@ const actions = {
   },
   /** @param {string} windowId */
   pickWindow(windowId) {
+    clearProblem();
     picks = { ...picks, windowId, isPickingTime: false };
     render();
   },
@@ -83,34 +102,43 @@ const actions = {
 /** @type {import('./details.js').FormActions} */
 const formActions = {
   type(field, value) {
-    form = { ...form, [field]: value };
+    editForm({ [field]: value });
     redrawProgress();
   },
   typePhone(country, phone) {
-    form = { ...form, country, phone };
+    editForm({ country, phone });
     redrawProgress();
   },
   setConsent(consent) {
-    form = { ...form, consent };
+    editForm({ consent });
     redrawProgress();
   },
   setNetwork(network) {
-    form = { ...form, network };
+    editForm({ network });
     render();
   },
   setCountry(country) {
-    const { phone } = readPhoneInput(form.phone, country);
-    form = { ...form, country, phone };
+    editForm({ country, phone: readPhoneInput(form.phone, country).phone });
     render();
   },
   toggleMessenger(messenger) {
     const messengers = form.messengers.includes(messenger)
       ? form.messengers.filter((picked) => picked !== messenger)
       : [...form.messengers, messenger];
-    form = { ...form, messengers };
+    editForm({ messengers });
     render();
   },
 };
+
+/** @param {Partial<import('./form.js').Form>} changes */
+function editForm(changes) {
+  form = { ...form, ...changes };
+  clearProblem();
+}
+
+function clearProblem() {
+  sending = { ...sending, problem: null };
+}
 
 /**
  * @param {import('./view.js').Language} lang
@@ -177,19 +205,147 @@ function firstMonth() {
 async function fetchOffer() {
   load = { phase: 'loading' };
   render();
+  load = await loadOffer();
+  render();
+}
+
+/** @returns {Promise<Load>} */
+async function loadOffer() {
   try {
     const response = await fetch(`/book/${encodeURIComponent(slug)}/data`);
     if (response.status === 404) {
-      load = { phase: 'notFound' };
-    } else if (!response.ok) {
-      load = { phase: 'failed' };
-    } else {
-      load = { phase: 'ready', offer: /** @type {Offer} */ (await response.json()) };
+      return { phase: 'notFound' };
     }
+    return response.ok
+      ? { phase: 'ready', offer: /** @type {Offer} */ (await response.json()) }
+      : { phase: 'failed' };
   } catch {
-    load = { phase: 'failed' };
+    return { phase: 'failed' };
   }
+}
+
+async function book() {
+  if (sending.isSending) {
+    return;
+  }
+  sending = { isSending: true, problem: null };
   render();
+  const outcome = await sendBooking();
+  await settle(outcome);
+  sending = { ...sending, isSending: false };
+  render();
+  showOutcome(outcome);
+}
+
+/** @returns {Promise<Outcome>} */
+async function sendBooking() {
+  const { windowId, serviceId } = picks;
+  if (windowId === null || serviceId === null) {
+    return { kind: 'failed' };
+  }
+  try {
+    const response = await fetch(
+      `/book/${encodeURIComponent(slug)}/bookings`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bookingBody(form, windowId, serviceId)),
+      },
+    );
+    const body = await response.json().catch(() => null);
+    return bookingOutcome(response.status, body);
+  } catch {
+    return { kind: 'failed' };
+  }
+}
+
+/** @param {Outcome} outcome */
+async function settle(outcome) {
+  switch (outcome.kind) {
+    case 'booked':
+      booked = outcome.booked;
+      return;
+    case 'invalid':
+      sending = { ...sending, problem: outcome.field };
+      return;
+    case 'notFound':
+      load = { phase: 'notFound' };
+      return;
+    case 'closed':
+      if (load.phase === 'ready') {
+        load = {
+          phase: 'ready',
+          offer: { status: 'closed', master: load.offer.master },
+        };
+      }
+      return;
+    case 'taken':
+      picks = { ...picks, windowId: null };
+      break;
+    case 'serviceGone':
+      picks = { ...picks, serviceId: null };
+      break;
+  }
+  sending = { ...sending, problem: outcome.kind };
+  if (outcome.kind === 'taken' || outcome.kind === 'serviceGone') {
+    await refreshOffer();
+  }
+}
+
+async function refreshOffer() {
+  const fresh = await loadOffer();
+  if (fresh.phase === 'failed') {
+    return;
+  }
+  load = fresh;
+  if (fresh.phase === 'ready' && fresh.offer.status === 'open') {
+    picks = refreshedPicks(picks, fresh.offer);
+  }
+}
+
+/** @param {Outcome} outcome */
+function showOutcome(outcome) {
+  switch (outcome.kind) {
+    case 'booked':
+    case 'closed':
+    case 'notFound':
+      scrollTo(0, 0);
+      return;
+    case 'taken':
+    case 'serviceGone':
+    case 'invalid':
+      root
+        .querySelector('.problem')
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+}
+
+/**
+ * @param {Booked} booking
+ * @param {import('./view.js').Master} master
+ */
+function downloadCalendar(booking, master) {
+  const file = calendarFile({
+    uid: `${booking.startsAt}-${slug}@getyoi.app`,
+    startsAt: booking.startsAt,
+    title: `${booking.serviceName} · ${master.displayName}`,
+    location: master.address,
+    now: new Date(),
+  });
+  const url = URL.createObjectURL(
+    new Blob([file], { type: 'text/calendar;charset=utf-8' }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'yoi-booking.ics';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+function bookAgain() {
+  booked = null;
+  picks = NO_PICKS;
+  void fetchOffer();
 }
 
 function render() {
@@ -203,15 +359,17 @@ function redrawProgress() {
   root
     .querySelector('.details-step .step')
     ?.replaceWith(detailsTitle(form, locale.strings));
-  root
-    .querySelector('.summary')
-    ?.replaceWith(summaryCard(load.offer, picks, form, locale));
+  root.querySelector('.details-step .problem')?.remove();
+  root.querySelector('.summary')?.replaceWith(summary(load.offer));
 }
 
 function draw() {
   const page = document.createElement('div');
   page.className = 'page';
-  page.append(languageMenu(locale, setLanguage), ...content());
+  if (booked === null) {
+    page.append(languageMenu(locale, setLanguage));
+  }
+  page.append(...content());
   root.replaceChildren(page);
 }
 
@@ -245,6 +403,15 @@ function offerContent(offer) {
   if (offer.status === 'closed') {
     return [top, statusCard(strings.closed, strings.closedHint)];
   }
+  if (booked !== null) {
+    const booking = booked;
+    return [
+      doneCard(booking, offer.master, offer.currency, locale, {
+        addToCalendar: () => downloadCalendar(booking, offer.master),
+        bookAgain,
+      }),
+    ];
+  }
   const month = picks.month;
   const neighbours = {
     previous: month === null ? null : adjacentMonth(months(), month, -1),
@@ -252,15 +419,31 @@ function offerContent(offer) {
   };
   const steps = document.createElement('div');
   steps.className = 'steps';
+  steps.inert = sending.isSending;
   steps.append(
-    serviceStep(offer.services, offer.currency, picks, locale, actions),
-    timeStep(offer, picks, neighbours, locale, actions),
-    detailsStep(form, picks, locale, formActions),
+    serviceStep(
+      offer.services,
+      offer.currency,
+      picks,
+      sending.problem,
+      locale,
+      actions,
+    ),
+    timeStep(offer, picks, neighbours, sending.problem, locale, actions),
+    detailsStep(form, picks, sending.problem, locale, formActions),
   );
   const layout = document.createElement('div');
   layout.className = 'layout';
-  layout.append(steps, summaryCard(offer, picks, form, locale));
+  layout.append(steps, summary(offer));
   return [top, layout];
+}
+
+/**
+ * @param {Extract<Offer, { status: 'open' }>} offer
+ * @returns {HTMLElement}
+ */
+function summary(offer) {
+  return summaryCard(offer, picks, form, sending, locale, () => void book());
 }
 
 void fetchOffer();

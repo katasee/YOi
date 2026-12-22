@@ -13,41 +13,42 @@ struct OnlineBookingViewModelTests {
         #expect(viewModel.canSave == false)
     }
 
-    @Test func togglesOnlyWithSlugAndService() {
+    @Test func openPageNeedsALinkToSave() {
         let viewModel = OnlineBookingViewModel(displayName: "Anna")
-        #expect(viewModel.canToggle == false)
+        viewModel.page.isEnabled = true
+        #expect(viewModel.slugProblem == .format)
+        #expect(viewModel.canSave == false)
 
         viewModel.page.slug = "anna"
-        #expect(viewModel.canToggle)
-
-        let withoutService = OnlineBookingViewModel(displayName: "Anna", hasOfferedService: false)
-        withoutService.page.slug = "anna"
-        #expect(withoutService.canToggle == false)
+        #expect(viewModel.slugProblem == nil)
+        #expect(viewModel.canSave)
     }
 
-    @Test func openPageCanBeClosedButNotSavedOpenWithoutService() {
+    @Test func openPageNeedsAServiceToSaveButCanBeClosed() {
         let viewModel = OnlineBookingViewModel(
             displayName: "Anna",
             savedPage: savedPage,
             hasOfferedService: false
         )
         viewModel.page.about = "Brows"
-
-        #expect(viewModel.canToggle)
         #expect(viewModel.canSave == false)
 
         viewModel.page.isEnabled = false
         #expect(viewModel.canSave)
     }
 
-    @Test func emptySlugIsAProblemOnlyOnAnOpenPage() {
+    @Test func closingWithABrokenLinkKeepsTheSavedPage() {
         let viewModel = OnlineBookingViewModel(displayName: "Anna", savedPage: savedPage)
         viewModel.page.slug = ""
-        #expect(viewModel.slugProblem == .format)
+        #expect(viewModel.canSave == false)
 
         viewModel.page.isEnabled = false
         #expect(viewModel.slugProblem == nil)
-        #expect(viewModel.canSave == false)
+
+        let saved = viewModel.save()
+
+        #expect(saved)
+        #expect(viewModel.page == BookingPage(isEnabled: false, slug: "anna", displayName: "Anna"))
     }
 
     @Test func saveNeedsAName() {

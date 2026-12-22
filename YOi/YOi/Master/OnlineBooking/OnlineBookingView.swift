@@ -18,23 +18,12 @@ struct OnlineBookingView: View {
                     BookingNoServicesCard(onAddService: onOpenServices)
                 }
 
-                BookingToggleCard(isEnabled: $viewModel.page.isEnabled, canToggle: viewModel.canToggle)
+                BookingToggleCard(isEnabled: $viewModel.page.isEnabled)
 
-                BookingLinkSection(
-                    slug: $viewModel.page.slug,
-                    problem: viewModel.slugProblem,
-                    link: viewModel.link,
-                    onCopy: copy
-                )
-
-                BookingProfileFields(page: $viewModel.page)
-
-                BookingSocialsSection(
-                    socials: $viewModel.page.socials,
-                    availableNetworks: viewModel.availableNetworks,
-                    onAdd: viewModel.add,
-                    onRemove: viewModel.remove
-                )
+                settings
+                    .disabled(viewModel.page.isEnabled == false)
+                    .opacity(viewModel.page.isEnabled ? 1 : OnlineBookingMetrics.Opacity.disabled)
+                    .animation(.default, value: viewModel.page.isEnabled)
             }
             .padding(.horizontal, OnlineBookingMetrics.Spacing.horizontalPadding)
             .padding(.top, OnlineBookingMetrics.Spacing.contentTopPadding)
@@ -59,6 +48,26 @@ struct OnlineBookingView: View {
             }
         }
         .onChange(of: viewModel.page.slug, viewModel.normalizeSlug)
+    }
+
+    private var settings: some View {
+        VStack(alignment: .leading, spacing: OnlineBookingMetrics.Spacing.sectionSpacing) {
+            BookingLinkSection(
+                slug: $viewModel.page.slug,
+                problem: viewModel.slugProblem,
+                link: viewModel.link,
+                onCopy: copy
+            )
+
+            BookingProfileFields(page: $viewModel.page)
+
+            BookingSocialsSection(
+                socials: $viewModel.page.socials,
+                availableNetworks: viewModel.availableNetworks,
+                onAdd: viewModel.add,
+                onRemove: viewModel.remove
+            )
+        }
     }
 
     private func save() {

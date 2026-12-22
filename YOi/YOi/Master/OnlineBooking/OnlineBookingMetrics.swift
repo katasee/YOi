@@ -11,6 +11,10 @@ enum OnlineBookingMetrics {
         static let warningIcon: CGFloat = 15
     }
 
+    enum Opacity {
+        static let disabled: Double = 0.4
+    }
+
     enum Spacing {
         static let horizontalPadding: CGFloat = 16
         static let contentTopPadding: CGFloat = 16

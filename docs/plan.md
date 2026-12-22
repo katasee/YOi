@@ -3808,8 +3808,9 @@ this file is just "what's done, what's next," not a design doc.
     would offer settings that are not saved. The form does not put the emoji into `Service`:
     today's rules refuse the field and `add` is fire-and-forget, so the service would vanish.
   - The rules live in `BookingSlug` (the same as `backend/src/booking/slug.ts`, change both
-    together) and `OnlineBookingViewModel`: the toggle needs a valid link and an offered service, an
-    open page can always be closed, and Copy / Share use the **saved** link, not the typed one.
+    together) and `OnlineBookingViewModel`: the toggle always works and unlocks the fields (user:
+    a locked toggle read as broken); an open page needs a valid link and an offered service to be
+    **saved**; closing one with a broken link keeps the saved page, only closed; and Copy / Share use the **saved** link, not the typed one.
   - `PlanEmojiGrid` / `PlanEmojiTile` became `EmojiGrid` / `EmojiTile` in `Assets/UICommons/`.
   - Verified: new unit tests seen red first, then the full suite; clicked through on iOS 18.6 (light)
     and 26.1 (dark) in English, the no-services state in Ukrainian and Polish.

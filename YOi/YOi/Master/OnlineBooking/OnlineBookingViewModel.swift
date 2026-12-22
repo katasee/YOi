@@ -4,6 +4,11 @@ import Observation
 @MainActor
 @Observable
 final class OnlineBookingViewModel {
+    enum SaveResult {
+        case published
+        case updated
+    }
+
     var page: BookingPage
 
     private(set) var savedPage: BookingPage?
@@ -33,7 +38,7 @@ final class OnlineBookingViewModel {
     }
 
     var link: URL? {
-        savedPage.map { AppLinks.bookingPage(slug: $0.slug) }
+        savedPage?.publicLink
     }
 
     var availableNetworks: [BookingNetwork] {
@@ -56,12 +61,14 @@ final class OnlineBookingViewModel {
         page.socials.removeAll { $0.network == network }
     }
 
-    func save() -> Bool {
-        guard canSave, let pageToSave else { return false }
+    func save() -> SaveResult? {
+        guard canSave, let pageToSave else { return nil }
 
+        let previousLink = link
         page = pageToSave
         savedPage = pageToSave
-        return true
+
+        return link == nil || link == previousLink ? .updated : .published
     }
 
     private var pageToSave: BookingPage? {

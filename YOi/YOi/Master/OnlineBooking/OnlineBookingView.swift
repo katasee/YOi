@@ -2,12 +2,19 @@ import SwiftUI
 
 struct OnlineBookingView: View {
     @State private var viewModel: OnlineBookingViewModel
+    @State private var isReadyPopupShown = false
     @Environment(ToastCenter.self) private var toastCenter: ToastCenter?
 
+    private let onSaved: (BookingPage?) -> Void
     private let onOpenServices: () -> Void
 
-    init(viewModel: OnlineBookingViewModel, onOpenServices: @escaping () -> Void) {
+    init(
+        viewModel: OnlineBookingViewModel,
+        onSaved: @escaping (BookingPage?) -> Void,
+        onOpenServices: @escaping () -> Void
+    ) {
         _viewModel = State(initialValue: viewModel)
+        self.onSaved = onSaved
         self.onOpenServices = onOpenServices
     }
 
@@ -48,6 +55,16 @@ struct OnlineBookingView: View {
             }
         }
         .onChange(of: viewModel.page.slug, viewModel.normalizeSlug)
+        .fullScreenCover(isPresented: $isReadyPopupShown) {
+            if let link = viewModel.link {
+                BookingReadyPopup(
+                    link: link,
+                    onCopied: showCopied,
+                    onDismiss: hideReadyPopup
+                )
+                .presentationBackground(.clear)
+            }
+        }
     }
 
     private var settings: some View {
@@ -55,8 +72,7 @@ struct OnlineBookingView: View {
             BookingLinkSection(
                 slug: $viewModel.page.slug,
                 problem: viewModel.slugProblem,
-                link: viewModel.link,
-                onCopy: copy
+                link: viewModel.link
             )
 
             BookingProfileFields(page: $viewModel.page)
@@ -71,14 +87,28 @@ struct OnlineBookingView: View {
     }
 
     private func save() {
-        guard viewModel.save() else { return }
+        guard let result = viewModel.save() else { return }
 
-        toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.saved"), style: .success))
+        onSaved(viewModel.savedPage)
+
+        switch result {
+        case .published:
+            withoutPresentationAnimation {
+                isReadyPopupShown = true
+            }
+        case .updated:
+            toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.saved"), style: .success))
+        }
     }
 
-    private func copy(_ link: URL) {
-        UIPasteboard.general.url = link
-        toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.copied"), style: .success))
+    private func showCopied() {
+        toastCenter?.show(.linkCopied)
+    }
+
+    private func hideReadyPopup() {
+        withoutPresentationAnimation {
+            isReadyPopupShown = false
+        }
     }
 }
 
@@ -91,6 +121,7 @@ struct OnlineBookingView: View {
                 savedPage: OnlineBookingPreviewData.page,
                 hasOfferedService: false
             ),
+            onSaved: { _ in },
             onOpenServices: {}
         )
     }

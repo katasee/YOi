@@ -45,9 +45,10 @@ struct OnlineBookingViewModelTests {
         viewModel.page.isEnabled = false
         #expect(viewModel.slugProblem == nil)
 
-        let saved = viewModel.save()
+        let result = viewModel.save()
 
-        #expect(saved)
+        #expect(result == .updated)
+        #expect(viewModel.link == nil)
         #expect(viewModel.page == BookingPage(isEnabled: false, slug: "anna", displayName: "Anna"))
     }
 
@@ -62,14 +63,15 @@ struct OnlineBookingViewModelTests {
 
     @Test func saveCleansThePageAndMovesTheLink() {
         let viewModel = OnlineBookingViewModel(displayName: " Anna ")
+        viewModel.page.isEnabled = true
         viewModel.page.slug = "anna"
         viewModel.add(.instagram)
         viewModel.add(.viber)
         viewModel.page.socials[0].contact = " anna.brows "
 
-        let saved = viewModel.save()
+        let result = viewModel.save()
 
-        #expect(saved)
+        #expect(result == .published)
         #expect(viewModel.savedPage?.displayName == "Anna")
         #expect(viewModel.savedPage?.socials == [BookingSocial(network: .instagram, contact: "anna.brows")])
         #expect(viewModel.page == viewModel.savedPage)
@@ -77,6 +79,29 @@ struct OnlineBookingViewModelTests {
 
         viewModel.page.slug = "anna.new"
         #expect(viewModel.link == URL(string: "https://getyoi.app/book/anna"))
+    }
+
+    @Test func onlyANewOpenLinkIsPublished() {
+        let viewModel = OnlineBookingViewModel(displayName: "Anna", savedPage: savedPage)
+
+        viewModel.page.about = "Brows"
+        let edited = viewModel.save()
+        #expect(edited == .updated)
+
+        viewModel.page.slug = "anna.new"
+        let renamed = viewModel.save()
+        #expect(renamed == .published)
+
+        viewModel.page.isEnabled = false
+        let closed = viewModel.save()
+        #expect(closed == .updated)
+
+        viewModel.page.isEnabled = true
+        let reopened = viewModel.save()
+        #expect(reopened == .published)
+
+        let unchanged = viewModel.save()
+        #expect(unchanged == nil)
     }
 
     @Test func eachNetworkIsAddedOnce() {

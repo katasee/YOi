@@ -3811,6 +3811,10 @@ this file is just "what's done, what's next," not a design doc.
     together) and `OnlineBookingViewModel`: the toggle always works and unlocks the fields (user:
     a locked toggle read as broken); an open page needs a valid link and an offered service to be
     **saved**; closing one with a broken link keeps the saved page, only closed; and Copy / Share use the **saved** link, not the typed one.
+  - A save that makes a link live (first save, reopened, renamed) shows `BookingReadyPopup` with the
+    link and Copy; other saves show a toast. While the page is open its link also sits in the
+    Профіль card under «Онлайн-запис» (user). `StatsView` holds the saved page in memory until
+    Y-118 reads it from Firestore.
   - `PlanEmojiGrid` / `PlanEmojiTile` became `EmojiGrid` / `EmojiTile` in `Assets/UICommons/`.
   - Verified: new unit tests seen red first, then the full suite; clicked through on iOS 18.6 (light)
     and 26.1 (dark) in English, the no-services state in Ukrainian and Polish.

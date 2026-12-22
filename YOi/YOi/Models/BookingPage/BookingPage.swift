@@ -9,6 +9,10 @@ struct BookingPage: Equatable {
     var address = ""
     var socials: [BookingSocial] = []
 
+    var publicLink: URL? {
+        isEnabled ? AppLinks.bookingPage(slug: slug) : nil
+    }
+
     var cleaned: BookingPage {
         var page = self
         page.displayName = Self.trimmed(displayName)

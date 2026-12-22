@@ -3,6 +3,7 @@ import CoreGraphics
 enum OnlineBookingMetrics {
     enum Size {
         static let cardCornerRadius: CGFloat = 24
+        static let linkCornerRadius: CGFloat = 16
         static let rowMinHeight: CGFloat = 48
         static let title: CGFloat = 15
         static let footer: CGFloat = 13

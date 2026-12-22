@@ -16,6 +16,7 @@ struct ProfileView: View {
 
     private let profile: UserProfile
     private let onSelectCurrency: (Currency) -> Void
+    private let bookingLink: URL?
     private let onOpenOnlineBooking: () -> Void
     private let onSignOut: () -> Void
     private let onAccountDeleted: () -> Void
@@ -24,6 +25,7 @@ struct ProfileView: View {
         viewModel: ProfileViewModel,
         profile: UserProfile,
         onSelectCurrency: @escaping (Currency) -> Void,
+        bookingLink: URL?,
         onOpenOnlineBooking: @escaping () -> Void,
         onSignOut: @escaping () -> Void,
         onAccountDeleted: @escaping () -> Void
@@ -31,6 +33,7 @@ struct ProfileView: View {
         _viewModel = State(initialValue: viewModel)
         self.profile = profile
         self.onSelectCurrency = onSelectCurrency
+        self.bookingLink = bookingLink
         self.onOpenOnlineBooking = onOpenOnlineBooking
         self.onSignOut = onSignOut
         self.onAccountDeleted = onAccountDeleted
@@ -97,12 +100,21 @@ struct ProfileView: View {
     }
 
     private var onlineBookingSection: some View {
-        ProfileActionRow(
-            titleKey: "onlineBooking.title",
-            systemImage: "calendar.badge.plus",
-            showsChevron: true,
-            action: onOpenOnlineBooking
-        )
+        VStack(spacing: 0) {
+            ProfileActionRow(
+                titleKey: "onlineBooking.title",
+                systemImage: "calendar.badge.plus",
+                showsChevron: true,
+                action: onOpenOnlineBooking
+            )
+
+            if let bookingLink {
+                divider
+
+                BookingLinkRow(link: bookingLink)
+                    .padding(.vertical, ProfileMetrics.Spacing.listVerticalPadding)
+            }
+        }
         .padding(.horizontal, ProfileMetrics.Spacing.cardPadding)
         .padding(.vertical, ProfileMetrics.Spacing.listVerticalPadding)
         .cardSurface(padding: 0, cornerRadius: ProfileMetrics.Size.cardCornerRadius)
@@ -242,6 +254,7 @@ struct ProfileView: View {
             ),
             profile: ProfilePreviewData.profile,
             onSelectCurrency: { _ in },
+            bookingLink: AppLinks.bookingPage(slug: "maria.studio"),
             onOpenOnlineBooking: {},
             onSignOut: {},
             onAccountDeleted: {}

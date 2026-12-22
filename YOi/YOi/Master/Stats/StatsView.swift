@@ -3,6 +3,7 @@ import SwiftUI
 struct StatsView: View {
     @State private var viewModel: StatsViewModel
     @State private var path: [StatsRoute] = []
+    @State private var bookingPage: BookingPage?
     @Environment(\.currency) private var currency
 
     private let repositories: AppRepositories
@@ -61,13 +62,18 @@ struct StatsView: View {
                         viewModel: ProfileViewModel(),
                         profile: profile,
                         onSelectCurrency: onSelectCurrency,
+                        bookingLink: bookingPage?.publicLink,
                         onOpenOnlineBooking: showOnlineBooking,
                         onSignOut: onSignOut,
                         onAccountDeleted: onAccountDeleted
                     )
                 case .onlineBooking:
                     OnlineBookingView(
-                        viewModel: OnlineBookingViewModel(displayName: profile.name),
+                        viewModel: OnlineBookingViewModel(
+                            displayName: profile.name,
+                            savedPage: bookingPage
+                        ),
+                        onSaved: { bookingPage = $0 },
                         onOpenServices: showServices
                     )
                 }

@@ -4085,6 +4085,72 @@
         }
       }
     },
+    "onlineBooking.ready.copy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати"
+          }
+        }
+      }
+    },
+    "onlineBooking.ready.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the link to your Instagram bio or send it to clients so they can book themselves."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj link do profilu na Instagramie albo wyślij go klientom, żeby sami umawiali wizyty."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте посилання в профіль Instagram або надішліть клієнтам, щоб вони записувалися самі."
+          }
+        }
+      }
+    },
+    "onlineBooking.ready.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your page is ready"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja strona jest gotowa"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша сторінка готова"
+          }
+        }
+      }
+    },
     "onlineBooking.saved" : {
       "localizations" : {
         "en" : {

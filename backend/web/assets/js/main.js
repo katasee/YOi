@@ -1,4 +1,7 @@
 import { adjacentMonth, windowMonths } from './calendar.js';
+import { detailsStep, detailsTitle } from './details.js';
+import { defaultCountry, emptyForm, readPhoneInput } from './form.js';
+import { animateSteps } from './motion.js';
 import { pickLanguage, STRINGS } from './strings.js';
 import {
   header,
@@ -36,7 +39,10 @@ let picks = {
   month: null,
   date: null,
   windowId: null,
+  isPickingTime: false,
 };
+
+let form = emptyForm(locale.lang);
 
 const actions = {
   /** @param {string} serviceId */
@@ -60,12 +66,48 @@ const actions = {
   },
   /** @param {string} windowId */
   pickWindow(windowId) {
-    picks = { ...picks, windowId };
+    picks = { ...picks, windowId, isPickingTime: false };
+    render();
+  },
+  changeTime() {
+    picks = { ...picks, isPickingTime: true };
     render();
   },
   /** @param {string} month */
   showMonth(month) {
     picks = { ...picks, month };
+    render();
+  },
+};
+
+/** @type {import('./details.js').FormActions} */
+const formActions = {
+  type(field, value) {
+    form = { ...form, [field]: value };
+    redrawProgress();
+  },
+  typePhone(country, phone) {
+    form = { ...form, country, phone };
+    redrawProgress();
+  },
+  setConsent(consent) {
+    form = { ...form, consent };
+    redrawProgress();
+  },
+  setNetwork(network) {
+    form = { ...form, network };
+    render();
+  },
+  setCountry(country) {
+    const { phone } = readPhoneInput(form.phone, country);
+    form = { ...form, country, phone };
+    render();
+  },
+  toggleMessenger(messenger) {
+    const messengers = form.messengers.includes(messenger)
+      ? form.messengers.filter((picked) => picked !== messenger)
+      : [...form.messengers, messenger];
+    form = { ...form, messengers };
     render();
   },
 };
@@ -105,6 +147,9 @@ function savedLanguage() {
 function setLanguage(lang) {
   saveLanguage(lang);
   locale = localeFor(lang);
+  if (form.phone === '') {
+    form = { ...form, country: defaultCountry(lang) };
+  }
   render();
 }
 
@@ -148,13 +193,19 @@ async function fetchOffer() {
 }
 
 function render() {
-  const reducesMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  animateSteps(root, draw);
+}
 
-  if (document.startViewTransition === undefined || reducesMotion) {
-    draw();
+function redrawProgress() {
+  if (load.phase !== 'ready' || load.offer.status !== 'open') {
     return;
   }
-  document.startViewTransition(draw);
+  root
+    .querySelector('.details-step .step')
+    ?.replaceWith(detailsTitle(form, locale.strings));
+  root
+    .querySelector('.summary')
+    ?.replaceWith(summaryCard(load.offer, picks, form, locale));
 }
 
 function draw() {
@@ -204,10 +255,11 @@ function offerContent(offer) {
   steps.append(
     serviceStep(offer.services, offer.currency, picks, locale, actions),
     timeStep(offer, picks, neighbours, locale, actions),
+    detailsStep(form, picks, locale, formActions),
   );
   const layout = document.createElement('div');
   layout.className = 'layout';
-  layout.append(steps, summaryCard(offer, picks, locale));
+  layout.append(steps, summaryCard(offer, picks, form, locale));
   return [top, layout];
 }
 

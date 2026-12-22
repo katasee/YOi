@@ -73,7 +73,7 @@ struct PlanHistoryView: View {
 
     private func header(_ template: EventTemplate) -> some View {
         VStack(spacing: PlansMetrics.Spacing.historyHeaderSpacing) {
-            PlanEmojiTile(emoji: template.emoji, size: .picked)
+            EmojiTile(emoji: template.emoji, size: .picked)
 
             Text(verbatim: template.name)
                 .font(.elmsSans(.semiBold, PlansMetrics.Size.historyName))

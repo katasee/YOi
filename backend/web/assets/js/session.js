@@ -22,7 +22,7 @@ export const NO_PICKS = {
 };
 
 /** @type {Sending} */
-export const IDLE = { isSending: false, problem: null, unsureWindowId: null };
+export const IDLE = { isSending: false, problem: null, unsureWindowIds: [] };
 
 /** @type {readonly (Problem | null)[]} */
 const PICK_PROBLEMS = ['taken', 'serviceGone', 'maybeBooked'];
@@ -32,7 +32,7 @@ const PICK_PROBLEMS = ['taken', 'serviceGone', 'maybeBooked'];
  * @returns {boolean}
  */
 export function needsFreshOffer({ kind }) {
-  return kind === 'taken' || kind === 'serviceGone' || kind === 'maybeBooked';
+  return ['taken', 'serviceGone', 'maybeBooked', 'failed'].includes(kind);
 }
 
 /**
@@ -42,54 +42,43 @@ export function needsFreshOffer({ kind }) {
  * @returns {Session}
  */
 export function settled(session, outcome, fresh) {
-  const { load, picks, sending } = session;
-  const { unsureWindowId } = sending;
-
   switch (outcome.kind) {
     case 'booked':
       return { ...session, sending: IDLE, booked: outcome.booked };
     case 'invalid':
-      return { ...session, sending: { ...IDLE, problem: outcome.field } };
-    case 'notFound':
-      return { ...session, sending: IDLE, load: { phase: 'notFound' } };
-    case 'closed':
-      return { ...session, sending: IDLE, load: closed(load) };
+      return withProblem(session, outcome.field);
     case 'tooMany':
+      return withProblem(session, 'tooMany');
+    case 'notFound':
+      return { ...withProblem(session, null), load: { phase: 'notFound' } };
+    case 'closed':
       return {
-        ...session,
-        sending: { isSending: false, problem: 'tooMany', unsureWindowId },
-      };
-    case 'failed':
-      return {
-        ...session,
-        sending: {
-          isSending: false,
-          problem: 'failed',
-          unsureWindowId: picks.windowId,
-        },
+        ...withProblem(session, isUnsure(session) ? 'maybeBooked' : null),
+        load: closed(session.load),
       };
     case 'serviceGone':
       return refreshed(
-        {
-          ...session,
-          picks: { ...picks, serviceId: null },
-          sending: { ...IDLE, problem: 'serviceGone' },
-        },
+        withProblem(withPicks(session, { serviceId: null }), 'serviceGone'),
         fresh,
       );
     case 'taken':
-    case 'maybeBooked': {
-      const isUnsure =
-        outcome.kind === 'maybeBooked' || picks.windowId === unsureWindowId;
       return refreshed(
-        {
-          ...session,
-          picks: { ...picks, windowId: null },
-          sending: { ...IDLE, problem: isUnsure ? 'maybeBooked' : 'taken' },
-        },
+        withProblem(
+          withPicks(session, { windowId: null }),
+          isUnsure(session) ? 'maybeBooked' : 'taken',
+        ),
         fresh,
       );
-    }
+    case 'maybeBooked':
+      return refreshed(
+        withProblem(
+          withPicks(withUnsureWindow(session), { windowId: null }),
+          'maybeBooked',
+        ),
+        fresh,
+      );
+    case 'failed':
+      return afterLostAnswer(withUnsureWindow(session), fresh);
   }
 }
 
@@ -101,6 +90,76 @@ export function withoutFormProblem(sending) {
   return PICK_PROBLEMS.includes(sending.problem)
     ? sending
     : { ...sending, problem: null };
+}
+
+/**
+ * @param {Session} session
+ * @param {Load | null} fresh
+ * @returns {Session}
+ */
+function afterLostAnswer(session, fresh) {
+  if (fresh === null || fresh.phase === 'failed') {
+    return withProblem(session, 'noAnswer');
+  }
+  const next = refreshed(session, fresh);
+
+  return withProblem(
+    next,
+    next.picks.windowId === null || !isOpen(fresh) ? 'maybeBooked' : 'failed',
+  );
+}
+
+/**
+ * @param {Session} session
+ * @param {Problem | null} problem
+ * @returns {Session}
+ */
+function withProblem(session, problem) {
+  return {
+    ...session,
+    sending: { ...session.sending, isSending: false, problem },
+  };
+}
+
+/**
+ * @param {Session} session
+ * @param {Partial<Picks>} changes
+ * @returns {Session}
+ */
+function withPicks(session, changes) {
+  return { ...session, picks: { ...session.picks, ...changes } };
+}
+
+/**
+ * @param {Session} session
+ * @returns {Session}
+ */
+function withUnsureWindow(session) {
+  const { picks, sending } = session;
+  const unsureWindowIds =
+    picks.windowId === null
+      ? sending.unsureWindowIds
+      : [...sending.unsureWindowIds, picks.windowId];
+
+  return { ...session, sending: { ...sending, unsureWindowIds } };
+}
+
+/**
+ * @param {Session} session
+ * @returns {boolean}
+ */
+function isUnsure({ picks, sending }) {
+  return (
+    picks.windowId !== null && sending.unsureWindowIds.includes(picks.windowId)
+  );
+}
+
+/**
+ * @param {Load} load
+ * @returns {boolean}
+ */
+function isOpen(load) {
+  return load.phase === 'ready' && load.offer.status === 'open';
 }
 
 /**

@@ -23,8 +23,8 @@ import { dayParts } from './times.js';
  * @typedef {{ serviceId: string | null, isPickingService: boolean, month: string | null, date: string | null, windowId: string | null, isPickingTime: boolean }} Picks
  * @typedef {import('./form.js').Form} Form
  * @typedef {import('./outcome.js').InvalidField} InvalidField
- * @typedef {'taken' | 'serviceGone' | 'maybeBooked' | 'tooMany' | 'failed' | InvalidField} Problem
- * @typedef {{ isSending: boolean, problem: Problem | null, unsureWindowId: string | null }} Sending
+ * @typedef {'taken' | 'serviceGone' | 'maybeBooked' | 'tooMany' | 'failed' | 'noAnswer' | InvalidField} Problem
+ * @typedef {{ isSending: boolean, problem: Problem | null, unsureWindowIds: string[] }} Sending
  * @typedef {{ previous: string | null, next: string | null }} MonthNeighbours
  * @typedef {{ pickService: (id: string) => void, changeService: () => void, pickDay: (date: string) => void, pickWindow: (id: string) => void, changeTime: () => void, showMonth: (month: string) => void }} Actions
  * @typedef {typeof import('./strings.js').STRINGS.en} Strings
@@ -37,9 +37,19 @@ const MISSING_HINTS = /** @type {const} */ ({
   time: 'missingTime',
   name: 'missingName',
   contact: 'missingContact',
+  handle: 'invalidHandle',
+  phone: 'invalidPhone',
   messenger: 'missingMessenger',
   consent: 'missingConsent',
 });
+
+const SEND_PROBLEMS = /** @type {const} */ ({
+  tooMany: 'tooMany',
+  failed: 'bookFailed',
+  noAnswer: 'noAnswer',
+});
+
+/** @typedef {keyof typeof SEND_PROBLEMS} SendProblem */
 
 /**
  * @param {Master} master
@@ -407,10 +417,9 @@ export function summaryCard(offer, picks, form, sending, locale, onBook) {
     );
     root.append(total);
   }
-  if (sending.problem === 'tooMany' || sending.problem === 'failed') {
-    const text =
-      sending.problem === 'tooMany' ? strings.tooMany : strings.bookFailed;
-    root.append(el('p', 'problem', text));
+  if (sending.problem !== null && sending.problem in SEND_PROBLEMS) {
+    const key = SEND_PROBLEMS[/** @type {SendProblem} */ (sending.problem)];
+    root.append(el('p', 'problem', strings[key]));
   }
   root.append(book);
   if (missing !== null) {

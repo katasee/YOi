@@ -2,6 +2,7 @@ import {
   bookingBody,
   caretPosition,
   emptyForm,
+  isHandle,
   missingDetail,
   readPhoneInput,
 } from '../assets/js/form.js';
@@ -77,26 +78,32 @@ describe('missingDetail', () => {
       form({ name: 'Оля', handle: '@' }),
       'contact',
     ],
+    [
+      'a username with forbidden characters',
+      form({ name: 'Оля', network: 'telegram', handle: 'olya.nails' }),
+      'handle',
+    ],
+    ['no phone', form({ name: 'Оля', network: 'phone' }), 'contact'],
     ['no consent', form({ name: 'Оля', handle: 'olya' }), 'consent'],
     [
       'a short phone',
       form({ name: 'Оля', network: 'phone', phone: '600 123 45' }),
-      'contact',
+      'phone',
     ],
     [
       'a Ukrainian number under the Polish code',
       form({ name: 'Оля', network: 'phone', phone: '050 123 456' }),
-      'contact',
+      'phone',
     ],
     [
       'a number with an extra digit',
       form({ name: 'Оля', network: 'phone', phone: '4860012345' }),
-      'contact',
+      'phone',
     ],
     [
       'a number from another country',
       form({ name: 'Оля', network: 'phone', phone: '+4915123456789' }),
-      'contact',
+      'phone',
     ],
     [
       'a phone with no messenger',
@@ -106,6 +113,27 @@ describe('missingDetail', () => {
     ['nothing', filled, null],
   ])('asks for the next detail after %s', (_name, input, expected) => {
     expect(missingDetail(input)).toBe(expected);
+  });
+});
+
+describe('isHandle', () => {
+  it.each([
+    ['olya.nails', 'instagram', true],
+    ['@Olya_K', 'instagram', true],
+    [' olya ', 'telegram', true],
+    ['https://www.instagram.com/olya.nails/?hl=pl', 'instagram', true],
+    ['t.me/olya', 'telegram', true],
+    ['olya.nails', 'telegram', false],
+    ['Оля K', 'instagram', false],
+    ['olya k', 'instagram', false],
+    ['olya@gmail.com', 'instagram', false],
+    ['https://t.me/olya', 'instagram', false],
+    ['+48 600 123 456', 'telegram', false],
+    ['instagram.com/', 'instagram', false],
+    ['a'.repeat(31), 'instagram', false],
+    ['a'.repeat(32), 'telegram', true],
+  ] as const)('checks %p on %s', (text, network, expected) => {
+    expect(isHandle(text, network)).toBe(expected);
   });
 });
 

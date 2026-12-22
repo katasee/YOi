@@ -83,7 +83,8 @@ but account deletion, so an outage never locks a master out.
     only holds the state and draws, `api.js` does the requests. Typing never calls `render()`
     (it replaces the fields and loses the focus), only `redrawProgress()`.
   - The page's JS is plain ES modules, no build step; master data reaches the DOM only through
-    `textContent`. Pure logic (`calendar`, `times`, `format`, `strings`, `links`, `summary`) is
+    `textContent`. Pure logic (`calendar`, `times`, `format`, `strings`, `links`, `summary`, `form`,
+    `ics`, `outcome`, `session`) is
     unit-tested from `web/spec/` (outside `assets/`, so specs are never served), dates formatted
     in UTC from the stored strings; `npm run lint` also runs `tsc -p web/tsconfig.json`
     (`checkJs`).
@@ -91,7 +92,7 @@ but account deletion, so an outage never locks a master out.
   the Cloudflare route `getyoi.app/book/*` forwards path, query, method and body to
   `https://api.getyoi.app` and sets `x-client-ip` (from `cf-connecting-ip`) and `x-proxy-secret`,
   overwriting whatever the client sent. No `workers.dev` address. Railway does not deploy it:
-  `cd worker && npx wrangler deploy` by hand after a change there (`npx wrangler login` once per
+  `cd worker && node --test`, then `npx wrangler deploy` by hand after a change there (`npx wrangler login` once per
   machine). `PROXY_SECRET` is the same value in Railway's Variables and in
   `npx wrangler secret put PROXY_SECRET`; without it the Worker answers `503`, and when the two
   differ nothing breaks visibly, but every client shares the Worker's few addresses in the

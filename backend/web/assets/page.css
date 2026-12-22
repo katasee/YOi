@@ -926,3 +926,16 @@ button.day:active,
     padding-left: 0;
   }
 }
+
+@media (max-width: 400px) {
+  .seg {
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 340px) {
+  .seg svg {
+    display: none;
+  }
+}

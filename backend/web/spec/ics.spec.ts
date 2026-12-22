@@ -31,10 +31,10 @@ describe('calendarFile', () => {
   });
 
   it('escapes text', () => {
-    const title = 'Манікюр, гель; Аня\\\nнове';
+    const title = 'Манікюр, гель; Аня\\\nнове\rще';
 
     expect(calendarFile({ ...event, title })).toContain(
-      'SUMMARY:Манікюр\\, гель\\; Аня\\\\\\nнове\r\n',
+      'SUMMARY:Манікюр\\, гель\\; Аня\\\\\\nнове\\nще\r\n',
     );
   });
 

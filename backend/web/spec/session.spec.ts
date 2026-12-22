@@ -1,5 +1,6 @@
 import {
   IDLE,
+  needsFreshOffer,
   NO_PICKS,
   settled,
   withoutFormProblem,
@@ -30,7 +31,7 @@ function ready(windows = [window, later]) {
   };
 }
 
-function sent(unsureWindowId: string | null = null) {
+function sent(unsureWindowIds: string[] = []) {
   return {
     load: ready(),
     picks: {
@@ -40,7 +41,7 @@ function sent(unsureWindowId: string | null = null) {
       date: '2026-12-22',
       windowId: 'w1',
     },
-    sending: { isSending: true, problem: null, unsureWindowId },
+    sending: { isSending: true, problem: null, unsureWindowIds },
     booked: null,
   };
 }
@@ -88,16 +89,61 @@ describe('settled', () => {
     expect(state.load).toEqual(ready());
   });
 
-  it('warns of a possible own booking after a lost answer', () => {
-    const lost = settled(sent(), { kind: 'failed' }, null);
-    const state = settled(lost, { kind: 'taken' }, ready([later]));
+  it('says it failed when the time is still free', () => {
+    const state = settled(sent(), { kind: 'failed' }, ready());
 
-    expect(lost.sending.problem).toBe('failed');
+    expect(state.sending.problem).toBe('failed');
+    expect(state.picks.windowId).toBe('w1');
+  });
+
+  it('warns when the time is gone after a lost answer', () => {
+    const state = settled(sent(), { kind: 'failed' }, ready([later]));
+
+    expect(state.sending.problem).toBe('maybeBooked');
+    expect(state.picks.windowId).toBeNull();
+  });
+
+  it('does not claim a failure when nothing answers', () => {
+    const state = settled(sent(), { kind: 'failed' }, { phase: 'failed' });
+
+    expect(state.sending.problem).toBe('noAnswer');
+    expect(state.picks.windowId).toBe('w1');
+  });
+
+  it.each([
+    [{ kind: 'failed' }],
+    [{ kind: 'tooMany' }],
+    [{ kind: 'maybeBooked' }],
+    [{ kind: 'invalid', field: 'contact' }],
+  ] as const)('remembers the lost answer through %p', (between) => {
+    const lost = settled(sent(), { kind: 'failed' }, { phase: 'failed' });
+    const next = settled(lost, between, { phase: 'failed' });
+    const again = { ...next, picks: sent().picks };
+    const state = settled(again, { kind: 'taken' }, ready([later]));
+
     expect(state.sending.problem).toBe('maybeBooked');
   });
 
+  it('remembers every lost answer', () => {
+    const state = settled(sent(['w1', 'w2']), { kind: 'taken' }, ready([]));
+
+    expect(state.sending.problem).toBe('maybeBooked');
+  });
+
+  it('keeps the warning when the page closes', () => {
+    const state = settled(sent(['w1']), { kind: 'closed' }, null);
+
+    expect(state.sending.problem).toBe('maybeBooked');
+  });
+
+  it('shows a page that closed or disappeared meanwhile', () => {
+    const gone = { phase: 'notFound' } as const;
+
+    expect(settled(sent(), { kind: 'taken' }, gone).load).toEqual(gone);
+  });
+
   it('calls another taken time taken after a lost answer', () => {
-    const state = settled(sent('w2'), { kind: 'taken' }, ready([later]));
+    const state = settled(sent(['w2']), { kind: 'taken' }, ready([later]));
 
     expect(state.sending.problem).toBe('taken');
   });
@@ -126,5 +172,18 @@ describe('withoutFormProblem', () => {
     ['maybeBooked', 'maybeBooked'],
   ] as const)('turns %p into %p', (problem, expected) => {
     expect(withoutFormProblem({ ...IDLE, problem }).problem).toBe(expected);
+  });
+});
+
+describe('needsFreshOffer', () => {
+  it.each([
+    ['taken', true],
+    ['serviceGone', true],
+    ['maybeBooked', true],
+    ['failed', true],
+    ['tooMany', false],
+    ['closed', false],
+  ] as const)('answers for %p', (kind, expected) => {
+    expect(needsFreshOffer({ kind })).toBe(expected);
   });
 });

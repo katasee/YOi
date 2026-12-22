@@ -1,5 +1,10 @@
 import { button, el, externalLink, stepTitle } from './dom.js';
-import { caretPosition, missingDetail, readPhoneInput } from './form.js';
+import {
+  caretPosition,
+  COUNTRIES,
+  missingDetail,
+  readPhoneInput,
+} from './form.js';
 import { icon } from './icons.js';
 import { NETWORK_NAMES } from './links.js';
 
@@ -22,12 +27,6 @@ const CONTACT_WAYS = ['instagram', 'telegram', 'phone'];
 
 /** @type {Messenger[]} */
 const MESSENGERS = ['whatsapp', 'viber', 'telegram'];
-
-/** @type {Record<Country, string>} */
-const PHONE_PLACEHOLDERS = {
-  '+48': '600 123 456',
-  '+380': '50 123 45 67',
-};
 
 /**
  * @param {Form} form
@@ -125,6 +124,7 @@ function contactWay(form, strings, actions) {
     const segment = button(isPicked ? 'seg on' : 'seg', () =>
       actions.setNetwork(way),
     );
+    segment.id = `contact-${way}`;
     segment.setAttribute('aria-pressed', String(isPicked));
     segment.append(
       icon(way),
@@ -173,12 +173,13 @@ function phoneField(form, strings, actions) {
     const picked = /** @type {Country} */ (menu.value);
     const { country, phone } = readPhoneInput(text, picked);
     menu.value = country;
+    input.placeholder = COUNTRIES[country].placeholder;
     replaceText(input, phone);
     actions.typePhone(country, phone);
   });
   input.className = 'field raised';
   input.type = 'tel';
-  input.placeholder = PHONE_PLACEHOLDERS[form.country];
+  input.placeholder = COUNTRIES[form.country].placeholder;
   input.autocomplete = 'tel-national';
   const line = el('div', 'phone-line');
   const country = el('div', 'country');
@@ -213,8 +214,9 @@ function countryMenu(form, strings, actions) {
   const select = /** @type {HTMLSelectElement} */ (
     el('select', 'field raised')
   );
+  select.id = 'guest-country';
   select.setAttribute('aria-label', strings.countryCode);
-  for (const country of Object.keys(PHONE_PLACEHOLDERS)) {
+  for (const country of Object.keys(COUNTRIES)) {
     const option = /** @type {HTMLOptionElement} */ (
       el('option', undefined, country)
     );
@@ -241,6 +243,7 @@ function messengers(form, strings, actions) {
     const chip = button(`chip messenger ${isPicked ? 'sel' : 'raised'}`, () =>
       actions.toggleMessenger(messenger),
     );
+    chip.id = `messenger-${messenger}`;
     chip.setAttribute('aria-pressed', String(isPicked));
     chip.append(icon(messenger), NETWORK_NAMES[messenger]);
     chips.append(chip);

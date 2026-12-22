@@ -1,6 +1,7 @@
 import { loadOffer, sendBooking } from './api.js';
 import { adjacentMonth, windowMonths } from './calendar.js';
 import { detailsStep, detailsTitle } from './details.js';
+import { el } from './dom.js';
 import { doneCard } from './done.js';
 import { downloadFile } from './download.js';
 import {
@@ -198,25 +199,16 @@ async function book() {
     fresh,
   ));
   render();
-  showOutcome(outcome);
+  showOutcome();
 }
 
-/** @param {import('./outcome.js').Outcome} outcome */
-function showOutcome(outcome) {
-  switch (outcome.kind) {
-    case 'booked':
-    case 'closed':
-    case 'notFound':
-      scrollTo(0, 0);
-      return;
-    case 'taken':
-    case 'maybeBooked':
-    case 'serviceGone':
-    case 'invalid':
-      root
-        .querySelector('.problem')
-        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+function showOutcome() {
+  const problem = root.querySelector('.problem');
+  if (problem === null) {
+    scrollTo(0, 0);
+    return;
   }
+  problem.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
 /**
@@ -242,7 +234,11 @@ function bookAgain() {
 }
 
 function render() {
+  const focusedId = document.activeElement?.id ?? '';
   animateSteps(root, draw);
+  if (focusedId !== '') {
+    document.getElementById(focusedId)?.focus({ preventScroll: true });
+  }
 }
 
 function redrawProgress() {
@@ -294,7 +290,11 @@ function offerContent(offer) {
   const { strings } = locale;
   const top = header(offer.master, strings);
   if (offer.status === 'closed') {
-    return [top, statusCard(strings.closed, strings.closedHint)];
+    const card = statusCard(strings.closed, strings.closedHint);
+    if (sending.problem === 'maybeBooked') {
+      card.append(el('p', 'problem', strings.maybeBooked));
+    }
+    return [top, card];
   }
   if (booked !== null) {
     const booking = booked;

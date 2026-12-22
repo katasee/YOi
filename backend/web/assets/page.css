@@ -764,8 +764,40 @@ button.change {
 
 .topbar {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: -8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding-left: 4px;
+  margin-bottom: 4px;
+}
+
+.wordmark {
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--wine);
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.site {
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.site {
+  color: var(--text2);
 }
 
 .lang-menu {
@@ -869,6 +901,10 @@ button.change {
   view-transition-name: summary;
 }
 
+.footer {
+  view-transition-name: footer;
+}
+
 ::view-transition {
   pointer-events: none;
 }
@@ -908,13 +944,15 @@ button.change {
 
 ::view-transition-old(root),
 ::view-transition-old(topbar),
-::view-transition-old(header) {
+::view-transition-old(header),
+::view-transition-old(footer) {
   display: none;
 }
 
 ::view-transition-new(root),
 ::view-transition-new(topbar),
-::view-transition-new(header) {
+::view-transition-new(header),
+::view-transition-new(footer) {
   animation: none;
 }
 

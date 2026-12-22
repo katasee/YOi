@@ -22,12 +22,14 @@ import {
 } from './session.js';
 import { pickLanguage, STRINGS } from './strings.js';
 import {
+  footer,
   header,
   languageMenu,
   serviceStep,
   statusCard,
   summaryCard,
   timeStep,
+  topBar,
 } from './view.js';
 
 /**
@@ -266,10 +268,13 @@ function redrawProgress() {
 function draw() {
   const page = document.createElement('div');
   page.className = 'page';
-  if (booked === null) {
-    page.append(languageMenu(locale, setLanguage));
+  page.append(
+    booked === null ? topBar(languageMenu(locale, setLanguage)) : topBar(),
+    ...content(),
+  );
+  if (load.phase !== 'loading') {
+    page.append(footer());
   }
-  page.append(...content());
   root.replaceChildren(page);
 }
 

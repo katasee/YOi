@@ -32,6 +32,8 @@ import { dayParts } from './times.js';
  * @typedef {{ lang: Language, strings: Strings }} Locale
  */
 
+const SITE = 'https://getyoi.app';
+
 const MISSING_HINTS = /** @type {const} */ ({
   service: 'missingService',
   time: 'missingTime',
@@ -463,13 +465,40 @@ export function summaryCard(offer, picks, form, sending, locale, onBook) {
 }
 
 /**
+ * @param {HTMLElement} [trailing]
+ * @returns {HTMLElement}
+ */
+export function topBar(trailing) {
+  const root = el('div', 'topbar');
+  root.append(wordmark());
+  if (trailing) {
+    root.append(trailing);
+  }
+  return root;
+}
+
+/** @returns {HTMLElement} */
+export function footer() {
+  const root = el('footer', 'footer');
+  const link = externalLink('site', SITE);
+  link.append(wordmark(), el('span', undefined, new URL(SITE).host));
+  root.append(link);
+
+  return root;
+}
+
+/** @returns {HTMLElement} */
+function wordmark() {
+  return el('span', 'wordmark', 'YOi');
+}
+
+/**
  * @param {Locale} locale
  * @param {(lang: Language) => void} onChange
  * @returns {HTMLElement}
  */
 export function languageMenu(locale, onChange) {
-  const root = el('div', 'topbar');
-  const menu = el('div', 'lang-menu');
+  const root = el('div', 'lang-menu');
   const select = /** @type {HTMLSelectElement} */ (el('select', 'lang raised'));
   select.setAttribute('aria-label', locale.strings.language);
   for (const [code, name] of Object.entries(LANGUAGE_NAMES)) {
@@ -481,8 +510,7 @@ export function languageMenu(locale, onChange) {
   select.addEventListener('change', () =>
     onChange(/** @type {Language} */ (select.value)),
   );
-  menu.append(select, icon('chevron'));
-  root.append(menu);
+  root.append(select, icon('chevron'));
 
   return root;
 }

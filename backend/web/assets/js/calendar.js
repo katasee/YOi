@@ -1,5 +1,5 @@
 /**
- * @typedef {{ date: string, day: number, isPast: boolean, isToday: boolean, isOpen: boolean }} DayCell
+ * @typedef {{ date: string, day: number, isToday: boolean, isOpen: boolean }} DayCell
  */
 
 /**
@@ -23,14 +23,12 @@ export function monthCells(month, today, openDates) {
   const blanks = (first.getUTCDay() + 6) % 7;
   const days = Array.from({ length }, (_, index) => {
     const date = `${month}-${String(index + 1).padStart(2, '0')}`;
-    const isPast = date < today;
 
     return {
       date,
       day: index + 1,
-      isPast,
       isToday: date === today,
-      isOpen: !isPast && openDates.has(date),
+      isOpen: date >= today && openDates.has(date),
     };
   });
 

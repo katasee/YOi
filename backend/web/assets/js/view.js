@@ -349,7 +349,6 @@ function arrow(glyph, label, target, actions) {
  */
 function dayCell(cell, pickedDate, locale, actions) {
   const classes = ['day'];
-  if (cell.isPast) classes.push('past');
   if (cell.isOpen) classes.push('open');
   if (cell.isToday) classes.push('today');
   if (cell.date === pickedDate) classes.push('sel');
@@ -542,6 +541,7 @@ function logoLink() {
 export function languageMenu(locale, onChange) {
   const root = el('div', 'lang-menu');
   const select = /** @type {HTMLSelectElement} */ (el('select', 'lang'));
+  select.id = 'language';
   select.setAttribute('aria-label', locale.strings.language);
   for (const [code, name] of Object.entries(LANGUAGE_NAMES)) {
     const option = /** @type {HTMLOptionElement} */ (el('option', undefined, name));

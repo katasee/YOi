@@ -942,7 +942,7 @@ a.site,
   background: var(--card);
   box-shadow:
     0 0 0 1px var(--contour),
-    0 2px 3px var(--sh1),
+    0 2px 6px var(--sh1),
     0 10px 24px var(--sh2);
 }
 

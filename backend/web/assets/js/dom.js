@@ -40,7 +40,7 @@ export function button(className, onClick) {
  */
 export function stepTitle(number, isDone, title, trailing) {
   const root = el('div', 'step');
-  const badge = el('span', isDone ? 'num ok' : 'num');
+  const badge = el('span', 'num');
   badge.append(isDone ? icon('check') : String(number));
   root.append(badge, el('h2', 'h2', title));
   if (trailing) {

@@ -14,18 +14,17 @@ describe('monthCells', () => {
     expect(cells[1]).toMatchObject({ date: '2026-12-01', day: 1 });
   });
 
-  it('marks today, past days and days with a window', () => {
-    expect(day('2026-12-20')).toMatchObject({ isPast: true, isOpen: false });
-    expect(day('2026-12-21')).toMatchObject({ isToday: true, isPast: false });
+  it('marks today and days with a window', () => {
+    expect(day('2026-12-20')).toMatchObject({ isOpen: false });
+    expect(day('2026-12-21')).toMatchObject({ isToday: true });
     expect(day('2026-12-22')).toMatchObject({ isOpen: true, isToday: false });
-    expect(day('2026-12-23')).toMatchObject({ isOpen: false, isPast: false });
+    expect(day('2026-12-23')).toMatchObject({ isOpen: false });
   });
 
   it('never opens a past day', () => {
     const late = monthCells('2026-12', '2026-12-23', new Set(['2026-12-22']));
 
     expect(late.find((cell) => cell?.date === '2026-12-22')).toMatchObject({
-      isPast: true,
       isOpen: false,
     });
   });

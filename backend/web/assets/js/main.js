@@ -11,7 +11,7 @@ import {
   readPhoneInput,
 } from './form.js';
 import { calendarFile } from './ics.js';
-import { animateSteps } from './motion.js';
+import { transition } from './motion.js';
 import { savedLanguage, saveLanguage } from './saved-language.js';
 import {
   IDLE,
@@ -34,6 +34,8 @@ import {
  * @typedef {import('./view.js').Offer} Offer
  * @typedef {import('./session.js').Session} Session
  */
+
+const STEP_MARGIN = 16;
 
 /** @type {import('./view.js').Locale} */
 let locale = localeFor(
@@ -63,7 +65,7 @@ const actions = {
       isPickingService: false,
       month: picks.month ?? firstMonth(),
     };
-    render();
+    moveTo('.time-step');
   },
   changeService() {
     picks = { ...picks, isPickingService: true };
@@ -78,7 +80,7 @@ const actions = {
   pickWindow(windowId) {
     clearProblem();
     picks = { ...picks, windowId, isPickingTime: false };
-    render();
+    moveTo('.details-step');
   },
   changeTime() {
     picks = { ...picks, isPickingTime: true };
@@ -235,10 +237,19 @@ function bookAgain() {
 
 function render() {
   const focusedId = document.activeElement?.id ?? '';
-  animateSteps(root, draw);
+  draw();
   if (focusedId !== '') {
     document.getElementById(focusedId)?.focus({ preventScroll: true });
   }
+}
+
+/** @param {string} selector */
+function moveTo(selector) {
+  transition(() => {
+    render();
+    const top = root.querySelector(selector)?.getBoundingClientRect().top;
+    scrollBy(0, (top ?? STEP_MARGIN) - STEP_MARGIN);
+  });
 }
 
 function redrawProgress() {

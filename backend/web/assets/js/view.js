@@ -1,4 +1,4 @@
-import { monthCells } from './calendar.js';
+import { monthCells, windowMonths } from './calendar.js';
 import { button, el, externalLink, stepTitle, summaryLine } from './dom.js';
 import { missingDetail } from './form.js';
 import {
@@ -202,9 +202,7 @@ export function timeStep(
     const side = el('div', 'slot-times');
     side.append(
       el('div', 'divider'),
-      picks.date === null
-        ? el('p', 'hint', strings.pickDay)
-        : times(offer.windows, picks, locale, actions),
+      timesPanel(offer.windows, picks, locale, actions),
     );
     slots.append(
       calendar(offer, picks.month, picks.date, neighbours, locale, actions),
@@ -271,13 +269,26 @@ function calendar(offer, month, pickedDate, neighbours, locale, actions) {
   );
 
   const openDates = new Set(offer.windows.map(({ date }) => date));
-  const days = el('div', 'grid');
+  const days = el('div', 'grid days');
+  days.style.setProperty('--weeks', String(mostWeeks(offer)));
   for (const cell of monthCells(month, offer.today, openDates)) {
     days.append(cell === null ? el('span') : dayCell(cell, pickedDate, locale, actions));
   }
 
   root.append(top, weekdays, days);
   return root;
+}
+
+/**
+ * @param {Extract<Offer, { status: 'open' }>} offer
+ * @returns {number}
+ */
+function mostWeeks({ windows, today }) {
+  const weeks = windowMonths(windows).map((month) =>
+    Math.ceil(monthCells(month, today, new Set()).length / 7),
+  );
+
+  return Math.max(...weeks);
 }
 
 /**
@@ -332,9 +343,32 @@ function dayCell(cell, pickedDate, locale, actions) {
  * @param {Actions} actions
  * @returns {HTMLElement}
  */
-function times(windows, picks, locale, actions) {
+function timesPanel(windows, picks, locale, actions) {
+  const root = el('div', 'times-panel');
+  root.append(
+    picks.date === null
+      ? el('p', 'hint', locale.strings.pickDay)
+      : times(windows, picks.date, picks.windowId, locale, actions),
+  );
+  for (const date of new Set(windows.map((window) => window.date))) {
+    const reserved = times(windows, date, null, locale, actions);
+    reserved.classList.add('reserved');
+    reserved.inert = true;
+    root.append(reserved);
+  }
+  return root;
+}
+
+/**
+ * @param {Window[]} windows
+ * @param {string} date
+ * @param {string | null} pickedId
+ * @param {Locale} locale
+ * @param {Actions} actions
+ * @returns {HTMLElement}
+ */
+function times(windows, date, pickedId, locale, actions) {
   const { strings, lang } = locale;
-  const date = /** @type {string} */ (picks.date);
   const root = el('div', 'times');
   root.append(
     el('p', 'times-title', `${strings.freeTime} ${dayTitle(date, lang)}`),
@@ -346,7 +380,7 @@ function times(windows, picks, locale, actions) {
     const group = el('div', 'part');
     const chips = el('div', 'chips');
     for (const window of partWindows) {
-      const isPicked = window.id === picks.windowId;
+      const isPicked = window.id === pickedId;
       const chip = button(`chip ${isPicked ? 'sel' : 'raised'}`, () =>
         actions.pickWindow(window.id),
       );

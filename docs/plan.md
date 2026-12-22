@@ -3797,8 +3797,12 @@ this file is just "what's done, what's next," not a design doc.
     function (`session.js`). A second round, one fresh agent per PR: a username the server would
     have changed (`olya.nails` on Telegram) is refused on the page, and after a lost answer the
     page reloads the offer to tell "not booked" from "maybe booked". Not done: `.ics` lines are not folded at 75 octets. Not yet seen
-    live: the page behind the Worker, the transaction, "Додати в календар" inside Instagram's
-    browser.
+    live: "Додати в календар" inside Instagram's browser.
+  - Follow-up from the first tests on a phone (#139, #140): picking a service or a time moves
+    to the next step in one transition, step 2 keeps its height while the client changes dates,
+    Safari no longer loses the scroll position, and the calendar event lasts an hour. Checked with
+    real taps in simulator Safari, in Safari 27 and in Chrome; not on Android. The rules found on
+    the way are in `backend.md`.
 
 ## Screens (in order)
 
@@ -4167,12 +4171,12 @@ those items are referred to by name, so the list can grow without renumbering an
           1. ~~**Y-110 server: settings and public offer**~~ — **done** (under "Done").
           2. ~~**Y-111 server: the booking**~~ — **done** (under "Done").
           3. ~~**Y-112 / Y-113 page: the read-only half**~~ — **done** (under "Done").
-          4. ~~**Y-114 / Y-115 / Y-116 page: the booking + Worker**~~ — **code done** (under "Done").
-             Still to do live: `PROXY_SECRET` in Railway and as the Worker's secret, `wrangler
-             deploy`, a real booking on a phone (with "Додати в календар" in Instagram's browser),
-             and one client = one throttle bucket through the Worker. Direct requests to
+          4. ~~**Y-114 / Y-115 / Y-116 page: the booking + Worker**~~ — **live since
+             2026-12-22** (under "Done"): the Worker is deployed, `PROXY_SECRET` is set on both
+             sides, one client = one throttle bucket through the Worker. Direct requests to
              `api.getyoi.app` from one address landed in 2-3 buckets (2026-12-22), so `trust
-             proxy` 1 probably reads a Railway hop there. Before the link is shared with real
+             proxy` 1 probably reads a Railway hop there. Still to check: a real booking on a
+             phone reaching Розклад, and "Додати в календар" in Instagram's browser. Before the link is shared with real
              clients: the privacy policy needs a section for them.
           5. **Y-117 app UI** — Профіль → «Онлайн-запис», the service emoji picker, in memory.
           6. **Y-118 app logic** — settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`

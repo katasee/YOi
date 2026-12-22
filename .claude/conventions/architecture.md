@@ -262,6 +262,10 @@
   top, where the keyboard cannot cover them. Its fields are single-line with
   `.submitLabel(.done)`: an `axis: .vertical` field turns Return into a new line and leaves no way
   to close the keyboard in a popup.
+- **A push from inside Статистика's stack goes through its one `path`** (Y-117). `StatsView` owns
+  `[StatsRoute]`; Профіль and «Онлайн-запис» get closures (`onOpenOnlineBooking`,
+  `onOpenServices`) that append a route. Appending to `path` from a screen pushed with
+  `navigationDestination(item:)` would mix the two and lose a level.
 - **Haptics fire imperatively on the tap, not through `.sensoryFeedback`** (found on a device in
   M-35.2). The modifier prepares a feedback generator when its view *appears*, and the first one
   per launch connects to the system haptics service on the main thread — the "Надіслати графік"

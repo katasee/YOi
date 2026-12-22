@@ -3,6 +3,15 @@
  * @typedef {Partial<Record<Network, string>>} Socials
  */
 
+/** @type {Record<Network, string>} */
+export const NETWORK_NAMES = {
+  instagram: 'Instagram',
+  telegram: 'Telegram',
+  facebook: 'Facebook',
+  whatsapp: 'WhatsApp',
+  viber: 'Viber',
+};
+
 /** @type {Record<Network, (contact: string) => string>} */
 const LINKS = {
   instagram: (handle) => `https://instagram.com/${handle}`,

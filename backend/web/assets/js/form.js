@@ -14,6 +14,10 @@ const COUNTRIES = {
 
 const NATIONAL_LENGTH = 9;
 
+const INTERNATIONAL_LENGTH = 15;
+
+const NATIONAL_NUMBER = /^[1-9]\d{8}$/;
+
 const HANDLE_CHARACTER = {
   instagram: /[a-z0-9._]/i,
   telegram: /[a-z0-9_]/i,
@@ -28,7 +32,7 @@ export function emptyForm(lang) {
     name: '',
     network: 'instagram',
     handle: '',
-    country: lang === 'uk' ? '+380' : '+48',
+    country: defaultCountry(lang),
     phone: '',
     messengers: [],
     consent: false,
@@ -37,22 +41,55 @@ export function emptyForm(lang) {
 }
 
 /**
+ * @param {import('./strings.js').Language} lang
+ * @returns {Country}
+ */
+export function defaultCountry(lang) {
+  return lang === 'uk' ? '+380' : '+48';
+}
+
+/**
  * @param {string} text
  * @param {Country} country
- * @returns {string}
+ * @returns {{ country: Country, phone: string }}
  */
-export function formatPhoneInput(text, country) {
-  const digits = nationalDigits(text, country);
-  const parts = [];
-  let start = 0;
+export function readPhoneInput(text, country) {
+  const typed = text.replace(/[^\d+]/g, '').replace(/^00/, '+');
+  const digits = typed.replace(/\D/g, '');
+  const countries = /** @type {Country[]} */ (Object.keys(COUNTRIES));
+  const coded = countries.find((candidate) =>
+    typed.startsWith('+')
+      ? typed.startsWith(candidate)
+      : `+${digits}`.startsWith(candidate) &&
+        digits.length === candidate.length - 1 + NATIONAL_LENGTH,
+  );
 
-  for (const length of COUNTRIES[country].groups) {
-    if (start < digits.length) {
-      parts.push(digits.slice(start, start + length));
-    }
-    start += length;
+  if (coded !== undefined) {
+    const national = digits.slice(coded.length - 1);
+    return { country: coded, phone: groupedNumber(national, coded) };
   }
-  return parts.join(' ');
+  if (typed.startsWith('+')) {
+    return { country, phone: `+${digits.slice(0, INTERNATIONAL_LENGTH)}` };
+  }
+  return { country, phone: groupedNumber(digits, country) };
+}
+
+/**
+ * @param {string} text
+ * @param {number} digitsAfter
+ * @returns {number}
+ */
+export function caretPosition(text, digitsAfter) {
+  let position = text.length;
+  let left = digitsAfter;
+
+  while (left > 0 && position > 0) {
+    position -= 1;
+    if (text[position] !== ' ') {
+      left -= 1;
+    }
+  }
+  return text[position - 1] === ' ' ? position - 1 : position;
 }
 
 /**
@@ -81,7 +118,7 @@ export function bookingBody(form, slotId, serviceId) {
   const contact =
     form.network === 'phone'
       ? {
-          phone: form.country + nationalDigits(form.phone, form.country),
+          phone: form.country + form.phone.replaceAll(' ', ''),
           messengers: form.messengers,
         }
       : { network: form.network, handle: form.handle };
@@ -102,7 +139,7 @@ export function bookingBody(form, slotId, serviceId) {
  */
 function hasContact(form) {
   if (form.network === 'phone') {
-    return nationalDigits(form.phone, form.country).length === NATIONAL_LENGTH;
+    return NATIONAL_NUMBER.test(form.phone.replaceAll(' ', ''));
   }
   const allowed = HANDLE_CHARACTER[form.network];
 
@@ -110,20 +147,19 @@ function hasContact(form) {
 }
 
 /**
- * @param {string} text
+ * @param {string} digits
  * @param {Country} country
  * @returns {string}
  */
-function nationalDigits(text, country) {
-  let digits = text.replace(/\D/g, '');
-  const code = country.slice(1);
-  const { trunkPrefix } = COUNTRIES[country];
+function groupedNumber(digits, country) {
+  const { trunkPrefix, groups } = COUNTRIES[country];
+  const hasTrunk = trunkPrefix !== undefined && digits.startsWith(trunkPrefix);
+  let rest = digits.slice(hasTrunk ? trunkPrefix.length : 0);
+  const parts = [];
 
-  if (digits.length > NATIONAL_LENGTH && digits.startsWith(code)) {
-    digits = digits.slice(code.length);
+  for (const length of groups) {
+    parts.push(rest.slice(0, length));
+    rest = rest.slice(length);
   }
-  if (trunkPrefix !== undefined && digits.startsWith(trunkPrefix)) {
-    digits = digits.slice(trunkPrefix.length);
-  }
-  return digits.slice(0, NATIONAL_LENGTH);
+  return parts.filter((part) => part !== '').join(' ');
 }

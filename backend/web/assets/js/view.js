@@ -1,4 +1,6 @@
 import { monthCells } from './calendar.js';
+import { button, el, stepTitle } from './dom.js';
+import { missingDetail } from './form.js';
 import {
   dayTitle,
   formatPrice,
@@ -7,7 +9,7 @@ import {
   weekdayNames,
 } from './format.js';
 import { icon } from './icons.js';
-import { initials, mapsUrl, socialLinks } from './links.js';
+import { initials, mapsUrl, NETWORK_NAMES, socialLinks } from './links.js';
 import { LANGUAGE_NAMES } from './strings.js';
 import { bookingSummary } from './summary.js';
 import { dayParts } from './times.js';
@@ -18,52 +20,23 @@ import { dayParts } from './times.js';
  * @typedef {{ id: string, name: string, price: number, emoji?: string }} Service
  * @typedef {{ id: string, date: string, time: string }} Window
  * @typedef {{ status: 'closed', master: Master } | { status: 'open', master: Master, currency: string, services: Service[], windows: Window[], today: string }} Offer
- * @typedef {{ serviceId: string | null, isPickingService: boolean, month: string | null, date: string | null, windowId: string | null }} Picks
+ * @typedef {{ serviceId: string | null, isPickingService: boolean, month: string | null, date: string | null, windowId: string | null, isPickingTime: boolean }} Picks
+ * @typedef {import('./form.js').Form} Form
  * @typedef {{ previous: string | null, next: string | null }} MonthNeighbours
- * @typedef {{ pickService: (id: string) => void, changeService: () => void, pickDay: (date: string) => void, pickWindow: (id: string) => void, showMonth: (month: string) => void }} Actions
+ * @typedef {{ pickService: (id: string) => void, changeService: () => void, pickDay: (date: string) => void, pickWindow: (id: string) => void, changeTime: () => void, showMonth: (month: string) => void }} Actions
  * @typedef {typeof import('./strings.js').STRINGS.en} Strings
  * @typedef {import('./strings.js').Language} Language
  * @typedef {{ lang: Language, strings: Strings }} Locale
  */
 
-const NETWORK_NAMES = {
-  instagram: 'Instagram',
-  telegram: 'Telegram',
-  facebook: 'Facebook',
-  whatsapp: 'WhatsApp',
-  viber: 'Viber',
-};
-
-/**
- * @param {string} tag
- * @param {string} [className]
- * @param {string} [text]
- * @returns {HTMLElement}
- */
-function el(tag, className, text) {
-  const element = document.createElement(tag);
-
-  if (className) {
-    element.className = className;
-  }
-  if (text !== undefined) {
-    element.textContent = text;
-  }
-  return element;
-}
-
-/**
- * @param {string} className
- * @param {() => void} onClick
- * @returns {HTMLButtonElement}
- */
-function button(className, onClick) {
-  const element = /** @type {HTMLButtonElement} */ (el('button', className));
-  element.type = 'button';
-  element.addEventListener('click', onClick);
-
-  return element;
-}
+const MISSING_HINTS = /** @type {const} */ ({
+  service: 'missingService',
+  time: 'missingTime',
+  name: 'missingName',
+  contact: 'missingContact',
+  messenger: 'missingMessenger',
+  consent: 'missingConsent',
+});
 
 /**
  * @param {Master} master
@@ -128,24 +101,6 @@ function address(text, strings) {
 }
 
 /**
- * @param {number} number
- * @param {boolean} isDone
- * @param {string} title
- * @param {HTMLElement} [trailing]
- * @returns {HTMLElement}
- */
-function stepTitle(number, isDone, title, trailing) {
-  const root = el('div', 'step');
-  const badge = el('span', isDone ? 'num ok' : 'num');
-  badge.append(isDone ? icon('check') : String(number));
-  root.append(badge, el('h2', 'h2', title));
-  if (trailing) {
-    root.append(trailing);
-  }
-  return root;
-}
-
-/**
  * @param {Service[]} services
  * @param {string} currency
  * @param {Picks} picks
@@ -174,11 +129,8 @@ export function serviceStep(services, currency, picks, locale, actions) {
     rows.append(row);
   }
   const change = isCollapsed
-    ? button('change', actions.changeService)
+    ? changeButton(actions.changeService, locale.strings)
     : undefined;
-  if (change) {
-    change.textContent = locale.strings.change;
-  }
   root.append(
     stepTitle(1, picks.serviceId !== null, locale.strings.service, change),
     rows,
@@ -197,9 +149,21 @@ export function serviceStep(services, currency, picks, locale, actions) {
 export function timeStep(offer, picks, neighbours, locale, actions) {
   const { strings } = locale;
   const root = el('section', 'card time-step');
-  root.append(
-    stepTitle(2, picks.windowId !== null, strings.dayAndTime),
-  );
+  const picked = offer.windows.find(({ id }) => id === picks.windowId);
+
+  if (picked !== undefined && !picks.isPickingTime) {
+    root.append(
+      stepTitle(
+        2,
+        true,
+        strings.dayAndTime,
+        changeButton(actions.changeTime, strings),
+      ),
+      pickedTime(picked, locale, actions),
+    );
+    return root;
+  }
+  root.append(stepTitle(2, picked !== undefined, strings.dayAndTime));
 
   if (picks.serviceId === null) {
     root.append(el('p', 'hint', strings.pickService));
@@ -220,6 +184,37 @@ export function timeStep(offer, picks, neighbours, locale, actions) {
     );
     root.append(slots);
   }
+  return root;
+}
+
+/**
+ * @param {Window} window
+ * @param {Locale} locale
+ * @param {Actions} actions
+ * @returns {HTMLElement}
+ */
+function pickedTime(window, { lang }, actions) {
+  const row = button('row sel', actions.changeTime);
+  const tile = el('span', 'emo');
+  tile.append(icon('calendar'));
+  row.append(
+    tile,
+    el('span', 'nm', dayTitle(window.date, lang)),
+    el('span', 'pr', formatTime(window.time, lang)),
+  );
+
+  return row;
+}
+
+/**
+ * @param {() => void} onClick
+ * @param {Strings} strings
+ * @returns {HTMLButtonElement}
+ */
+function changeButton(onClick, strings) {
+  const root = button('change', onClick);
+  root.textContent = strings.change;
+
   return root;
 }
 
@@ -362,12 +357,14 @@ export function statusCard(title, hint, options = {}) {
 /**
  * @param {Extract<Offer, { status: 'open' }>} offer
  * @param {Picks} picks
+ * @param {Form} form
  * @param {Locale} locale
  * @returns {HTMLElement}
  */
-export function summaryCard(offer, picks, locale) {
+export function summaryCard(offer, picks, form, locale) {
   const { strings, lang } = locale;
-  const { service, window, missing } = bookingSummary(offer, picks);
+  const { service, window, missing: missingPick } = bookingSummary(offer, picks);
+  const missing = missingPick ?? missingDetail(form);
   const root = el('aside', 'card summary');
   const when =
     window === null
@@ -392,8 +389,7 @@ export function summaryCard(offer, picks, locale) {
   }
   root.append(book);
   if (missing !== null) {
-    const hint = missing === 'service' ? strings.missingService : strings.missingTime;
-    root.append(el('p', 'hint center', hint));
+    root.append(el('p', 'hint center', strings[MISSING_HINTS[missing]]));
   }
   return root;
 }

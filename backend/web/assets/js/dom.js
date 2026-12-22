@@ -48,3 +48,30 @@ export function stepTitle(number, isDone, title, trailing) {
   }
   return root;
 }
+
+/**
+ * @param {string} className
+ * @param {string} href
+ * @param {string} [text]
+ * @returns {HTMLAnchorElement}
+ */
+export function externalLink(className, href, text) {
+  const link = /** @type {HTMLAnchorElement} */ (el('a', className, text));
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener';
+
+  return link;
+}
+
+/**
+ * @param {string} key
+ * @param {string} value
+ * @returns {HTMLElement}
+ */
+export function summaryLine(key, value) {
+  const root = el('div', 'sum');
+  root.append(el('span', 'k', key), el('span', 'v', value));
+
+  return root;
+}

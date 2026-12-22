@@ -37,6 +37,7 @@
   --winesoft: #f6e9ec;
   --hairline: #ececee;
   --destructive: #c42f2f;
+  --ok: #0b7a1a;
   --contour: rgba(10, 10, 11, 0.045);
   --contour2: rgba(10, 10, 11, 0.06);
   --sh1: rgba(10, 10, 11, 0.04);
@@ -60,6 +61,7 @@
     --winesoft: #2c252c;
     --hairline: #2c252c;
     --destructive: #ff6961;
+    --ok: #4cd964;
     --contour: rgba(255, 255, 255, 0.045);
     --contour2: rgba(255, 255, 255, 0.06);
     --sh1: rgba(0, 0, 0, 0.3);
@@ -634,6 +636,77 @@ a.social {
   left: -9999px;
 }
 
+.problem {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--destructive);
+}
+
+.done {
+  width: min(100%, 480px);
+  margin: 40px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.done-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--winesoft);
+  color: var(--ok);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.done-mark svg {
+  width: 34px;
+  height: 34px;
+}
+
+.done-summary,
+.done .cta,
+.ghost {
+  width: 100%;
+}
+
+.done-summary {
+  gap: 12px;
+}
+
+.done-summary .sum:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ghost {
+  height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.again {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--wine);
+}
+
 .status {
   align-items: center;
   text-align: center;
@@ -851,5 +924,18 @@ button.day:active,
 @media (max-width: 360px) {
   .details {
     padding-left: 0;
+  }
+}
+
+@media (max-width: 400px) {
+  .seg {
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 340px) {
+  .seg svg {
+    display: none;
   }
 }

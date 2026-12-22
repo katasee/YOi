@@ -1,7 +1,25 @@
+import { loadOffer, sendBooking } from './api.js';
 import { adjacentMonth, windowMonths } from './calendar.js';
 import { detailsStep, detailsTitle } from './details.js';
-import { defaultCountry, emptyForm, readPhoneInput } from './form.js';
+import { el } from './dom.js';
+import { doneCard } from './done.js';
+import { downloadFile } from './download.js';
+import {
+  bookingBody,
+  defaultCountry,
+  emptyForm,
+  readPhoneInput,
+} from './form.js';
+import { calendarFile } from './ics.js';
 import { animateSteps } from './motion.js';
+import { savedLanguage, saveLanguage } from './saved-language.js';
+import {
+  IDLE,
+  needsFreshOffer,
+  NO_PICKS,
+  settled,
+  withoutFormProblem,
+} from './session.js';
 import { pickLanguage, STRINGS } from './strings.js';
 import {
   header,
@@ -14,11 +32,8 @@ import {
 
 /**
  * @typedef {import('./view.js').Offer} Offer
- * @typedef {import('./view.js').Picks} Picks
- * @typedef {{ phase: 'loading' | 'notFound' | 'failed' } | { phase: 'ready', offer: Offer }} Load
+ * @typedef {import('./session.js').Session} Session
  */
-
-const LANGUAGE_KEY = 'yoi.book.language';
 
 /** @type {import('./view.js').Locale} */
 let locale = localeFor(
@@ -30,23 +45,18 @@ let locale = localeFor(
 const slug = pageSlug(location.pathname);
 const root = /** @type {HTMLElement} */ (document.getElementById('app'));
 
-/** @type {Load} */
+/** @type {Session['load']} */
 let load = { phase: 'loading' };
-/** @type {Picks} */
-let picks = {
-  serviceId: null,
-  isPickingService: false,
-  month: null,
-  date: null,
-  windowId: null,
-  isPickingTime: false,
-};
-
+let picks = NO_PICKS;
 let form = emptyForm(locale.lang);
+let sending = IDLE;
+/** @type {Session['booked']} */
+let booked = null;
 
 const actions = {
   /** @param {string} serviceId */
   pickService(serviceId) {
+    clearProblem();
     picks = {
       ...picks,
       serviceId,
@@ -66,6 +76,7 @@ const actions = {
   },
   /** @param {string} windowId */
   pickWindow(windowId) {
+    clearProblem();
     picks = { ...picks, windowId, isPickingTime: false };
     render();
   },
@@ -83,34 +94,43 @@ const actions = {
 /** @type {import('./details.js').FormActions} */
 const formActions = {
   type(field, value) {
-    form = { ...form, [field]: value };
+    editForm({ [field]: value });
     redrawProgress();
   },
   typePhone(country, phone) {
-    form = { ...form, country, phone };
+    editForm({ country, phone });
     redrawProgress();
   },
   setConsent(consent) {
-    form = { ...form, consent };
+    editForm({ consent });
     redrawProgress();
   },
   setNetwork(network) {
-    form = { ...form, network };
+    editForm({ network });
     render();
   },
   setCountry(country) {
-    const { phone } = readPhoneInput(form.phone, country);
-    form = { ...form, country, phone };
+    editForm({ country, phone: readPhoneInput(form.phone, country).phone });
     render();
   },
   toggleMessenger(messenger) {
     const messengers = form.messengers.includes(messenger)
       ? form.messengers.filter((picked) => picked !== messenger)
       : [...form.messengers, messenger];
-    form = { ...form, messengers };
+    editForm({ messengers });
     render();
   },
 };
+
+/** @param {Partial<import('./form.js').Form>} changes */
+function editForm(changes) {
+  form = { ...form, ...changes };
+  sending = withoutFormProblem(sending);
+}
+
+function clearProblem() {
+  sending = { ...sending, problem: null };
+}
 
 /**
  * @param {import('./view.js').Language} lang
@@ -134,15 +154,6 @@ function pageSlug(path) {
   }
 }
 
-/** @returns {string} */
-function savedLanguage() {
-  try {
-    return localStorage.getItem(LANGUAGE_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
 /** @param {import('./view.js').Language} lang */
 function setLanguage(lang) {
   saveLanguage(lang);
@@ -151,15 +162,6 @@ function setLanguage(lang) {
     form = { ...form, country: defaultCountry(lang) };
   }
   render();
-}
-
-/** @param {string} lang */
-function saveLanguage(lang) {
-  try {
-    localStorage.setItem(LANGUAGE_KEY, lang);
-  } catch {
-    return;
-  }
 }
 
 /** @returns {string[]} */
@@ -177,23 +179,66 @@ function firstMonth() {
 async function fetchOffer() {
   load = { phase: 'loading' };
   render();
-  try {
-    const response = await fetch(`/book/${encodeURIComponent(slug)}/data`);
-    if (response.status === 404) {
-      load = { phase: 'notFound' };
-    } else if (!response.ok) {
-      load = { phase: 'failed' };
-    } else {
-      load = { phase: 'ready', offer: /** @type {Offer} */ (await response.json()) };
-    }
-  } catch {
-    load = { phase: 'failed' };
-  }
+  load = await loadOffer(slug);
   render();
 }
 
+async function book() {
+  const { windowId, serviceId } = picks;
+  if (sending.isSending || windowId === null || serviceId === null) {
+    return;
+  }
+  sending = { ...sending, isSending: true, problem: null };
+  render();
+  const body = bookingBody(form, windowId, serviceId);
+  const outcome = await sendBooking(slug, body);
+  const fresh = needsFreshOffer(outcome) ? await loadOffer(slug) : null;
+  ({ load, picks, sending, booked } = settled(
+    { load, picks, sending, booked },
+    outcome,
+    fresh,
+  ));
+  render();
+  showOutcome();
+}
+
+function showOutcome() {
+  const problem = root.querySelector('.problem');
+  if (problem === null) {
+    scrollTo(0, 0);
+    return;
+  }
+  problem.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+/**
+ * @param {import('./outcome.js').Booked} booking
+ * @param {import('./view.js').Master} master
+ */
+function downloadCalendar(booking, master) {
+  const file = calendarFile({
+    uid: `${booking.startsAt}-${slug}@getyoi.app`,
+    startsAt: booking.startsAt,
+    title: `${booking.serviceName} · ${master.displayName}`,
+    location: master.address,
+    now: new Date(),
+  });
+  downloadFile('yoi-booking.ics', 'text/calendar;charset=utf-8', file);
+}
+
+function bookAgain() {
+  booked = null;
+  picks = NO_PICKS;
+  form = { ...form, consent: false };
+  void fetchOffer();
+}
+
 function render() {
+  const focusedId = document.activeElement?.id ?? '';
   animateSteps(root, draw);
+  if (focusedId !== '') {
+    document.getElementById(focusedId)?.focus({ preventScroll: true });
+  }
 }
 
 function redrawProgress() {
@@ -203,15 +248,17 @@ function redrawProgress() {
   root
     .querySelector('.details-step .step')
     ?.replaceWith(detailsTitle(form, locale.strings));
-  root
-    .querySelector('.summary')
-    ?.replaceWith(summaryCard(load.offer, picks, form, locale));
+  root.querySelector('.details-step .problem')?.remove();
+  root.querySelector('.summary')?.replaceWith(summary(load.offer));
 }
 
 function draw() {
   const page = document.createElement('div');
   page.className = 'page';
-  page.append(languageMenu(locale, setLanguage), ...content());
+  if (booked === null) {
+    page.append(languageMenu(locale, setLanguage));
+  }
+  page.append(...content());
   root.replaceChildren(page);
 }
 
@@ -243,7 +290,20 @@ function offerContent(offer) {
   const { strings } = locale;
   const top = header(offer.master, strings);
   if (offer.status === 'closed') {
-    return [top, statusCard(strings.closed, strings.closedHint)];
+    const card = statusCard(strings.closed, strings.closedHint);
+    if (sending.problem === 'maybeBooked') {
+      card.append(el('p', 'problem', strings.maybeBooked));
+    }
+    return [top, card];
+  }
+  if (booked !== null) {
+    const booking = booked;
+    return [
+      doneCard(booking, offer.master, offer.currency, locale, {
+        addToCalendar: () => downloadCalendar(booking, offer.master),
+        bookAgain,
+      }),
+    ];
   }
   const month = picks.month;
   const neighbours = {
@@ -252,15 +312,31 @@ function offerContent(offer) {
   };
   const steps = document.createElement('div');
   steps.className = 'steps';
+  steps.inert = sending.isSending;
   steps.append(
-    serviceStep(offer.services, offer.currency, picks, locale, actions),
-    timeStep(offer, picks, neighbours, locale, actions),
-    detailsStep(form, picks, locale, formActions),
+    serviceStep(
+      offer.services,
+      offer.currency,
+      picks,
+      sending.problem,
+      locale,
+      actions,
+    ),
+    timeStep(offer, picks, neighbours, sending.problem, locale, actions),
+    detailsStep(form, picks, sending.problem, locale, formActions),
   );
   const layout = document.createElement('div');
   layout.className = 'layout';
-  layout.append(steps, summaryCard(offer, picks, form, locale));
+  layout.append(steps, summary(offer));
   return [top, layout];
+}
+
+/**
+ * @param {Extract<Offer, { status: 'open' }>} offer
+ * @returns {HTMLElement}
+ */
+function summary(offer) {
+  return summaryCard(offer, picks, form, sending, locale, () => void book());
 }
 
 void fetchOffer();

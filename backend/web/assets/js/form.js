@@ -3,13 +3,17 @@
  * @typedef {'+48' | '+380'} Country
  * @typedef {'whatsapp' | 'viber' | 'telegram'} Messenger
  * @typedef {{ name: string, network: ContactWay, handle: string, country: Country, phone: string, messengers: Messenger[], consent: boolean, website: string }} Form
- * @typedef {'name' | 'contact' | 'messenger' | 'consent'} Detail
+ * @typedef {'name' | 'contact' | 'handle' | 'phone' | 'messenger' | 'consent'} Detail
  */
 
-/** @type {Record<Country, { trunkPrefix?: string, groups: number[] }>} */
-const COUNTRIES = {
-  '+48': { groups: [3, 3, 3] },
-  '+380': { trunkPrefix: '0', groups: [2, 3, 2, 2] },
+/** @type {Record<Country, { trunkPrefix?: string, groups: number[], placeholder: string }>} */
+export const COUNTRIES = {
+  '+48': { groups: [3, 3, 3], placeholder: '600 123 456' },
+  '+380': {
+    trunkPrefix: '0',
+    groups: [2, 3, 2, 2],
+    placeholder: '50 123 45 67',
+  },
 };
 
 const NATIONAL_LENGTH = 9;
@@ -18,9 +22,14 @@ const INTERNATIONAL_LENGTH = 15;
 
 const NATIONAL_NUMBER = /^[1-9]\d{8}$/;
 
-const HANDLE_CHARACTER = {
-  instagram: /[a-z0-9._]/i,
-  telegram: /[a-z0-9_]/i,
+const HANDLE = {
+  instagram: /^[a-z0-9._]{1,30}$/i,
+  telegram: /^[a-z0-9_]{1,32}$/i,
+};
+
+const PROFILE_LINK = {
+  instagram: /^(https?:\/\/)?(www\.)?instagram\.com\/([^/?]+).*$/i,
+  telegram: /^(https?:\/\/)?(www\.)?(?:t|telegram)\.me\/([^/?]+).*$/i,
 };
 
 /**
@@ -100,11 +109,13 @@ export function missingDetail(form) {
   if (form.name.trim() === '') {
     return 'name';
   }
-  if (!hasContact(form)) {
-    return 'contact';
-  }
-  if (form.network === 'phone' && form.messengers.length === 0) {
-    return 'messenger';
+  const missing =
+    form.network === 'phone'
+      ? missingPhoneDetail(form)
+      : missingHandleDetail(form.handle, form.network);
+
+  if (missing !== null) {
+    return missing;
   }
   return form.consent ? null : 'consent';
 }
@@ -128,22 +139,49 @@ export function bookingBody(form, slotId, serviceId) {
     serviceId,
     name: form.name.trim(),
     contact,
-    consent: true,
+    consent: form.consent,
     website: form.website,
   };
 }
 
 /**
- * @param {Form} form
+ * @param {string} text
+ * @param {'instagram' | 'telegram'} network
  * @returns {boolean}
  */
-function hasContact(form) {
-  if (form.network === 'phone') {
-    return NATIONAL_NUMBER.test(form.phone.replaceAll(' ', ''));
-  }
-  const allowed = HANDLE_CHARACTER[form.network];
+export function isHandle(text, network) {
+  const handle = text
+    .trim()
+    .replace(PROFILE_LINK[network], '$3')
+    .replace(/^@/, '');
 
-  return [...form.handle].some((character) => allowed.test(character));
+  return HANDLE[network].test(handle);
+}
+
+/**
+ * @param {Form} form
+ * @returns {Detail | null}
+ */
+function missingPhoneDetail({ phone, messengers }) {
+  if (phone === '') {
+    return 'contact';
+  }
+  if (!NATIONAL_NUMBER.test(phone.replaceAll(' ', ''))) {
+    return 'phone';
+  }
+  return messengers.length === 0 ? 'messenger' : null;
+}
+
+/**
+ * @param {string} handle
+ * @param {'instagram' | 'telegram'} network
+ * @returns {Detail | null}
+ */
+function missingHandleDetail(handle, network) {
+  if (/^[\s@]*$/.test(handle)) {
+    return 'contact';
+  }
+  return isHandle(handle, network) ? null : 'handle';
 }
 
 /**
@@ -157,6 +195,9 @@ function groupedNumber(digits, country) {
   let rest = digits.slice(hasTrunk ? trunkPrefix.length : 0);
   const parts = [];
 
+  if (rest.length > NATIONAL_LENGTH) {
+    return digits.slice(0, INTERNATIONAL_LENGTH);
+  }
   for (const length of groups) {
     parts.push(rest.slice(0, length));
     rest = rest.slice(length);

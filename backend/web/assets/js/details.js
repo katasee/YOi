@@ -1,5 +1,10 @@
-import { button, el, stepTitle } from './dom.js';
-import { caretPosition, missingDetail, readPhoneInput } from './form.js';
+import { button, el, externalLink, stepTitle } from './dom.js';
+import {
+  caretPosition,
+  COUNTRIES,
+  missingDetail,
+  readPhoneInput,
+} from './form.js';
 import { icon } from './icons.js';
 import { NETWORK_NAMES } from './links.js';
 
@@ -10,6 +15,7 @@ import { NETWORK_NAMES } from './links.js';
  * @typedef {import('./form.js').Messenger} Messenger
  * @typedef {import('./view.js').Locale} Locale
  * @typedef {import('./view.js').Picks} Picks
+ * @typedef {import('./view.js').Problem} Problem
  * @typedef {import('./view.js').Strings} Strings
  * @typedef {{ type: (field: 'name' | 'handle' | 'website', value: string) => void, typePhone: (country: Country, phone: string) => void, setConsent: (consent: boolean) => void, setNetwork: (network: ContactWay) => void, setCountry: (country: Country) => void, toggleMessenger: (messenger: Messenger) => void }} FormActions
  */
@@ -22,20 +28,15 @@ const CONTACT_WAYS = ['instagram', 'telegram', 'phone'];
 /** @type {Messenger[]} */
 const MESSENGERS = ['whatsapp', 'viber', 'telegram'];
 
-/** @type {Record<Country, string>} */
-const PHONE_PLACEHOLDERS = {
-  '+48': '600 123 456',
-  '+380': '50 123 45 67',
-};
-
 /**
  * @param {Form} form
  * @param {Picks} picks
+ * @param {Problem | null} problem
  * @param {Locale} locale
  * @param {FormActions} actions
  * @returns {HTMLElement}
  */
-export function detailsStep(form, picks, locale, actions) {
+export function detailsStep(form, picks, problem, locale, actions) {
   const { strings } = locale;
   const root = el('section', 'card details-step');
   root.append(detailsTitle(form, strings));
@@ -47,11 +48,14 @@ export function detailsStep(form, picks, locale, actions) {
   root.append(
     requiredNote(strings),
     nameField(form, strings, actions),
+    ...problemLine(problem === 'name', strings.invalidName),
     contactWay(form, strings, actions),
     ...(form.network === 'phone'
       ? [phoneField(form, strings, actions), messengers(form, strings, actions)]
       : [handleField(form, form.network, strings, actions)]),
+    ...problemLine(problem === 'contact', strings.invalidContact),
     consent(form, strings, actions),
+    ...problemLine(problem === 'consent', strings.missingConsent),
     trap(form, actions),
   );
   return root;
@@ -64,6 +68,15 @@ export function detailsStep(form, picks, locale, actions) {
  */
 export function detailsTitle(form, strings) {
   return stepTitle(3, missingDetail(form) === null, strings.details);
+}
+
+/**
+ * @param {boolean} isShown
+ * @param {string} text
+ * @returns {HTMLElement[]}
+ */
+function problemLine(isShown, text) {
+  return isShown ? [el('p', 'problem', text)] : [];
 }
 
 /**
@@ -111,6 +124,7 @@ function contactWay(form, strings, actions) {
     const segment = button(isPicked ? 'seg on' : 'seg', () =>
       actions.setNetwork(way),
     );
+    segment.id = `contact-${way}`;
     segment.setAttribute('aria-pressed', String(isPicked));
     segment.append(
       icon(way),
@@ -159,12 +173,13 @@ function phoneField(form, strings, actions) {
     const picked = /** @type {Country} */ (menu.value);
     const { country, phone } = readPhoneInput(text, picked);
     menu.value = country;
+    input.placeholder = COUNTRIES[country].placeholder;
     replaceText(input, phone);
     actions.typePhone(country, phone);
   });
   input.className = 'field raised';
   input.type = 'tel';
-  input.placeholder = PHONE_PLACEHOLDERS[form.country];
+  input.placeholder = COUNTRIES[form.country].placeholder;
   input.autocomplete = 'tel-national';
   const line = el('div', 'phone-line');
   const country = el('div', 'country');
@@ -199,8 +214,9 @@ function countryMenu(form, strings, actions) {
   const select = /** @type {HTMLSelectElement} */ (
     el('select', 'field raised')
   );
+  select.id = 'guest-country';
   select.setAttribute('aria-label', strings.countryCode);
-  for (const country of Object.keys(PHONE_PLACEHOLDERS)) {
+  for (const country of Object.keys(COUNTRIES)) {
     const option = /** @type {HTMLOptionElement} */ (
       el('option', undefined, country)
     );
@@ -227,6 +243,7 @@ function messengers(form, strings, actions) {
     const chip = button(`chip messenger ${isPicked ? 'sel' : 'raised'}`, () =>
       actions.toggleMessenger(messenger),
     );
+    chip.id = `messenger-${messenger}`;
     chip.setAttribute('aria-pressed', String(isPicked));
     chip.append(icon(messenger), NETWORK_NAMES[messenger]);
     chips.append(chip);
@@ -247,12 +264,7 @@ function consent(form, strings, actions) {
   input.checked = form.consent;
   input.addEventListener('change', () => actions.setConsent(input.checked));
 
-  const link = /** @type {HTMLAnchorElement} */ (
-    el('a', undefined, strings.privacyPolicy)
-  );
-  link.href = PRIVACY_POLICY;
-  link.target = '_blank';
-  link.rel = 'noopener';
+  const link = externalLink('', PRIVACY_POLICY, strings.privacyPolicy);
   const text = el('span', undefined, `${strings.consent} `);
   text.append(link, ' ', el('span', 'req', '*'));
   root.append(input, text);
@@ -267,10 +279,13 @@ function consent(form, strings, actions) {
  */
 function trap(form, actions) {
   const root = el('div', 'trap');
-  const input = textInput('guest-website', form.website, (value) =>
+  const input = textInput('guest-extra', form.website, (value) =>
     actions.type('website', value),
   );
-  input.name = 'website';
+  input.name = 'extra';
+  input.setAttribute('data-1p-ignore', '');
+  input.setAttribute('data-lpignore', 'true');
+  input.setAttribute('data-bwignore', '');
   input.tabIndex = -1;
   input.autocomplete = 'off';
   root.setAttribute('aria-hidden', 'true');

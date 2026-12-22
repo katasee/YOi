@@ -36,5 +36,5 @@ function escapeText(text) {
   return text
     .replace(/\\/g, '\\\\')
     .replace(/[,;]/g, (character) => `\\${character}`)
-    .replace(/\r?\n/g, '\\n');
+    .replace(/\r\n|\r|\n/g, '\\n');
 }

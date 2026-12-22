@@ -54,14 +54,16 @@ but account deletion, so an outage never locks a master out.
     offered), reuse or create the client in the shape `hasValidClientFormat()` checks, and book
     the slot like the app's `bookingFields` plus `bookedOnline: true`. The store takes the rule
     as a function so the fake runs the same one. A conflicting write makes Firestore retry the
-    transaction, and the retry refuses `taken`. `201` summary, `400 invalid`, `404`,
+    transaction, and the retry refuses `taken`. `201` summary with `startsAt` (the
+    start in UTC, `zonedInstant`, for the page's `.ics`), `400 invalid`, `404`,
     `409 {code: 'closed' | 'taken' | 'service-gone'}`. No daily cap (user).
   - **Throttling** (`@nestjs/throttler`, in-memory, one Railway instance) guards only
     `PublicBookingController`: 60 requests/min per address, `BOOKING_LIMIT` 30 posts per 10 min.
     The address is `clientIp`: `x-client-ip` only when `x-proxy-secret` equals `PROXY_SECRET`
-    (`timingSafeEqual`; the Cloudflare Worker sends both, Y-114), else Express `req.ip`, which
-    `configureApp` reads through `trust proxy` 1 (Railway's edge). Without the secret the server
-    trusts no header a client could forge.
+    (`timingSafeEqual`; the Cloudflare Worker sends both, Y-116), else Express `req.ip`, which
+    `configureApp` reads through `trust proxy` 1 (Railway's edge). On Railway
+    (`RAILWAY_ENVIRONMENT_NAME` is set) `proxySecret` refuses to start with no secret; elsewhere
+    the server then trusts no header a client could forge.
   - Time comes from `CLOCK`; tests override it with `TEST_NOW` in `createTestApp()`, beside
     `BOOKING_STORE`. `GET /data` sends `today` in the page's zone, so the page never reads the
     browser clock.
@@ -73,11 +75,28 @@ but account deletion, so an outage never locks a master out.
     `/book/_/` (no index, no redirect: a slug cannot start with `_`); the files bypass the guard
     and the throttler. `WEB_ROOT` resolves from `__dirname`, so `src/` and `dist/` find the same
     folder; `tsconfig.build.json` compiles only `src`.
+  - Those files are served under `/book/_/<version>/` (Y-114), cached `immutable` for a year:
+    `asset-version.ts` hashes `web/assets/` at start, so any change gives new URLs and the local
+    server needs a restart to show it. Another version still gets the file, but `no-store`: during
+    a deploy the old instance must not fill the new version's URL with an old file.
+  - What an answer to a booking changes is `settled` in `session.js`, pure and tested; `main.js`
+    only holds the state and draws, `api.js` does the requests. Typing never calls `render()`
+    (it replaces the fields and loses the focus), only `redrawProgress()`.
   - The page's JS is plain ES modules, no build step; master data reaches the DOM only through
-    `textContent`. Pure logic (`calendar`, `times`, `format`, `strings`, `links`, `summary`) is
+    `textContent`. Pure logic (`calendar`, `times`, `format`, `strings`, `links`, `summary`, `form`,
+    `ics`, `outcome`, `session`) is
     unit-tested from `web/spec/` (outside `assets/`, so specs are never served), dates formatted
     in UTC from the stored strings; `npm run lint` also runs `tsc -p web/tsconfig.json`
     (`checkJs`).
+- **The Worker** (`worker/`, Y-116) puts the booking page on `https://getyoi.app/book/<slug>`:
+  the Cloudflare route `getyoi.app/book/*` forwards path, query, method and body to
+  `https://api.getyoi.app` and sets `x-client-ip` (from `cf-connecting-ip`) and `x-proxy-secret`,
+  overwriting whatever the client sent. No `workers.dev` address. Railway does not deploy it:
+  `cd worker && node --test`, then `npx wrangler deploy` by hand after a change there (`npx wrangler login` once per
+  machine). `PROXY_SECRET` is the same value in Railway's Variables and in
+  `npx wrangler secret put PROXY_SECRET`; without it the Worker answers `503`, and when the two
+  differ nothing breaks visibly, but every client shares the Worker's few addresses in the
+  throttler. Change both together.
 - **Google auth is reached only through `TokenVerifier`** (`FirebaseTokenVerifier` on
   `firebase-admin`). `FirebaseModule` is `@Global()` and provides `FIREBASE_APP`, built once
   from `FIREBASE_SERVICE_ACCOUNT` (the whole service-account JSON on one line); without it, or
@@ -103,7 +122,7 @@ but account deletion, so an outage never locks a master out.
   touches `backend/`. Its settings live in the Railway UI, not in the repo (Config as Code is
   deprecated and closed to new services): root directory `/backend`, build `npm run build`,
   start `npm start` (`node dist/main`), watch paths `/backend/**`, healthcheck `/health`,
-  restart on failure (10 retries), variables `FIREBASE_SERVICE_ACCOUNT` and, from Y-114,
+  restart on failure (10 retries), variables `FIREBASE_SERVICE_ACCOUNT` and, from Y-116,
   `PROXY_SECRET`. Railway sets `PORT`
   and the domain targets 8080; the code reads `process.env.PORT`.
 - **Address**: `https://api.getyoi.app`, a Railway custom domain: `CNAME api` and

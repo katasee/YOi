@@ -22,7 +22,9 @@ describe('STRINGS', () => {
 
   it('has no long dash and no empty text', () => {
     const texts = Object.values(STRINGS).flatMap((strings) =>
-      Object.values(strings),
+      Object.values(strings).map((text) =>
+        typeof text === 'function' ? text('Instagram') : text,
+      ),
     );
 
     expect(texts.filter((text) => /[—–]/.test(text) || !text)).toEqual([]);

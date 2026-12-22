@@ -3739,11 +3739,11 @@ this file is just "what's done, what's next," not a design doc.
   - Account deletion frees the slug (`BookingStore.releasePage`) before the data goes.
   - Decided on the way (user): **no daily cap**, neither per master (a month published at once
     is booked in a day) nor per client (classes several times a week); a phone without a
-    country code is refused, so the page's form (Y-114) gets a +48/+380 picker.
+    country code is refused, so the page's form (Y-115) gets a +48/+380 picker.
   - Verified: every new test seen red first, then green (125 units + 43 HTTP). `/code-review`
     on a fresh agent: reserved Firestore ids (`..`, `__x__`) refused, the extra read of every
     service per booking dropped, the slug release moved into `BookingStore` with tests; two
-    findings carried to Y-114/Y-116 (below; renumbered in Y-112/Y-113). Not yet seen live: the
+    findings carried to Y-116/Y-118 (below; renumbered twice since). Not yet seen live: the
     transaction, and that Railway is one proxy hop.
 - **Y-112 / Y-113 — Online booking page: the read-only half** (item 36, step 3; two PRs:
   Y-112 the server and the page's logic, Y-113 the page itself; spec
@@ -3761,7 +3761,7 @@ this file is just "what's done, what's next," not a design doc.
     load-failed states. Pure logic in its own modules, unit-tested from `backend/web/spec/` in
     `America/New_York`; `npm run lint` also type-checks the JS (`web/tsconfig.json`, `checkJs`).
   - Decided on the way (user): the page was split in three PRs, Y-112 and Y-113 here and the
-    form, booking and Worker in Y-114 (the app PRs became Y-115/Y-116); on a laptop the page is two columns like Clientum (steps left,
+    form, booking and Worker in Y-114…Y-116 (the app PRs became Y-117/Y-118); on a laptop the page is two columns like Clientum (steps left,
     sticky "Ваш запис" right, calendar beside the times), on a phone the summary closes the page;
     the picked service collapses with "Змінити"; a language menu (uk / pl / en, remembered in the
     browser), no theme toggle; card moves animate through View Transitions without a crossfade.
@@ -3771,6 +3771,33 @@ this file is just "what's done, what's next," not a design doc.
     by one rule, emoji initials, a percent-encoded slug, Polish «okienko», JS type-checking. Kept:
     the throttle on the HTML route (an unthrottled route is a billed read anyone can loop). Not
     yet seen live: the page on Railway.
+- **Y-114 / Y-115 / Y-116 — Online booking page: the booking and the Worker** (item 36, step 3;
+  three PRs: Y-114 the server and the form rules, Y-115 the form, Y-116 sending, the Worker and
+  the review fixes; spec `docs/superpowers/specs/2026-12-19-online-booking-design.md`, local). No app change yet.
+  Conventions in `backend.md`.
+  - Step 3 Ваші дані: name, Instagram / Telegram / phone (+48 / +380, WhatsApp / Viber /
+    Telegram), consent, a hidden trap field. "Записатися" posts the booking and shows "Ви
+    записані" with an `.ics` and a link to write to the master. A taken time or a service no longer
+    offered reloads the offer and returns to that step with a notice, the typed contact kept.
+  - The `201` carries `startsAt` (UTC), so the `.ics` is right in any zone.
+  - The Worker (`worker/`) puts the page on `getyoi.app/book/*`. The server refuses to start on
+    Railway without `PROXY_SECRET`.
+  - Static files moved to `/book/_/<version>/`, cached for a year.
+  - Decided on the way (user): the Worker lives in the repo and is deployed by hand with
+    Wrangler (`cf` looked at and not adopted: more files, same result); typing redraws only the
+    summary and the step badge; no duration in the `.ics`; the calendar collapses once a time is
+    picked, like the service; cards resize smoothly (`motion.js`) instead of View Transitions,
+    which jerked; no language menu on "Ви записані".
+  - Verified: every new test seen red first, then green (294 units + 53 HTTP + 3 Worker). Clicked through
+    on a fake server in Chrome (390 px and a laptop, three languages): taken time, lost answer,
+    offline, too many attempts, double click. `/code-review` on a fresh agent: a number typed
+    with its country code no longer turns into another valid number, a retry after a lost answer
+    warns of a possible own booking instead of "taken", the outcome logic moved to a tested pure
+    function (`session.js`). A second round, one fresh agent per PR: a username the server would
+    have changed (`olya.nails` on Telegram) is refused on the page, and after a lost answer the
+    page reloads the offer to tell "not booked" from "maybe booked". Not done: `.ics` lines are not folded at 75 octets. Not yet seen
+    live: the page behind the Worker, the transaction, "Додати в календар" inside Instagram's
+    browser.
 
 ## Screens (in order)
 
@@ -4139,18 +4166,18 @@ those items are referred to by name, so the list can grow without renumbering an
           1. ~~**Y-110 server: settings and public offer**~~ — **done** (under "Done").
           2. ~~**Y-111 server: the booking**~~ — **done** (under "Done").
           3. ~~**Y-112 / Y-113 page: the read-only half**~~ — **done** (under "Done").
-          4. **Y-114 page: the booking + Worker** — step 3 Ваші дані (+48/+380 picker),
-             "Записатися" posts, "Ви записані" with the `.ics`, the taken-window error back to
-             step 2. The Cloudflare Worker on `getyoi.app/book/*` sends `x-client-ip` and
-             `x-proxy-secret`; `PROXY_SECRET` goes to Railway, and the server should refuse to
-             start without it once the Worker is live (Y-111 review). Log `req.ip` once on
-             Railway to confirm `trust proxy` 1. Consider versioned asset URLs: today every visit
-             revalidates each ES module (Y-113 review).
-          5. **Y-115 app UI** — Профіль → «Онлайн-запис», the service emoji picker, in memory.
-          6. **Y-116 app logic** — settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`
+          4. ~~**Y-114 / Y-115 / Y-116 page: the booking + Worker**~~ — **code done** (under "Done").
+             Still to do live: `PROXY_SECRET` in Railway and as the Worker's secret, `wrangler
+             deploy`, a real booking on a phone (with "Додати в календар" in Instagram's browser),
+             and one client = one throttle bucket through the Worker. Direct requests to
+             `api.getyoi.app` from one address landed in 2-3 buckets (2026-12-22), so `trust
+             proxy` 1 probably reads a Railway hop there. Before the link is shared with real
+             clients: the privacy policy needs a section for them.
+          5. **Y-117 app UI** — Профіль → «Онлайн-запис», the service emoji picker, in memory.
+          6. **Y-118 app logic** — settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`
              cleared on the knowing edit paths, rules. The rule must refuse only when the stored
              slot is **still booked** and `bookedOnline`: a slot booked online and cancelled by an
-             app without Y-116 keeps the flag while free (Y-111 review).
+             app without Y-118 keeps the flag while free (Y-111 review).
 
 ## Backlog and tech debt (unordered)
 

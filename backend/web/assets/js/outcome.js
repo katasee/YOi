@@ -1,7 +1,7 @@
 /**
  * @typedef {{ date: string, time: string, serviceName: string, servicePrice: number, startsAt: string }} Booked
  * @typedef {'name' | 'contact' | 'consent'} InvalidField
- * @typedef {{ kind: 'booked', booked: Booked } | { kind: 'taken' | 'serviceGone' | 'closed' | 'notFound' | 'tooMany' | 'failed' } | { kind: 'invalid', field: InvalidField }} Outcome
+ * @typedef {{ kind: 'booked', booked: Booked } | { kind: 'taken' | 'serviceGone' | 'closed' | 'notFound' | 'tooMany' | 'failed' | 'maybeBooked' } | { kind: 'invalid', field: InvalidField }} Outcome
  */
 
 /** @type {Record<string, 'taken' | 'serviceGone' | 'closed'>} */
@@ -26,7 +26,9 @@ export function bookingOutcome(status, body) {
 
   switch (status) {
     case 201:
-      return { kind: 'booked', booked: /** @type {Booked} */ (body) };
+      return isBooked(body)
+        ? { kind: 'booked', booked: body }
+        : { kind: 'maybeBooked' };
     case 409:
       return { kind: CONFLICTS[String(code)] ?? 'taken' };
     case 404:
@@ -40,4 +42,19 @@ export function bookingOutcome(status, body) {
     default:
       return { kind: 'failed' };
   }
+}
+
+/**
+ * @param {unknown} body
+ * @returns {body is Booked}
+ */
+function isBooked(body) {
+  const { date, time, serviceName, servicePrice, startsAt } =
+    /** @type {Partial<Booked>} */ (body ?? {});
+
+  return (
+    [date, time, serviceName, startsAt].every(
+      (value) => typeof value === 'string',
+    ) && typeof servicePrice === 'number'
+  );
 }

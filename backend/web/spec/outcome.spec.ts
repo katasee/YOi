@@ -11,6 +11,8 @@ const booked = {
 describe('bookingOutcome', () => {
   it.each([
     [201, booked, { kind: 'booked', booked }],
+    [201, null, { kind: 'maybeBooked' }],
+    [201, { ...booked, startsAt: 1 }, { kind: 'maybeBooked' }],
     [409, { code: 'taken' }, { kind: 'taken' }],
     [409, { code: 'service-gone' }, { kind: 'serviceGone' }],
     [409, { code: 'closed' }, { kind: 'closed' }],

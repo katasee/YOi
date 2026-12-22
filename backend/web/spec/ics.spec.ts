@@ -18,6 +18,7 @@ describe('calendarFile', () => {
       'UID:2026-12-22T09:00:00.000Z-anya@getyoi.app',
       'DTSTAMP:20261221T153005Z',
       'DTSTART:20261222T090000Z',
+      'DTEND:20261222T100000Z',
       'SUMMARY:Манікюр · Аня',
       'LOCATION:Marszałkowska 10\\, Warszawa',
       'END:VEVENT',
@@ -26,8 +27,12 @@ describe('calendarFile', () => {
     ]);
   });
 
-  it('has no end', () => {
-    expect(calendarFile(event)).not.toMatch(/DTEND|DURATION/);
+  it('ends an hour later, past midnight too', () => {
+    const startsAt = '2026-12-31T23:30:00.000Z';
+
+    expect(calendarFile({ ...event, startsAt })).toContain(
+      'DTEND:20270101T003000Z\r\n',
+    );
   });
 
   it('escapes text', () => {

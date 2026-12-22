@@ -55,7 +55,7 @@ but account deletion, so an outage never locks a master out.
     the slot like the app's `bookingFields` plus `bookedOnline: true`. The store takes the rule
     as a function so the fake runs the same one. A conflicting write makes Firestore retry the
     transaction, and the retry refuses `taken`. `201` summary with `startsAt` (the
-    start in UTC, `zonedInstant`, for the page's `.ics`), `400 invalid`, `404`,
+    start in UTC, `zonedInstant`, for the page's one-hour `.ics`), `400 invalid`, `404`,
     `409 {code: 'closed' | 'taken' | 'service-gone'}`. No daily cap (user).
   - **Throttling** (`@nestjs/throttler`, in-memory, one Railway instance) guards only
     `PublicBookingController`: 60 requests/min per address, `BOOKING_LIMIT` 30 posts per 10 min.

@@ -10,8 +10,8 @@ item 9) moved the code there: since M-38 every screen reads `slots`, and the old
 
 An iOS app for any master who books clients — nails, hair, brows, massage. Each master signs up and gets an independent cabinet: her client base,
 her free windows, her bookings and her personal plans in one calendar. It replaces the Notes list she keeps today and the screenshot she posts to
-Instagram. Clients never use the app — they write to the master in Instagram (or by phone), and
-the master books them herself.
+Instagram. Clients never use the app — they write to the master in Instagram (or by phone) and
+she books them herself, or they book a free window on her web page (below).
 
 ## Scope
 
@@ -44,6 +44,10 @@ the master books them herself.
   Y-105 events in the day list, refreshed every 5 minutes while Розклад is open) is built and
   stays hidden until Google verifies the app (`docs/plan.md` item 35,
   `2026-12-06-google-calendar-design.md`).
+- A public booking page, `getyoi.app/book/<slug>` (Y-110…Y-116), served by our own server
+  (`backend/`): the client picks a service, a day and a time, leaves a name and one contact, and
+  the window is booked in the master's cabinet; no account, no payment. In Ukrainian, Polish and
+  English. The page is live, but the app has no screen to turn it on yet (Y-117/Y-118).
 - The interface in Ukrainian, Polish (Y-85) and English, following the iPhone's language; any
   other language falls back to English.
 
@@ -63,6 +67,14 @@ events/{autoId}          date, startTime, endTime, templateId? + emoji/name snap
                          (weekdays[] + fromDate, skippedDates[] with the weekly repeat)
 eventTemplates/{autoId}  emoji, name                                      — "Мої справи"
 services/{autoId}        name, price (whole units of the cabinet currency), isFavorite?
+settings/bookingPage     the public page's settings                — written only by the server
+```
+
+Slots booked on the public page also carry `bookedOnline: true`. Outside `users/`, the server
+keeps the page index:
+
+```
+bookingPages/{slug}      uid
 ```
 
 A slot is a **date + start time**; visits have no duration. Booking sets `clientId` or a typed `note` (Y-89) and a snapshot
@@ -159,6 +171,6 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
 
 Client accounts or a client app; salons or data shared between masters; automatic sending to Instagram or any messenger; remote push notifications and
 reminders to clients; payments; service durations; reviews, portfolio; price ranges;
-no-show status; per-service statistics; a client-facing web page (possible later); currency
+no-show status; per-service statistics; currency
 conversion and a currency per service or booking; recurring bookings created by a stored rule
 (Регулярний запис books chosen dates once).

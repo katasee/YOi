@@ -1,8 +1,12 @@
+const VISIT_MS = 60 * 60 * 1000;
+
 /**
  * @param {{ uid: string, startsAt: string, title: string, location?: string, now: Date }} event
  * @returns {string}
  */
 export function calendarFile({ uid, startsAt, title, location, now }) {
+  const start = new Date(startsAt);
+  const end = new Date(start.getTime() + VISIT_MS);
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -10,7 +14,8 @@ export function calendarFile({ uid, startsAt, title, location, now }) {
     'BEGIN:VEVENT',
     `UID:${uid}`,
     `DTSTAMP:${utcStamp(now)}`,
-    `DTSTART:${utcStamp(new Date(startsAt))}`,
+    `DTSTART:${utcStamp(start)}`,
+    `DTEND:${utcStamp(end)}`,
     `SUMMARY:${escapeText(title)}`,
     ...(location ? [`LOCATION:${escapeText(location)}`] : []),
     'END:VEVENT',

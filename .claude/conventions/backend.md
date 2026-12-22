@@ -82,6 +82,22 @@ but account deletion, so an outage never locks a master out.
   - What an answer to a booking changes is `settled` in `session.js`, pure and tested; `main.js`
     only holds the state and draws, `api.js` does the requests. Typing never calls `render()`
     (it replaces the fields and loses the focus), only `redrawProgress()`.
+    No `container-type` on this page: Safari lays the container out empty first, so a redraw makes
+    the page short for a moment and the scroll position is lost.
+    Check page changes in WebKit too, not only in Chrome.
+    `body` turns scroll anchoring off (`overflow-anchor: none`): Safari 27 anchors to the replaced
+    content and threw the page to the bottom on every date. A `WKWebView` script on an older macOS
+    and the iOS 26 simulator have no anchoring and miss it, so check in Safari 27 itself.
+    Picking a service or a time moves to the next step in one View Transition (`moveTo`): the
+    redraw and the instant scroll happen together inside it, and the browser moves every card
+    (`view-transition-name`) from its old place to the new one. Never animate the cards' heights
+    and the scroll separately: on iOS they fall out of step and the page jumps. Without support
+    or with reduced motion the change is instant. Everything that
+    stays on its step (a date, a month, the contact way, "Change") is a plain `render()`: iOS does
+    not paint under the status bar during a transition, so there the card above would blink.
+    Step 2 keeps one height until a time is picked: `timesPanel` stacks every date's times,
+    hidden, in one grid cell and `.days` reserves the longest month's weeks. Without it a date
+    with fewer times shortens the page and the screen jumps.
   - The page's JS is plain ES modules, no build step; master data reaches the DOM only through
     `textContent`. Pure logic (`calendar`, `times`, `format`, `strings`, `links`, `summary`, `form`,
     `ics`, `outcome`, `session`) is

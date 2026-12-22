@@ -82,6 +82,7 @@ body {
   color: var(--ink);
   font-family: 'Elms Sans', system-ui, sans-serif;
   -webkit-text-size-adjust: 100%;
+  overflow-anchor: none;
 }
 
 button {
@@ -388,6 +389,11 @@ a.social {
   gap: 4px;
 }
 
+.days {
+  align-content: start;
+  min-height: calc(var(--weeks) * 48px - 4px);
+}
+
 .wd {
   font-size: 12px;
   line-height: 20px;
@@ -448,6 +454,20 @@ a.social {
   height: 1px;
   background: var(--hairline);
   margin: 4px 0;
+}
+
+.times-panel {
+  display: grid;
+  align-items: start;
+}
+
+.times-panel > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.reserved {
+  visibility: hidden;
 }
 
 .times {
@@ -781,10 +801,6 @@ button.change {
   gap: 16px;
 }
 
-.steps {
-  container-type: inline-size;
-}
-
 .sum {
   display: flex;
   justify-content: space-between;
@@ -829,18 +845,89 @@ button.change {
   text-align: center;
 }
 
-.steps > .card {
-  position: relative;
+.topbar {
+  view-transition-name: topbar;
 }
 
-.leaving {
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.header {
+  view-transition-name: header;
+}
+
+.service-step {
+  view-transition-name: service-step;
+}
+
+.time-step {
+  view-transition-name: time-step;
+}
+
+.details-step {
+  view-transition-name: details-step;
+}
+
+.summary {
+  view-transition-name: summary;
+}
+
+::view-transition {
   pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1);
+}
+
+::view-transition-group(service-step),
+::view-transition-group(time-step),
+::view-transition-group(details-step),
+::view-transition-group(summary) {
+  overflow: clip;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--contour),
+    0 2px 3px var(--sh1),
+    0 10px 24px var(--sh2);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+  object-fit: none;
+  object-position: top;
+}
+
+::view-transition-old(*) {
+  animation: step-leave 0.5s ease-in both;
+}
+
+::view-transition-new(*) {
+  animation: step-arrive 0.25s ease both;
+}
+
+::view-transition-old(root),
+::view-transition-old(topbar),
+::view-transition-old(header) {
+  display: none;
+}
+
+::view-transition-new(root),
+::view-transition-new(topbar),
+::view-transition-new(header) {
+  animation: none;
+}
+
+@keyframes step-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes step-arrive {
+  from {
+    opacity: 0;
+  }
 }
 
 .row,
@@ -873,7 +960,7 @@ button.day:active,
   }
 }
 
-@container (min-width: 600px) {
+@media (min-width: 760px) {
   .slots {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

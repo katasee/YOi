@@ -3782,19 +3782,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About you"
+            "value" : "About you (optional)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tobie"
+            "value" : "O tobie (opcjonalnie)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Про себе"
+            "value" : "Про себе (необов'язково)"
           }
         }
       }
@@ -3826,19 +3826,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Address"
+            "value" : "Address (optional)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adres"
+            "value" : "Adres (opcjonalnie)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Адреса"
+            "value" : "Адреса (необов'язково)"
           }
         }
       }
@@ -3870,19 +3870,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name on the page"
+            "value" : "Name on the page *"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię na stronie"
+            "value" : "Imię na stronie *"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ім'я на сторінці"
+            "value" : "Ім'я на сторінці *"
           }
         }
       }
@@ -3914,19 +3914,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Specialty"
+            "value" : "Specialty (optional)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Specjalizacja"
+            "value" : "Specjalizacja (opcjonalnie)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спеціальність"
+            "value" : "Спеціальність (необов'язково)"
           }
         }
       }
@@ -4112,19 +4112,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link"
+            "value" : "Link *"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link"
+            "value" : "Link *"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Посилання"
+            "value" : "Посилання *"
           }
         }
       }
@@ -4134,19 +4134,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Social networks"
+            "value" : "Social networks (optional)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sieci społecznościowe"
+            "value" : "Sieci społecznościowe (opcjonalnie)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Соцмережі"
+            "value" : "Соцмережі (необов'язково)"
           }
         }
       }

@@ -2,7 +2,7 @@ import { loadOffer, sendBooking } from './api.js';
 import { adjacentMonth, windowMonths } from './calendar.js';
 import { detailsStep, detailsTitle } from './details.js';
 import { el } from './dom.js';
-import { doneCard } from './done.js';
+import { doneScreen } from './done.js';
 import { downloadFile } from './download.js';
 import {
   bookingBody,
@@ -25,6 +25,7 @@ import {
   footer,
   header,
   languageMenu,
+  masterHeader,
   serviceStep,
   statusCard,
   summaryCard,
@@ -266,16 +267,13 @@ function redrawProgress() {
 }
 
 function draw() {
-  const page = document.createElement('div');
-  page.className = 'page';
-  page.append(
-    booked === null ? topBar(languageMenu(locale, setLanguage)) : topBar(),
-    ...content(),
+  const page = el('div', 'page');
+  page.append(...content());
+  root.replaceChildren(
+    topBar(languageMenu(locale, setLanguage)),
+    page,
+    ...(load.phase === 'loading' ? [] : [footer(locale.strings)]),
   );
-  if (load.phase !== 'loading') {
-    page.append(footer());
-  }
-  root.replaceChildren(page);
 }
 
 /** @returns {HTMLElement[]} */
@@ -315,7 +313,8 @@ function offerContent(offer) {
   if (booked !== null) {
     const booking = booked;
     return [
-      doneCard(booking, offer.master, offer.currency, locale, {
+      masterHeader(offer.master),
+      doneScreen(booking, offer.master, offer.currency, locale, {
         addToCalendar: () => downloadCalendar(booking, offer.master),
         bookAgain,
       }),

@@ -33,6 +33,7 @@ import { dayParts } from './times.js';
  */
 
 const SITE = 'https://getyoi.app';
+const LOGO = new URL('../img/logo.png', import.meta.url).href;
 
 const MISSING_HINTS = /** @type {const} */ ({
   service: 'missingService',
@@ -59,16 +60,7 @@ const SEND_PROBLEMS = /** @type {const} */ ({
  * @returns {HTMLElement}
  */
 export function header(master, strings) {
-  const root = el('header', 'header');
-  const who = el('div', 'who');
-  const names = el('div');
-  names.append(el('h1', 'name', master.displayName));
-  if (master.specialty) {
-    names.append(el('p', 'specialty', master.specialty));
-  }
-  who.append(el('div', 'photo', initials(master.displayName)), names);
-  root.append(who);
-
+  const root = masterHeader(master);
   const details = el('div', 'details');
   if (master.about) {
     details.append(el('p', 'about', master.about));
@@ -80,18 +72,56 @@ export function header(master, strings) {
     root.append(details);
   }
 
-  const links = socialLinks(master.socials);
-  if (links.length > 0) {
-    const socials = el('div', 'socials');
-    for (const { network, href } of links) {
-      const link = externalLink('social raised', href);
-      link.append(icon(network), NETWORK_NAMES[network]);
-      socials.append(link);
-    }
-    root.append(socials);
-  }
-  root.append(el('span', 'badge', strings.noSignUp));
+  root.append(
+    ...socialButtons(master.socials),
+    el('span', 'badge', strings.noSignUp),
+  );
   return root;
+}
+
+/**
+ * @param {Master} master
+ * @returns {HTMLElement}
+ */
+export function masterHeader(master) {
+  const root = el('header', 'header');
+  const who = el('div', 'who');
+  const names = el('div');
+  names.append(el('h1', 'name', master.displayName));
+  if (master.specialty) {
+    names.append(el('p', 'specialty', master.specialty));
+  }
+  who.append(el('div', 'photo', initials(master.displayName)), names);
+  root.append(who);
+
+  return root;
+}
+
+/**
+ * @param {Socials} [socials]
+ * @returns {HTMLElement[]}
+ */
+export function socialButtons(socials) {
+  const links = socialLinks(socials);
+  if (links.length === 0) {
+    return [];
+  }
+  const root = el('div', 'socials');
+  for (const { network, href } of links) {
+    const link = externalLink('social raised', href);
+    link.append(icon(network), NETWORK_NAMES[network]);
+    root.append(link);
+  }
+  return [root];
+}
+
+/**
+ * @param {string} text
+ * @param {Strings} strings
+ * @returns {HTMLElement}
+ */
+export function mapLink(text, strings) {
+  return externalLink('map', mapsUrl(text), strings.map);
 }
 
 /**
@@ -102,7 +132,7 @@ export function header(master, strings) {
 function address(text, strings) {
   const root = el('p', 'address');
   const line = el('span', undefined, `${text} · `);
-  line.append(externalLink('', mapsUrl(text), strings.map));
+  line.append(mapLink(text, strings));
   root.append(icon('pin'), line);
 
   return root;
@@ -222,11 +252,8 @@ export function timeStep(
  * @returns {HTMLElement}
  */
 function pickedTime(window, { lang }, actions) {
-  const row = button('row sel', actions.changeTime);
-  const tile = el('span', 'emo');
-  tile.append(icon('calendar'));
+  const row = button('row sel when', actions.changeTime);
   row.append(
-    tile,
     el('span', 'nm', dayTitle(window.date, lang)),
     el('span', 'pr', formatTime(window.time, lang)),
   );
@@ -333,7 +360,7 @@ function dayCell(cell, pickedDate, locale, actions) {
   if (cell.isOpen) {
     root.setAttribute('aria-label', dayTitle(cell.date, locale.lang));
   }
-  root.append(String(cell.day), el('span', 'dot'));
+  root.append(String(cell.day));
 
   return root;
 }
@@ -465,31 +492,46 @@ export function summaryCard(offer, picks, form, sending, locale, onBook) {
 }
 
 /**
- * @param {HTMLElement} [trailing]
+ * @param {HTMLElement} trailing
  * @returns {HTMLElement}
  */
 export function topBar(trailing) {
   const root = el('div', 'topbar');
-  root.append(wordmark());
-  if (trailing) {
-    root.append(trailing);
-  }
+  const bar = el('div', 'bar');
+  bar.append(logoLink(), trailing);
+  root.append(bar);
+
   return root;
 }
 
-/** @returns {HTMLElement} */
-export function footer() {
+/**
+ * @param {Strings} strings
+ * @returns {HTMLElement}
+ */
+export function footer(strings) {
   const root = el('footer', 'footer');
-  const link = externalLink('site', SITE);
-  link.append(wordmark(), el('span', undefined, new URL(SITE).host));
-  root.append(link);
+  const bar = el('div', 'bar');
+  const brand = el('div', 'brand');
+  brand.append(logoLink(), el('span', undefined, strings.forMasters));
+  const site = externalLink('site', SITE, new URL(SITE).host);
+  site.append(icon('open'));
+  bar.append(brand, site);
+  root.append(bar);
 
   return root;
 }
 
 /** @returns {HTMLElement} */
-function wordmark() {
-  return el('span', 'wordmark', 'YOi');
+function logoLink() {
+  const link = externalLink('logo', SITE);
+  const image = /** @type {HTMLImageElement} */ (el('img'));
+  image.src = LOGO;
+  image.alt = 'YOi';
+  image.width = 44;
+  image.height = 44;
+  link.append(image);
+
+  return link;
 }
 
 /**
@@ -499,7 +541,7 @@ function wordmark() {
  */
 export function languageMenu(locale, onChange) {
   const root = el('div', 'lang-menu');
-  const select = /** @type {HTMLSelectElement} */ (el('select', 'lang raised'));
+  const select = /** @type {HTMLSelectElement} */ (el('select', 'lang'));
   select.setAttribute('aria-label', locale.strings.language);
   for (const [code, name] of Object.entries(LANGUAGE_NAMES)) {
     const option = /** @type {HTMLOptionElement} */ (el('option', undefined, name));

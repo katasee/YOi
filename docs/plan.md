@@ -3803,7 +3803,7 @@ this file is just "what's done, what's next," not a design doc.
     Safari no longer loses the scroll position, and the calendar event lasts an hour. Checked with
     real taps in simulator Safari, in Safari 27 and in Chrome; not on Android. The rules found on
     the way are in `backend.md`. The "YOi" wordmark (text in `Wine`, as on the launch screen) sits
-    left of the language menu and, with a link to `getyoi.app`, at the bottom of every state.
+    centred at the top, beside the language menu, and, with a link to `getyoi.app`, at the bottom of every state.
 
 ## Screens (in order)
 

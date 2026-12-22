@@ -763,12 +763,20 @@ button.change {
 }
 
 .topbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  column-gap: 12px;
   align-items: center;
-  justify-content: space-between;
   min-height: 36px;
-  padding-left: 4px;
   margin-bottom: 4px;
+}
+
+.topbar .wordmark {
+  grid-column: 2;
+}
+
+.topbar .lang-menu {
+  justify-self: end;
 }
 
 .wordmark {

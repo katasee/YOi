@@ -1080,21 +1080,37 @@ button.day:active,
 }
 
 @media (prefers-color-scheme: dark) {
-  .topbar {
-    min-height: 148px;
-    margin-bottom: -56px;
+  .topbar,
+  .footer {
+    --glow-left: 85%;
+    --glow-right: 60%;
     background-image:
-      linear-gradient(to bottom, rgba(11, 8, 11, 0) 25%, var(--bg)),
-      radial-gradient(75% 130% at 0% 25%, rgba(107, 52, 66, 0.62), transparent 72%),
-      radial-gradient(55% 90% at 100% 0%, rgba(107, 52, 66, 0.22), transparent 70%);
+      radial-gradient(
+        var(--glow-left) 50% at 0% 50%,
+        rgba(107, 52, 66, 0.56),
+        rgba(107, 52, 66, 0.38) 30%,
+        rgba(107, 52, 66, 0.15) 62%,
+        rgba(107, 52, 66, 0.04) 82%,
+        rgba(107, 52, 66, 0)
+      ),
+      radial-gradient(
+        var(--glow-right) 50% at 100% 50%,
+        rgba(107, 52, 66, 0.2),
+        rgba(107, 52, 66, 0.14) 30%,
+        rgba(107, 52, 66, 0.05) 62%,
+        rgba(107, 52, 66, 0.01) 82%,
+        rgba(107, 52, 66, 0)
+      );
+  }
+
+  .topbar {
+    min-height: 280px;
+    margin-bottom: -188px;
   }
 
   .footer {
+    padding: 72px 0 56px;
     border-top: 0;
-    background-image:
-      linear-gradient(to top, rgba(11, 8, 11, 0) 25%, var(--bg)),
-      radial-gradient(75% 130% at 0% 25%, rgba(107, 52, 66, 0.62), transparent 72%),
-      radial-gradient(55% 90% at 100% 0%, rgba(107, 52, 66, 0.22), transparent 70%);
   }
 
   .logo img {
@@ -1112,5 +1128,13 @@ button.day:active,
     height: 88px;
     margin: 4px 0;
     border-radius: 24px;
+  }
+}
+
+@media (prefers-color-scheme: dark) and (min-width: 600px) {
+  .topbar,
+  .footer {
+    --glow-left: 520px;
+    --glow-right: 380px;
   }
 }

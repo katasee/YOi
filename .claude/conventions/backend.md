@@ -78,6 +78,14 @@ but account deletion, so an outage never locks a master out.
     unit-tested from `web/spec/` (outside `assets/`, so specs are never served), dates formatted
     in UTC from the stored strings; `npm run lint` also runs `tsc -p web/tsconfig.json`
     (`checkJs`).
+- **The Worker** (`worker/`, Y-114) puts the booking page on `https://getyoi.app/book/<slug>`:
+  the Cloudflare route `getyoi.app/book/*` forwards path, query, method and body to
+  `https://api.getyoi.app` and sets `x-client-ip` (from `cf-connecting-ip`) and `x-proxy-secret`,
+  overwriting whatever the client sent. No `workers.dev` address. Railway does not deploy it:
+  `cd worker && npx wrangler deploy` by hand after a change there (`npx wrangler login` once per
+  machine). `PROXY_SECRET` is the same value in Railway's Variables and in
+  `npx wrangler secret put PROXY_SECRET`; when they differ nothing breaks visibly, but every
+  client shares the Worker's few addresses in the throttler. Change both together.
 - **Google auth is reached only through `TokenVerifier`** (`FirebaseTokenVerifier` on
   `firebase-admin`). `FirebaseModule` is `@Global()` and provides `FIREBASE_APP`, built once
   from `FIREBASE_SERVICE_ACCOUNT` (the whole service-account JSON on one line); without it, or

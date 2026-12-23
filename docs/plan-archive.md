@@ -6,6 +6,9 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-120 — The Worker deploys itself.** `.github/workflows/worker.yml` replaces the deploy by hand:
+  tests, then Wrangler, on a push to `main` that changes `worker/`. Considered and declined (user):
+  dropping the Worker for a subdomain, because `getyoi.app/book/<slug>` is the better link.
 - **Y-118 — Service emoji saved** (split off from the app logic, user). `Service.emoji: String?`
   is written and read by the service form. In the Мої послуги row it takes the star's place and its
   job (user): a tap stops or offers the service, a stopped one is grey and faded; a service without

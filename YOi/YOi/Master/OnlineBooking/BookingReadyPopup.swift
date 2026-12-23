@@ -41,7 +41,7 @@ struct BookingReadyPopup: View {
     }
 
     private func copy(then dismiss: () -> Void) {
-        UIPasteboard.general.url = link
+        UIPasteboard.general.string = link.absoluteString
         onCopied()
         dismiss()
     }

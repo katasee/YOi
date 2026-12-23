@@ -4134,19 +4134,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add a service, or mark an existing one with a star, to accept bookings."
+            "value" : "Add a service, or turn an existing one back on, to accept bookings."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj usługę albo oznacz istniejącą gwiazdką, aby przyjmować rezerwacje."
+            "value" : "Dodaj usługę albo włącz istniejącą, aby przyjmować rezerwacje."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Додайте послугу або позначте наявну зірочкою, щоб приймати записи."
+            "value" : "Додайте послугу або ввімкніть наявну, щоб приймати записи."
           }
         }
       }

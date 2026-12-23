@@ -25,7 +25,7 @@ struct BookingLinkRow: View {
     }
 
     private func copy() {
-        UIPasteboard.general.url = link
+        UIPasteboard.general.string = link.absoluteString
         toastCenter?.show(.linkCopied)
     }
 }

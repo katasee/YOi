@@ -16,6 +16,15 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/secrets-guard.sh\""
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/swift-conventions-guard.sh\""
+          }
+        ]
       }
     ]
   }

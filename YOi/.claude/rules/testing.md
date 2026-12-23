@@ -1,0 +1,45 @@
+---
+paths:
+  - "YOiTests/**"
+  - "YOiUITests/**"
+  - "YOi/Services/Fakes/**"
+---
+# App tests
+
+New or changed logic ships with its tests in the same PR. Views are not unit-tested; check them on
+the simulator.
+
+**Red first.** Break the expected values of all the task's new tests at once, run once, read both
+values, restore. A lightly changed test is not broken again. A race test proves itself by failing
+with its guard removed.
+
+## Units (`YOi/YOiTests/`, Swift Testing)
+
+- One `<Type>Tests.swift` per type, a plain `struct`; `@MainActor` when it tests a view model.
+  Fixtures are private factories, so each test gets fresh values.
+- Dates come from `TestDate.make`, never a fixed timestamp: tests pass in any zone.
+- Drive the fakes and check what was **written**, not which method was called. `failsWrites`,
+  `failListeners()` and `holdsSnapshots` make the failures. Add a fake, or teach it to fail, in the
+  PR that first needs it.
+- Start `observe…` in a `Task`, cancel it in a `defer`, wait with `eventually { }`. `settle()` only
+  shows that nothing changed.
+- In a race the fake takes its answer when the request starts and then delays, like the network. Wait
+  for the read by a counter relative to its value before the call.
+- The app skips Firebase and `RootView` when it hosts tests, so tests never reach production.
+- Compiler traps: import `Foundation` in a file that compares `Date`s; `#expect` cannot call a
+  `mutating` method (store the result first); a default argument cannot build a `@MainActor` type.
+- A check two suites share is a helper file, not a copy.
+
+## UI flows (`YOi/YOiUITests/`, XCUITest)
+
+- One `<Flow>UITests` class per flow, launched with `launchedOnFakes()`, in English. Find controls by
+  their text or label; no `accessibilityIdentifier` in production code.
+- `waitForExistence(timeout: 5)`, never a sleep. Reuse the shared seed in `AppRepositories.fake(now:)`.
+- Work on tomorrow (`showTomorrow()`), which is always in the future. Never swipe a day list: the
+  row takes the swipe.
+- Times carry a narrow no-break space, prices a no-break space.
+
+## Throwaway `swiftc` checks
+
+Compile the script together with the real source file, never a copy. Change the zone with `TZ=`:
+`NSTimeZone.default` does not move `.autoupdatingCurrent`.

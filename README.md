@@ -41,7 +41,7 @@ YOi/YOi/
 ├── Utilities/              DateFormat, PhoneFormat
 └── Assets/UICommons/       shared components
 firestore.rules             security rules (deployed by hand in Firebase Console)
-docs/plan.md                status and the ordered next steps
+docs/plan.md                the ordered next steps
 ```
 
 ## Building
@@ -61,10 +61,10 @@ On the simulator App Check uses the debug provider: the first launch prints
 
 ## Documentation
 
-- [`docs/plan.md`](docs/plan.md) — what is done, why, and what comes next.
-- [`docs/superpowers/specs/2026-07-15-yoi-mvp-design.md`](docs/superpowers/specs/2026-07-15-yoi-mvp-design.md) — product spec.
-- [`CLAUDE.md`](CLAUDE.md) and [`.claude/conventions/`](.claude/conventions/) — architecture,
-  data layer and code style conventions.
+- [`docs/plan.md`](docs/plan.md): what comes next; [`docs/plan-archive.md`](docs/plan-archive.md): what is done and why.
+- [`docs/adr/`](docs/adr/): why the system is built this way.
+- [`docs/superpowers/specs/2026-07-15-yoi-mvp-design.md`](docs/superpowers/specs/2026-07-15-yoi-mvp-design.md): product spec.
+- [`CLAUDE.md`](CLAUDE.md): how we work, with a table of the rules for each part of the code.
 
 ## Support
 

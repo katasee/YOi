@@ -48,13 +48,14 @@ service cloud.firestore {
 
     function hasValidServiceFormat() {
       let data = request.resource.data;
-      return writesOnly(['name', 'price', 'isActive', 'position']) &&
+      return writesOnly(['name', 'price', 'isActive', 'position', 'emoji']) &&
         isShortString(data.name, 200) &&
         data.name.size() > 0 &&
         data.price is int &&
         data.price >= 0 &&
         (!isWritten('isActive') || data.isActive is bool) &&
-        (!('position' in data) || data.position is int);
+        (!('position' in data) || data.position is int) &&
+        (!isWritten('emoji') || (isShortString(data.emoji, 16) && data.emoji.size() > 0));
     }
 
     // A client needs a handle or a name; an absent field is left out, never stored empty.

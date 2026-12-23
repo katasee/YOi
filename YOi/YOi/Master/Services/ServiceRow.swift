@@ -10,6 +10,7 @@ struct ServiceRow<Handle: View>: View {
     var body: some View {
         HStack(spacing: ServicesMetrics.Spacing.rowContentSpacing) {
             icon
+            emoji
             details
 
             Spacer(minLength: 0)
@@ -45,6 +46,14 @@ struct ServiceRow<Handle: View>: View {
                 height: ServicesMetrics.Size.rowIcon
             )
             .contentShape(.circle)
+    }
+
+    @ViewBuilder
+    private var emoji: some View {
+        if let emoji = service.emoji {
+            Text(verbatim: emoji)
+                .font(.elmsSans(.regular, ServicesMetrics.Size.rowEmoji))
+        }
     }
 
     private var details: some View {

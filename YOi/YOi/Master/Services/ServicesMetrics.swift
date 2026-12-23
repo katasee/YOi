@@ -5,6 +5,7 @@ enum ServicesMetrics {
         static let rowCornerRadius: CGFloat = 24
         static let rowIcon: CGFloat = 36
         static let rowIconGlyph: CGFloat = 15
+        static let rowEmoji: CGFloat = 22
         static let addButton: CGFloat = 52
         static let addIcon: CGFloat = 20
         static let handleGlyph: CGFloat = 17

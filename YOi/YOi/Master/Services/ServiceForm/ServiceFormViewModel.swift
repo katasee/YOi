@@ -23,6 +23,7 @@ final class ServiceFormViewModel: Identifiable {
         if case .edit(let service) = mode {
             name = service.name
             priceText = Self.formatPrice(service.price)
+            emoji = service.emoji
         }
     }
 
@@ -63,7 +64,8 @@ final class ServiceFormViewModel: Identifiable {
                 name: trimmedName,
                 price: price,
                 isActive: true,
-                position: position
+                position: position,
+                emoji: emoji
             )
             service.id = try await serviceRepository.add(service)
             savedService = service
@@ -75,7 +77,8 @@ final class ServiceFormViewModel: Identifiable {
                     name: trimmedName,
                     price: price,
                     isActive: service.isOffered,
-                    position: service.position
+                    position: service.position,
+                    emoji: emoji
                 )
             )
         }

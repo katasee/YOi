@@ -3798,15 +3798,22 @@ this file is just "what's done, what's next," not a design doc.
     have changed (`olya.nails` on Telegram) is refused on the page, and after a lost answer the
     page reloads the offer to tell "not booked" from "maybe booked". Not done: `.ics` lines are not folded at 75 octets. Not yet seen
     live: "Додати в календар" inside Instagram's browser.
-- **Y-117 — Online booking, app UI** (item 36, step 3; in memory, saving is Y-118). Профіль →
+- **Y-118 — Service emoji saved** (split off from the app logic, user). `Service.emoji: String?`
+  is written and read by the service form and shown in the Мої послуги row; Розклад and the booking
+  popup never show it (user). `firestore.rules` allows it (1 to 16 characters). **Publish the
+  rules in the Console before a build with this reaches a phone**: the old rules refuse the whole
+  service, and `add` is fire-and-forget, so it would vanish from the list. An app version without
+  the field drops the emoji when it edits a service.
+  - Verified: new tests seen red first, 434 unit tests and 7 UI flows, a Release build; the
+    schedule and the booking popup checked for no emoji on iOS 18.6. The rules are not checked.
+- **Y-117 — Online booking, app UI** (item 36, step 3; in memory, saving is the next app PR). Профіль →
   «Онлайн-запис» pushes `OnlineBookingView` (`Master/OnlineBooking/`): the toggle, the link with
   Copy and Share, name / specialty / about / address, social networks added from a menu, and a
   "Немає послуг для запису" card that leads to Мої послуги. The service form has an emoji grid
   with its own list (`Service.emojiChoices`); a second tap clears the choice, and the tile then
   shows the name's first letter, like the page.
-  - **Hidden behind `#if DEBUG`** (the Profile row and the emoji grid) until Y-118, or a release
-    would offer settings that are not saved. The form does not put the emoji into `Service`:
-    today's rules refuse the field and `add` is fire-and-forget, so the service would vanish.
+  - **The Profile row is hidden behind `#if DEBUG`** until the settings are saved, or a release
+    would offer settings that are lost.
   - The rules live in `BookingSlug` (the same as `backend/src/booking/slug.ts`, change both
     together) and `OnlineBookingViewModel`: the toggle always works and unlocks the fields (user:
     a locked toggle read as broken); an open page needs a valid link and an offered service to be
@@ -3815,7 +3822,7 @@ this file is just "what's done, what's next," not a design doc.
   - A save that makes a link live (first save, reopened, renamed) shows `BookingReadyPopup` with the
     link and Copy; other saves show a toast. While the page is open its link also sits in the
     Профіль card under «Онлайн-запис» (user). `StatsView` holds the saved page in memory until
-    Y-118 reads it from Firestore.
+    the saving PR reads it from Firestore.
   - `PlanEmojiGrid` / `PlanEmojiTile` became `EmojiGrid` / `EmojiTile` in `Assets/UICommons/`.
   - Verified: new unit tests seen red first, then the full suite; clicked through on iOS 18.6 (light)
     and 26.1 (dark) in English, the no-services state in Ukrainian and Polish.
@@ -4200,8 +4207,9 @@ those items are referred to by name, so the list can grow without renumbering an
              phone reaching Розклад, and "Додати в календар" in Instagram's browser. Before the link is shared with real
              clients: the privacy policy needs a section for them.
           5. ~~**Y-117 app UI**~~ — **done** (under "Done").
-          6. **Y-118 app logic** — remove the `#if DEBUG` around both Y-117 entry points; the real
-             `hasOfferedService`; server errors per field; settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`
+          6. ~~**Y-118 service emoji**~~ — **done** (under "Done"); its rules wait for the Console.
+          7. **App logic (next number)** — remove the `#if DEBUG` around the Profile row; the real
+             `hasOfferedService`; server errors per field; settings through `YOiAPI`, `Slot.bookedOnline`
              cleared on the knowing edit paths, rules. The rule must refuse only when the stored
              slot is **still booked** and `bookedOnline`: a slot booked online and cancelled by an
              app without Y-118 keeps the flag while free (Y-111 review).

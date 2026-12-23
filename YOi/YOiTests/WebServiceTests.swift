@@ -44,6 +44,26 @@ struct WebServiceTests {
         #expect(recorder.requests.first?.httpMethod == "DELETE")
     }
 
+    @Test func putSendsTheBodyAsJSON() async throws {
+        let recorder = RecordingFetch([(200, #"{"id":"a"}"#)])
+        let body = Data(#"{"name":"Anna"}"#.utf8)
+
+        _ = try await service(recorder).call(Resource<Item>(url: url, method: .put(body)))
+        let request = recorder.requests.first
+
+        #expect(request?.httpMethod == "PUT")
+        #expect(request?.httpBody == body)
+        #expect(request?.value(forHTTPHeaderField: "Content-Type") == "application/json")
+    }
+
+    @Test func nonSuccessKeepsTheBody() async {
+        let recorder = RecordingFetch([(400, #"{"code":"invalid"}"#)])
+
+        await #expect(throws: HTTPError.status(400, body: Data(#"{"code":"invalid"}"#.utf8))) {
+            try await service(recorder).call(Resource<Item>(url: url))
+        }
+    }
+
     @Test(arguments: [401, 404, 500, 503])
     func nonSuccessThrowsItsStatus(status: Int) async {
         let recorder = RecordingFetch([(status, "")])

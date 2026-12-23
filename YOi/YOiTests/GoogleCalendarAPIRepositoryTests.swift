@@ -25,6 +25,12 @@ struct GoogleCalendarAPIRepositoryTests {
         #expect(GoogleCalendarAPIRepository.calendarError(HTTPError.status(401)) == .expired)
     }
 
+    @Test func expiredWhateverTheBody() {
+        let error = HTTPError.status(401, body: Data("x".utf8))
+
+        #expect(GoogleCalendarAPIRepository.calendarError(error) == .expired)
+    }
+
     @Test(arguments: [HTTPError.status(403), .status(500), .invalidResponse])
     func otherResponseIsUnavailable(_ error: HTTPError) {
         #expect(GoogleCalendarAPIRepository.calendarError(error) == .unavailable)

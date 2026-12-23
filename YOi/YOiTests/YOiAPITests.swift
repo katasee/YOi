@@ -16,6 +16,25 @@ struct YOiAPITests {
         #expect(request?.timeoutInterval == 30)
     }
 
+    @Test func saveBookingPageSendsMethodURLAndBearer() async throws {
+        let answer = #"{"isEnabled":true,"slug":"anna","displayName":"Anna","timeZone":"Europe/Kyiv"}"#
+        let recorder = RecordingFetch([(200, answer)])
+        let sent = BookingPageDocument(
+            page: BookingPage(isEnabled: true, slug: "Anna", displayName: "Anna", about: "Brows"),
+            timeZone: "Europe/Kyiv"
+        )
+
+        let saved = try await api(recorder).saveBookingPage(sent, idToken: "token")
+        let request = recorder.requests.first
+        let body = try JSONDecoder().decode(BookingPageDocument.self, from: request?.httpBody ?? Data())
+
+        #expect(request?.httpMethod == "PUT")
+        #expect(request?.url?.absoluteString == "https://api.getyoi.app/booking-page")
+        #expect(request?.value(forHTTPHeaderField: "Authorization") == "Bearer token")
+        #expect(body == sent)
+        #expect(saved.page == BookingPage(isEnabled: true, slug: "anna", displayName: "Anna"))
+    }
+
     private func api(_ recorder: RecordingFetch) -> YOiAPI {
         YOiAPI(webService: WebService { recorder.respond(to: $0) })
     }

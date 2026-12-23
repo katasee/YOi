@@ -6,6 +6,36 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-118 — Service emoji saved** (split off from the app logic, user). `Service.emoji: String?`
+  is written and read by the service form. In the Мої послуги row it takes the star's place and its
+  job (user): a tap stops or offers the service, a stopped one is grey and faded; a service without
+  an emoji keeps the star. Розклад and the booking
+  popup never show it (user). `firestore.rules` allows it (1 to 16 characters). **Publish the
+  rules in the Console before a build with this reaches a phone**: the old rules refuse the whole
+  service, and `add` is fire-and-forget, so it would vanish from the list. An app version without
+  the field drops the emoji when it edits a service.
+  - Verified: new tests seen red first, 434 unit tests and 7 UI flows, a Release build; the
+    schedule and the booking popup checked for no emoji on iOS 18.6. The rules are not checked.
+- **Y-117 — Online booking, app UI** (item 36, step 3; in memory, saving is the next app PR). Профіль →
+  «Онлайн-запис» pushes `OnlineBookingView` (`Master/OnlineBooking/`): the toggle, the link with
+  Copy and Share, name / specialty / about / address, social networks added from a menu, and a
+  "Немає послуг для запису" card that leads to Мої послуги. The service form has an emoji grid
+  with its own list (`Service.emojiChoices`); a second tap clears the choice, and the tile then
+  shows the name's first letter, like the page.
+  - **The Profile row is hidden behind `#if DEBUG`** until the settings are saved, or a release
+    would offer settings that are lost.
+  - The rules live in `BookingSlug` (the same as `backend/src/booking/slug.ts`, change both
+    together) and `OnlineBookingViewModel`: the toggle always works and unlocks the fields (user:
+    a locked toggle read as broken); an open page needs a valid link and an offered service to be
+    **saved**; turning off a live page asks first (`BookingClosePopup`) and saves at once, without
+    the checkmark, keeping the saved content (user); and Copy / Share use the **saved** link, not the typed one.
+  - A save that makes a link live (first save, reopened, renamed) shows `BookingReadyPopup` with the
+    link and Copy; other saves show a toast. While the page is open its link also sits in the
+    Профіль card under «Онлайн-запис» (user). `StatsView` holds the saved page in memory until
+    the saving PR reads it from Firestore.
+  - `PlanEmojiGrid` / `PlanEmojiTile` became `EmojiGrid` / `EmojiTile` in `Assets/UICommons/`.
+  - Verified: new unit tests seen red first, then the full suite; clicked through on iOS 18.6 (light)
+    and 26.1 (dark) in English, the no-services state in Ukrainian and Polish.
 - **PR1 — data layer**: `Models/` (`UserProfile`, `Service`, `Block`), `Services/Repositories/`
   (protocols) + `Services/Firestore/` (implementations), `firestore.rules` (format validation,
   privilege-escalation protection, client-booking field pinning). Firebase SDK as remote SPM
@@ -4181,8 +4211,10 @@ those items are referred to by name, so the list can grow without renumbering an
              proxy` 1 probably reads a Railway hop there. Still to check: a real booking on a
              phone reaching Розклад, and "Додати в календар" in Instagram's browser. Before the link is shared with real
              clients: the privacy policy needs a section for them.
-          5. **Y-117 app UI** — Профіль → «Онлайн-запис», the service emoji picker, in memory.
-          6. **Y-118 app logic** — settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`
+          5. ~~**Y-117 app UI**~~ — **done** (under "Done").
+          6. ~~**Y-118 service emoji**~~ — **done** (under "Done"); its rules wait for the Console.
+          7. **App logic (next number)** — remove the `#if DEBUG` around the Profile row; the real
+             `hasOfferedService`; server errors per field; settings through `YOiAPI`, `Slot.bookedOnline`
              cleared on the knowing edit paths, rules. The rule must refuse only when the stored
              slot is **still booked** and `bookedOnline`: a slot booked online and cancelled by an
              app without Y-118 keeps the flag while free (Y-111 review).

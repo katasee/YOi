@@ -36,6 +36,7 @@ Everything a master owns lives under `users/{uid}/`; repositories reach it throu
 - A client has one handle, read through `Client.handle`; messengers through `reachableMessengers`.
 - Services keep the master's own order: read through `sortedByOrder()`, and carry `position` over
   in every edit, because `update` writes the whole model.
+- `BookingSlug.swift` repeats the server's `backend/src/booking/slug.ts`: change both together.
 
 ## Writes
 

@@ -47,7 +47,8 @@ she books them herself, or they book a free window on her web page (below).
 - A public booking page, `getyoi.app/book/<slug>` (Y-110…Y-116), served by our own server
   (`backend/`): the client picks a service, a day and a time, leaves a name and one contact, and
   the window is booked in the master's cabinet; no account, no payment. In Ukrainian, Polish and
-  English. The page is live, but the app has no screen to turn it on yet (Y-117/Y-118).
+  English. The page is live. The app has its settings screen, Профіль → «Онлайн-запис» (Y-117),
+  but it does not save them yet, so releases hide it.
 - The interface in Ukrainian, Polish (Y-85) and English, following the iPhone's language; any
   other language falls back to English.
 
@@ -66,7 +67,8 @@ events/{autoId}          date, startTime, endTime, templateId? + emoji/name snap
                          (no templateId = a one-off plan, typed in place, Y-58)
                          (weekdays[] + fromDate, skippedDates[] with the weekly repeat)
 eventTemplates/{autoId}  emoji, name                                      — "Мої справи"
-services/{autoId}        name, price (whole units of the cabinet currency), isFavorite?
+services/{autoId}        name, price (whole units of the cabinet currency), isActive? (offered to clients),
+                         position? (her own order), emoji? (Мої послуги and the booking page only)
 settings/bookingPage     the public page's settings                — written only by the server
 ```
 

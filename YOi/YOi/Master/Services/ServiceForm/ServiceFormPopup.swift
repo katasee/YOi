@@ -25,8 +25,8 @@ struct ServiceFormPopup: View {
     var body: some View {
         PopupContainer(blursBackground: blursBackground, onDismiss: onDismiss) { dismiss in
             title
-            nameField
-            priceField
+            details
+            emojiGrid
             errorText
             actions(dismiss: dismiss)
         }
@@ -36,6 +36,25 @@ struct ServiceFormPopup: View {
         Text(viewModel.mode.titleKey)
             .font(.elmsSans(.bold, 18))
             .foregroundStyle(Color.ink)
+    }
+
+    private var details: some View {
+        HStack(spacing: ServicesMetrics.Spacing.rowContentSpacing) {
+            EmojiTile(emoji: viewModel.tileText, size: .picked)
+
+            VStack(spacing: PopupContainerLayout.rowSpacing) {
+                nameField
+                priceField
+            }
+        }
+    }
+
+    private var emojiGrid: some View {
+        EmojiGrid(
+            choices: Service.emojiChoices,
+            selection: viewModel.emoji,
+            onSelect: viewModel.selectEmoji
+        )
     }
 
     private var nameField: some View {

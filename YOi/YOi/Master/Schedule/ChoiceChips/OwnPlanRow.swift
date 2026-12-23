@@ -9,7 +9,7 @@ struct OwnPlanRow: View {
         VStack(alignment: .leading, spacing: PopupContainerLayout.rowSpacing) {
             HStack(spacing: ScheduleMetrics.Spacing.ownPlanRowSpacing) {
                 Button(action: toggleEmojiGrid) {
-                    PlanEmojiTile(emoji: plan.emoji)
+                    EmojiTile(emoji: plan.emoji)
                 }
                 .buttonStyle(.plain)
 
@@ -19,11 +19,19 @@ struct OwnPlanRow: View {
             }
 
             if isPickingEmoji {
-                PlanEmojiGrid(selection: $plan.emoji)
+                EmojiGrid(
+                    choices: EventTemplate.emojiChoices,
+                    selection: plan.emoji,
+                    onSelect: selectEmoji
+                )
                     .transition(.opacity)
             }
         }
         .onChange(of: plan.emoji, collapseEmojiGrid)
+    }
+
+    private func selectEmoji(_ emoji: String) {
+        plan.emoji = emoji
     }
 
     private func toggleEmojiGrid() {

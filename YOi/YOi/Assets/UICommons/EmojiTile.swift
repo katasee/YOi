@@ -1,30 +1,39 @@
 import SwiftUI
 
-struct PlanEmojiTile: View {
+struct EmojiTile: View {
     enum Size {
         case row
         case picked
 
         var side: CGFloat {
             switch self {
-            case .row: PlansMetrics.Size.emojiTile
-            case .picked: PlansMetrics.Size.pickedTile
+            case .row: Layout.rowSide
+            case .picked: Layout.pickedSide
             }
         }
 
         var cornerRadius: CGFloat {
             switch self {
-            case .row: PlansMetrics.Size.emojiTileCornerRadius
-            case .picked: PlansMetrics.Size.pickedTileCornerRadius
+            case .row: Layout.rowCornerRadius
+            case .picked: Layout.pickedCornerRadius
             }
         }
 
         var glyph: CGFloat {
             switch self {
-            case .row: PlansMetrics.Size.emojiGlyph
-            case .picked: PlansMetrics.Size.pickedGlyph
+            case .row: Layout.rowGlyph
+            case .picked: Layout.pickedGlyph
             }
         }
+    }
+
+    private enum Layout {
+        static let rowSide: CGFloat = 44
+        static let rowCornerRadius: CGFloat = 14
+        static let rowGlyph: CGFloat = 22
+        static let pickedSide: CGFloat = 56
+        static let pickedCornerRadius: CGFloat = 18
+        static let pickedGlyph: CGFloat = 28
     }
 
     let emoji: String
@@ -38,13 +47,11 @@ struct PlanEmojiTile: View {
     }
 }
 
-#if DEBUG
 #Preview {
     HStack(spacing: 16) {
-        PlanEmojiTile(emoji: "🥊")
-        PlanEmojiTile(emoji: "🦷", size: .picked)
+        EmojiTile(emoji: "🥊")
+        EmojiTile(emoji: "🦷", size: .picked)
     }
     .padding()
     .background(Color.background)
 }
-#endif

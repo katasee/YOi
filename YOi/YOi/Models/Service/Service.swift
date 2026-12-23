@@ -6,6 +6,7 @@ struct Service: Identifiable, Codable, Named {
     var price: Int
     var isActive: Bool?
     var position: Int?
+    var emoji: String?
 
     var isOffered: Bool {
         isActive ?? true

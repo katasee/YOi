@@ -7,9 +7,9 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 
 - **Backend stage** (order set by the user): server, account deletion, online booking, SMS,
   subscription. The first two are done.
-- **Online booking.** The server, the page and the Worker are live. Left:
-  1. Y-117 app screen and Y-118 service emoji: written, on their branches. Publish `firestore.rules`
-     before a build with the emoji reaches a phone.
+- **Online booking.** The server, the page and the Worker are live. The app screen
+  (Y-117) is merged but saves nothing yet, so releases hide it. Left:
+  1. Publish `firestore.rules` before a build with the service emoji (Y-118) reaches a phone.
   2. App logic: save the settings through `YOiAPI`, server errors per field, the real check for an
      offered service, `Slot.bookedOnline` cleared on the knowing edits, then remove `#if DEBUG` around
      the Profile row. The rule refuses only a slot that is **still booked** and `bookedOnline`.

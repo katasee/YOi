@@ -21,7 +21,11 @@ struct PlanFormPopup: View {
         PopupContainer(onDismiss: onDismiss) { dismiss in
             header
             nameRow
-            PlanEmojiGrid(selection: $viewModel.emoji)
+            EmojiGrid(
+                choices: EventTemplate.emojiChoices,
+                selection: viewModel.emoji,
+                onSelect: selectEmoji
+            )
             actions(dismiss: dismiss)
         }
     }
@@ -40,7 +44,7 @@ struct PlanFormPopup: View {
 
     private var nameRow: some View {
         HStack(spacing: PlansMetrics.Spacing.nameRowSpacing) {
-            PlanEmojiTile(emoji: viewModel.emoji, size: .picked)
+            EmojiTile(emoji: viewModel.emoji, size: .picked)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: PlansMetrics.Spacing.nameLabelSpacing) {
@@ -67,6 +71,10 @@ struct PlanFormPopup: View {
                 action: { save(then: dismiss) }
             )
         }
+    }
+
+    private func selectEmoji(_ emoji: String) {
+        viewModel.emoji = emoji
     }
 
     private func save(then dismiss: () -> Void) {

@@ -9,6 +9,7 @@ final class ServiceFormViewModel: Identifiable {
 
     let mode: ServiceFormMode
 
+    private(set) var emoji: String?
     private(set) var errorMessage: String?
     private(set) var isSaving = false
     private(set) var savedService: Service?
@@ -27,6 +28,14 @@ final class ServiceFormViewModel: Identifiable {
 
     var canSubmit: Bool {
         trimmedName.isEmpty == false && (Self.parsePrice(priceText) ?? 0) > 0
+    }
+
+    var tileText: String {
+        emoji ?? trimmedName.prefix(1).uppercased()
+    }
+
+    func selectEmoji(_ choice: String) {
+        emoji = choice == emoji ? nil : choice
     }
 
     func submit() async -> Bool {

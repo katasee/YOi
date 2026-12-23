@@ -98,6 +98,30 @@ struct ServiceFormViewModelTests {
         #expect(repository.services.count == 1)
     }
 
+    @Test func secondTapClearsTheEmoji() {
+        let viewModel = makeViewModel(.add(position: 0))
+
+        viewModel.selectEmoji("💅")
+        #expect(viewModel.emoji == "💅")
+
+        viewModel.selectEmoji("🎨")
+        #expect(viewModel.emoji == "🎨")
+
+        viewModel.selectEmoji("🎨")
+        #expect(viewModel.emoji == nil)
+    }
+
+    @Test func tileShowsTheEmojiOrTheFirstLetter() {
+        let viewModel = makeViewModel(.add(position: 0))
+        #expect(viewModel.tileText == "")
+
+        viewModel.name = "  manicure"
+        #expect(viewModel.tileText == "M")
+
+        viewModel.selectEmoji("💅")
+        #expect(viewModel.tileText == "💅")
+    }
+
     private func makeViewModel(
         _ mode: ServiceFormMode,
         repository: FakeServiceRepository = FakeServiceRepository()

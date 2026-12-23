@@ -3798,6 +3798,21 @@ this file is just "what's done, what's next," not a design doc.
     have changed (`olya.nails` on Telegram) is refused on the page, and after a lost answer the
     page reloads the offer to tell "not booked" from "maybe booked". Not done: `.ics` lines are not folded at 75 octets. Not yet seen
     live: "Додати в календар" inside Instagram's browser.
+- **Y-117 — Online booking, app UI** (item 36, step 3; in memory, saving is Y-118). Профіль →
+  «Онлайн-запис» pushes `OnlineBookingView` (`Master/OnlineBooking/`): the toggle, the link with
+  Copy and Share, name / specialty / about / address, social networks added from a menu, and a
+  "Немає послуг для запису" card that leads to Мої послуги. The service form has an emoji grid
+  with its own list (`Service.emojiChoices`); a second tap clears the choice, and the tile then
+  shows the name's first letter, like the page.
+  - **Hidden behind `#if DEBUG`** (the Profile row and the emoji grid) until Y-118, or a release
+    would offer settings that are not saved. The form does not put the emoji into `Service`:
+    today's rules refuse the field and `add` is fire-and-forget, so the service would vanish.
+  - The rules live in `BookingSlug` (the same as `backend/src/booking/slug.ts`, change both
+    together) and `OnlineBookingViewModel`: the toggle needs a valid link and an offered service, an
+    open page can always be closed, and Copy / Share use the **saved** link, not the typed one.
+  - `PlanEmojiGrid` / `PlanEmojiTile` became `EmojiGrid` / `EmojiTile` in `Assets/UICommons/`.
+  - Verified: new unit tests seen red first, then the full suite; clicked through on iOS 18.6 (light)
+    and 26.1 (dark) in English, the no-services state in Ukrainian and Polish.
   - Follow-up from the first tests on a phone (#139, #140): picking a service or a time moves
     to the next step in one transition, step 2 keeps its height while the client changes dates,
     Safari no longer loses the scroll position, and the calendar event lasts an hour. Checked with
@@ -4182,8 +4197,9 @@ those items are referred to by name, so the list can grow without renumbering an
              proxy` 1 probably reads a Railway hop there. Still to check: a real booking on a
              phone reaching Розклад, and "Додати в календар" in Instagram's browser. Before the link is shared with real
              clients: the privacy policy needs a section for them.
-          5. **Y-117 app UI** — Профіль → «Онлайн-запис», the service emoji picker, in memory.
-          6. **Y-118 app logic** — settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`
+          5. ~~**Y-117 app UI**~~ — **done** (under "Done").
+          6. **Y-118 app logic** — remove the `#if DEBUG` around both Y-117 entry points; the real
+             `hasOfferedService`; server errors per field; settings through `YOiAPI`, `Service.emoji`, `Slot.bookedOnline`
              cleared on the knowing edit paths, rules. The rule must refuse only when the stored
              slot is **still booked** and `bookedOnline`: a slot booked online and cancelled by an
              app without Y-118 keeps the flag while free (Y-111 review).

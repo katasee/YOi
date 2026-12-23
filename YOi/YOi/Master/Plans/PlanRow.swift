@@ -5,7 +5,7 @@ struct PlanRow: View {
 
     var body: some View {
         HStack(spacing: PlansMetrics.Spacing.rowContentSpacing) {
-            PlanEmojiTile(emoji: template.emoji)
+            EmojiTile(emoji: template.emoji)
             name
 
             Spacer(minLength: 0)

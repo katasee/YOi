@@ -1,8 +1,20 @@
 import SwiftUI
 
 struct OnlineBookingView: View {
+    private enum Popup: Identifiable {
+        case ready(URL)
+        case close
+
+        var id: String {
+            switch self {
+            case .ready: "ready"
+            case .close: "close"
+            }
+        }
+    }
+
     @State private var viewModel: OnlineBookingViewModel
-    @State private var isReadyPopupShown = false
+    @State private var popup: Popup?
     @Environment(ToastCenter.self) private var toastCenter: ToastCenter?
 
     private let onSaved: (BookingPage?) -> Void
@@ -55,15 +67,10 @@ struct OnlineBookingView: View {
             }
         }
         .onChange(of: viewModel.page.slug, viewModel.normalizeSlug)
-        .fullScreenCover(isPresented: $isReadyPopupShown) {
-            if let link = viewModel.link {
-                BookingReadyPopup(
-                    link: link,
-                    onCopied: showCopied,
-                    onDismiss: hideReadyPopup
-                )
+        .onChange(of: viewModel.page.isEnabled, confirmClosing)
+        .fullScreenCover(item: $popup) { popup in
+            popupContent(popup)
                 .presentationBackground(.clear)
-            }
         }
     }
 
@@ -96,6 +103,24 @@ struct OnlineBookingView: View {
         }
     }
 
+    @ViewBuilder
+    private func popupContent(_ popup: Popup) -> some View {
+        switch popup {
+        case .ready(let link):
+            BookingReadyPopup(
+                link: link,
+                onCopied: showCopied,
+                onDismiss: hidePopup
+            )
+        case .close:
+            BookingClosePopup(
+                onKeepOpen: viewModel.keepOpen,
+                onClose: close,
+                onDismiss: hidePopup
+            )
+        }
+    }
+
     private func save() {
         guard let result = viewModel.save() else { return }
 
@@ -103,8 +128,8 @@ struct OnlineBookingView: View {
 
         switch result {
         case .published:
-            withoutPresentationAnimation {
-                isReadyPopupShown = true
+            if let link = viewModel.link {
+                show(.ready(link))
             }
         case .updated:
             toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.saved"), style: .success))
@@ -115,9 +140,27 @@ struct OnlineBookingView: View {
         toastCenter?.show(.linkCopied)
     }
 
-    private func hideReadyPopup() {
+    private func confirmClosing() {
+        guard viewModel.needsCloseConfirmation else { return }
+
+        show(.close)
+    }
+
+    private func close() {
+        viewModel.close()
+        onSaved(viewModel.savedPage)
+        toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.closed"), style: .success))
+    }
+
+    private func show(_ popup: Popup) {
         withoutPresentationAnimation {
-            isReadyPopupShown = false
+            self.popup = popup
+        }
+    }
+
+    private func hidePopup() {
+        withoutPresentationAnimation {
+            popup = nil
         }
     }
 }

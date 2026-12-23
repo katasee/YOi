@@ -3810,7 +3810,8 @@ this file is just "what's done, what's next," not a design doc.
   - The rules live in `BookingSlug` (the same as `backend/src/booking/slug.ts`, change both
     together) and `OnlineBookingViewModel`: the toggle always works and unlocks the fields (user:
     a locked toggle read as broken); an open page needs a valid link and an offered service to be
-    **saved**; closing one with a broken link keeps the saved page, only closed; and Copy / Share use the **saved** link, not the typed one.
+    **saved**; turning off a live page asks first (`BookingClosePopup`) and saves at once, without
+    the checkmark, keeping the saved content (user); and Copy / Share use the **saved** link, not the typed one.
   - A save that makes a link live (first save, reopened, renamed) shows `BookingReadyPopup` with the
     link and Copy; other saves show a toast. While the page is open its link also sits in the
     Профіль card under «Онлайн-запис» (user). `StatsView` holds the saved page in memory until

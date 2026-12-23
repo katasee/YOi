@@ -24,36 +24,50 @@ struct OnlineBookingViewModelTests {
         #expect(viewModel.canSave)
     }
 
-    @Test func openPageNeedsAServiceToSaveButCanBeClosed() {
+    @Test func openPageNeedsAServiceToSave() {
         let viewModel = OnlineBookingViewModel(
             displayName: "Anna",
             savedPage: savedPage,
             hasOfferedService: false
         )
         viewModel.page.about = "Brows"
-        #expect(viewModel.canSave == false)
 
-        viewModel.page.isEnabled = false
-        #expect(viewModel.canSave)
+        #expect(viewModel.canSave == false)
     }
 
-    @Test func closingWithABrokenLinkKeepsTheSavedPage() {
+    @Test func onlyALivePageAsksBeforeClosing() {
+        let draft = OnlineBookingViewModel(displayName: "Anna")
+        draft.page.isEnabled = true
+        draft.page.isEnabled = false
+        #expect(draft.needsCloseConfirmation == false)
+
+        let live = OnlineBookingViewModel(displayName: "Anna", savedPage: savedPage)
+        #expect(live.needsCloseConfirmation == false)
+
+        live.page.isEnabled = false
+        #expect(live.needsCloseConfirmation)
+
+        live.keepOpen()
+        #expect(live.page.isEnabled)
+        #expect(live.needsCloseConfirmation == false)
+    }
+
+    @Test func closingSavesAtOnceAndKeepsTheRest() {
         let viewModel = OnlineBookingViewModel(displayName: "Anna", savedPage: savedPage)
         viewModel.page.slug = ""
-        #expect(viewModel.canSave == false)
-
         viewModel.page.isEnabled = false
-        #expect(viewModel.slugProblem == nil)
 
-        let result = viewModel.save()
+        viewModel.close()
 
-        #expect(result == .updated)
+        #expect(viewModel.savedPage == BookingPage(isEnabled: false, slug: "anna", displayName: "Anna"))
         #expect(viewModel.link == nil)
-        #expect(viewModel.page == BookingPage(isEnabled: false, slug: "anna", displayName: "Anna"))
+        #expect(viewModel.needsCloseConfirmation == false)
+        #expect(viewModel.canSave == false)
     }
 
     @Test func saveNeedsAName() {
         let viewModel = OnlineBookingViewModel(displayName: "  ")
+        viewModel.page.isEnabled = true
         viewModel.page.slug = "anna"
         #expect(viewModel.canSave == false)
 
@@ -92,10 +106,7 @@ struct OnlineBookingViewModelTests {
         let renamed = viewModel.save()
         #expect(renamed == .published)
 
-        viewModel.page.isEnabled = false
-        let closed = viewModel.save()
-        #expect(closed == .updated)
-
+        viewModel.close()
         viewModel.page.isEnabled = true
         let reopened = viewModel.save()
         #expect(reopened == .published)

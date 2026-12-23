@@ -32,9 +32,17 @@ final class OnlineBookingViewModel {
     }
 
     var canSave: Bool {
-        guard let pageToSave else { return false }
+        let cleaned = page.cleaned
 
-        return pageToSave != savedPage && (pageToSave.isEnabled == false || hasOfferedService)
+        return page.isEnabled
+            && hasOfferedService
+            && cleaned != savedPage
+            && cleaned.displayName.isEmpty == false
+            && BookingSlug.problem(in: cleaned.slug) == nil
+    }
+
+    var needsCloseConfirmation: Bool {
+        page.isEnabled == false && savedPage?.isEnabled == true
     }
 
     var link: URL? {
@@ -62,29 +70,21 @@ final class OnlineBookingViewModel {
     }
 
     func save() -> SaveResult? {
-        guard canSave, let pageToSave else { return nil }
+        guard canSave else { return nil }
 
         let previousLink = link
-        page = pageToSave
-        savedPage = pageToSave
+        page = page.cleaned
+        savedPage = page
 
-        return link == nil || link == previousLink ? .updated : .published
+        return link == previousLink ? .updated : .published
     }
 
-    private var pageToSave: BookingPage? {
-        let cleaned = page.cleaned
-
-        if cleaned.displayName.isEmpty == false, BookingSlug.problem(in: cleaned.slug) == nil {
-            return cleaned
-        }
-
-        return page.isEnabled ? nil : closedSavedPage
+    func close() {
+        page.isEnabled = false
+        savedPage?.isEnabled = false
     }
 
-    private var closedSavedPage: BookingPage? {
-        var closed = savedPage
-        closed?.isEnabled = false
-
-        return closed
+    func keepOpen() {
+        page.isEnabled = true
     }
 }

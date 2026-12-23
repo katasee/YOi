@@ -1,0 +1,21 @@
+---
+paths:
+  - "firestore.rules"
+---
+# Firestore security rules
+
+Deployed **by hand** in Firebase Console → Firestore → Rules. Publish them before a build that needs
+them reaches a phone: most writes are fire-and-forget, so a refusal is never seen.
+
+- One gate, `isVerifiedOwner(uid)`. The exception is `create` of `users/{uid}`: sign-up writes it
+  before the email is verified. No roles.
+- `write` includes delete, where `request.resource` is `null`. Validation goes on
+  `create, update`, with `delete` allowed separately.
+- `monthlyStats` has no `update` on purpose: a summary is written once.
+- `writesOnly(keys)` lists what the **model encodes**, not what the form shows: leaving `uid` out broke
+  every sign-up in production. Never `affectedKeys()`: it counts removed keys and refuses a rewrite
+  that drops a legacy field.
+- Check a field with `isWritten(key)`, so a legacy value never blocks an unrelated update.
+- String caps are generous on purpose: the forms have no limits.
+- A new onboarding step, currency or stored property is an edit here in the same PR.
+- The Rules Playground cannot check `clients`: its timestamp type fails there.

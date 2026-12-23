@@ -58,7 +58,7 @@ service cloud.firestore {
     }
 
     // A client needs a handle or a name; an absent field is left out, never stored empty.
-    // Phone is not validated (data-layer.md).
+    // Phone is not validated: a malformed one breaks nothing server-side.
     function hasValidClientFormat() {
       let data = request.resource.data;
       let hasInstagram = 'instagram' in data;

@@ -4239,6 +4239,72 @@
         }
       }
     },
+    "onlineBooking.problem.handle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the username or link."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź nazwę lub link."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте нік або посилання."
+          }
+        }
+      }
+    },
+    "onlineBooking.problem.phone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the number. It must start with a country code, such as +380."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź numer. Musi zaczynać się od kodu kraju, na przykład +48."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте номер. Він має починатися з коду країни, наприклад +380."
+          }
+        }
+      }
+    },
+    "onlineBooking.problem.tooLong" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This text is too long. Shorten it."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst jest za długi. Skróć go."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задовгий текст. Скоротіть його."
+          }
+        }
+      }
+    },
     "onlineBooking.ready.copy" : {
       "localizations" : {
         "en" : {

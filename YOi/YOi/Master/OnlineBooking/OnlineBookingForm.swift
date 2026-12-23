@@ -37,11 +37,12 @@ struct OnlineBookingForm: View {
             .padding(.vertical, OnlineBookingMetrics.Spacing.toggleVerticalPadding)
             .cardSurface(padding: 0, cornerRadius: OnlineBookingMetrics.Size.cardCornerRadius)
 
-            BookingProfileFields(page: $viewModel.page)
+            BookingProfileFields(page: $viewModel.page, hasProblem: viewModel.problem)
 
             BookingSocialsSection(
                 socials: $viewModel.page.socials,
                 availableNetworks: viewModel.availableNetworks,
+                hasProblem: viewModel.problem,
                 onAdd: viewModel.add,
                 onRemove: viewModel.remove
             )

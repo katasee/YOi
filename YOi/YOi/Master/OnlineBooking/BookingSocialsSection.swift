@@ -3,6 +3,7 @@ import SwiftUI
 struct BookingSocialsSection: View {
     @Binding var socials: [BookingSocial]
     let availableNetworks: [BookingNetwork]
+    let hasProblem: (BookingPageField) -> Bool
     let onAdd: (BookingNetwork) -> Void
     let onRemove: (BookingNetwork) -> Void
 
@@ -12,6 +13,10 @@ struct BookingSocialsSection: View {
 
             ForEach($socials) { $social in
                 BookingSocialRow(social: $social, onRemove: onRemove)
+
+                if hasProblem(.social(social.network)) {
+                    BookingFootnote(textKey: problemKey(for: social.network), color: .destructive)
+                }
             }
 
             if availableNetworks.isEmpty == false {
@@ -21,6 +26,10 @@ struct BookingSocialsSection: View {
             BookingFootnote(textKey: "onlineBooking.socials.footer")
         }
         .animation(.snappy, value: availableNetworks)
+    }
+
+    private func problemKey(for network: BookingNetwork) -> LocalizedStringKey {
+        network.isPhone ? "onlineBooking.problem.phone" : "onlineBooking.problem.handle"
     }
 
     private var addMenu: some View {
@@ -54,6 +63,7 @@ struct BookingSocialsSection: View {
     BookingSocialsSection(
         socials: $socials,
         availableNetworks: [.telegram, .facebook],
+        hasProblem: { $0 == .social(.viber) },
         onAdd: { socials.append(BookingSocial(network: $0)) },
         onRemove: { network in socials.removeAll { $0.network == network } }
     )

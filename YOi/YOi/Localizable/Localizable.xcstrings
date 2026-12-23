@@ -4217,6 +4217,28 @@
         }
       }
     },
+    "onlineBooking.services" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Services and prices"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usługi i ceny"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Послуги й ціни"
+          }
+        }
+      }
+    },
     "onlineBooking.social.handlePlaceholder" : {
       "localizations" : {
         "en" : {

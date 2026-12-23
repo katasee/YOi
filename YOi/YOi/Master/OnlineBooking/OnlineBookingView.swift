@@ -75,6 +75,16 @@ struct OnlineBookingView: View {
                 link: viewModel.link
             )
 
+            ProfileActionRow(
+                titleKey: "onlineBooking.services",
+                systemImage: "list.bullet.rectangle",
+                showsChevron: true,
+                action: onOpenServices
+            )
+            .padding(.horizontal, OnlineBookingMetrics.Spacing.cardPadding)
+            .padding(.vertical, OnlineBookingMetrics.Spacing.toggleVerticalPadding)
+            .cardSurface(padding: 0, cornerRadius: OnlineBookingMetrics.Size.cardCornerRadius)
+
             BookingProfileFields(page: $viewModel.page)
 
             BookingSocialsSection(

@@ -4,7 +4,6 @@ struct BookingLinkSection: View {
     @Binding var slug: String
     let problem: BookingSlug.Problem?
     let link: URL?
-    let onCopy: (URL) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: OnlineBookingMetrics.Spacing.labelSpacing) {
@@ -28,7 +27,11 @@ struct BookingLinkSection: View {
             )
 
             if let link {
-                BookingLinkCard(link: link, onCopy: onCopy)
+                BookingLinkRow(link: link)
+                    .cardSurface(
+                        padding: OnlineBookingMetrics.Spacing.cardPadding,
+                        cornerRadius: OnlineBookingMetrics.Size.cardCornerRadius
+                    )
             }
         }
     }
@@ -41,8 +44,7 @@ struct BookingLinkSection: View {
     BookingLinkSection(
         slug: $slug,
         problem: .format,
-        link: AppLinks.bookingPage(slug: "anna"),
-        onCopy: { _ in }
+        link: AppLinks.bookingPage(slug: "anna")
     )
     .padding()
     .background(Color.background)

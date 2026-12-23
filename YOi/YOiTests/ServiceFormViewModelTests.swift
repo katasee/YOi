@@ -111,6 +111,38 @@ struct ServiceFormViewModelTests {
         #expect(viewModel.emoji == nil)
     }
 
+    @Test func addWritesTheEmoji() async {
+        let repository = FakeServiceRepository()
+        let viewModel = makeViewModel(.add(position: 0), repository: repository)
+        viewModel.name = "Manicure"
+        viewModel.priceText = "800"
+        viewModel.selectEmoji("💅")
+
+        _ = await viewModel.submit()
+
+        #expect(repository.services.first?.emoji == "💅")
+        #expect(viewModel.savedService?.emoji == "💅")
+    }
+
+    @Test func editLoadsTheEmojiAndCanClearIt() async {
+        let existing = Service(
+            id: "s1",
+            name: "Manicure",
+            price: 500,
+            emoji: "💅"
+        )
+        let repository = FakeServiceRepository(services: [existing])
+        let viewModel = makeViewModel(.edit(existing), repository: repository)
+        #expect(viewModel.emoji == "💅")
+
+        _ = await viewModel.submit()
+        #expect(repository.services.first?.emoji == "💅")
+
+        viewModel.selectEmoji("💅")
+        _ = await viewModel.submit()
+        #expect(repository.services.first?.emoji == nil)
+    }
+
     @Test func tileShowsTheEmojiOrTheFirstLetter() {
         let viewModel = makeViewModel(.add(position: 0))
         #expect(viewModel.tileText == "")

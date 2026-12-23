@@ -5,7 +5,8 @@ enum ServicesPreviewData {
             id: "svc-hybrid",
             name: "Манікюр гібридний (гель-лак)",
             price: 800,
-            isActive: true
+            isActive: true,
+            emoji: "💅"
         ),
         Service(
             id: "svc-classic",

@@ -3,12 +3,17 @@ import CoreGraphics
 enum OnlineBookingMetrics {
     enum Size {
         static let cardCornerRadius: CGFloat = 24
+        static let linkCornerRadius: CGFloat = 16
         static let rowMinHeight: CGFloat = 48
         static let title: CGFloat = 15
         static let footer: CGFloat = 13
         static let networkLogo: CGFloat = 22
         static let removeIcon: CGFloat = 18
         static let warningIcon: CGFloat = 15
+    }
+
+    enum Opacity {
+        static let disabled: Double = 0.4
     }
 
     enum Spacing {

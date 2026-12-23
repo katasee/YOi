@@ -1,13 +1,32 @@
 import SwiftUI
 
 struct OnlineBookingView: View {
+    private enum Popup: Identifiable {
+        case ready(URL)
+        case close
+
+        var id: String {
+            switch self {
+            case .ready: "ready"
+            case .close: "close"
+            }
+        }
+    }
+
     @State private var viewModel: OnlineBookingViewModel
+    @State private var popup: Popup?
     @Environment(ToastCenter.self) private var toastCenter: ToastCenter?
 
+    private let onSaved: (BookingPage?) -> Void
     private let onOpenServices: () -> Void
 
-    init(viewModel: OnlineBookingViewModel, onOpenServices: @escaping () -> Void) {
+    init(
+        viewModel: OnlineBookingViewModel,
+        onSaved: @escaping (BookingPage?) -> Void,
+        onOpenServices: @escaping () -> Void
+    ) {
         _viewModel = State(initialValue: viewModel)
+        self.onSaved = onSaved
         self.onOpenServices = onOpenServices
     }
 
@@ -18,23 +37,12 @@ struct OnlineBookingView: View {
                     BookingNoServicesCard(onAddService: onOpenServices)
                 }
 
-                BookingToggleCard(isEnabled: $viewModel.page.isEnabled, canToggle: viewModel.canToggle)
+                BookingToggleCard(isEnabled: $viewModel.page.isEnabled)
 
-                BookingLinkSection(
-                    slug: $viewModel.page.slug,
-                    problem: viewModel.slugProblem,
-                    link: viewModel.link,
-                    onCopy: copy
-                )
-
-                BookingProfileFields(page: $viewModel.page)
-
-                BookingSocialsSection(
-                    socials: $viewModel.page.socials,
-                    availableNetworks: viewModel.availableNetworks,
-                    onAdd: viewModel.add,
-                    onRemove: viewModel.remove
-                )
+                settings
+                    .disabled(viewModel.page.isEnabled == false)
+                    .opacity(viewModel.page.isEnabled ? 1 : OnlineBookingMetrics.Opacity.disabled)
+                    .animation(.default, value: viewModel.page.isEnabled)
             }
             .padding(.horizontal, OnlineBookingMetrics.Spacing.horizontalPadding)
             .padding(.top, OnlineBookingMetrics.Spacing.contentTopPadding)
@@ -59,17 +67,101 @@ struct OnlineBookingView: View {
             }
         }
         .onChange(of: viewModel.page.slug, viewModel.normalizeSlug)
+        .onChange(of: viewModel.page.isEnabled, confirmClosing)
+        .fullScreenCover(item: $popup) { popup in
+            popupContent(popup)
+                .presentationBackground(.clear)
+        }
+    }
+
+    private var settings: some View {
+        VStack(alignment: .leading, spacing: OnlineBookingMetrics.Spacing.sectionSpacing) {
+            BookingLinkSection(
+                slug: $viewModel.page.slug,
+                problem: viewModel.slugProblem,
+                link: viewModel.link
+            )
+
+            ProfileActionRow(
+                titleKey: "onlineBooking.services",
+                systemImage: "list.bullet.rectangle",
+                showsChevron: true,
+                action: onOpenServices
+            )
+            .padding(.horizontal, OnlineBookingMetrics.Spacing.cardPadding)
+            .padding(.vertical, OnlineBookingMetrics.Spacing.toggleVerticalPadding)
+            .cardSurface(padding: 0, cornerRadius: OnlineBookingMetrics.Size.cardCornerRadius)
+
+            BookingProfileFields(page: $viewModel.page)
+
+            BookingSocialsSection(
+                socials: $viewModel.page.socials,
+                availableNetworks: viewModel.availableNetworks,
+                onAdd: viewModel.add,
+                onRemove: viewModel.remove
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func popupContent(_ popup: Popup) -> some View {
+        switch popup {
+        case .ready(let link):
+            BookingReadyPopup(
+                link: link,
+                onCopied: showCopied,
+                onDismiss: hidePopup
+            )
+        case .close:
+            BookingClosePopup(
+                onKeepOpen: viewModel.keepOpen,
+                onClose: close,
+                onDismiss: hidePopup
+            )
+        }
     }
 
     private func save() {
-        guard viewModel.save() else { return }
+        guard let result = viewModel.save() else { return }
 
-        toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.saved"), style: .success))
+        onSaved(viewModel.savedPage)
+
+        switch result {
+        case .published:
+            if let link = viewModel.link {
+                show(.ready(link))
+            }
+        case .updated:
+            toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.saved"), style: .success))
+        }
     }
 
-    private func copy(_ link: URL) {
-        UIPasteboard.general.url = link
-        toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.copied"), style: .success))
+    private func showCopied() {
+        toastCenter?.show(.linkCopied)
+    }
+
+    private func confirmClosing() {
+        guard viewModel.needsCloseConfirmation else { return }
+
+        show(.close)
+    }
+
+    private func close() {
+        viewModel.close()
+        onSaved(viewModel.savedPage)
+        toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.closed"), style: .success))
+    }
+
+    private func show(_ popup: Popup) {
+        withoutPresentationAnimation {
+            self.popup = popup
+        }
+    }
+
+    private func hidePopup() {
+        withoutPresentationAnimation {
+            popup = nil
+        }
     }
 }
 
@@ -82,6 +174,7 @@ struct OnlineBookingView: View {
                 savedPage: OnlineBookingPreviewData.page,
                 hasOfferedService: false
             ),
+            onSaved: { _ in },
             onOpenServices: {}
         )
     }

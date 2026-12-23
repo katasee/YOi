@@ -2,7 +2,6 @@ import SwiftUI
 
 struct BookingToggleCard: View {
     @Binding var isEnabled: Bool
-    let canToggle: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: OnlineBookingMetrics.Spacing.labelSpacing) {
@@ -12,7 +11,6 @@ struct BookingToggleCard: View {
                     .foregroundStyle(Color.ink)
             }
             .tint(Color.primaryFill)
-            .disabled(canToggle == false)
             .frame(minHeight: OnlineBookingMetrics.Size.rowMinHeight)
             .padding(.horizontal, OnlineBookingMetrics.Spacing.cardPadding)
             .padding(.vertical, OnlineBookingMetrics.Spacing.toggleVerticalPadding)
@@ -27,7 +25,7 @@ struct BookingToggleCard: View {
 #Preview {
     @Previewable @State var isEnabled = true
 
-    BookingToggleCard(isEnabled: $isEnabled, canToggle: true)
+    BookingToggleCard(isEnabled: $isEnabled)
         .padding()
         .background(Color.background)
 }

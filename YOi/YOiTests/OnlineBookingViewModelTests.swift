@@ -13,19 +13,18 @@ struct OnlineBookingViewModelTests {
         #expect(viewModel.canSave == false)
     }
 
-    @Test func togglesOnlyWithSlugAndService() {
+    @Test func openPageNeedsALinkToSave() {
         let viewModel = OnlineBookingViewModel(displayName: "Anna")
-        #expect(viewModel.canToggle == false)
+        viewModel.page.isEnabled = true
+        #expect(viewModel.slugProblem == .format)
+        #expect(viewModel.canSave == false)
 
         viewModel.page.slug = "anna"
-        #expect(viewModel.canToggle)
-
-        let withoutService = OnlineBookingViewModel(displayName: "Anna", hasOfferedService: false)
-        withoutService.page.slug = "anna"
-        #expect(withoutService.canToggle == false)
+        #expect(viewModel.slugProblem == nil)
+        #expect(viewModel.canSave)
     }
 
-    @Test func openPageCanBeClosedButNotSavedOpenWithoutService() {
+    @Test func openPageNeedsAServiceToSave() {
         let viewModel = OnlineBookingViewModel(
             displayName: "Anna",
             savedPage: savedPage,
@@ -33,25 +32,42 @@ struct OnlineBookingViewModelTests {
         )
         viewModel.page.about = "Brows"
 
-        #expect(viewModel.canToggle)
         #expect(viewModel.canSave == false)
-
-        viewModel.page.isEnabled = false
-        #expect(viewModel.canSave)
     }
 
-    @Test func emptySlugIsAProblemOnlyOnAnOpenPage() {
+    @Test func onlyALivePageAsksBeforeClosing() {
+        let draft = OnlineBookingViewModel(displayName: "Anna")
+        draft.page.isEnabled = true
+        draft.page.isEnabled = false
+        #expect(draft.needsCloseConfirmation == false)
+
+        let live = OnlineBookingViewModel(displayName: "Anna", savedPage: savedPage)
+        #expect(live.needsCloseConfirmation == false)
+
+        live.page.isEnabled = false
+        #expect(live.needsCloseConfirmation)
+
+        live.keepOpen()
+        #expect(live.page.isEnabled)
+        #expect(live.needsCloseConfirmation == false)
+    }
+
+    @Test func closingSavesAtOnceAndKeepsTheRest() {
         let viewModel = OnlineBookingViewModel(displayName: "Anna", savedPage: savedPage)
         viewModel.page.slug = ""
-        #expect(viewModel.slugProblem == .format)
-
         viewModel.page.isEnabled = false
-        #expect(viewModel.slugProblem == nil)
+
+        viewModel.close()
+
+        #expect(viewModel.savedPage == BookingPage(isEnabled: false, slug: "anna", displayName: "Anna"))
+        #expect(viewModel.link == nil)
+        #expect(viewModel.needsCloseConfirmation == false)
         #expect(viewModel.canSave == false)
     }
 
     @Test func saveNeedsAName() {
         let viewModel = OnlineBookingViewModel(displayName: "  ")
+        viewModel.page.isEnabled = true
         viewModel.page.slug = "anna"
         #expect(viewModel.canSave == false)
 
@@ -61,14 +77,15 @@ struct OnlineBookingViewModelTests {
 
     @Test func saveCleansThePageAndMovesTheLink() {
         let viewModel = OnlineBookingViewModel(displayName: " Anna ")
+        viewModel.page.isEnabled = true
         viewModel.page.slug = "anna"
         viewModel.add(.instagram)
         viewModel.add(.viber)
         viewModel.page.socials[0].contact = " anna.brows "
 
-        let saved = viewModel.save()
+        let result = viewModel.save()
 
-        #expect(saved)
+        #expect(result == .published)
         #expect(viewModel.savedPage?.displayName == "Anna")
         #expect(viewModel.savedPage?.socials == [BookingSocial(network: .instagram, contact: "anna.brows")])
         #expect(viewModel.page == viewModel.savedPage)
@@ -76,6 +93,26 @@ struct OnlineBookingViewModelTests {
 
         viewModel.page.slug = "anna.new"
         #expect(viewModel.link == URL(string: "https://getyoi.app/book/anna"))
+    }
+
+    @Test func onlyANewOpenLinkIsPublished() {
+        let viewModel = OnlineBookingViewModel(displayName: "Anna", savedPage: savedPage)
+
+        viewModel.page.about = "Brows"
+        let edited = viewModel.save()
+        #expect(edited == .updated)
+
+        viewModel.page.slug = "anna.new"
+        let renamed = viewModel.save()
+        #expect(renamed == .published)
+
+        viewModel.close()
+        viewModel.page.isEnabled = true
+        let reopened = viewModel.save()
+        #expect(reopened == .published)
+
+        let unchanged = viewModel.save()
+        #expect(unchanged == nil)
     }
 
     @Test func eachNetworkIsAddedOnce() {

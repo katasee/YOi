@@ -3755,6 +3755,94 @@
         }
       }
     },
+    "onlineBooking.close.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clients won't be able to book through your link anymore. Existing bookings and settings stay."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klienci nie będą mogli już umawiać się przez twój link. Obecne wizyty i ustawienia zostaną."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клієнти більше не зможуть записатися за вашим посиланням. Наявні записи й налаштування залишаться."
+          }
+        }
+      }
+    },
+    "onlineBooking.close.submit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути"
+          }
+        }
+      }
+    },
+    "onlineBooking.close.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off online booking?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączyć rezerwacje online?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути онлайн-запис?"
+          }
+        }
+      }
+    },
+    "onlineBooking.closed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online booking is off"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezerwacje online wyłączone"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Онлайн-запис вимкнено"
+          }
+        }
+      }
+    },
     "onlineBooking.copied" : {
       "localizations" : {
         "en" : {
@@ -3782,19 +3870,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About you"
+            "value" : "About you (optional)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O tobie"
+            "value" : "O tobie (opcjonalnie)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Про себе"
+            "value" : "Про себе (необов'язково)"
           }
         }
       }
@@ -3826,19 +3914,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Address"
+            "value" : "Address (optional)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adres"
+            "value" : "Adres (opcjonalnie)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Адреса"
+            "value" : "Адреса (необов'язково)"
           }
         }
       }
@@ -3870,19 +3958,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name on the page"
+            "value" : "Name on the page *"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imię na stronie"
+            "value" : "Imię na stronie *"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ім'я на сторінці"
+            "value" : "Ім'я на сторінці *"
           }
         }
       }
@@ -3914,19 +4002,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Specialty"
+            "value" : "Specialty (optional)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Specjalizacja"
+            "value" : "Specjalizacja (opcjonalnie)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спеціальність"
+            "value" : "Спеціальність (необов'язково)"
           }
         }
       }
@@ -4046,19 +4134,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add a service, or mark an existing one with a star, to accept bookings."
+            "value" : "Add a service, or turn an existing one back on, to accept bookings."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj usługę albo oznacz istniejącą gwiazdką, aby przyjmować rezerwacje."
+            "value" : "Dodaj usługę albo włącz istniejącą, aby przyjmować rezerwacje."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Додайте послугу або позначте наявну зірочкою, щоб приймати записи."
+            "value" : "Додайте послугу або ввімкніть наявну, щоб приймати записи."
           }
         }
       }
@@ -4081,6 +4169,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Немає послуг для запису"
+          }
+        }
+      }
+    },
+    "onlineBooking.ready.copy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати"
+          }
+        }
+      }
+    },
+    "onlineBooking.ready.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the link to your Instagram bio or send it to clients so they can book themselves."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj link do profilu na Instagramie albo wyślij go klientom, żeby sami umawiali wizyty."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте посилання в профіль Instagram або надішліть клієнтам, щоб вони записувалися самі."
+          }
+        }
+      }
+    },
+    "onlineBooking.ready.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your page is ready"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja strona jest gotowa"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша сторінка готова"
           }
         }
       }
@@ -4112,19 +4266,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link"
+            "value" : "Link *"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link"
+            "value" : "Link *"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Посилання"
+            "value" : "Посилання *"
           }
         }
       }
@@ -4134,19 +4288,41 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Social networks"
+            "value" : "Social networks (optional)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sieci społecznościowe"
+            "value" : "Sieci społecznościowe (opcjonalnie)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Соцмережі"
+            "value" : "Соцмережі (необов'язково)"
+          }
+        }
+      }
+    },
+    "onlineBooking.services" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Services and prices"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usługi i ceny"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Послуги й ціни"
           }
         }
       }

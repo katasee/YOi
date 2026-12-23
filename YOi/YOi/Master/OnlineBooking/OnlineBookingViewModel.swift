@@ -4,6 +4,11 @@ import Observation
 @MainActor
 @Observable
 final class OnlineBookingViewModel {
+    enum SaveResult {
+        case published
+        case updated
+    }
+
     var page: BookingPage
 
     private(set) var savedPage: BookingPage?
@@ -21,26 +26,27 @@ final class OnlineBookingViewModel {
     }
 
     var slugProblem: BookingSlug.Problem? {
-        guard page.slug.isEmpty == false || page.isEnabled else { return nil }
+        guard page.isEnabled else { return nil }
 
         return BookingSlug.problem(in: page.slug)
-    }
-
-    var canToggle: Bool {
-        page.isEnabled || (hasOfferedService && BookingSlug.problem(in: page.slug) == nil)
     }
 
     var canSave: Bool {
         let cleaned = page.cleaned
 
-        return cleaned != savedPage
+        return page.isEnabled
+            && hasOfferedService
+            && cleaned != savedPage
             && cleaned.displayName.isEmpty == false
             && BookingSlug.problem(in: cleaned.slug) == nil
-            && (cleaned.isEnabled == false || hasOfferedService)
+    }
+
+    var needsCloseConfirmation: Bool {
+        page.isEnabled == false && savedPage?.isEnabled == true
     }
 
     var link: URL? {
-        savedPage.map { AppLinks.bookingPage(slug: $0.slug) }
+        savedPage?.publicLink
     }
 
     var availableNetworks: [BookingNetwork] {
@@ -63,11 +69,22 @@ final class OnlineBookingViewModel {
         page.socials.removeAll { $0.network == network }
     }
 
-    func save() -> Bool {
-        guard canSave else { return false }
+    func save() -> SaveResult? {
+        guard canSave else { return nil }
 
+        let previousLink = link
         page = page.cleaned
         savedPage = page
-        return true
+
+        return link == previousLink ? .updated : .published
+    }
+
+    func close() {
+        page.isEnabled = false
+        savedPage?.isEnabled = false
+    }
+
+    func keepOpen() {
+        page.isEnabled = true
     }
 }

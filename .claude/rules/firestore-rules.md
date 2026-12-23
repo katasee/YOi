@@ -16,6 +16,8 @@ them reaches a phone: most writes are fire-and-forget, so a refusal is never see
   every sign-up in production. Never `affectedKeys()`: it counts removed keys and refuses a rewrite
   that drops a legacy field.
 - Check a field with `isWritten(key)`, so a legacy value never blocks an unrelated update.
+- `bookedOnline` on a slot is set only by the server, so it is left out of `writesOnly` on purpose. The app
+  may only remove it: that is how a write says the master saw the online booking she is changing.
 - String caps are generous on purpose: the forms have no limits.
 - A new onboarding step, currency or stored property is an edit here in the same PR.
 - The Rules Playground cannot check `clients`: its timestamp type fails there.

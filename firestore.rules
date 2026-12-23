@@ -91,6 +91,21 @@ service cloud.firestore {
         slotId == data.date + '_' + data.time.replace(':', '');
     }
 
+    // The server marks a client's own booking with bookedOnline. A phone that was offline may not have
+    // seen it, so its late write is refused; a write that removes the mark comes from one that did.
+    function holdsOnlineBooking() {
+      return resource.data.get('bookedOnline', false) == true &&
+        ('clientId' in resource.data || 'note' in resource.data);
+    }
+
+    function replacesOnlineBooking() {
+      let data = request.resource.data;
+      return holdsOnlineBooking() &&
+        data.get('bookedOnline', false) == true &&
+        ('clientId' in data || 'note' in data) &&
+        data.diff(resource.data).affectedKeys().hasAny(['clientId', 'note']);
+    }
+
     function hasValidEventTemplateFormat() {
       let data = request.resource.data;
       return data.keys().hasOnly(['emoji', 'name', 'isActive']) &&
@@ -159,8 +174,10 @@ service cloud.firestore {
       }
 
       match /slots/{slotId} {
-        allow read, delete: if isVerifiedOwner(uid);
-        allow create, update: if isVerifiedOwner(uid) && hasValidSlotFormat(slotId);
+        allow read: if isVerifiedOwner(uid);
+        allow create: if isVerifiedOwner(uid) && hasValidSlotFormat(slotId);
+        allow update: if isVerifiedOwner(uid) && hasValidSlotFormat(slotId) && !replacesOnlineBooking();
+        allow delete: if isVerifiedOwner(uid) && !holdsOnlineBooking();
       }
 
       match /eventTemplates/{templateId} {

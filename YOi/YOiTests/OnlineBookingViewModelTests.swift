@@ -4,119 +4,316 @@ import Testing
 
 @MainActor
 struct OnlineBookingViewModelTests {
-    @Test func startsWithTheProfileNameAndNothingToShare() {
-        let viewModel = OnlineBookingViewModel(displayName: "Anna")
+    @Test func startsWithTheProfileNameAndNothingToShare() async {
+        let screen = await loadedScreen()
+        defer { screen.close() }
 
-        #expect(viewModel.page.displayName == "Anna")
-        #expect(viewModel.link == nil)
-        #expect(viewModel.slugProblem == nil)
-        #expect(viewModel.canSave == false)
+        #expect(screen.viewModel.page.displayName == "Anna")
+        #expect(screen.viewModel.link == nil)
+        #expect(screen.viewModel.slugProblem == nil)
+        #expect(screen.viewModel.canSave == false)
     }
 
-    @Test func openPageNeedsALinkToSave() {
-        let viewModel = OnlineBookingViewModel(displayName: "Anna")
-        viewModel.page.isEnabled = true
-        #expect(viewModel.slugProblem == .format)
-        #expect(viewModel.canSave == false)
+    @Test func nothingIsEditableBeforeLoading() async {
+        let screen = Screen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.page = BookingPage(isEnabled: true, slug: "new", displayName: "Anna")
+        #expect(screen.viewModel.hasLoaded == false)
+        #expect(screen.viewModel.canSave == false)
 
-        viewModel.page.slug = "anna"
-        #expect(viewModel.slugProblem == nil)
-        #expect(viewModel.canSave)
+        let page = Task { await screen.viewModel.observePage() }
+        defer { page.cancel() }
+        await eventually { screen.viewModel.savedPage != nil }
+        #expect(screen.viewModel.hasLoaded == false)
+
+        screen.open()
+        await eventually { screen.viewModel.hasLoaded }
     }
 
-    @Test func openPageNeedsAServiceToSave() {
-        let viewModel = OnlineBookingViewModel(
-            displayName: "Anna",
-            savedPage: savedPage,
-            hasOfferedService: false
-        )
-        viewModel.page.about = "Brows"
+    @Test func failedListenerShowsFailureUntilTheNextSnapshot() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.page.about = "Brows"
+        #expect(screen.viewModel.canSave)
 
-        #expect(viewModel.canSave == false)
+        screen.pages.failListeners()
+        await eventually { screen.viewModel.hasFailed }
+        #expect(screen.viewModel.canSave == false)
+
+        screen.services.failListeners()
+        screen.open()
+        await eventually { screen.viewModel.hasFailed == false }
+        #expect(screen.viewModel.page.about == "Brows")
     }
 
-    @Test func onlyALivePageAsksBeforeClosing() {
-        let draft = OnlineBookingViewModel(displayName: "Anna")
-        draft.page.isEnabled = true
-        draft.page.isEnabled = false
-        #expect(draft.needsCloseConfirmation == false)
+    @Test func aServicesSnapshotDoesNotHideAFailedPage() async throws {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
 
-        let live = OnlineBookingViewModel(displayName: "Anna", savedPage: savedPage)
-        #expect(live.needsCloseConfirmation == false)
+        screen.pages.failListeners()
+        await eventually { screen.viewModel.hasFailed }
+        try await screen.services.update(service(isActive: false))
+        await eventually { screen.viewModel.lacksOfferedService }
 
-        live.page.isEnabled = false
-        #expect(live.needsCloseConfirmation)
-
-        live.keepOpen()
-        #expect(live.page.isEnabled)
-        #expect(live.needsCloseConfirmation == false)
+        #expect(screen.viewModel.hasFailed)
     }
 
-    @Test func closingSavesAtOnceAndKeepsTheRest() {
-        let viewModel = OnlineBookingViewModel(displayName: "Anna", savedPage: savedPage)
-        viewModel.page.slug = ""
-        viewModel.page.isEnabled = false
+    @Test func storedPageReplacesAnEmptyForm() async {
+        let screen = await loadedScreen()
+        defer { screen.close() }
+        screen.viewModel.page.about = "Typed too early"
 
-        viewModel.close()
+        screen.pages.push(openPage)
+        await eventually { screen.viewModel.savedPage != nil }
 
-        #expect(viewModel.savedPage == BookingPage(isEnabled: false, slug: "anna", displayName: "Anna"))
-        #expect(viewModel.link == nil)
-        #expect(viewModel.needsCloseConfirmation == false)
-        #expect(viewModel.canSave == false)
+        #expect(screen.viewModel.page == openPage)
     }
 
-    @Test func saveNeedsAName() {
-        let viewModel = OnlineBookingViewModel(displayName: "  ")
-        viewModel.page.isEnabled = true
-        viewModel.page.slug = "anna"
-        #expect(viewModel.canSave == false)
+    @Test func snapshotFollowsAnUntouchedForm() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        var changed = openPage
+        changed.about = "Changed on another phone"
 
-        viewModel.page.displayName = "Anna"
-        #expect(viewModel.canSave)
+        screen.pages.push(changed)
+        await eventually { screen.viewModel.savedPage == changed }
+
+        #expect(screen.viewModel.page == changed)
     }
 
-    @Test func saveCleansThePageAndMovesTheLink() {
-        let viewModel = OnlineBookingViewModel(displayName: " Anna ")
+    @Test func snapshotKeepsADraft() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.page.about = "Draft"
+        var changed = openPage
+        changed.address = "Kyiv"
+
+        screen.pages.push(changed)
+        await eventually { screen.viewModel.savedPage == changed }
+
+        #expect(screen.viewModel.page.about == "Draft")
+        #expect(screen.viewModel.page.address == "")
+    }
+
+    @Test(arguments: [true, false])
+    func editDuringASaveStays(isStored: Bool) async {
+        let screen = await loadedScreen(page: isStored ? openPage : nil)
+        defer { screen.close() }
+        screen.viewModel.page = openPage
+        screen.viewModel.page.about = "Sent"
+        screen.pages.saveDelay = .milliseconds(50)
+
+        let save = Task { await screen.viewModel.save() }
+        await eventually { screen.viewModel.isSaving }
+        var stored = openPage
+        stored.about = "Sent"
+        screen.viewModel.page.about = "Edited"
+        screen.pages.push(stored)
+        await eventually { screen.viewModel.savedPage == stored }
+        _ = await save.value
+
+        #expect(screen.viewModel.page.about == "Edited")
+        #expect(screen.viewModel.savedPage?.about == "Sent")
+        #expect(screen.viewModel.canSave)
+    }
+
+    @Test func secondSaveWaitsForTheFirst() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.page.about = "Brows"
+        screen.pages.saveDelay = .milliseconds(50)
+
+        let first = Task { await screen.viewModel.save() }
+        await eventually { screen.viewModel.isSaving }
+        #expect(screen.viewModel.canSave == false)
+        _ = await screen.viewModel.save()
+        _ = await first.value
+
+        #expect(screen.pages.saved.map(\.about) == ["Brows"])
+        #expect(screen.viewModel.isSaving == false)
+    }
+
+    @Test func takenSlugShowsUntilItChanges() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.page.slug = "taken"
+        screen.pages.saveError = .slugTaken
+
+        _ = await screen.viewModel.save()
+        #expect(screen.viewModel.slugProblem == .unavailable)
+        #expect(screen.toastCenter.message == nil)
+
+        screen.viewModel.page.slug = "free"
+        #expect(screen.viewModel.slugProblem == nil)
+    }
+
+    @Test func refusedViberShowsUntilItChanges() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.add(.viber)
+        screen.viewModel.page.socials[0].contact = " 0501234567 "
+        screen.pages.saveError = .invalid(.social(.viber))
+
+        _ = await screen.viewModel.save()
+        #expect(screen.viewModel.problem(in: .social(.viber)))
+        #expect(screen.viewModel.problem(in: .about) == false)
+        #expect(screen.toastCenter.message == nil)
+
+        screen.viewModel.page.socials[0].contact = "+380501234567"
+        #expect(screen.viewModel.problem(in: .social(.viber)) == false)
+    }
+
+    @Test func offlineSaveKeepsTheTextAndSaysSo() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.page.about = "Brows"
+        screen.pages.saveError = .network
+
+        let link = await screen.viewModel.save()
+
+        #expect(link == nil)
+        #expect(screen.viewModel.page.about == "Brows")
+        #expect(screen.viewModel.canSave)
+        #expect(screen.toastCenter.message?.text == String(localized: "onlineBooking.failure.network"))
+        #expect(screen.toastCenter.message?.style == .failure)
+    }
+
+    @Test(arguments: [BookingPageError.noOfferedService, .generic])
+    func otherFailuresReportTheSave(error: BookingPageError) async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.page.about = "Brows"
+        screen.pages.saveError = error
+
+        _ = await screen.viewModel.save()
+
+        #expect(screen.toastCenter.showsSaveFailure)
+    }
+
+    @Test func openPageNeedsALinkToSave() async {
+        let screen = await loadedScreen()
+        defer { screen.close() }
+        screen.viewModel.page.isEnabled = true
+        #expect(screen.viewModel.slugProblem == .format)
+        #expect(screen.viewModel.canSave == false)
+
+        screen.viewModel.page.slug = "anna"
+        #expect(screen.viewModel.slugProblem == nil)
+        #expect(screen.viewModel.canSave)
+    }
+
+    @Test func stoppedServicesDoNotCount() async {
+        let screen = await loadedScreen(page: openPage, services: [service(isActive: false)])
+        defer { screen.close() }
+        screen.viewModel.page.about = "Brows"
+
+        #expect(screen.viewModel.lacksOfferedService)
+        #expect(screen.viewModel.canSave == false)
+    }
+
+    @Test func onlyALivePageAsksBeforeClosing() async {
+        let draft = await loadedScreen()
+        defer { draft.close() }
+        draft.viewModel.page.isEnabled = true
+        draft.viewModel.page.isEnabled = false
+        #expect(draft.viewModel.needsCloseConfirmation == false)
+
+        let live = await loadedScreen(page: openPage)
+        defer { live.close() }
+        #expect(live.viewModel.needsCloseConfirmation == false)
+
+        live.viewModel.page.isEnabled = false
+        #expect(live.viewModel.needsCloseConfirmation)
+
+        live.viewModel.keepOpen()
+        #expect(live.viewModel.page.isEnabled)
+        #expect(live.viewModel.needsCloseConfirmation == false)
+    }
+
+    @Test func closingSavesAtOnceAndKeepsTheRest() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.page.about = "Draft"
+        screen.viewModel.page.isEnabled = false
+
+        await screen.viewModel.close()
+
+        #expect(screen.pages.saved == [BookingPage(isEnabled: false, slug: "anna", displayName: "Anna")])
+        #expect(screen.viewModel.page.about == "Draft")
+        #expect(screen.viewModel.link == nil)
+        #expect(screen.viewModel.needsCloseConfirmation == false)
+        #expect(screen.toastCenter.message?.text == String(localized: "onlineBooking.closed"))
+    }
+
+    @Test func failedCloseTurnsThePageBackOn() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.page.isEnabled = false
+        screen.pages.saveError = .network
+
+        await screen.viewModel.close()
+
+        #expect(screen.viewModel.page.isEnabled)
+        #expect(screen.viewModel.link != nil)
+        #expect(screen.toastCenter.message?.text == String(localized: "onlineBooking.failure.network"))
+    }
+
+    @Test func saveNeedsAName() async {
+        let screen = await loadedScreen(displayName: "  ")
+        defer { screen.close() }
+        screen.viewModel.page.isEnabled = true
+        screen.viewModel.page.slug = "anna"
+        #expect(screen.viewModel.canSave == false)
+
+        screen.viewModel.page.displayName = "Anna"
+        #expect(screen.viewModel.canSave)
+    }
+
+    @Test func saveCleansThePageAndMovesTheLink() async {
+        let screen = await loadedScreen(displayName: " Anna ")
+        defer { screen.close() }
+        let viewModel = screen.viewModel
         viewModel.page.isEnabled = true
         viewModel.page.slug = "anna"
         viewModel.add(.instagram)
         viewModel.add(.viber)
         viewModel.page.socials[0].contact = " anna.brows "
 
-        let result = viewModel.save()
+        let link = await viewModel.save()
 
-        #expect(result == .published)
+        #expect(link == URL(string: "https://getyoi.app/book/anna"))
         #expect(viewModel.savedPage?.displayName == "Anna")
         #expect(viewModel.savedPage?.socials == [BookingSocial(network: .instagram, contact: "anna.brows")])
         #expect(viewModel.page == viewModel.savedPage)
         #expect(viewModel.canSave == false)
+        #expect(screen.toastCenter.message == nil)
 
         viewModel.page.slug = "anna.new"
         #expect(viewModel.link == URL(string: "https://getyoi.app/book/anna"))
     }
 
-    @Test func onlyANewOpenLinkIsPublished() {
-        let viewModel = OnlineBookingViewModel(displayName: "Anna", savedPage: savedPage)
+    @Test func onlyANewOpenLinkIsPublished() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        let viewModel = screen.viewModel
 
         viewModel.page.about = "Brows"
-        let edited = viewModel.save()
-        #expect(edited == .updated)
+        let edited = await viewModel.save()
+        #expect(edited == nil)
+        #expect(screen.toastCenter.message?.text == String(localized: "onlineBooking.saved"))
 
         viewModel.page.slug = "anna.new"
-        let renamed = viewModel.save()
-        #expect(renamed == .published)
+        let renamed = await viewModel.save()
+        #expect(renamed == URL(string: "https://getyoi.app/book/anna.new"))
 
-        viewModel.close()
+        await viewModel.close()
         viewModel.page.isEnabled = true
-        let reopened = viewModel.save()
-        #expect(reopened == .published)
-
-        let unchanged = viewModel.save()
-        #expect(unchanged == nil)
+        let reopened = await viewModel.save()
+        #expect(reopened == URL(string: "https://getyoi.app/book/anna.new"))
     }
 
     @Test func eachNetworkIsAddedOnce() {
-        let viewModel = OnlineBookingViewModel(displayName: "Anna")
+        let viewModel = Screen().viewModel
         viewModel.add(.telegram)
         viewModel.add(.telegram)
 
@@ -128,7 +325,69 @@ struct OnlineBookingViewModelTests {
         #expect(viewModel.availableNetworks == BookingNetwork.allCases)
     }
 
-    private var savedPage: BookingPage {
+    private var openPage: BookingPage {
         BookingPage(isEnabled: true, slug: "anna", displayName: "Anna")
+    }
+
+    private func service(isActive: Bool) -> Service {
+        Service(
+            id: "brows",
+            name: "Brows",
+            price: 450,
+            isActive: isActive
+        )
+    }
+
+    private func loadedScreen(
+        displayName: String = "Anna",
+        page: BookingPage? = nil,
+        services: [Service]? = nil
+    ) async -> Screen {
+        let screen = Screen(
+            displayName: displayName,
+            page: page,
+            services: services ?? [service(isActive: true)]
+        )
+        screen.open()
+        await eventually { screen.viewModel.hasLoaded }
+
+        return screen
+    }
+}
+
+@MainActor
+private final class Screen {
+    let pages: FakeBookingPageRepository
+    let services: FakeServiceRepository
+    let toastCenter = ToastCenter()
+    let viewModel: OnlineBookingViewModel
+    private var observations: [Task<Void, Never>] = []
+
+    init(
+        displayName: String = "Anna",
+        page: BookingPage? = nil,
+        services: [Service] = []
+    ) {
+        pages = FakeBookingPageRepository(page: page)
+        self.services = FakeServiceRepository(services: services)
+        viewModel = OnlineBookingViewModel(
+            displayName: displayName,
+            pageRepository: pages,
+            serviceRepository: self.services,
+            toastCenter: toastCenter
+        )
+    }
+
+    func open() {
+        close()
+        observations = [
+            Task { [viewModel] in await viewModel.observePage() },
+            Task { [viewModel] in await viewModel.observeServices() }
+        ]
+    }
+
+    func close() {
+        observations.forEach { $0.cancel() }
+        observations = []
     }
 }

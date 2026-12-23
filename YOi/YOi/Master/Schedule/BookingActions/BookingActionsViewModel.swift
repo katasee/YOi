@@ -133,7 +133,7 @@ final class BookingActionsViewModel: Identifiable {
         let booking = SlotBooking(guest: guest, service: serviceChoice.selectedService)
 
         do {
-            try slotRepository.book(slotId: slotId, booking)
+            try slotRepository.rebook(slotId: slotId, booking)
         } catch {
             toastCenter.reportSaveFailure()
         }

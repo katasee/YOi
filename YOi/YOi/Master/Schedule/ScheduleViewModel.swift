@@ -336,12 +336,12 @@ final class ScheduleViewModel {
     }
 
     func delete(id: String) {
-        reportingFailure { try slotRepository.delete(id: id) }
+        reportingFailure { try slotRepository.delete(ShownWindow(id: id, isBooked: true)) }
     }
 
     private func deleteWindows(_ ids: [String]) throws {
         for id in ids {
-            try slotRepository.delete(id: id)
+            try slotRepository.delete(ShownWindow(id: id, isBooked: true))
         }
     }
 

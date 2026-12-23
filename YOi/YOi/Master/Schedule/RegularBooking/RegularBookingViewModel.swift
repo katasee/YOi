@@ -117,7 +117,7 @@ final class RegularBookingViewModel {
         guard slots.isEmpty == false else { return nil }
 
         do {
-            try slotRepository.addBooked(slots, booking)
+            try slotRepository.addBooked(slots, booking, replacing: Set(bookedGuests.keys))
             return AddedNotice(kind: .bookings, outcome: .saved(dates: slots.map(\.date)))
         } catch {
             return AddedNotice(kind: .bookings, outcome: .failed)

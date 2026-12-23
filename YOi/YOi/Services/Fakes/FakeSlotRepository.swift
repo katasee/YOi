@@ -3,9 +3,11 @@ import Foundation
 #if DEBUG
 final class FakeSlotRepository: SlotRepository {
     private let collection: FakeCollection<Slot>
+    private var bookedOnline: Set<String>
 
-    init(slots: [Slot] = []) {
+    init(slots: [Slot] = [], bookedOnline: Set<String> = []) {
         collection = FakeCollection(slots)
+        self.bookedOnline = bookedOnline
     }
 
     var slots: [Slot] {
@@ -43,19 +45,34 @@ final class FakeSlotRepository: SlotRepository {
     }
 
     func book(slotId: String, _ booking: SlotBooking) throws {
+        guard bookedOnline.contains(slotId) == false else { return }
+
         try changeSlot(slotId) { Self.apply(booking, to: &$0) }
     }
 
-    func addBooked(_ slots: [Slot], _ booking: SlotBooking) throws {
+    func rebook(slotId: String, _ booking: SlotBooking) throws {
+        try changeSlot(slotId) { Self.apply(booking, to: &$0) }
+        bookedOnline.remove(slotId)
+    }
+
+    func addBooked(
+        _ slots: [Slot],
+        _ booking: SlotBooking,
+        replacing bookedIds: Set<String>
+    ) throws {
+        let refused = bookedOnline.subtracting(bookedIds)
+
         try collection.write { stored in
-            for slot in slots {
+            for slot in slots where refused.contains(Slot.documentId(date: slot.date, time: slot.time)) == false {
                 Self.book(booking, date: slot.date, time: slot.time, in: &stored)
             }
         }
+        bookedOnline.subtract(bookedIds)
     }
 
     func clearBooking(slotId: String) throws {
         try changeSlot(slotId) { Self.apply(nil, to: &$0) }
+        bookedOnline.remove(slotId)
     }
 
     func reschedule(
@@ -64,6 +81,8 @@ final class FakeSlotRepository: SlotRepository {
         toDate date: String,
         time: String
     ) throws {
+        guard bookedOnline.contains(Slot.documentId(date: date, time: time)) == false else { return }
+
         try collection.write { stored in
             if let index = stored.firstIndex(where: { $0.id == slotId }) {
                 Self.apply(nil, to: &stored[index])
@@ -71,10 +90,14 @@ final class FakeSlotRepository: SlotRepository {
 
             Self.book(booking, date: date, time: time, in: &stored)
         }
+        bookedOnline.remove(slotId)
     }
 
-    func delete(id: String) throws {
-        try collection.write { $0.removeAll { $0.id == id } }
+    func delete(_ window: ShownWindow) throws {
+        guard window.isBooked || bookedOnline.contains(window.id) == false else { return }
+
+        try collection.write { $0.removeAll { $0.id == window.id } }
+        bookedOnline.remove(window.id)
     }
 
     func failListeners() {

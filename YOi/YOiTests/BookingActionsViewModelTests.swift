@@ -21,6 +21,16 @@ struct BookingActionsViewModelTests {
         #expect(stored.servicePrice == 700)
     }
 
+    @Test func changedServiceOfAnOnlineBookingIsSaved() {
+        let repository = FakeSlotRepository(slots: [booked], bookedOnline: ["2026-12-11_1000"])
+        let viewModel = makeViewModel(slot: booked, slotRepository: repository)
+
+        viewModel.toggleService("s2")
+        viewModel.saveService()
+
+        #expect(repository.slots.first?.serviceId == "s2")
+    }
+
     @Test func unchangedServiceWritesNothing() {
         let repository = FakeSlotRepository(slots: [booked])
         repository.failsWrites = true
@@ -121,6 +131,22 @@ struct BookingActionsViewModelTests {
         #expect(moved.clientId == "a")
         #expect(moved.serviceId == "s1")
         #expect(isRescheduled(viewModel.mode))
+    }
+
+    @Test func rescheduleOntoAnOnlineBookingKeepsTheOldOne() {
+        let free = slot("2026-12-12", "11:00")
+        let taken = slot("2026-12-12", "11:00", client: "b")
+        let repository = FakeSlotRepository(slots: [booked, taken], bookedOnline: ["2026-12-12_1100"])
+        let viewModel = makeViewModel(
+            slot: booked,
+            slots: [booked, free],
+            slotRepository: repository
+        )
+
+        pick(TestDate.make(2026, 12, 12), "11:00", in: viewModel)
+        _ = viewModel.reschedule()
+
+        #expect(repository.slots.map(\.clientId) == ["a", "b"])
     }
 
     @Test func rescheduledNoteSkipsTheMessage() {

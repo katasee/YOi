@@ -3799,7 +3799,9 @@ this file is just "what's done, what's next," not a design doc.
     page reloads the offer to tell "not booked" from "maybe booked". Not done: `.ics` lines are not folded at 75 octets. Not yet seen
     live: "Додати в календар" inside Instagram's browser.
 - **Y-118 — Service emoji saved** (split off from the app logic, user). `Service.emoji: String?`
-  is written and read by the service form and shown in the Мої послуги row; Розклад and the booking
+  is written and read by the service form. In the Мої послуги row it takes the star's place and its
+  job (user): a tap stops or offers the service, a stopped one is grey and faded; a service without
+  an emoji keeps the star. Розклад and the booking
   popup never show it (user). `firestore.rules` allows it (1 to 16 characters). **Publish the
   rules in the Console before a build with this reaches a phone**: the old rules refuse the whole
   service, and `add` is fire-and-forget, so it would vanish from the list. An app version without

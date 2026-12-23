@@ -16,6 +16,10 @@ enum ServicesMetrics {
         static let autoScrollMaxStep: CGFloat = 12
     }
 
+    enum Opacity {
+        static let stoppedEmoji = 0.4
+    }
+
     enum Spacing {
         static let horizontalPadding: CGFloat = 16
         static let introTopPadding: CGFloat = 8

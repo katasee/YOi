@@ -25,6 +25,7 @@ final class AddServiceUITests: XCTestCase {
         app.buttons["Add"].tap()
 
         XCTAssertTrue(app.staticTexts["Gel manicure"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["💄"].exists)
+        XCTAssertTrue(name.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["💄"].exists)
     }
 }

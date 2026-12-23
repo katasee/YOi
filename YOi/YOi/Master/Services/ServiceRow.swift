@@ -9,8 +9,7 @@ struct ServiceRow<Handle: View>: View {
 
     var body: some View {
         HStack(spacing: ServicesMetrics.Spacing.rowContentSpacing) {
-            icon
-            emoji
+            toggle
             details
 
             Spacer(minLength: 0)
@@ -24,23 +23,21 @@ struct ServiceRow<Handle: View>: View {
         .cardSurface(padding: 0, cornerRadius: ServicesMetrics.Size.rowCornerRadius)
     }
 
-    private var icon: some View {
+    private var toggle: some View {
         Button(action: onToggleActive) {
             if #available(iOS 26, *) {
-                star
+                toggleLabel
                     .glassEffect(.regular.interactive(), in: .circle)
             } else {
-                star
+                toggleLabel
                     .raisedSurface(.circle)
             }
         }
         .buttonStyle(.plain)
     }
 
-    private var star: some View {
-        Image(systemName: service.isOffered ? "star.fill" : "star")
-            .font(.elmsSans(.regular, ServicesMetrics.Size.rowIconGlyph))
-            .foregroundStyle(Color.ink)
+    private var toggleLabel: some View {
+        glyph
             .frame(
                 width: ServicesMetrics.Size.rowIcon,
                 height: ServicesMetrics.Size.rowIcon
@@ -49,10 +46,16 @@ struct ServiceRow<Handle: View>: View {
     }
 
     @ViewBuilder
-    private var emoji: some View {
+    private var glyph: some View {
         if let emoji = service.emoji {
             Text(verbatim: emoji)
                 .font(.elmsSans(.regular, ServicesMetrics.Size.rowEmoji))
+                .grayscale(service.isOffered ? 0 : 1)
+                .opacity(service.isOffered ? 1 : ServicesMetrics.Opacity.stoppedEmoji)
+        } else {
+            Image(systemName: service.isOffered ? "star.fill" : "star")
+                .font(.elmsSans(.regular, ServicesMetrics.Size.rowIconGlyph))
+                .foregroundStyle(Color.ink)
         }
     }
 

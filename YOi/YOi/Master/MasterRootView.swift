@@ -146,7 +146,11 @@ struct MasterRootView: View {
                 onSelectCurrency: currencySetting.select
             )
         }
+        .bookingBanner(notificationFeed, onOpen: openBanner)
         .toast($toastCenter.message)
+        .onChange(of: isBannerHeld, initial: true) { _, isHeld in
+            notificationFeed.isHeld = isHeld
+        }
         .onChange(of: toastCenter.message) { _, message in
             guard let message else { return }
 
@@ -188,6 +192,19 @@ struct MasterRootView: View {
             guard opensToday else { return }
 
             openToday()
+        }
+    }
+
+    private var isBannerHeld: Bool {
+        tour.step != nil || tour.openPopups > 0 || toastCenter.message != nil
+    }
+
+    private func openBanner(_ banner: BookingBanner) {
+        selectedTab = .schedule
+
+        switch banner {
+        case .one(let notification): scheduleViewModel.openDay(notification.date)
+        case .several: scheduleViewModel.destination = .notifications
         }
     }
 

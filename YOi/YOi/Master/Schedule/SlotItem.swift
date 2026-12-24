@@ -44,4 +44,8 @@ struct SlotItem: Identifiable {
             : nil
         self.conflict = conflict
     }
+
+    var shownWindow: ShownWindow {
+        ShownWindow(id: id, isBooked: booking != nil)
+    }
 }

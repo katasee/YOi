@@ -215,8 +215,8 @@ struct ScheduleView: View {
                     pendingDayId = plan.date
                 },
                 onDelete: viewModel.deletePlan(id:),
-                onReplace: { windowIds, plan in
-                    viewModel.replaceWindows(windowIds, moving: plan)
+                onReplace: { windows, plan in
+                    viewModel.replaceWindows(windows, moving: plan)
                     pendingDayId = plan.date
                 },
                 onDismiss: closePopup
@@ -458,7 +458,7 @@ struct ScheduleView: View {
     }
 
     private func delete(_ item: SlotItem) {
-        viewModel.delete(id: item.id)
+        viewModel.delete(item.shownWindow)
     }
 
     private func deletePlan(_ item: PlanItem) {

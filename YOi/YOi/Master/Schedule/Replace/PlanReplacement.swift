@@ -1,7 +1,7 @@
 import Foundation
 
 struct PlanReplacement: ScheduleReplacement {
-    let windowIds: [String]
+    let windows: [ShownWindow]
     let entries: [ConflictEntry]
 
     init?(
@@ -10,15 +10,15 @@ struct PlanReplacement: ScheduleReplacement {
         currency: Currency
     ) {
         var seen = Set<String>()
-        let windows = conflicts
+        let overlapped = conflicts
             .filter { $0.level == .overlap }
             .map(\.window)
             .filter { seen.insert(Self.id(of: $0)).inserted }
 
-        guard windows.isEmpty == false else { return nil }
+        guard overlapped.isEmpty == false else { return nil }
 
-        windowIds = windows.map(Self.id(of:))
-        entries = windows.map { window in
+        windows = overlapped.map { ShownWindow(id: Self.id(of: $0), isBooked: $0.isBooked) }
+        entries = overlapped.map { window in
             ConflictEntry(
                 id: Self.id(of: window),
                 text: Self.text(

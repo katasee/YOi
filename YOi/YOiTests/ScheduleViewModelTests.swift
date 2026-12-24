@@ -24,9 +24,10 @@ private struct Fixture {
         plans: [PlanEvent] = [],
         clients: [Client] = [],
         services: [Service] = [],
-        eventFeeds: [ExternalEventFeed] = []
+        eventFeeds: [ExternalEventFeed] = [],
+        bookedOnline: Set<String> = []
     ) {
-        self.slots = FakeSlotRepository(slots: slots)
+        self.slots = FakeSlotRepository(slots: slots, bookedOnline: bookedOnline)
         events = FakeEventRepository(events: plans)
         self.clients = FakeClientRepository(clients: clients)
         self.services = FakeServiceRepository(services: services)
@@ -95,6 +96,14 @@ struct ScheduleViewModelTests {
 
     private let now = TestDate.make(2026, 12, 10, 12)
     private let windowId = Slot.documentId(date: "2026-12-11", time: "10:00")
+
+    private var freeWindow: ShownWindow {
+        ShownWindow(id: windowId, isBooked: false)
+    }
+
+    private var bookedWindow: ShownWindow {
+        ShownWindow(id: windowId, isBooked: true)
+    }
 
     @Test(arguments: Listener.allCases)
     func failedListenerHidesTheDay(_ listener: Listener) async {
@@ -228,7 +237,7 @@ struct ScheduleViewModelTests {
     @Test func deleteRemovesTheWindow() {
         let fixture = Fixture(slots: [slot("2026-12-11", "10:00")])
 
-        fixture.viewModel.delete(id: windowId)
+        fixture.viewModel.delete(freeWindow)
 
         #expect(fixture.slots.slots.isEmpty)
         #expect(fixture.toastCenter.message == nil)
@@ -238,10 +247,38 @@ struct ScheduleViewModelTests {
         let fixture = Fixture(slots: [slot("2026-12-11", "10:00")])
         fixture.slots.failsWrites = true
 
-        fixture.viewModel.delete(id: windowId)
+        fixture.viewModel.delete(freeWindow)
 
         #expect(fixture.slots.slots.count == 1)
         #expect(fixture.toastCenter.showsSaveFailure)
+    }
+
+    @Test func deletingAWindowShownFreeKeepsAnOnlineBooking() {
+        let fixture = onlineBookingFixture
+
+        fixture.viewModel.delete(freeWindow)
+
+        #expect(fixture.slots.slots.map(\.clientId) == ["a"])
+    }
+
+    @Test func deletingAWindowShownBookedRemovesIt() {
+        let fixture = onlineBookingFixture
+
+        fixture.viewModel.delete(bookedWindow)
+
+        #expect(fixture.slots.slots.isEmpty)
+    }
+
+    @Test func planKeepsABookingMadeWhileThePopupWasOpen() {
+        let fixture = onlineBookingFixture
+
+        _ = fixture.viewModel.replaceWindows(
+            [freeWindow],
+            with: [plan("a", "2026-12-11", "09:00", "12:00")]
+        )
+
+        #expect(fixture.slots.slots.map(\.clientId) == ["a"])
+        #expect(fixture.events.events.count == 1)
     }
 
     @Test func failedPlanUpdateReportsSave() {
@@ -296,7 +333,7 @@ struct ScheduleViewModelTests {
         let fixture = Fixture(slots: [slot("2026-12-11", "10:00")])
 
         let notice = fixture.viewModel.replaceWindows(
-            [windowId],
+            [freeWindow],
             with: [plan("a", "2026-12-11", "09:00", "12:00")]
         )
 
@@ -310,7 +347,7 @@ struct ScheduleViewModelTests {
         fixture.slots.failsWrites = true
 
         let notice = fixture.viewModel.replaceWindows(
-            [windowId],
+            [freeWindow],
             with: [plan("a", "2026-12-11", "09:00", "12:00")]
         )
 
@@ -324,7 +361,7 @@ struct ScheduleViewModelTests {
         fixture.events.failsWrites = true
 
         let notice = fixture.viewModel.replaceWindows(
-            [windowId],
+            [freeWindow],
             with: [plan("a", "2026-12-11", "09:00", "12:00")]
         )
 
@@ -338,7 +375,7 @@ struct ScheduleViewModelTests {
             plans: [plan("a", "2026-12-11", "14:00", "15:00")]
         )
 
-        fixture.viewModel.replaceWindows([windowId], moving: plan("a", "2026-12-11", "09:00", "12:00"))
+        fixture.viewModel.replaceWindows([freeWindow], moving: plan("a", "2026-12-11", "09:00", "12:00"))
 
         #expect(fixture.events.events.map(\.startTime) == ["09:00"])
         #expect(fixture.slots.slots.isEmpty)
@@ -352,7 +389,7 @@ struct ScheduleViewModelTests {
         )
         fixture.slots.failsWrites = true
 
-        fixture.viewModel.replaceWindows([windowId], moving: plan("a", "2026-12-11", "09:00", "12:00"))
+        fixture.viewModel.replaceWindows([freeWindow], moving: plan("a", "2026-12-11", "09:00", "12:00"))
 
         #expect(fixture.events.events.map(\.startTime) == ["09:00"])
         #expect(fixture.slots.slots.count == 1)
@@ -582,6 +619,10 @@ struct ScheduleViewModelTests {
 
             return try #require(WindowReplacement(conflicts))
         }
+    }
+
+    private var onlineBookingFixture: Fixture {
+        Fixture(slots: [slot("2026-12-11", "10:00", client: "a")], bookedOnline: [windowId])
     }
 
     private func slot(

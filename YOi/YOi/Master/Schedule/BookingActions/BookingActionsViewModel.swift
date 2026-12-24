@@ -6,7 +6,7 @@ enum BookingActionsMode {
     case changeService
     case reschedule
     case confirmReplace
-    case rescheduled(message: String)
+    case notifyClient(message: String)
 }
 
 @MainActor
@@ -59,7 +59,7 @@ final class BookingActionsViewModel: Identifiable {
     var title: String {
         switch mode {
         case .reschedule, .confirmReplace: String(localized: "schedule.reschedule.title")
-        case .actions, .changeService, .rescheduled: guestName
+        case .actions, .changeService, .notifyClient: guestName
         }
     }
 
@@ -67,7 +67,7 @@ final class BookingActionsViewModel: Identifiable {
         switch mode {
         case .reschedule, .confirmReplace:
             return "\(guestName) · \(SlotWhen.text(for: slot))"
-        case .rescheduled:
+        case .notifyClient:
             return String(localized: "schedule.reschedule.copied")
         case .actions, .changeService:
             let service = slot.serviceName ?? String(localized: "service.none")
@@ -231,7 +231,7 @@ final class BookingActionsViewModel: Identifiable {
         }
 
         if slot.guest?.clientId != nil {
-            mode = .rescheduled(message: RescheduleMessage.text(date: target.date, time: target.time))
+            mode = .notifyClient(message: BookingMessage.rescheduled(date: target.date, time: target.time))
         }
 
         return target.date
@@ -254,6 +254,16 @@ final class BookingActionsViewModel: Identifiable {
             try slotRepository.clearBooking(slotId: slotId)
         } catch {
             toastCenter.reportSaveFailure()
+            return
+        }
+
+        if let notice = CancelNotice(
+            slot: slot,
+            guestName: guestName,
+            client: client,
+            now: now
+        ) {
+            mode = .notifyClient(message: notice.message)
         }
     }
 }

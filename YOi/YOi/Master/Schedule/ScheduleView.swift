@@ -8,8 +8,9 @@ private enum SchedulePopup: Identifiable {
     case bookingActions(BookingActionsViewModel)
     case planActions(PlanActionsViewModel)
     case quickAdd(QuickBookViewModel, AddPlanViewModel?)
+    case cancelNotice(CancelNotice)
 
-    var id: ObjectIdentifier {
+    var id: AnyHashable {
         switch self {
         case .fillMonth(let viewModel, _): viewModel.id
         case .jumpToDate(let viewModel): viewModel.id
@@ -18,6 +19,7 @@ private enum SchedulePopup: Identifiable {
         case .bookingActions(let viewModel): viewModel.id
         case .planActions(let viewModel): viewModel.id
         case .quickAdd(let viewModel, _): viewModel.id
+        case .cancelNotice(let notice): notice.id
         }
     }
 }
@@ -231,6 +233,8 @@ struct ScheduleView: View {
                 onAdded: noteAdded,
                 onDismiss: closePopup
             )
+        case .cancelNotice(let notice):
+            CancelNoticePopup(notice: notice, onDismiss: closePopup)
         }
     }
 
@@ -458,7 +462,9 @@ struct ScheduleView: View {
     }
 
     private func delete(_ item: SlotItem) {
-        viewModel.delete(item.shownWindow)
+        guard let notice = viewModel.delete(item.shownWindow) else { return }
+
+        open(.cancelNotice(notice))
     }
 
     private func deletePlan(_ item: PlanItem) {

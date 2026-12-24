@@ -269,6 +269,28 @@ struct ScheduleViewModelTests {
         #expect(fixture.slots.slots.isEmpty)
     }
 
+    @Test(arguments: [(true, false, true), (false, false, false), (true, true, false)])
+    func deletingOffersTheMessageOnlyForARemovedBooking(
+        isShownBooked: Bool,
+        fails: Bool,
+        hasNotice: Bool
+    ) async {
+        let fixture = Fixture(
+            slots: [slot("2026-12-11", "10:00", client: "a")],
+            clients: [Client(id: "a", name: "Аня", instagram: "anya", createdAt: now)]
+        )
+        let viewModel = fixture.viewModel
+        let listening = fixture.listen()
+        defer { listening.forEach { $0.cancel() } }
+        await eventually { viewModel.makeBookingActionsViewModel(slotId: windowId, now: now) != nil }
+        fixture.slots.failsWrites = fails
+
+        let notice = viewModel.delete(ShownWindow(id: windowId, isBooked: isShownBooked), now: now)
+
+        #expect((notice != nil) == hasNotice)
+        #expect(fixture.toastCenter.showsSaveFailure == fails)
+    }
+
     @Test func planKeepsABookingMadeWhileThePopupWasOpen() {
         let fixture = onlineBookingFixture
 

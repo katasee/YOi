@@ -335,8 +335,28 @@ final class ScheduleViewModel {
         return steps
     }
 
-    func delete(_ window: ShownWindow) {
-        reportingFailure { try slotRepository.delete(window) }
+    @discardableResult
+    func delete(_ window: ShownWindow, now: Date = .now) -> CancelNotice? {
+        let notice = window.isBooked ? cancelNotice(slotId: window.id, now: now) : nil
+
+        do {
+            try slotRepository.delete(window)
+            return notice
+        } catch {
+            toastCenter.reportSaveFailure()
+            return nil
+        }
+    }
+
+    private func cancelNotice(slotId: String, now: Date) -> CancelNotice? {
+        guard let slot = slots.first(where: { $0.id == slotId }), let guest = slot.guest else { return nil }
+
+        return CancelNotice(
+            slot: slot,
+            guestName: directory.name(for: guest),
+            client: slot.clientId.flatMap(directory.client(for:)),
+            now: now
+        )
     }
 
     private func deleteWindows(_ windows: [ShownWindow]) throws {

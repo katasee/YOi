@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct RescheduleNotifyStep: View {
+struct ClientNotifyStep: View {
     let message: String
     let contacts: [ClientContact]
     let onDone: () -> Void
@@ -43,8 +43,8 @@ struct RescheduleNotifyStep: View {
 
 #if DEBUG
 #Preview {
-    RescheduleNotifyStep(
-        message: RescheduleMessage.text(date: "2026-10-24", time: "14:00"),
+    ClientNotifyStep(
+        message: BookingMessage.rescheduled(date: "2026-10-24", time: "14:00"),
         contacts: ClientsPreviewData.clients[0].contacts,
         onDone: {}
     )

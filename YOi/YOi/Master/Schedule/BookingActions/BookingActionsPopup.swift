@@ -60,8 +60,8 @@ struct BookingActionsPopup: View {
                 } else {
                     RescheduleStep(viewModel: viewModel, onConfirm: { reschedule(then: dismiss) })
                 }
-            case .rescheduled(let message):
-                RescheduleNotifyStep(
+            case .notifyClient(let message):
+                ClientNotifyStep(
                     message: message,
                     contacts: viewModel.contacts,
                     onDone: dismiss
@@ -84,7 +84,7 @@ struct BookingActionsPopup: View {
 
     private func cancelBooking(then dismiss: () -> Void) {
         viewModel.cancelBooking()
-        dismiss()
+        finish(then: dismiss)
     }
 
     private func reschedule(then dismiss: () -> Void) {
@@ -108,8 +108,11 @@ struct BookingActionsPopup: View {
 
     private func finishReschedule(on dayId: String, then dismiss: () -> Void) {
         onRescheduled(dayId)
+        finish(then: dismiss)
+    }
 
-        if case .rescheduled = viewModel.mode { return }
+    private func finish(then dismiss: () -> Void) {
+        if case .notifyClient = viewModel.mode { return }
 
         dismiss()
     }

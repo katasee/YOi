@@ -12,6 +12,7 @@ struct BookingProfileFields: View {
                 text: $page.displayName,
                 problemKey: problemKey(for: .displayName)
             )
+            .id(BookingPageField.displayName)
 
             BookingTextField(
                 labelKey: "onlineBooking.field.specialty",
@@ -19,6 +20,7 @@ struct BookingProfileFields: View {
                 text: $page.specialty,
                 problemKey: problemKey(for: .specialty)
             )
+            .id(BookingPageField.specialty)
 
             BookingTextField(
                 labelKey: "onlineBooking.field.about",
@@ -27,6 +29,7 @@ struct BookingProfileFields: View {
                 axis: .vertical,
                 problemKey: problemKey(for: .about)
             )
+            .id(BookingPageField.about)
 
             BookingTextField(
                 labelKey: "onlineBooking.field.address",
@@ -34,6 +37,7 @@ struct BookingProfileFields: View {
                 text: $page.address,
                 problemKey: problemKey(for: .address)
             )
+            .id(BookingPageField.address)
         }
     }
 

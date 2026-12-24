@@ -13,6 +13,7 @@ struct BookingSocialsSection: View {
 
             ForEach($socials) { $social in
                 BookingSocialRow(social: $social, onRemove: onRemove)
+                    .id(BookingPageField.social(social.network))
 
                 if hasProblem(.social(social.network)) {
                     BookingFootnote(textKey: problemKey(for: social.network), color: .destructive)

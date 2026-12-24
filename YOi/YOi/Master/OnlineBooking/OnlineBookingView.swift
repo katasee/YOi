@@ -25,17 +25,22 @@ struct OnlineBookingView: View {
     }
 
     var body: some View {
-        ScrollView {
-            if showsForm {
-                OnlineBookingForm(viewModel: viewModel, onOpenServices: onOpenServices)
-                    .disabled(viewModel.isSaving)
-                    .padding(.horizontal, OnlineBookingMetrics.Spacing.horizontalPadding)
-                    .padding(.top, OnlineBookingMetrics.Spacing.contentTopPadding)
-                    .padding(.bottom, OnlineBookingMetrics.Spacing.contentBottomPadding)
+        ScrollViewReader { proxy in
+            ScrollView {
+                if showsForm {
+                    OnlineBookingForm(viewModel: viewModel, onOpenServices: onOpenServices)
+                        .disabled(viewModel.isSaving)
+                        .padding(.horizontal, OnlineBookingMetrics.Spacing.horizontalPadding)
+                        .padding(.top, OnlineBookingMetrics.Spacing.contentTopPadding)
+                        .padding(.bottom, OnlineBookingMetrics.Spacing.contentBottomPadding)
+                }
+            }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: viewModel.refusedField) { _, field in
+                scroll(proxy, to: field)
             }
         }
-        .scrollIndicators(.hidden)
-        .scrollDismissesKeyboard(.interactively)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay {
             if showsForm == false {
@@ -109,6 +114,14 @@ struct OnlineBookingView: View {
             guard let link = await viewModel.save() else { return }
 
             show(.ready(link))
+        }
+    }
+
+    private func scroll(_ proxy: ScrollViewProxy, to field: BookingPageField?) {
+        guard let field else { return }
+
+        withAnimation {
+            proxy.scrollTo(field, anchor: .center)
         }
     }
 

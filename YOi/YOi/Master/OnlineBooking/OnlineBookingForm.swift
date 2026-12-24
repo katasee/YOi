@@ -26,6 +26,7 @@ struct OnlineBookingForm: View {
                 problem: viewModel.slugProblem,
                 link: viewModel.link
             )
+            .id(BookingPageField.slug)
 
             ProfileActionRow(
                 titleKey: "onlineBooking.services",

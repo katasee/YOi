@@ -141,6 +141,7 @@ struct OnlineBookingViewModelTests {
 
         _ = await screen.viewModel.save()
         #expect(screen.viewModel.slugProblem == .unavailable)
+        #expect(screen.viewModel.refusedField == .slug)
         #expect(screen.toastCenter.message == nil)
 
         screen.viewModel.page.slug = "free"
@@ -156,6 +157,7 @@ struct OnlineBookingViewModelTests {
 
         _ = await screen.viewModel.save()
         #expect(screen.viewModel.problem(in: .social(.viber)))
+        #expect(screen.viewModel.refusedField == .social(.viber))
         #expect(screen.viewModel.problem(in: .about) == false)
         #expect(screen.toastCenter.message == nil)
 

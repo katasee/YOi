@@ -60,6 +60,16 @@ struct ServerBookingPageRepositoryTests {
         }
     }
 
+    @Test func offlineTokenIsNetwork() async {
+        let repository = ServerBookingPageRepository(
+            accountRepository: FailingAccountRepository(error: .network)
+        )
+
+        await #expect(throws: BookingPageError.network) {
+            try await repository.save(page)
+        }
+    }
+
     @Test func noTokenSendsNothing() async {
         let recorder = RecordingFetch([(200, Self.answer)])
         let repository = ServerBookingPageRepository(

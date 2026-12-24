@@ -68,6 +68,10 @@ final class OnlineBookingViewModel {
             && BookingSlug.problem(in: cleaned.slug) == nil
     }
 
+    var refusedField: BookingPageField? {
+        refusal?.field
+    }
+
     var needsCloseConfirmation: Bool {
         page.isEnabled == false && savedPage?.isEnabled == true
     }

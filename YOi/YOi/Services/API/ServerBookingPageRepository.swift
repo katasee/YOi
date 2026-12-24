@@ -62,7 +62,7 @@ final class ServerBookingPageRepository: BookingPageRepository {
         case HTTPError.status(409, _): .slugTaken
         case HTTPError.status(422, _): .noOfferedService
         case HTTPError.status(400, let body): refusedField(in: body).map(BookingPageError.invalid) ?? .generic
-        case is URLError: .network
+        case is URLError, AccountError.network: .network
         default: .generic
         }
     }

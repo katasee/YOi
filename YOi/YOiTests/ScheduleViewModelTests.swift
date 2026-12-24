@@ -299,10 +299,24 @@ struct ScheduleViewModelTests {
         await eventually { viewModel.makeBookingActionsViewModel(slotId: windowId, now: now) != nil }
         fixture.slots.failsWrites = fails
 
-        let notice = viewModel.delete(isShownBooked ? ownBookingWindow : freeWindow, now: now)
+        let shown = isShownBooked ? ShownWindow(slot("2026-12-11", "10:00", client: "a")) : freeWindow
+        let notice = viewModel.delete(shown, now: now)
 
         #expect((notice != nil) == hasNotice)
         #expect(fixture.toastCenter.showsSaveFailure == fails)
+    }
+
+    @Test func deletingHerOwnBookingNeverTellsTheOnlineClientItIsCancelled() async {
+        let fixture = Fixture(
+            slots: [onlineBooking],
+            clients: [Client(id: "a", name: "Аня", instagram: "anya", createdAt: now)]
+        )
+        let viewModel = fixture.viewModel
+        let listening = fixture.listen()
+        defer { listening.forEach { $0.cancel() } }
+        await eventually { viewModel.makeBookingActionsViewModel(slotId: windowId, now: now) != nil }
+
+        #expect(viewModel.delete(ownBookingWindow, now: now) == nil)
     }
 
     @Test func planKeepsABookingMadeWhileThePopupWasOpen() {

@@ -337,7 +337,7 @@ final class ScheduleViewModel {
 
     @discardableResult
     func delete(_ window: ShownWindow, now: Date = .now) -> CancelNotice? {
-        let notice = window.isBooked ? cancelNotice(slotId: window.id, now: now) : nil
+        let notice = cancelNotice(for: window, now: now)
 
         do {
             try slotRepository.delete(window)
@@ -348,8 +348,12 @@ final class ScheduleViewModel {
         }
     }
 
-    private func cancelNotice(slotId: String, now: Date) -> CancelNotice? {
-        guard let slot = slots.first(where: { $0.id == slotId }), let guest = slot.guest else { return nil }
+    private func cancelNotice(for window: ShownWindow, now: Date) -> CancelNotice? {
+        guard
+            let guest = window.guest,
+            let slot = slots.first(where: { $0.id == window.id }),
+            slot.guest == guest
+        else { return nil }
 
         return CancelNotice(
             slot: slot,

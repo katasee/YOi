@@ -7,9 +7,12 @@ final class FirestoreSlotRepository: SlotRepository {
         .listening {
             try db.userCollection("slots")
                 .whereField("date", isGreaterThanOrEqualTo: Slot.historyStart(now: .now))
-                .addSnapshotListener($0)
+                .addSnapshotListener(includeMetadataChanges: true, listener: $0)
         } read: { snapshot in
-            snapshot.documents.compactMap { try? $0.data(as: Slot.self) }
+            snapshot.documents.compactMap { document in
+                try? document.data(as: Slot.self)
+                    .trustingOnlineFlag(hasPendingWrites: document.metadata.hasPendingWrites)
+            }
         }
     }
 

@@ -102,7 +102,8 @@ service cloud.firestore {
       let data = request.resource.data;
       return holdsOnlineBooking() &&
         data.get('bookedOnline', false) == true &&
-        data.diff(resource.data).affectedKeys().hasAny(['clientId', 'note']);
+        data.diff(resource.data).affectedKeys()
+          .hasAny(['clientId', 'note', 'serviceId', 'serviceName', 'servicePrice']);
     }
 
     function hasValidEventTemplateFormat() {

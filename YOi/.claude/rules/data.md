@@ -53,6 +53,9 @@ Everything a master owns lives under `users/{uid}/`; repositories reach it throu
 - Only a write that **saw the online booking** may remove `bookedOnline`; the rules refuse the rest. What
   she saw is the row or popup she confirmed (`ShownWindow`), never the latest snapshot, and "booked" is
   not enough: offline it may be her own booking, made over an online one she has not received yet.
+- Until a queued write is answered, a local slot mixes its fields with the server's: her own guest can
+  carry someone else's `bookedOnline`. So the flag counts only without `hasPendingWrites`, and the
+  listener needs `includeMetadataChanges` to learn when the write is settled.
 - "Постійний запис" writes window by window: in a batch one refusal would drop every booking.
 - An edit of something that may have been deleted meanwhile uses `updateData`, which fails instead
   of recreating it.

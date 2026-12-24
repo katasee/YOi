@@ -11,3 +11,12 @@ struct Slot: Identifiable, Codable {
     var servicePrice: Int?
     var bookedOnline: Bool?
 }
+
+extension Slot {
+    func trustingOnlineFlag(hasPendingWrites: Bool) -> Slot {
+        var slot = self
+        slot.bookedOnline = hasPendingWrites ? nil : bookedOnline
+
+        return slot
+    }
+}

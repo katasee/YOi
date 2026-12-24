@@ -8,16 +8,14 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 - **Backend stage** (order set by the user): server, account deletion, online booking, SMS,
   subscription. The first two are done.
 - **Online booking.** The server, the page and the Worker are live. The app screen
-  (Y-117) is merged but saves nothing yet, so releases hide it until step 5. Mockup of the
-  notifications: https://claude.ai/artifact/MQA5UkSAnyXjnwz6YEc6Ag
-  1. **Y-121 settings:** saved through `YOiAPI`, server errors per field, the real check for an
-     offered service.
-  2. **Y-122 protected bookings:** the rules refuse a stale write or delete on a slot that is
+  saves its settings (Y-121), but releases hide it until step 4. Mockup of the notifications:
+  https://claude.ai/artifact/MQA5UkSAnyXjnwz6YEc6Ag
+  1. **Y-122 protected bookings:** the rules refuse a stale write or delete on a slot that is
      **still booked** and `bookedOnline`; knowing edits clear the flag. After a cancel, a ready
      message for the client, like after "Перенести".
-  3. **Y-123 notifications, UI:** the bell with a red dot in Розклад, the list, the banner.
-  4. **Y-124 notifications, logic:** the server writes one with each booking; a tap opens the booking.
-  5. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
+  2. **Y-123 notifications, UI:** the bell with a red dot in Розклад, the list, the banner.
+  3. **Y-124 notifications, logic:** the server writes one with each booking; a tap opens the booking.
+  4. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
      around the Profile row: a master must not get bookings she is not told about.
   - By hand: publish `firestore.rules` before a build with the service emoji (Y-118) reaches a phone.
   - Check live: a real booking on a phone reaching Розклад; "Додати в календар" inside Instagram.

@@ -101,7 +101,7 @@ struct OnlineBookingViewModelTests {
         defer { screen.close() }
         screen.viewModel.page = openPage
         screen.viewModel.page.about = "Sent"
-        screen.pages.saveDelay = .milliseconds(50)
+        screen.pages.saveDelay = .milliseconds(200)
 
         let save = Task { await screen.viewModel.save() }
         await eventually { screen.viewModel.isSaving }
@@ -121,7 +121,7 @@ struct OnlineBookingViewModelTests {
         let screen = await loadedScreen(page: openPage)
         defer { screen.close() }
         screen.viewModel.page.about = "Brows"
-        screen.pages.saveDelay = .milliseconds(50)
+        screen.pages.saveDelay = .milliseconds(200)
 
         let first = Task { await screen.viewModel.save() }
         await eventually { screen.viewModel.isSaving }

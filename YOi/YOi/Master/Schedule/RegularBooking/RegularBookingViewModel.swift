@@ -13,6 +13,7 @@ final class RegularBookingViewModel {
     private let booking: SlotBooking
     private let context: BookingContext
     private let bookedGuests: [String: SlotGuest]
+    private let onlineIds: Set<String>
     private let existingIds: Set<String>
     private let now: Date
     private let slotRepository: SlotRepository
@@ -44,6 +45,7 @@ final class RegularBookingViewModel {
             context.slots.compactMap { slot in slot.guest.map { (Self.documentId(slot), $0) } },
             uniquingKeysWith: { first, _ in first }
         )
+        onlineIds = Set(context.slots.map(ShownWindow.init).filter(\.isBookedOnline).map(\.id))
         existingIds = Set(context.slots.map(Self.documentId))
         self.now = now
         self.slotRepository = slotRepository
@@ -117,7 +119,7 @@ final class RegularBookingViewModel {
         guard slots.isEmpty == false else { return nil }
 
         do {
-            try slotRepository.addBooked(slots, booking, replacing: Set(bookedGuests.keys))
+            try slotRepository.addBooked(slots, booking, replacingOnline: onlineIds)
             return AddedNotice(kind: .bookings, outcome: .saved(dates: slots.map(\.date)))
         } catch {
             return AddedNotice(kind: .bookings, outcome: .failed)

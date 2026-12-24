@@ -9,4 +9,5 @@ struct Slot: Identifiable, Codable {
     var serviceId: String?
     var serviceName: String?
     var servicePrice: Int?
+    var bookedOnline: Bool?
 }

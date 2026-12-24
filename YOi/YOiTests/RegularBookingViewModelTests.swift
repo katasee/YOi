@@ -153,8 +153,8 @@ struct RegularBookingViewModelTests {
     }
 
     @Test func replaceOverwritesAnOnlineBookingSheSaw() {
-        let taken = slot("2026-12-07", "09:00", client: "olena")
-        let repository = FakeSlotRepository(slots: [taken], bookedOnline: ["2026-12-07_0900"])
+        let taken = online(slot("2026-12-07", "09:00", client: "olena"))
+        let repository = FakeSlotRepository(slots: [taken])
         let viewModel = makeViewModel(
             time: "09:00",
             slots: [taken],
@@ -167,10 +167,7 @@ struct RegularBookingViewModelTests {
     }
 
     @Test func windowTakenOnlineMeanwhileKeepsItsBooking() {
-        let repository = FakeSlotRepository(
-            slots: [slot("2026-12-14", "09:00", client: "olena")],
-            bookedOnline: ["2026-12-14_0900"]
-        )
+        let repository = FakeSlotRepository(slots: [online(slot("2026-12-14", "09:00", client: "olena"))])
         let viewModel = makeViewModel(
             time: "09:00",
             slots: [slot("2026-12-14", "09:00")],
@@ -304,6 +301,13 @@ struct RegularBookingViewModelTests {
             time: time,
             clientId: client
         )
+    }
+
+    private func online(_ slot: Slot) -> Slot {
+        var slot = slot
+        slot.bookedOnline = true
+
+        return slot
     }
 
     private func plan(

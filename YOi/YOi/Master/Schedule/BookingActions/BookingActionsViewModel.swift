@@ -128,12 +128,12 @@ final class BookingActionsViewModel: Identifiable {
     }
 
     func saveService() {
-        guard hasServiceChanged, let slotId = slot.id, let guest = slot.guest else { return }
+        guard hasServiceChanged, let guest = slot.guest else { return }
 
         let booking = SlotBooking(guest: guest, service: serviceChoice.selectedService)
 
         do {
-            try slotRepository.rebook(slotId: slotId, booking)
+            try slotRepository.book(ShownWindow(slot), booking)
         } catch {
             toastCenter.reportSaveFailure()
         }
@@ -214,13 +214,12 @@ final class BookingActionsViewModel: Identifiable {
     func reschedule() -> String? {
         guard
             let target = rescheduleChoice.target,
-            let slotId = slot.id,
             let booking = SlotBooking(bookedSlot: slot)
         else { return nil }
 
         do {
             try slotRepository.reschedule(
-                slotId: slotId,
+                ShownWindow(slot),
                 booking,
                 toDate: target.date,
                 time: target.time
@@ -248,10 +247,8 @@ final class BookingActionsViewModel: Identifiable {
     }
 
     func cancelBooking() {
-        guard let slotId = slot.id else { return }
-
         do {
-            try slotRepository.clearBooking(slotId: slotId)
+            try slotRepository.clearBooking(ShownWindow(slot))
         } catch {
             toastCenter.reportSaveFailure()
             return

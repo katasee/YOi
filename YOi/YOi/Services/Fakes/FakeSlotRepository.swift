@@ -3,11 +3,9 @@ import Foundation
 #if DEBUG
 final class FakeSlotRepository: SlotRepository {
     private let collection: FakeCollection<Slot>
-    private var bookedOnline: Set<String>
 
-    init(slots: [Slot] = [], bookedOnline: Set<String> = []) {
+    init(slots: [Slot] = []) {
         collection = FakeCollection(slots)
-        self.bookedOnline = bookedOnline
     }
 
     var slots: [Slot] {
@@ -44,60 +42,55 @@ final class FakeSlotRepository: SlotRepository {
         }
     }
 
-    func book(slotId: String, _ booking: SlotBooking) throws {
-        guard bookedOnline.contains(slotId) == false else { return }
-
-        try changeSlot(slotId) { Self.apply(booking, to: &$0) }
-    }
-
-    func rebook(slotId: String, _ booking: SlotBooking) throws {
-        try changeSlot(slotId) { Self.apply(booking, to: &$0) }
-        bookedOnline.remove(slotId)
+    func book(_ window: ShownWindow, _ booking: SlotBooking) throws {
+        try changeSlot(window) { Self.apply(booking, to: &$0) }
     }
 
     func addBooked(
         _ slots: [Slot],
         _ booking: SlotBooking,
-        replacing bookedIds: Set<String>
+        replacingOnline onlineIds: Set<String>
     ) throws {
-        let refused = bookedOnline.subtracting(bookedIds)
-
         try collection.write { stored in
-            for slot in slots where refused.contains(Slot.documentId(date: slot.date, time: slot.time)) == false {
+            for slot in slots {
+                let id = Slot.documentId(date: slot.date, time: slot.time)
+
+                guard onlineIds.contains(id) || Self.isBookedOnline(id, in: stored) == false else { continue }
+
                 Self.book(booking, date: slot.date, time: slot.time, in: &stored)
             }
         }
-        bookedOnline.subtract(bookedIds)
     }
 
-    func clearBooking(slotId: String) throws {
-        try changeSlot(slotId) { Self.apply(nil, to: &$0) }
-        bookedOnline.remove(slotId)
+    func clearBooking(_ window: ShownWindow) throws {
+        try changeSlot(window) { Self.apply(nil, to: &$0) }
     }
 
     func reschedule(
-        slotId: String,
+        _ window: ShownWindow,
         _ booking: SlotBooking,
         toDate date: String,
         time: String
     ) throws {
-        guard bookedOnline.contains(Slot.documentId(date: date, time: time)) == false else { return }
-
         try collection.write { stored in
-            if let index = stored.firstIndex(where: { $0.id == slotId }) {
+            let targetId = Slot.documentId(date: date, time: time)
+
+            guard Self.accepts(window, in: stored), Self.isBookedOnline(targetId, in: stored) == false else { return }
+
+            if let index = stored.firstIndex(where: { $0.id == window.id }) {
                 Self.apply(nil, to: &stored[index])
             }
 
             Self.book(booking, date: date, time: time, in: &stored)
         }
-        bookedOnline.remove(slotId)
     }
 
     func delete(_ window: ShownWindow) throws {
-        guard window.isBooked || bookedOnline.contains(window.id) == false else { return }
+        try collection.write { stored in
+            guard Self.accepts(window, in: stored) else { return }
 
-        try collection.write { $0.removeAll { $0.id == window.id } }
-        bookedOnline.remove(window.id)
+            stored.removeAll { $0.id == window.id }
+        }
     }
 
     func failListeners() {
@@ -127,11 +120,23 @@ final class FakeSlotRepository: SlotRepository {
         slot.serviceId = booking?.serviceId
         slot.serviceName = booking?.serviceName
         slot.servicePrice = booking?.servicePrice
+        slot.bookedOnline = nil
     }
 
-    private func changeSlot(_ id: String, _ apply: (inout Slot) -> Void) throws {
+    private static func accepts(_ window: ShownWindow, in stored: [Slot]) -> Bool {
+        window.isBookedOnline || isBookedOnline(window.id, in: stored) == false
+    }
+
+    private static func isBookedOnline(_ id: String, in stored: [Slot]) -> Bool {
+        stored.contains { $0.id == id && $0.bookedOnline == true }
+    }
+
+    private func changeSlot(_ window: ShownWindow, _ apply: (inout Slot) -> Void) throws {
         try collection.write { stored in
-            guard let index = stored.firstIndex(where: { $0.id == id }) else { return }
+            guard
+                Self.accepts(window, in: stored),
+                let index = stored.firstIndex(where: { $0.id == window.id })
+            else { return }
 
             apply(&stored[index])
         }

@@ -17,7 +17,7 @@ struct PlanReplacement: ScheduleReplacement {
 
         guard overlapped.isEmpty == false else { return nil }
 
-        windows = overlapped.map { ShownWindow(id: Self.id(of: $0), isBooked: $0.isBooked) }
+        windows = overlapped.map(ShownWindow.init)
         entries = overlapped.map { window in
             ConflictEntry(
                 id: Self.id(of: window),

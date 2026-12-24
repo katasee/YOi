@@ -37,33 +37,32 @@ final class FirestoreSlotRepository: SlotRepository {
         batch.commit(completion: nil)
     }
 
-    func book(slotId: String, _ booking: SlotBooking) throws {
-        try merge(SlotFields.booked(booking), into: slotId)
-    }
-
-    func rebook(slotId: String, _ booking: SlotBooking) throws {
-        try merge(SlotFields.rebooked(booking), into: slotId)
+    func book(_ window: ShownWindow, _ booking: SlotBooking) throws {
+        try merge(
+            SlotFields.booked(booking, sawOnlineBooking: window.isBookedOnline),
+            into: window.id
+        )
     }
 
     func addBooked(
         _ slots: [Slot],
         _ booking: SlotBooking,
-        replacing bookedIds: Set<String>
+        replacingOnline onlineIds: Set<String>
     ) throws {
         for slot in slots {
             let id = Slot.documentId(date: slot.date, time: slot.time)
-            let fields = bookedIds.contains(id) ? SlotFields.rebooked(booking) : SlotFields.booked(booking)
+            let fields = SlotFields.booked(booking, sawOnlineBooking: onlineIds.contains(id))
 
             try merge(fields.merging(["date": slot.date, "time": slot.time]) { $1 }, into: id)
         }
     }
 
-    func clearBooking(slotId: String) throws {
-        try merge(SlotFields.cleared, into: slotId)
+    func clearBooking(_ window: ShownWindow) throws {
+        try merge(SlotFields.cleared(sawOnlineBooking: window.isBookedOnline), into: window.id)
     }
 
     func reschedule(
-        slotId: String,
+        _ window: ShownWindow,
         _ booking: SlotBooking,
         toDate date: String,
         time: String
@@ -73,21 +72,22 @@ final class FirestoreSlotRepository: SlotRepository {
         let batch = db.batch()
 
         batch.setData(
-            SlotFields.booked(booking).merging(["date": date, "time": time]) { $1 },
+            SlotFields.booked(booking, sawOnlineBooking: false)
+                .merging(["date": date, "time": time]) { $1 },
             forDocument: target,
             merge: true
         )
         batch.setData(
-            SlotFields.cleared,
-            forDocument: collection.document(slotId),
+            SlotFields.cleared(sawOnlineBooking: window.isBookedOnline),
+            forDocument: collection.document(window.id),
             merge: true
         )
         batch.commit(completion: nil)
     }
 
     func delete(_ window: ShownWindow) throws {
-        if window.isBooked {
-            try clearBooking(slotId: window.id)
+        if window.isBookedOnline {
+            try clearBooking(window)
         }
 
         try db.userCollection("slots").document(window.id).delete(completion: nil)

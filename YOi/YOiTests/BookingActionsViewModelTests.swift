@@ -22,8 +22,8 @@ struct BookingActionsViewModelTests {
     }
 
     @Test func changedServiceOfAnOnlineBookingIsSaved() {
-        let repository = FakeSlotRepository(slots: [booked], bookedOnline: ["2026-12-11_1000"])
-        let viewModel = makeViewModel(slot: booked, slotRepository: repository)
+        let repository = FakeSlotRepository(slots: [online(booked)])
+        let viewModel = makeViewModel(slot: online(booked), slotRepository: repository)
 
         viewModel.toggleService("s2")
         viewModel.saveService()
@@ -136,7 +136,7 @@ struct BookingActionsViewModelTests {
     @Test func rescheduleOntoAnOnlineBookingKeepsTheOldOne() {
         let free = slot("2026-12-12", "11:00")
         let taken = slot("2026-12-12", "11:00", client: "b")
-        let repository = FakeSlotRepository(slots: [booked, taken], bookedOnline: ["2026-12-12_1100"])
+        let repository = FakeSlotRepository(slots: [booked, online(taken)])
         let viewModel = makeViewModel(
             slot: booked,
             slots: [booked, free],
@@ -297,6 +297,34 @@ struct BookingActionsViewModelTests {
         #expect(message == BookingMessage.cancelled(date: "2026-12-11", time: "10:00"))
     }
 
+    @Test func changingHerOwnOfflineBookingKeepsAnOnlineOne() {
+        let free = slot("2026-12-12", "11:00")
+        let repository = FakeSlotRepository(slots: [online(slot("2026-12-11", "10:00", client: "b")), free])
+        let viewModel = makeViewModel(
+            slot: booked,
+            slots: [booked, free],
+            slotRepository: repository
+        )
+
+        viewModel.toggleService("s2")
+        viewModel.saveService()
+        pick(TestDate.make(2026, 12, 12), "11:00", in: viewModel)
+        _ = viewModel.reschedule()
+        viewModel.cancelBooking()
+
+        #expect(repository.slots.map(\.clientId) == ["b", nil])
+        #expect(repository.slots.first?.serviceId == "s1")
+    }
+
+    @Test func cancelOfAnOnlineBookingFreesTheWindow() {
+        let repository = FakeSlotRepository(slots: [online(booked)])
+        let viewModel = makeViewModel(slot: online(booked), slotRepository: repository)
+
+        viewModel.cancelBooking()
+
+        #expect(repository.slots.map(\.isBooked) == [false])
+    }
+
     @Test func cancelWithoutContactsJustCloses() {
         let viewModel = makeViewModel(slot: booked, slotRepository: FakeSlotRepository(slots: [booked]))
 
@@ -386,6 +414,13 @@ struct BookingActionsViewModelTests {
             serviceName: isBooked ? "Манікюр" : nil,
             servicePrice: isBooked ? 500 : nil
         )
+    }
+
+    private func online(_ slot: Slot) -> Slot {
+        var slot = slot
+        slot.bookedOnline = true
+
+        return slot
     }
 
     private func plan(_ start: String, _ end: String) -> PlanEvent {

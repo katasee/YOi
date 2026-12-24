@@ -107,7 +107,7 @@ struct PlanActionsViewModelTests {
         viewModel.move.day = TestDate.make(2026, 12, 13)
 
         #expect(viewModel.canReschedule == false)
-        #expect(viewModel.replacement?.windows == [ShownWindow(id: "2026-12-13_1430", isBooked: true)])
+        #expect(viewModel.replacement?.windows == [ShownWindow(booked)])
     }
 
     @Test func startReschedulingResetsTheMove() {

@@ -24,10 +24,9 @@ private struct Fixture {
         plans: [PlanEvent] = [],
         clients: [Client] = [],
         services: [Service] = [],
-        eventFeeds: [ExternalEventFeed] = [],
-        bookedOnline: Set<String> = []
+        eventFeeds: [ExternalEventFeed] = []
     ) {
-        self.slots = FakeSlotRepository(slots: slots, bookedOnline: bookedOnline)
+        self.slots = FakeSlotRepository(slots: slots)
         events = FakeEventRepository(events: plans)
         self.clients = FakeClientRepository(clients: clients)
         self.services = FakeServiceRepository(services: services)
@@ -98,11 +97,18 @@ struct ScheduleViewModelTests {
     private let windowId = Slot.documentId(date: "2026-12-11", time: "10:00")
 
     private var freeWindow: ShownWindow {
-        ShownWindow(id: windowId, isBooked: false)
+        ShownWindow(slot("2026-12-11", "10:00"))
     }
 
-    private var bookedWindow: ShownWindow {
-        ShownWindow(id: windowId, isBooked: true)
+    private var ownBookingWindow: ShownWindow {
+        ShownWindow(slot("2026-12-11", "10:00", client: "b"))
+    }
+
+    private var onlineBooking: Slot {
+        var booking = slot("2026-12-11", "10:00", client: "a")
+        booking.bookedOnline = true
+
+        return booking
     }
 
     @Test(arguments: Listener.allCases)
@@ -261,10 +267,18 @@ struct ScheduleViewModelTests {
         #expect(fixture.slots.slots.map(\.clientId) == ["a"])
     }
 
+    @Test func deletingHerOwnOfflineBookingKeepsAnOnlineOne() {
+        let fixture = onlineBookingFixture
+
+        fixture.viewModel.delete(ownBookingWindow)
+
+        #expect(fixture.slots.slots.map(\.clientId) == ["a"])
+    }
+
     @Test func deletingAWindowShownBookedRemovesIt() {
         let fixture = onlineBookingFixture
 
-        fixture.viewModel.delete(bookedWindow)
+        fixture.viewModel.delete(ShownWindow(onlineBooking))
 
         #expect(fixture.slots.slots.isEmpty)
     }
@@ -285,7 +299,7 @@ struct ScheduleViewModelTests {
         await eventually { viewModel.makeBookingActionsViewModel(slotId: windowId, now: now) != nil }
         fixture.slots.failsWrites = fails
 
-        let notice = viewModel.delete(ShownWindow(id: windowId, isBooked: isShownBooked), now: now)
+        let notice = viewModel.delete(isShownBooked ? ownBookingWindow : freeWindow, now: now)
 
         #expect((notice != nil) == hasNotice)
         #expect(fixture.toastCenter.showsSaveFailure == fails)
@@ -644,7 +658,7 @@ struct ScheduleViewModelTests {
     }
 
     private var onlineBookingFixture: Fixture {
-        Fixture(slots: [slot("2026-12-11", "10:00", client: "a")], bookedOnline: [windowId])
+        Fixture(slots: [onlineBooking])
     }
 
     private func slot(

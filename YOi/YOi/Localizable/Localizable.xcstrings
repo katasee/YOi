@@ -6807,19 +6807,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap + to add free slots"
+            "value" : "Tap the calendar at the top to add free slots"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij +, aby dodać wolne okienka"
+            "value" : "Stuknij kalendarz u góry, aby dodać wolne okienka"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Натисніть +, щоб додати вільні вікна"
+            "value" : "Натисніть на календар угорі, щоб додати вільні вікна"
           }
         }
       }

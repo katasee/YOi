@@ -10,6 +10,7 @@ final class ScheduleViewModel {
 
     var selectedDate = Date.now
     var mode = ScheduleMode.week
+    var destination: ScheduleDestination?
 
     private(set) var hasLoaded = false
     private var failedListeners: Set<Listener> = []
@@ -292,6 +293,7 @@ final class ScheduleViewModel {
     func openDay(_ dayId: String) {
         select(dayId: dayId)
         mode = .week
+        destination = nil
     }
 
     func firstFreeSlotId(in items: [ScheduleItem]) -> String? {

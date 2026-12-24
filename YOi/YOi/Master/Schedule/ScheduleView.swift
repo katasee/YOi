@@ -29,11 +29,11 @@ struct ScheduleView: View {
     @State private var popup: SchedulePopup?
     @State private var pendingCardClientId: String?
     @State private var pendingDayId: String?
-    @State private var openCardClientId: String?
     @State private var pendingDelete: SlotItem?
     @State private var isConfirmingDelete = false
     @Environment(OnboardingTour.self) private var tour: OnboardingTour?
     @Environment(ToastCenter.self) private var toastCenter: ToastCenter?
+    @Environment(BookingNotificationFeed.self) private var notificationFeed: BookingNotificationFeed?
 
     init(viewModel: ScheduleViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -43,6 +43,13 @@ struct ScheduleView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 LargeTitleHeader(titleKey: "schedule.title") {
+                    #if DEBUG
+                    NotificationBell(
+                        hasUnseen: notificationFeed?.hasUnseen == true,
+                        action: openNotifications
+                    )
+                    #endif
+
                     RoundIconButton(
                         systemImage: "paperplane",
                         accessibilityLabel: "schedule.action.sendSchedule",
@@ -52,7 +59,7 @@ struct ScheduleView: View {
                     .disabled(viewModel.areSlotsReady == false)
 
                     RoundIconButton(
-                        systemImage: "plus",
+                        systemImage: "calendar.badge.plus",
                         accessibilityLabel: "schedule.action.addSlots",
                         action: openFillMonth
                     )
@@ -76,9 +83,7 @@ struct ScheduleView: View {
             .background(Color.background)
             .weekSwipe(selectedDate: $viewModel.selectedDate, isEnabled: viewModel.mode == .week)
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(item: $openCardClientId) { clientId in
-                ClientCardView(viewModel: viewModel.makeClientCardViewModel(clientId: clientId))
-            }
+            .navigationDestination(item: $viewModel.destination, destination: destinationView)
             .simultaneousGesture(TapGesture().onEnded(closeOpenRow))
             .task {
                 await viewModel.observeSlots()
@@ -120,6 +125,18 @@ struct ScheduleView: View {
                 Button("common.action.cancel", role: .cancel) {}
             } message: { item in
                 Text("schedule.delete.booked.message \(item.booking?.guestName ?? "")")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func destinationView(_ destination: ScheduleDestination) -> some View {
+        switch destination {
+        case .clientCard(let clientId):
+            ClientCardView(viewModel: viewModel.makeClientCardViewModel(clientId: clientId))
+        case .notifications:
+            if let notificationFeed {
+                BookingNotificationsView(feed: notificationFeed, onOpen: { viewModel.openDay($0.date) })
             }
         }
     }
@@ -377,6 +394,10 @@ struct ScheduleView: View {
         openRowId = nil
     }
 
+    private func openNotifications() {
+        viewModel.destination = .notifications
+    }
+
     private func openFillMonth() {
         open(.fillMonth(viewModel.makeFillMonthViewModel(), viewModel.makeAddPlanViewModel(currency: currency)))
     }
@@ -432,7 +453,7 @@ struct ScheduleView: View {
         }
 
         if let pendingCardClientId {
-            openCardClientId = pendingCardClientId
+            viewModel.destination = .clientCard(pendingCardClientId)
             self.pendingCardClientId = nil
         }
     }

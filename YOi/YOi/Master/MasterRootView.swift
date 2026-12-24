@@ -18,6 +18,7 @@ struct MasterRootView: View {
     @State private var deviceCalendar: DeviceCalendar
     @State private var googleCalendar: GoogleCalendar
     @State private var morningDigest: MorningDigest
+    @State private var notificationFeed = BookingNotificationFeed()
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
 
@@ -115,6 +116,7 @@ struct MasterRootView: View {
                     .environment(deviceCalendar)
                     .environment(googleCalendar)
                     .environment(morningDigest)
+                    .environment(notificationFeed)
                     .environment(\.currency, currencySetting.currency)
                     .environment(\.popupPresenceChanged) { [tour, toastCenter] isOpen in
                         tour.popupPresenceChanged(isOpen)
@@ -153,6 +155,11 @@ struct MasterRootView: View {
         .task {
             await statsViewModel.syncMonthArchive()
         }
+        #if DEBUG
+        .task {
+            await notificationFeed.playSampleIfAsked()
+        }
+        #endif
         .task {
             await deviceCalendar.observeChanges()
         }

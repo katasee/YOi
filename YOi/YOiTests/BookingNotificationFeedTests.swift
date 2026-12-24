@@ -1,0 +1,113 @@
+import Foundation
+import Testing
+@testable import YOi
+
+@MainActor
+struct BookingNotificationFeedTests {
+    private let feed = BookingNotificationFeed()
+    private let a = notification("a", hour: 9)
+    private let b = notification("b", hour: 10)
+    private let c = notification("c", hour: 11)
+
+    @Test func oneBooking() {
+        feed.receive([a])
+
+        #expect(feed.banner == .one(a))
+        #expect(feed.hasUnseen)
+    }
+
+    @Test func severalBookingsNewestFirst() {
+        feed.receive([a, c, b])
+
+        #expect(feed.banner == .several([c, b, a]))
+    }
+
+    @Test func seenOnesMakeNoBanner() {
+        feed.receive([Self.notification("a", hour: 9, isSeen: true)])
+
+        #expect(feed.banner == nil)
+        #expect(feed.hasUnseen == false)
+    }
+
+    @Test func aSecondBookingJoinsTheShownBanner() {
+        feed.receive([a])
+        feed.receive([b, a])
+
+        #expect(feed.banner == .several([b, a]))
+    }
+
+    @Test func aRepeatedSnapshotDoesNotReturnADismissedBanner() {
+        feed.receive([a])
+        feed.dismissBanner()
+        feed.receive([a])
+
+        #expect(feed.banner == nil)
+        #expect(feed.hasUnseen)
+    }
+
+    @Test func afterADismissalOnlyTheNextBookingShows() {
+        feed.receive([b, a])
+        feed.dismissBanner()
+        feed.receive([c, b, a])
+
+        #expect(feed.banner == .one(c))
+    }
+
+    @Test func openingTheListClearsTheDotAndTheBanner() {
+        feed.receive([a])
+        feed.listOpened()
+        feed.listClosed()
+        feed.receive([a])
+
+        #expect(feed.banner == nil)
+        #expect(feed.hasUnseen == false)
+    }
+
+    @Test func newRowsKeepTheirDotUntilTheListCloses() {
+        feed.receive([a])
+        feed.listOpened()
+        let whileOpen = feed.isNew("a")
+        feed.listClosed()
+
+        #expect(whileOpen)
+        #expect(feed.isNew("a") == false)
+    }
+
+    @Test func aBookingDuringAnOpenListIsOnlyANewRow() {
+        feed.listOpened()
+        feed.receive([a])
+
+        #expect(feed.isNew("a"))
+        #expect(feed.hasUnseen == false)
+
+        feed.listClosed()
+
+        #expect(feed.banner == nil)
+    }
+
+    @Test func aHeldBannerWaits() {
+        feed.isHeld = true
+        feed.receive([a])
+        let whileHeld = feed.banner
+        feed.isHeld = false
+
+        #expect(whileHeld == nil)
+        #expect(feed.banner == .one(a))
+    }
+
+    private static func notification(
+        _ id: String,
+        hour: Int,
+        isSeen: Bool = false
+    ) -> BookingNotification {
+        BookingNotification(
+            id: id,
+            clientName: "Олена",
+            serviceName: "Стрижка",
+            date: "2026-12-25",
+            time: "14:00",
+            createdAt: TestDate.make(2026, 12, 24, hour),
+            isSeen: isSeen
+        )
+    }
+}

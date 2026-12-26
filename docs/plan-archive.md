@@ -10,6 +10,9 @@ PRs go to the top of "Done".
   slot that is still booked and `bookedOnline`, unless the write removes the mark. The app removes it
   only when the master saw that booking (`ShownWindow`). After a cancel or a swipe delete, a ready
   message for the client with a reminder that the client does not know yet (user).
+  - Also here (user): `ScheduleRowTime` sizes the time column of the Розклад rows by the widest time of
+    the phone's format, "12:00 PM" touched the name; the booking page centers its confirmation from
+    760 px.
   - Accepted: refusals are silent (Y-127); a client booked offline over an unseen online booking and
     then moved is lost from both windows; with two phones on one account an old queued cancel can
     erase a newer online booking.

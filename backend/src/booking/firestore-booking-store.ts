@@ -20,6 +20,7 @@ import {
   StoredOffer,
 } from './booking-store';
 import { BookingPage } from './page/booking-page';
+import { bookingNotification } from './public/booking-notification';
 import { BookingRequest, ClientContact } from './public/booking-request';
 import { BookingRefusedError } from './public/check-booking';
 import { StoredService } from './public/offered-services';
@@ -131,6 +132,9 @@ export class FirestoreBookingStore implements BookingStore {
       `${path}/services/${request.serviceId}`,
     );
     const clients = this.firestore.collection(`${path}/clients`);
+    const notifications = this.firestore.collection(
+      `${path}/bookingNotifications`,
+    );
     const [field, value] = clientKey(request.contact);
 
     return this.firestore.runTransaction(async (transaction) => {
@@ -162,12 +166,19 @@ export class FirestoreBookingStore implements BookingStore {
         note: FieldValue.delete(),
         bookedOnline: true,
       });
-      return {
+      const booked = {
         date: slot.date,
         time: slot.time,
         serviceName: service.name,
         servicePrice: service.price,
       };
+      const client = { id: clientId, name: existing?.get('name') as unknown };
+
+      transaction.create(
+        notifications.doc(),
+        bookingNotification(booked, client, request.name, now),
+      );
+      return booked;
     });
   }
 }

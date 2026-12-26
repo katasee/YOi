@@ -626,6 +626,16 @@ struct ScheduleViewModelTests {
         #expect(DateFormat.date.string(from: viewModel.selectedDate) == "2026-12-25")
     }
 
+    @Test func openingADayCanKeepThePushedScreen() {
+        let viewModel = Fixture().viewModel
+        viewModel.destination = .clientCard("anna")
+
+        viewModel.openDay("2026-12-25", keepsPushedScreen: true)
+
+        #expect(viewModel.destination == .clientCard("anna"))
+        #expect(DateFormat.date.string(from: viewModel.selectedDate) == "2026-12-25")
+    }
+
     private func viewModelWithFeedEvent() -> ScheduleViewModel {
         let feed = StubFeed()
         feed.events = [externalEvent(date: "2026-12-11")]

@@ -290,10 +290,13 @@ final class ScheduleViewModel {
         selectedDate = date
     }
 
-    func openDay(_ dayId: String) {
+    func openDay(_ dayId: String, keepsPushedScreen: Bool = false) {
         select(dayId: dayId)
         mode = .week
-        destination = nil
+
+        if keepsPushedScreen == false {
+            destination = nil
+        }
     }
 
     func firstFreeSlotId(in items: [ScheduleItem]) -> String? {

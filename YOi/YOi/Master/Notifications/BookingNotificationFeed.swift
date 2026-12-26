@@ -16,9 +16,9 @@ final class BookingNotificationFeed {
     }
 
     var banner: BookingBanner? {
-        guard isHeld == false, isListOpen == false else { return nil }
+        guard isHeld == false else { return nil }
 
-        let waiting = notifications
+        let waiting = unseen
             .filter { bannerIds.contains($0.id) }
             .sorted { $0.createdAt > $1.createdAt }
 

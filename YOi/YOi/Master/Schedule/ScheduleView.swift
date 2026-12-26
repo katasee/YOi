@@ -175,7 +175,7 @@ struct ScheduleView: View {
                     scrollTargetDayId: viewModel.monthScrollTarget(now: context.date),
                     onOpenSlot: openSlot,
                     onOpenPlan: openPlanActions,
-                    onOpenDay: viewModel.openDay
+                    onOpenDay: { viewModel.openDay($0) }
                 )
             }
         } else {

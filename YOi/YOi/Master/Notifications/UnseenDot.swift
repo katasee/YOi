@@ -3,7 +3,7 @@ import SwiftUI
 struct UnseenDot: View {
     var body: some View {
         Circle()
-            .fill(Color.destructive)
+            .fill(Color.destructiveFill)
             .frame(width: BookingNotificationsMetrics.Size.dot, height: BookingNotificationsMetrics.Size.dot)
     }
 }

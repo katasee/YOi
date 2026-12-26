@@ -210,7 +210,7 @@ struct MasterRootView: View {
 
     private func openToday() {
         selectedTab = .schedule
-        scheduleViewModel.openDay(DateFormat.date.string(from: .now))
+        scheduleViewModel.openDay(DateFormat.date.string(from: .now), keepsPushedScreen: tour.openPopups > 0)
         notificationTaps.consume()
     }
 }

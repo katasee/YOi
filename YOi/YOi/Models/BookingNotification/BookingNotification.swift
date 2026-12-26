@@ -7,5 +7,5 @@ struct BookingNotification: Identifiable, Equatable {
     let date: String
     let time: String
     let createdAt: Date
-    var isSeen: Bool
+    let isSeen: Bool
 }

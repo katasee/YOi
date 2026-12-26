@@ -85,6 +85,13 @@ struct BookingNotificationFeedTests {
         #expect(feed.banner == nil)
     }
 
+    @Test func aBookingSeenElsewhereLeavesTheBanner() {
+        feed.receive([b, a])
+        feed.receive([b, Self.notification("a", hour: 9, isSeen: true)])
+
+        #expect(feed.banner == .one(b))
+    }
+
     @Test func aHeldBannerWaits() {
         feed.isHeld = true
         feed.receive([a])

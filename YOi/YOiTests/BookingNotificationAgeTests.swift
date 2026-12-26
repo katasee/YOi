@@ -38,6 +38,24 @@ struct BookingNotificationAgeTests {
         #expect(text == String(localized: "notifications.age.yesterday"))
     }
 
+    @Test func lastEveningIsYesterdayWithinADay() {
+        let text = BookingNotificationAge.text(from: TestDate.make(2026, 12, 23, 20, 0), now: noon)
+
+        #expect(text == String(localized: "notifications.age.yesterday"))
+    }
+
+    @Test func sixtyMinutesAreAnHour() {
+        let text = BookingNotificationAge.text(from: TestDate.make(2026, 12, 24, 11, 0), now: noon)
+
+        #expect(text == String(localized: "notifications.age.hours \(1)"))
+    }
+
+    @Test func twoDaysAgoIsADate() {
+        let created = TestDate.make(2026, 12, 22, 23, 59)
+
+        #expect(BookingNotificationAge.text(from: created, now: noon) == DateFormat.dayMonthShort.string(from: created))
+    }
+
     @Test func older() {
         let created = TestDate.make(2026, 12, 20, 10, 0)
 

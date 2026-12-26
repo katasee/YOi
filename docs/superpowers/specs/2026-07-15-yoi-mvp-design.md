@@ -134,7 +134,9 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
    a scroller of days from today, that day's free windows or own time; same client and service,
    the old window becomes free, Розклад jumps to the new day. A deleted client keeps only the
    actions on the window; so does a text booking, which also skips the "tell the client" step
-   after Перенести. Where the recipient is known,
+   after Перенести. Скасувати запис, or a swipe delete of a booked window, offers the same step with
+   a reminder that the client does not know yet; not for a past booking, nor for a client without a
+   contact that can carry a message. Where the recipient is known,
    "Надіслати @нік" copies the message and opens her chat; the master pastes and sends.
 6. **Personal plans** — "Своя справа" (boxing, gym): a "Мої справи" template (emoji + name), or a
    one-off plan typed in place (an emoji tile that opens the emoji grid + a name; not saved as a

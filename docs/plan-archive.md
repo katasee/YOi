@@ -18,7 +18,19 @@ PRs go to the top of "Done".
   - Connection from `NWPathMonitor`: Firestore's `isFromCache` is exact but slow and flickers at launch.
   - Accepted: a Wi-Fi without internet shows no strip; the alert is lost if the app is closed before
     the connection returns (Y-124 covers that).
+  - The booking banner (Y-123) waits for this alert: both come when the connection returns.
   - Verified on a real phone (user), 2026-12-26.
+- **Y-123 — Notifications about online bookings, UI** (in memory; the bell is debug-only until Y-125).
+  A bell with a red dot in Розклад, the list, and a banner over every tab: 6 seconds, one booking opens
+  its day, several open the list. It waits for popups, toasts and the tour. `-sampleNotifications`
+  plays sample bookings. In releases: Розклад's "+" became a calendar with a plus (user).
+  - Opening a day closes the pushed screen, also from the morning digest, **unless a popup is open**:
+    otherwise a digest tap wiped an unsaved client form.
+  - The banner's swipe is measured in the global space and beats the tap: in its own space the banner
+    ran from the finger and jumped back, and a short flick opened the day (found by the user).
+  - Accepted: the banner can appear behind a system alert and time out there; its countdown probably
+    runs in the background. The dot on the bell stays.
+
 - **Y-122 — Protected online bookings.** The rules refuse a delete, or a change of guest or service, on a
   slot that is still booked and `bookedOnline`, unless the write removes the mark. The app removes it
   only when the master saw that booking (`ShownWindow`). After a cancel or a swipe delete, a ready

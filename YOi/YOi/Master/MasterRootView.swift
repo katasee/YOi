@@ -20,6 +20,7 @@ struct MasterRootView: View {
     @State private var morningDigest: MorningDigest
     @State private var refusalAlerts: RefusalAlerts
     @State private var offlineWarning: OfflineWarning
+    @State private var notificationFeed = BookingNotificationFeed()
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
 
@@ -126,6 +127,7 @@ struct MasterRootView: View {
                     .environment(googleCalendar)
                     .environment(morningDigest)
                     .environment(offlineWarning)
+                    .environment(notificationFeed)
                     .environment(\.currency, currencySetting.currency)
                     .environment(\.popupPresenceChanged) { [tour, toastCenter, refusalAlerts] isOpen in
                         tour.popupPresenceChanged(isOpen)
@@ -156,6 +158,7 @@ struct MasterRootView: View {
                 onSelectCurrency: currencySetting.select
             )
         }
+        .bookingBanner(notificationFeed, onOpen: openBanner)
         .toast($toastCenter.message)
         .alert(
             refusalAlerts.notice?.title ?? "",
@@ -166,6 +169,9 @@ struct MasterRootView: View {
         } message: { notice in
             Text(verbatim: notice.message)
         }
+        .onChange(of: isBannerHeld, initial: true) { _, isHeld in
+            notificationFeed.isHeld = isHeld
+        }
         .onChange(of: toastCenter.message) { _, message in
             guard let message else { return }
 
@@ -174,6 +180,11 @@ struct MasterRootView: View {
         .task {
             await statsViewModel.syncMonthArchive()
         }
+        #if DEBUG
+        .task {
+            await notificationFeed.playSampleIfAsked()
+        }
+        #endif
         .task {
             await deviceCalendar.observeChanges()
         }
@@ -214,9 +225,22 @@ struct MasterRootView: View {
         }
     }
 
+    private var isBannerHeld: Bool {
+        tour.step != nil || tour.openPopups > 0 || toastCenter.message != nil || refusalAlerts.isPresented
+    }
+
+    private func openBanner(_ banner: BookingBanner) {
+        selectedTab = .schedule
+
+        switch banner {
+        case .one(let notification): scheduleViewModel.openDay(notification.date)
+        case .several: scheduleViewModel.destination = .notifications
+        }
+    }
+
     private func openToday() {
         selectedTab = .schedule
-        scheduleViewModel.openDay(DateFormat.date.string(from: .now))
+        scheduleViewModel.openDay(DateFormat.date.string(from: .now), keepsPushedScreen: tour.openPopups > 0)
         notificationTaps.consume()
     }
 }

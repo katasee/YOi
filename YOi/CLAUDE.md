@@ -52,8 +52,8 @@ cd YOi && xcodebuild test -scheme YOi -destination 'platform=iOS Simulator,name=
 - HTTP goes through `WebService`, which throws `HTTPError.status`; the **repository** maps it to a
   domain error, once. No error type per client.
 - State the whole app shares (`ToastCenter`, `OnboardingTour`, `CurrencySetting`, the calendars, the
-  morning digest) is owned by `MasterRootView`. What must be undone at sign-out is undone in
-  `RootViewModel`, above the router.
+  morning digest, `BookingNotificationFeed`) is owned by `MasterRootView`. What must be undone at
+  sign-out is undone in `RootViewModel`, above the router.
 
 ## Swift
 

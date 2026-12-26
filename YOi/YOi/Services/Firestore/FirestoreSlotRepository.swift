@@ -7,9 +7,12 @@ final class FirestoreSlotRepository: SlotRepository {
         .listening {
             try db.userCollection("slots")
                 .whereField("date", isGreaterThanOrEqualTo: Slot.historyStart(now: .now))
-                .addSnapshotListener($0)
+                .addSnapshotListener(includeMetadataChanges: true, listener: $0)
         } read: { snapshot in
-            snapshot.documents.compactMap { try? $0.data(as: Slot.self) }
+            snapshot.documents.compactMap { document in
+                try? document.data(as: Slot.self)
+                    .trustingOnlineFlag(hasPendingWrites: document.metadata.hasPendingWrites)
+            }
         }
     }
 
@@ -37,39 +40,32 @@ final class FirestoreSlotRepository: SlotRepository {
         batch.commit(completion: nil)
     }
 
-    func book(slotId: String, _ booking: SlotBooking) throws {
-        try db.userCollection("slots").document(slotId).setData(
-            bookingFields(booking),
-            merge: true,
-            completion: nil
+    func book(_ window: ShownWindow, _ booking: SlotBooking) throws {
+        try merge(
+            SlotFields.booked(booking, sawOnlineBooking: window.isBookedOnline),
+            into: window.id
         )
     }
 
-    func addBooked(_ slots: [Slot], _ booking: SlotBooking) throws {
-        let collection = try db.userCollection("slots")
-        let batch = db.batch()
-
+    func addBooked(
+        _ slots: [Slot],
+        _ booking: SlotBooking,
+        replacingOnline onlineIds: Set<String>
+    ) throws {
         for slot in slots {
-            batch.setData(
-                bookingFields(booking).merging(["date": slot.date, "time": slot.time]) { $1 },
-                forDocument: collection.document(Slot.documentId(date: slot.date, time: slot.time)),
-                merge: true
-            )
-        }
+            let id = Slot.documentId(date: slot.date, time: slot.time)
+            let fields = SlotFields.booked(booking, sawOnlineBooking: onlineIds.contains(id))
 
-        batch.commit(completion: nil)
+            try merge(fields.merging(["date": slot.date, "time": slot.time]) { $1 }, into: id)
+        }
     }
 
-    func clearBooking(slotId: String) throws {
-        try db.userCollection("slots").document(slotId).setData(
-            clearedBookingFields,
-            merge: true,
-            completion: nil
-        )
+    func clearBooking(_ window: ShownWindow) throws {
+        try merge(SlotFields.cleared(sawOnlineBooking: window.isBookedOnline), into: window.id)
     }
 
     func reschedule(
-        slotId: String,
+        _ window: ShownWindow,
         _ booking: SlotBooking,
         toDate date: String,
         time: String
@@ -79,39 +75,32 @@ final class FirestoreSlotRepository: SlotRepository {
         let batch = db.batch()
 
         batch.setData(
-            bookingFields(booking).merging(["date": date, "time": time]) { $1 },
+            SlotFields.booked(booking, sawOnlineBooking: false)
+                .merging(["date": date, "time": time]) { $1 },
             forDocument: target,
             merge: true
         )
         batch.setData(
-            clearedBookingFields,
-            forDocument: collection.document(slotId),
+            SlotFields.cleared(sawOnlineBooking: window.isBookedOnline),
+            forDocument: collection.document(window.id),
             merge: true
         )
         batch.commit(completion: nil)
     }
 
-    func delete(id: String) throws {
-        try db.userCollection("slots").document(id).delete(completion: nil)
+    func delete(_ window: ShownWindow) throws {
+        if window.isBookedOnline {
+            try clearBooking(window)
+        }
+
+        try db.userCollection("slots").document(window.id).delete(completion: nil)
     }
 
-    private func bookingFields(_ booking: SlotBooking) -> [String: Any] {
-        [
-            "clientId": booking.guest.clientId ?? FieldValue.delete(),
-            "note": booking.guest.note ?? FieldValue.delete(),
-            "serviceId": booking.serviceId ?? FieldValue.delete(),
-            "serviceName": booking.serviceName ?? FieldValue.delete(),
-            "servicePrice": booking.servicePrice ?? FieldValue.delete()
-        ]
-    }
-
-    private var clearedBookingFields: [String: Any] {
-        [
-            "clientId": FieldValue.delete(),
-            "note": FieldValue.delete(),
-            "serviceId": FieldValue.delete(),
-            "serviceName": FieldValue.delete(),
-            "servicePrice": FieldValue.delete()
-        ]
+    private func merge(_ fields: [String: Any], into slotId: String) throws {
+        try db.userCollection("slots").document(slotId).setData(
+            fields,
+            merge: true,
+            completion: nil
+        )
     }
 }

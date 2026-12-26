@@ -19,7 +19,7 @@ struct SlotBookingItem {
 }
 
 struct SlotItem: Identifiable {
-    let id: String
+    let shownWindow: ShownWindow
     let timeText: String
     let isPast: Bool
     let booking: SlotBookingItem?
@@ -32,7 +32,7 @@ struct SlotItem: Identifiable {
         now: Date,
         currency: Currency
     ) {
-        id = slot.id ?? Slot.documentId(date: slot.date, time: slot.time)
+        shownWindow = ShownWindow(slot)
         timeText = DateFormat.displayTime(slot.time)
         isPast = slot.isPast(now: now)
         booking = slot.isBooked
@@ -43,5 +43,9 @@ struct SlotItem: Identifiable {
             )
             : nil
         self.conflict = conflict
+    }
+
+    var id: String {
+        shownWindow.id
     }
 }

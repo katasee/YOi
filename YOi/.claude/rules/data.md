@@ -50,6 +50,13 @@ Everything a master owns lives under `users/{uid}/`; repositories reach it throu
 - Booking writes merge, and set one of `clientId` / `note` while deleting the other. A new booked
   window is one write with `date` and `time`: without them the bounded query never reads it.
   "Заповнити місяць" merges only `date` and `time`, which keeps an existing booking.
+- Only a write that **saw the online booking** may remove `bookedOnline`; the rules refuse the rest. What
+  she saw is the row or popup she confirmed (`ShownWindow`), never the latest snapshot, and "booked" is
+  not enough: offline it may be her own booking, made over an online one she has not received yet.
+- Until a queued write is answered, a local slot mixes its fields with the server's: her own guest can
+  carry someone else's `bookedOnline`. So the flag counts only without `hasPendingWrites`, and the
+  listener needs `includeMetadataChanges` to learn when the write is settled.
+- "Постійний запис" writes window by window: in a batch one refusal would drop every booking.
 - An edit of something that may have been deleted meanwhile uses `updateData`, which fails instead
   of recreating it.
 - The message template is the one whole `setData`: a merge never removes a map key.

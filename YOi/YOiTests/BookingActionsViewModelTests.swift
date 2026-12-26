@@ -21,6 +21,16 @@ struct BookingActionsViewModelTests {
         #expect(stored.servicePrice == 700)
     }
 
+    @Test func changedServiceOfAnOnlineBookingIsSaved() {
+        let repository = FakeSlotRepository(slots: [online(booked)])
+        let viewModel = makeViewModel(slot: online(booked), slotRepository: repository)
+
+        viewModel.toggleService("s2")
+        viewModel.saveService()
+
+        #expect(repository.slots.first?.serviceId == "s2")
+    }
+
     @Test func unchangedServiceWritesNothing() {
         let repository = FakeSlotRepository(slots: [booked])
         repository.failsWrites = true
@@ -120,7 +130,23 @@ struct BookingActionsViewModelTests {
         #expect(old.guest == nil)
         #expect(moved.clientId == "a")
         #expect(moved.serviceId == "s1")
-        #expect(isRescheduled(viewModel.mode))
+        #expect(isNotifying(viewModel.mode))
+    }
+
+    @Test func rescheduleOntoAnOnlineBookingKeepsTheOldOne() {
+        let free = slot("2026-12-12", "11:00")
+        let taken = slot("2026-12-12", "11:00", client: "b")
+        let repository = FakeSlotRepository(slots: [booked, online(taken)])
+        let viewModel = makeViewModel(
+            slot: booked,
+            slots: [booked, free],
+            slotRepository: repository
+        )
+
+        pick(TestDate.make(2026, 12, 12), "11:00", in: viewModel)
+        _ = viewModel.reschedule()
+
+        #expect(repository.slots.map(\.clientId) == ["a", "b"])
     }
 
     @Test func rescheduledNoteSkipsTheMessage() {
@@ -135,7 +161,7 @@ struct BookingActionsViewModelTests {
         pick(TestDate.make(2026, 12, 12), "11:00", in: viewModel)
 
         #expect(viewModel.reschedule() == "2026-12-12")
-        #expect(isRescheduled(viewModel.mode) == false)
+        #expect(isNotifying(viewModel.mode) == false)
     }
 
     @Test func failedRescheduleReportsSave() {
@@ -254,12 +280,67 @@ struct BookingActionsViewModelTests {
         #expect(toastCenter.message == nil)
     }
 
+    @Test func cancelOffersTheMessage() {
+        let viewModel = makeViewModel(
+            slot: booked,
+            instagram: "anya",
+            slotRepository: FakeSlotRepository(slots: [booked])
+        )
+
+        viewModel.cancelBooking()
+
+        guard case .notifyClient(let message, let hint) = viewModel.mode else {
+            Issue.record("expected the message step")
+            return
+        }
+
+        #expect(message == BookingMessage.cancelled(date: "2026-12-11", time: "10:00"))
+        #expect(hint == String(localized: "schedule.cancel.hint"))
+    }
+
+    @Test func changingHerOwnOfflineBookingKeepsAnOnlineOne() {
+        let free = slot("2026-12-12", "11:00")
+        let repository = FakeSlotRepository(slots: [online(slot("2026-12-11", "10:00", client: "b")), free])
+        let viewModel = makeViewModel(
+            slot: booked,
+            slots: [booked, free],
+            slotRepository: repository
+        )
+
+        viewModel.toggleService("s2")
+        viewModel.saveService()
+        pick(TestDate.make(2026, 12, 12), "11:00", in: viewModel)
+        _ = viewModel.reschedule()
+        viewModel.cancelBooking()
+
+        #expect(repository.slots.map(\.clientId) == ["b", nil])
+        #expect(repository.slots.first?.serviceId == "s1")
+    }
+
+    @Test func cancelOfAnOnlineBookingFreesTheWindow() {
+        let repository = FakeSlotRepository(slots: [online(booked)])
+        let viewModel = makeViewModel(slot: online(booked), slotRepository: repository)
+
+        viewModel.cancelBooking()
+
+        #expect(repository.slots.map(\.isBooked) == [false])
+    }
+
+    @Test func cancelWithoutContactsJustCloses() {
+        let viewModel = makeViewModel(slot: booked, slotRepository: FakeSlotRepository(slots: [booked]))
+
+        viewModel.cancelBooking()
+
+        #expect(isActions(viewModel.mode))
+    }
+
     @Test func failedCancelReportsSave() {
         let repository = FakeSlotRepository(slots: [booked])
         repository.failsWrites = true
         let toastCenter = ToastCenter()
         let viewModel = makeViewModel(
             slot: booked,
+            instagram: "anya",
             slotRepository: repository,
             toastCenter: toastCenter
         )
@@ -268,6 +349,7 @@ struct BookingActionsViewModelTests {
 
         #expect(repository.slots.first?.clientId == "a")
         #expect(toastCenter.showsSaveFailure)
+        #expect(isActions(viewModel.mode))
     }
 
     private var booked: Slot {
@@ -286,6 +368,7 @@ struct BookingActionsViewModelTests {
         slot: Slot,
         slots: [Slot] = [],
         plans: [PlanEvent] = [],
+        instagram: String? = nil,
         slotRepository: FakeSlotRepository,
         serviceRepository: FakeServiceRepository = FakeServiceRepository(),
         toastCenter: ToastCenter? = nil
@@ -293,7 +376,7 @@ struct BookingActionsViewModelTests {
         BookingActionsViewModel(
             slot: slot,
             guestName: "Аня",
-            client: slot.clientId.map { Client(id: $0, name: "Аня", createdAt: now) },
+            client: slot.clientId.map { Client(id: $0, name: "Аня", instagram: instagram, createdAt: now) },
             services: services,
             slots: slots,
             plans: plans,
@@ -334,6 +417,13 @@ struct BookingActionsViewModelTests {
         )
     }
 
+    private func online(_ slot: Slot) -> Slot {
+        var slot = slot
+        slot.bookedOnline = true
+
+        return slot
+    }
+
     private func plan(_ start: String, _ end: String) -> PlanEvent {
         PlanEvent(
             id: "p",
@@ -353,7 +443,7 @@ struct BookingActionsViewModelTests {
         if case .actions = mode { true } else { false }
     }
 
-    private func isRescheduled(_ mode: BookingActionsMode) -> Bool {
-        if case .rescheduled = mode { true } else { false }
+    private func isNotifying(_ mode: BookingActionsMode) -> Bool {
+        if case .notifyClient = mode { true } else { false }
     }
 }

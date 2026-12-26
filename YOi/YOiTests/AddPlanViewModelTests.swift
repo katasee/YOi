@@ -66,7 +66,7 @@ struct AddPlanViewModelTests {
 
         #expect(viewModel.canAdd == false)
         #expect(viewModel.dayConflicts["2026-12-12"] == .overlap)
-        #expect(viewModel.replacement?.windowIds == ["2026-12-12_1030"])
+        #expect(viewModel.replacement?.windows == [ShownWindow(window("2026-12-12", "10:30"))])
         #expect(viewModel.replacingPlans().count == 1)
     }
 

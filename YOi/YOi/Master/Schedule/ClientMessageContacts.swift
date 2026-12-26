@@ -48,7 +48,7 @@ struct ClientMessageContacts: View {
 #Preview {
     ClientMessageContacts(
         contacts: ClientsPreviewData.clients[0].contacts,
-        message: RescheduleMessage.text(date: "2026-10-24", time: "14:00")
+        message: BookingMessage.rescheduled(date: "2026-10-24", time: "14:00")
     )
     .padding()
     .background(Color.card)

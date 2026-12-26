@@ -145,12 +145,12 @@ final class ScheduleViewModel {
         }
     }
 
-    func replaceWindows(_ windowIds: [String], with newPlans: [PlanEvent]) -> AddedNotice? {
+    func replaceWindows(_ windows: [ShownWindow], with newPlans: [PlanEvent]) -> AddedNotice? {
         let notice = addPlans(newPlans)
 
         guard let notice, notice.isSaved else { return notice }
 
-        return saved(notice, orElse: .windowsKept) { try deleteWindows(windowIds) }
+        return saved(notice, orElse: .windowsKept) { try deleteWindows(windows) }
     }
 
     func applyingCuts(_ replacement: WindowReplacement, to notice: AddedNotice?) -> AddedNotice? {
@@ -167,10 +167,10 @@ final class ScheduleViewModel {
         reportingFailure { try eventRepository.update(plan) }
     }
 
-    func replaceWindows(_ windowIds: [String], moving plan: PlanEvent) {
+    func replaceWindows(_ windows: [ShownWindow], moving plan: PlanEvent) {
         reportingFailure {
             try eventRepository.update(plan)
-            try deleteWindows(windowIds)
+            try deleteWindows(windows)
         }
     }
 
@@ -335,13 +335,37 @@ final class ScheduleViewModel {
         return steps
     }
 
-    func delete(id: String) {
-        reportingFailure { try slotRepository.delete(id: id) }
+    @discardableResult
+    func delete(_ window: ShownWindow, now: Date = .now) -> CancelNotice? {
+        let notice = cancelNotice(for: window, now: now)
+
+        do {
+            try slotRepository.delete(window)
+            return notice
+        } catch {
+            toastCenter.reportSaveFailure()
+            return nil
+        }
     }
 
-    private func deleteWindows(_ ids: [String]) throws {
-        for id in ids {
-            try slotRepository.delete(id: id)
+    private func cancelNotice(for window: ShownWindow, now: Date) -> CancelNotice? {
+        guard
+            let guest = window.guest,
+            let slot = slots.first(where: { $0.id == window.id }),
+            slot.guest == guest
+        else { return nil }
+
+        return CancelNotice(
+            slot: slot,
+            guestName: directory.name(for: guest),
+            client: slot.clientId.flatMap(directory.client(for:)),
+            now: now
+        )
+    }
+
+    private func deleteWindows(_ windows: [ShownWindow]) throws {
+        for window in windows {
+            try slotRepository.delete(window)
         }
     }
 

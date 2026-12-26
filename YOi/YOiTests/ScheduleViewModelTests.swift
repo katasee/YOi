@@ -96,6 +96,21 @@ struct ScheduleViewModelTests {
     private let now = TestDate.make(2026, 12, 10, 12)
     private let windowId = Slot.documentId(date: "2026-12-11", time: "10:00")
 
+    private var freeWindow: ShownWindow {
+        ShownWindow(slot("2026-12-11", "10:00"))
+    }
+
+    private var ownBookingWindow: ShownWindow {
+        ShownWindow(slot("2026-12-11", "10:00", client: "b"))
+    }
+
+    private var onlineBooking: Slot {
+        var booking = slot("2026-12-11", "10:00", client: "a")
+        booking.bookedOnline = true
+
+        return booking
+    }
+
     @Test(arguments: Listener.allCases)
     func failedListenerHidesTheDay(_ listener: Listener) async {
         let fixture = Fixture(slots: [slot("2026-12-11", "10:00")])
@@ -228,7 +243,7 @@ struct ScheduleViewModelTests {
     @Test func deleteRemovesTheWindow() {
         let fixture = Fixture(slots: [slot("2026-12-11", "10:00")])
 
-        fixture.viewModel.delete(id: windowId)
+        fixture.viewModel.delete(freeWindow)
 
         #expect(fixture.slots.slots.isEmpty)
         #expect(fixture.toastCenter.message == nil)
@@ -238,10 +253,82 @@ struct ScheduleViewModelTests {
         let fixture = Fixture(slots: [slot("2026-12-11", "10:00")])
         fixture.slots.failsWrites = true
 
-        fixture.viewModel.delete(id: windowId)
+        fixture.viewModel.delete(freeWindow)
 
         #expect(fixture.slots.slots.count == 1)
         #expect(fixture.toastCenter.showsSaveFailure)
+    }
+
+    @Test func deletingAWindowShownFreeKeepsAnOnlineBooking() {
+        let fixture = onlineBookingFixture
+
+        fixture.viewModel.delete(freeWindow)
+
+        #expect(fixture.slots.slots.map(\.clientId) == ["a"])
+    }
+
+    @Test func deletingHerOwnOfflineBookingKeepsAnOnlineOne() {
+        let fixture = onlineBookingFixture
+
+        fixture.viewModel.delete(ownBookingWindow)
+
+        #expect(fixture.slots.slots.map(\.clientId) == ["a"])
+    }
+
+    @Test func deletingAWindowShownBookedRemovesIt() {
+        let fixture = onlineBookingFixture
+
+        fixture.viewModel.delete(ShownWindow(onlineBooking))
+
+        #expect(fixture.slots.slots.isEmpty)
+    }
+
+    @Test(arguments: [(true, false, true), (false, false, false), (true, true, false)])
+    func deletingOffersTheMessageOnlyForARemovedBooking(
+        isShownBooked: Bool,
+        fails: Bool,
+        hasNotice: Bool
+    ) async {
+        let fixture = Fixture(
+            slots: [slot("2026-12-11", "10:00", client: "a")],
+            clients: [Client(id: "a", name: "Аня", instagram: "anya", createdAt: now)]
+        )
+        let viewModel = fixture.viewModel
+        let listening = fixture.listen()
+        defer { listening.forEach { $0.cancel() } }
+        await eventually { viewModel.makeBookingActionsViewModel(slotId: windowId, now: now) != nil }
+        fixture.slots.failsWrites = fails
+
+        let shown = isShownBooked ? ShownWindow(slot("2026-12-11", "10:00", client: "a")) : freeWindow
+        let notice = viewModel.delete(shown, now: now)
+
+        #expect((notice != nil) == hasNotice)
+        #expect(fixture.toastCenter.showsSaveFailure == fails)
+    }
+
+    @Test func deletingHerOwnBookingNeverTellsTheOnlineClientItIsCancelled() async {
+        let fixture = Fixture(
+            slots: [onlineBooking],
+            clients: [Client(id: "a", name: "Аня", instagram: "anya", createdAt: now)]
+        )
+        let viewModel = fixture.viewModel
+        let listening = fixture.listen()
+        defer { listening.forEach { $0.cancel() } }
+        await eventually { viewModel.makeBookingActionsViewModel(slotId: windowId, now: now) != nil }
+
+        #expect(viewModel.delete(ownBookingWindow, now: now) == nil)
+    }
+
+    @Test func planKeepsABookingMadeWhileThePopupWasOpen() {
+        let fixture = onlineBookingFixture
+
+        _ = fixture.viewModel.replaceWindows(
+            [freeWindow],
+            with: [plan("a", "2026-12-11", "09:00", "12:00")]
+        )
+
+        #expect(fixture.slots.slots.map(\.clientId) == ["a"])
+        #expect(fixture.events.events.count == 1)
     }
 
     @Test func failedPlanUpdateReportsSave() {
@@ -296,7 +383,7 @@ struct ScheduleViewModelTests {
         let fixture = Fixture(slots: [slot("2026-12-11", "10:00")])
 
         let notice = fixture.viewModel.replaceWindows(
-            [windowId],
+            [freeWindow],
             with: [plan("a", "2026-12-11", "09:00", "12:00")]
         )
 
@@ -310,7 +397,7 @@ struct ScheduleViewModelTests {
         fixture.slots.failsWrites = true
 
         let notice = fixture.viewModel.replaceWindows(
-            [windowId],
+            [freeWindow],
             with: [plan("a", "2026-12-11", "09:00", "12:00")]
         )
 
@@ -324,7 +411,7 @@ struct ScheduleViewModelTests {
         fixture.events.failsWrites = true
 
         let notice = fixture.viewModel.replaceWindows(
-            [windowId],
+            [freeWindow],
             with: [plan("a", "2026-12-11", "09:00", "12:00")]
         )
 
@@ -338,7 +425,7 @@ struct ScheduleViewModelTests {
             plans: [plan("a", "2026-12-11", "14:00", "15:00")]
         )
 
-        fixture.viewModel.replaceWindows([windowId], moving: plan("a", "2026-12-11", "09:00", "12:00"))
+        fixture.viewModel.replaceWindows([freeWindow], moving: plan("a", "2026-12-11", "09:00", "12:00"))
 
         #expect(fixture.events.events.map(\.startTime) == ["09:00"])
         #expect(fixture.slots.slots.isEmpty)
@@ -352,7 +439,7 @@ struct ScheduleViewModelTests {
         )
         fixture.slots.failsWrites = true
 
-        fixture.viewModel.replaceWindows([windowId], moving: plan("a", "2026-12-11", "09:00", "12:00"))
+        fixture.viewModel.replaceWindows([freeWindow], moving: plan("a", "2026-12-11", "09:00", "12:00"))
 
         #expect(fixture.events.events.map(\.startTime) == ["09:00"])
         #expect(fixture.slots.slots.count == 1)
@@ -582,6 +669,10 @@ struct ScheduleViewModelTests {
 
             return try #require(WindowReplacement(conflicts))
         }
+    }
+
+    private var onlineBookingFixture: Fixture {
+        Fixture(slots: [onlineBooking])
     }
 
     private func slot(

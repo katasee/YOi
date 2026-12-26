@@ -18,6 +18,7 @@ struct MasterRootView: View {
     @State private var deviceCalendar: DeviceCalendar
     @State private var googleCalendar: GoogleCalendar
     @State private var morningDigest: MorningDigest
+    @State private var refusalAlerts: RefusalAlerts
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
 
@@ -50,6 +51,7 @@ struct MasterRootView: View {
                 clientRepository: repositories.clients
             )
         )
+        _refusalAlerts = State(initialValue: RefusalAlerts(slotRepository: repositories.slots))
         _scheduleViewModel = State(
             initialValue: ScheduleViewModel(
                 toastCenter: toastCenter,
@@ -117,9 +119,10 @@ struct MasterRootView: View {
                     .environment(googleCalendar)
                     .environment(morningDigest)
                     .environment(\.currency, currencySetting.currency)
-                    .environment(\.popupPresenceChanged) { [tour, toastCenter] isOpen in
+                    .environment(\.popupPresenceChanged) { [tour, toastCenter, refusalAlerts] isOpen in
                         tour.popupPresenceChanged(isOpen)
                         toastCenter.popupPresenceChanged(isOpen)
+                        refusalAlerts.popupPresenceChanged(isOpen)
                     }
                     .onGeometryChange(for: CGFloat.self) { proxy in
                         proxy.safeAreaInsets.bottom
@@ -146,6 +149,15 @@ struct MasterRootView: View {
             )
         }
         .toast($toastCenter.message)
+        .alert(
+            refusalAlerts.notice?.title ?? "",
+            isPresented: $refusalAlerts.isPresented,
+            presenting: refusalAlerts.notice
+        ) { _ in
+            Button("common.action.ok", role: .cancel) {}
+        } message: { notice in
+            Text(verbatim: notice.message)
+        }
         .onChange(of: toastCenter.message) { _, message in
             guard let message else { return }
 
@@ -159,6 +171,9 @@ struct MasterRootView: View {
         }
         .task {
             await morningDigest.observe()
+        }
+        .task {
+            await refusalAlerts.observe()
         }
         .task(id: selectedTab == .schedule) {
             guard selectedTab == .schedule else { return }

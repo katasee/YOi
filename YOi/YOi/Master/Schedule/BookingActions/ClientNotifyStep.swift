@@ -2,11 +2,19 @@ import SwiftUI
 
 struct ClientNotifyStep: View {
     let message: String
+    let hint: String?
     let contacts: [ClientContact]
     let onDone: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: PopupContainerLayout.rowSpacing) {
+            if let hint {
+                Text(verbatim: hint)
+                    .font(.elmsSans(.regular, ScheduleMetrics.Size.bookSubtitle))
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             messageCard
 
             ClientMessageContacts(contacts: contacts, message: message)
@@ -44,7 +52,8 @@ struct ClientNotifyStep: View {
 #if DEBUG
 #Preview {
     ClientNotifyStep(
-        message: BookingMessage.rescheduled(date: "2026-10-24", time: "14:00"),
+        message: BookingMessage.cancelled(date: "2026-10-24", time: "14:00"),
+        hint: String(localized: "schedule.cancel.hint"),
         contacts: ClientsPreviewData.clients[0].contacts,
         onDone: {}
     )

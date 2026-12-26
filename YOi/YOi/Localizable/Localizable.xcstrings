@@ -6168,6 +6168,29 @@
         }
       }
     },
+    "schedule.cancel.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The client doesn't know about the cancellation yet. Please send this message."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klient jeszcze nie wie o odwołaniu wizyty. Wyślij mu tę wiadomość."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клієнт ще не знає про скасування. Будь ласка, надішліть це повідомлення"
+          }
+        }
+      }
+    },
     "schedule.cancel.message %@ %@" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -6,7 +6,7 @@ enum BookingActionsMode {
     case changeService
     case reschedule
     case confirmReplace
-    case notifyClient(message: String)
+    case notifyClient(message: String, hint: String?)
 }
 
 @MainActor
@@ -230,7 +230,10 @@ final class BookingActionsViewModel: Identifiable {
         }
 
         if slot.guest?.clientId != nil {
-            mode = .notifyClient(message: BookingMessage.rescheduled(date: target.date, time: target.time))
+            mode = .notifyClient(
+                message: BookingMessage.rescheduled(date: target.date, time: target.time),
+                hint: nil
+            )
         }
 
         return target.date
@@ -260,7 +263,7 @@ final class BookingActionsViewModel: Identifiable {
             client: client,
             now: now
         ) {
-            mode = .notifyClient(message: notice.message)
+            mode = .notifyClient(message: notice.message, hint: notice.hint)
         }
     }
 }

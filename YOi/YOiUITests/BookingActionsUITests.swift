@@ -56,6 +56,7 @@ final class BookingActionsUITests: XCTestCase {
 
     private func closeMessageStep(in app: XCUIApplication) {
         XCTAssertTrue(app.staticTexts["Message copied"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["The client doesn't know about the cancellation yet. Please send this message."].exists)
         app.buttons["Done"].tap()
     }
 

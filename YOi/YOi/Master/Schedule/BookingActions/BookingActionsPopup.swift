@@ -60,9 +60,10 @@ struct BookingActionsPopup: View {
                 } else {
                     RescheduleStep(viewModel: viewModel, onConfirm: { reschedule(then: dismiss) })
                 }
-            case .notifyClient(let message):
+            case .notifyClient(let message, let hint):
                 ClientNotifyStep(
                     message: message,
+                    hint: hint,
                     contacts: viewModel.contacts,
                     onDone: dismiss
                 )

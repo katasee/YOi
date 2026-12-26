@@ -289,12 +289,13 @@ struct BookingActionsViewModelTests {
 
         viewModel.cancelBooking()
 
-        guard case .notifyClient(let message) = viewModel.mode else {
+        guard case .notifyClient(let message, let hint) = viewModel.mode else {
             Issue.record("expected the message step")
             return
         }
 
         #expect(message == BookingMessage.cancelled(date: "2026-12-11", time: "10:00"))
+        #expect(hint == String(localized: "schedule.cancel.hint"))
     }
 
     @Test func changingHerOwnOfflineBookingKeepsAnOnlineOne() {

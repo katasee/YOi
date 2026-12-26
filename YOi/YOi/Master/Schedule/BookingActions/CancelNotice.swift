@@ -4,6 +4,7 @@ struct CancelNotice: Identifiable {
     let id = UUID()
     let guestName: String
     let message: String
+    let hint = String(localized: "schedule.cancel.hint")
     let contacts: [ClientContact]
 
     init?(

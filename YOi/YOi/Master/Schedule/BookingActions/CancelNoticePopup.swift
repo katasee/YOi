@@ -13,6 +13,7 @@ struct CancelNoticePopup: View {
 
             ClientNotifyStep(
                 message: notice.message,
+                hint: notice.hint,
                 contacts: notice.contacts,
                 onDone: dismiss
             )

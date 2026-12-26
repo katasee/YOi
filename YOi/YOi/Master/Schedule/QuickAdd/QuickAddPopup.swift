@@ -4,7 +4,7 @@ struct QuickAddPopup: View {
     let quickBook: QuickBookViewModel
     let addPlan: AddPlanViewModel?
     let onAddPlans: ([PlanEvent]) -> AddedNotice?
-    let onReplacePlans: ([String], [PlanEvent]) -> AddedNotice?
+    let onReplacePlans: ([ShownWindow], [PlanEvent]) -> AddedNotice?
     let onCutPlans: (WindowReplacement, AddedNotice?) -> AddedNotice?
     let onAdded: (AddedNotice?) -> Void
     let onDismiss: () -> Void
@@ -187,7 +187,7 @@ struct QuickAddPopup: View {
         case .plan:
             guard let addPlan, let replacement = addPlan.replacement else { return }
 
-            onAdded(onReplacePlans(replacement.windowIds, addPlan.replacingPlans()))
+            onAdded(onReplacePlans(replacement.windows, addPlan.replacingPlans()))
         }
 
         dismiss()

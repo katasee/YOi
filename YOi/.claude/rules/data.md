@@ -45,7 +45,8 @@ Everything a master owns lives under `users/{uid}/`; repositories reach it throu
 - **Most writes the master makes are fire-and-forget on purpose** (`completion: nil`): awaiting waits
   for the server, and offline the popup spun forever. The cost: a server rejection is never seen,
   except on a slot: there every write that can meet an online booking passes `reporting(_:)`, or she
-  believes a change that did not happen. A refused `clearBooking` stays silent: offline it only follows
+  believes a change that did not happen. The refusal alone does not prove a client booked (App Check
+  refuses with the same code), so the window is read from the server before she is told. A refused `clearBooking` stays silent: offline it only follows
   her own refused booking.
   Only copy this where the form already enforces what the rules check. Editing and deleting a
   service still await.

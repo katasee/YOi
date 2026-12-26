@@ -110,11 +110,25 @@ final class FirestoreSlotRepository: SlotRepository {
     }
 
     private func reporting(_ change: RefusedChange) -> (Error?) -> Void {
-        { [refusals] error in
+        { [self] error in
             guard Self.isRefusal(error) else { return }
 
-            refusals.send(change)
+            Task {
+                await report(change)
+            }
         }
+    }
+
+    private func report(_ change: RefusedChange) async {
+        let id = Slot.documentId(date: change.date, time: change.time)
+
+        guard
+            let document = try? await db.userCollection("slots").document(id).getDocument(source: .server),
+            let slot = try? document.data(as: Slot.self),
+            ShownWindow(slot).isBookedOnline
+        else { return }
+
+        refusals.send(change)
     }
 
     private static func isRefusal(_ error: Error?) -> Bool {

@@ -5,8 +5,7 @@ paths:
 # Firestore security rules
 
 Deployed **by hand** in Firebase Console → Firestore → Rules. Publish them before a build that needs
-them reaches a phone: most writes are fire-and-forget, so a refusal is
-never seen, and on a slot it is told to her as a client's online booking (Y-127).
+them reaches a phone: most writes are fire-and-forget, so a refusal is never seen.
 
 - One gate, `isVerifiedOwner(uid)`. The exception is `create` of `users/{uid}`: sign-up writes it
   before the email is verified. No roles.

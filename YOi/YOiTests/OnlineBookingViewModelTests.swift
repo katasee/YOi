@@ -133,11 +133,12 @@ struct OnlineBookingViewModelTests {
         #expect(screen.viewModel.isSaving == false)
     }
 
-    @Test func takenSlugShowsUntilItChanges() async {
+    @Test(arguments: [BookingPageError.slugTaken, .invalid(.slug)])
+    func refusedSlugShowsUntilItChanges(error: BookingPageError) async {
         let screen = await loadedScreen(page: openPage)
         defer { screen.close() }
         screen.viewModel.page.slug = "taken"
-        screen.pages.saveError = .slugTaken
+        screen.pages.saveError = error
 
         _ = await screen.viewModel.save()
         #expect(screen.viewModel.slugProblem == .unavailable)
@@ -180,12 +181,11 @@ struct OnlineBookingViewModelTests {
         #expect(screen.toastCenter.message?.style == .failure)
     }
 
-    @Test(arguments: [BookingPageError.noOfferedService, .generic])
-    func otherFailuresReportTheSave(error: BookingPageError) async {
+    @Test func otherFailuresReportTheSave() async {
         let screen = await loadedScreen(page: openPage)
         defer { screen.close() }
         screen.viewModel.page.about = "Brows"
-        screen.pages.saveError = error
+        screen.pages.saveError = .generic
 
         _ = await screen.viewModel.save()
 

@@ -60,7 +60,6 @@ final class ServerBookingPageRepository: BookingPageRepository {
     private static func pageError(_ error: Error) -> BookingPageError {
         switch error {
         case HTTPError.status(409, _): .slugTaken
-        case HTTPError.status(422, _): .noOfferedService
         case HTTPError.status(400, let body): refusedField(in: body).map(BookingPageError.invalid) ?? .generic
         case is URLError, AccountError.network: .network
         default: .generic

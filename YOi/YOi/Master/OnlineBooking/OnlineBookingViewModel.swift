@@ -7,7 +7,6 @@ final class OnlineBookingViewModel {
     private struct Refusal {
         let field: BookingPageField
         let text: String?
-        let slugProblem: BookingSlug.Problem
     }
 
     var page: BookingPage
@@ -52,7 +51,7 @@ final class OnlineBookingViewModel {
     var slugProblem: BookingSlug.Problem? {
         guard page.isEnabled else { return nil }
 
-        return BookingSlug.problem(in: page.slug) ?? refusal(in: .slug)?.slugProblem
+        return BookingSlug.problem(in: page.slug) ?? (problem(in: .slug) ? .unavailable : nil)
     }
 
     var canSave: Bool {
@@ -110,7 +109,9 @@ final class OnlineBookingViewModel {
     }
 
     func problem(in field: BookingPageField) -> Bool {
-        refusal(in: field) != nil
+        guard let refusal, refusal.field == field else { return false }
+
+        return refusal.text == page.cleaned.text(in: field)
     }
 
     func normalizeSlug() {
@@ -183,33 +184,15 @@ final class OnlineBookingViewModel {
         page = stored
     }
 
-    private func refusal(in field: BookingPageField) -> Refusal? {
-        guard let refusal, refusal.field == field, refusal.text == page.cleaned.text(in: field) else { return nil }
-
-        return refusal
-    }
-
     private func handleFailedSave(_ error: Error, of sent: BookingPage) {
         switch error as? BookingPageError {
         case .slugTaken:
-            refuse(.slug, in: sent, slugProblem: .unavailable)
+            refusal = Refusal(field: .slug, text: sent.slug)
         case .invalid(let field):
-            refuse(field, in: sent)
-        case .network, .noOfferedService, .generic, nil:
+            refusal = Refusal(field: field, text: sent.text(in: field))
+        case .network, .generic, nil:
             showFailure(error)
         }
-    }
-
-    private func refuse(
-        _ field: BookingPageField,
-        in sent: BookingPage,
-        slugProblem: BookingSlug.Problem = .format
-    ) {
-        refusal = Refusal(
-            field: field,
-            text: sent.text(in: field),
-            slugProblem: slugProblem
-        )
     }
 
     private func showFailure(_ error: Error) {

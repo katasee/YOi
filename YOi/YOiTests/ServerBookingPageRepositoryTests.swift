@@ -25,7 +25,7 @@ struct ServerBookingPageRepositoryTests {
 
     @Test(arguments: [
         (409, #"{"code":"slug-taken"}"#, BookingPageError.slugTaken),
-        (422, #"{"code":"no-offered-service"}"#, .noOfferedService),
+        (422, #"{"code":"no-offered-service"}"#, .generic),
         (400, #"{"code":"invalid","field":"slug"}"#, .invalid(.slug)),
         (400, #"{"code":"invalid","field":"displayName"}"#, .invalid(.displayName)),
         (400, #"{"code":"invalid","field":"specialty"}"#, .invalid(.specialty)),

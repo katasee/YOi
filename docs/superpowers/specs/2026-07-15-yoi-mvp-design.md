@@ -23,9 +23,11 @@ she books them herself, or they book a free window on her web page (below).
 - Firebase Auth + Cloud Firestore; all of a master's data lives under `users/{uid}/`, readable and
   writable only by her.
   Kept behind repository protocols so it can be swapped for SwiftData + CloudKit later.
-- No push notifications, no reminders to clients, no payments, nothing sent automatically to
-  Instagram. The one notification is the master's own local daily digest (Y-107): today's
-  bookings and plans at a time she picks in Profile, per device, no server.
+- No reminders to clients, no payments, nothing sent automatically to Instagram. The master gets
+  her own local daily digest (Y-107): today's bookings and plans at a time she picks in Profile, per
+  device, no server.
+- Planned (Y-123 to Y-125): she is told about each online booking by a bell in Розклад, a banner and,
+  if she turns it on, a push. Online booking is not released before that.
 - Light and dark themes (System / Light / Dark, per device), chosen on the Profile screen, which
   the round person button next to the "Статистика" title opens.
 - One currency per cabinet (Y-72): `PLN`, `UAH`, `USD` or `EUR`, chosen on the Profile screen and
@@ -171,8 +173,8 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
 
 ## Out of scope
 
-Client accounts or a client app; salons or data shared between masters; automatic sending to Instagram or any messenger; remote push notifications and
-reminders to clients; payments; service durations; reviews, portfolio; price ranges;
+Client accounts or a client app; salons or data shared between masters; automatic sending to Instagram or any messenger; push notifications to
+clients and reminders to them; payments; service durations; reviews, portfolio; price ranges;
 no-show status; per-service statistics; currency
 conversion and a currency per service or booking; recurring bookings created by a stored rule
 (Регулярний запис books chosen dates once).

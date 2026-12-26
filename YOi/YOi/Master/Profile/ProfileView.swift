@@ -16,7 +16,6 @@ struct ProfileView: View {
 
     private let profile: UserProfile
     private let onSelectCurrency: (Currency) -> Void
-    private let bookingLink: URL?
     private let onOpenOnlineBooking: () -> Void
     private let onSignOut: () -> Void
     private let onAccountDeleted: () -> Void
@@ -25,7 +24,6 @@ struct ProfileView: View {
         viewModel: ProfileViewModel,
         profile: UserProfile,
         onSelectCurrency: @escaping (Currency) -> Void,
-        bookingLink: URL?,
         onOpenOnlineBooking: @escaping () -> Void,
         onSignOut: @escaping () -> Void,
         onAccountDeleted: @escaping () -> Void
@@ -33,7 +31,6 @@ struct ProfileView: View {
         _viewModel = State(initialValue: viewModel)
         self.profile = profile
         self.onSelectCurrency = onSelectCurrency
-        self.bookingLink = bookingLink
         self.onOpenOnlineBooking = onOpenOnlineBooking
         self.onSignOut = onSignOut
         self.onAccountDeleted = onAccountDeleted
@@ -75,6 +72,11 @@ struct ProfileView: View {
             popupContent(popup)
                 .presentationBackground(.clear)
         }
+        #if DEBUG
+        .task {
+            await viewModel.observeBookingPage()
+        }
+        #endif
     }
 
     private var profileCard: some View {
@@ -108,7 +110,7 @@ struct ProfileView: View {
                 action: onOpenOnlineBooking
             )
 
-            if let bookingLink {
+            if let bookingLink = viewModel.bookingLink {
                 divider
 
                 BookingLinkRow(link: bookingLink)
@@ -250,11 +252,11 @@ struct ProfileView: View {
                 accountRepository: FakeAccountRepository(
                     password: ProfilePreviewData.password,
                     signInMethod: .apple
-                )
+                ),
+                bookingPageRepository: FakeBookingPageRepository(page: OnlineBookingPreviewData.page)
             ),
             profile: ProfilePreviewData.profile,
             onSelectCurrency: { _ in },
-            bookingLink: AppLinks.bookingPage(slug: "maria.studio"),
             onOpenOnlineBooking: {},
             onSignOut: {},
             onAccountDeleted: {}

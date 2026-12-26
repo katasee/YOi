@@ -6,6 +6,15 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-121 — Online booking settings saved.** The screen reads `settings/bookingPage` with a listener and
+  saves through `PUT /booking-page`. No form before both the page and the services arrive, or after a
+  failed load: a save would wipe the stored page. A refusal is kept with the value that was sent, so
+  a corrected field loses its error by itself; offline is a toast; a failed close turns the toggle
+  back on.
+  - **While a save is in flight a snapshot never replaces the form**: on a first save the listener
+    answers before the server's response and would wipe what she typed meanwhile.
+  - **A missing document counts only when the server confirms it** (`data.md`), so a master without a
+    page sees the spinner while offline.
 - **Y-120 — The Worker deploys itself.** `.github/workflows/worker.yml` replaces the deploy by hand:
   tests, then Wrangler, on a push to `main` that changes `worker/`. Considered and declined (user):
   dropping the Worker for a subdomain, because `getyoi.app/book/<slug>` is the better link.

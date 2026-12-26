@@ -26,6 +26,17 @@ struct BookingPage: Equatable {
         return page
     }
 
+    func text(in field: BookingPageField) -> String? {
+        switch field {
+        case .slug: slug
+        case .displayName: displayName
+        case .specialty: specialty
+        case .about: about
+        case .address: address
+        case .social(let network): socials.first { $0.network == network }?.contact
+        }
+    }
+
     private static func trimmed(_ text: String) -> String {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
     }

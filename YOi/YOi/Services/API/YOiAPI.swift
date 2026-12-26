@@ -20,4 +20,15 @@ struct YOiAPI: Sendable {
 
         try await webService.call(resource)
     }
+
+    func saveBookingPage(_ document: BookingPageDocument, idToken: String) async throws -> BookingPageDocument {
+        let resource = Resource<BookingPageDocument>(
+            url: Self.baseURL.appending(path: "booking-page"),
+            method: .put(try JSONEncoder().encode(document)),
+            token: idToken,
+            timeout: Self.timeout
+        )
+
+        return try await webService.call(resource)
+    }
 }

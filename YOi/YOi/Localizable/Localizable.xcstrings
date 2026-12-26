@@ -3865,6 +3865,28 @@
         }
       }
     },
+    "onlineBooking.failure.network" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection. Try again."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak połączenia. Spróbuj ponownie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає з'єднання. Спробуйте ще раз."
+          }
+        }
+      }
+    },
     "onlineBooking.field.about" : {
       "localizations" : {
         "en" : {
@@ -4107,6 +4129,50 @@
         }
       }
     },
+    "onlineBooking.loadFailed.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your connection and open this screen again."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź połączenie i otwórz ten ekran ponownie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте з'єднання й відкрийте екран ще раз."
+          }
+        }
+      }
+    },
+    "onlineBooking.loadFailed.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load the settings"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać ustawień"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося завантажити налаштування"
+          }
+        }
+      }
+    },
     "onlineBooking.network.facebook" : {
       "localizations" : {
         "en" : {
@@ -4169,6 +4235,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Немає послуг для запису"
+          }
+        }
+      }
+    },
+    "onlineBooking.problem.handle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the username or link."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź nazwę lub link."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте нік або посилання."
+          }
+        }
+      }
+    },
+    "onlineBooking.problem.phone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the number. It must start with a country code, such as +380."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź numer. Musi zaczynać się od kodu kraju, na przykład +48."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте номер. Він має починатися з коду країни, наприклад +380."
+          }
+        }
+      }
+    },
+    "onlineBooking.problem.tooLong" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This text is too long. Shorten it."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst jest za długi. Skróć go."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задовгий текст. Скоротіть його."
           }
         }
       }

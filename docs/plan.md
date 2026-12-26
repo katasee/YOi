@@ -16,12 +16,13 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
   2. **Y-123 notifications, UI:** the bell with a red dot in Розклад, the list, the banner.
   3. **Y-124 notifications, logic:** the server writes one with each booking; a tap opens the booking.
   4. **Y-126 old links:** after a change the old link leads to her page, and nobody else can take it
-     for 90 days; the app warns her. Now it is freed at once, and clients could reach another master.
+     for 90 days; the app warns her. After account deletion: "not found", held for 14 days. Now it is
+     freed at once, and clients could reach another master.
   5. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
      around the Profile row: a master must not get bookings she is not told about.
   - By hand: publish `firestore.rules` before a build with the service emoji (Y-118) reaches a phone.
   - Check live: a real booking on a phone reaching Розклад; "Додати в календар" inside Instagram.
-  - Before clients get links: a section for them in the privacy policy.
+  - Before clients get links: a section for them in the privacy policy, and the 14 days of Y-126.
 - **SMS**, after online booking: automatic messages to clients who left a phone, a cancel included.
 
 ## Next

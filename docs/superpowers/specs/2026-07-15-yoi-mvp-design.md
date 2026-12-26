@@ -99,7 +99,7 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
    and/or calls / texts the phone, and lists her bookings: "Заплановано" (nearest first) and
    "Історія записів" (newest first, or "Ще немає записів") — from the slots already read, i.e. the
    last 3 months and everything ahead, not a separate per-client query.
-2. **Free windows** — "+" → "Вільні вікна на місяць": select several days on a month grid, pick
+2. **Free windows** — the calendar button → "Вільні вікна на місяць": select several days on a month grid, pick
    hours, add them all at once. Repeat for days with other hours. The month under the Розклад
    title opens a month calendar to jump straight to any day (back to the 3 months of history that
    are read, forward without limit).
@@ -140,7 +140,7 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
    "Надіслати @нік" copies the message and opens her chat; the master pastes and sends.
 6. **Personal plans** — "Своя справа" (boxing, gym): a "Мої справи" template (emoji + name), or a
    one-off plan typed in place (an emoji tile that opens the emoji grid + a name; not saved as a
-   template; a typed name and a template chip exclude each other), start–end, on one or several picked days (the "Мої справи" tab of Розклад's "+") or weekly on
+   template; a typed name and a template chip exclude each other), start–end, on one or several picked days (the "Мої справи" tab of Розклад's calendar button) or weekly on
    chosen days; shown in the day list like a booking, tap → change (always offered: another template or a one-off name) / move / delete. A free window that overlaps a plan (assuming
    a 60-minute visit) is flagged and left out of what is published; it is not deleted. Adding
    something that overlaps on **one** day offers "Замінити" after a confirmation listing what

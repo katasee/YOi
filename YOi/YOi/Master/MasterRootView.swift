@@ -18,6 +18,7 @@ struct MasterRootView: View {
     @State private var deviceCalendar: DeviceCalendar
     @State private var googleCalendar: GoogleCalendar
     @State private var morningDigest: MorningDigest
+    @State private var notificationFeed = BookingNotificationFeed()
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
 
@@ -116,6 +117,7 @@ struct MasterRootView: View {
                     .environment(deviceCalendar)
                     .environment(googleCalendar)
                     .environment(morningDigest)
+                    .environment(notificationFeed)
                     .environment(\.currency, currencySetting.currency)
                     .environment(\.popupPresenceChanged) { [tour, toastCenter] isOpen in
                         tour.popupPresenceChanged(isOpen)
@@ -145,7 +147,11 @@ struct MasterRootView: View {
                 onSelectCurrency: currencySetting.select
             )
         }
+        .bookingBanner(notificationFeed, onOpen: openBanner)
         .toast($toastCenter.message)
+        .onChange(of: isBannerHeld, initial: true) { _, isHeld in
+            notificationFeed.isHeld = isHeld
+        }
         .onChange(of: toastCenter.message) { _, message in
             guard let message else { return }
 
@@ -154,6 +160,11 @@ struct MasterRootView: View {
         .task {
             await statsViewModel.syncMonthArchive()
         }
+        #if DEBUG
+        .task {
+            await notificationFeed.playSampleIfAsked()
+        }
+        #endif
         .task {
             await deviceCalendar.observeChanges()
         }
@@ -185,9 +196,22 @@ struct MasterRootView: View {
         }
     }
 
+    private var isBannerHeld: Bool {
+        tour.step != nil || tour.openPopups > 0 || toastCenter.message != nil
+    }
+
+    private func openBanner(_ banner: BookingBanner) {
+        selectedTab = .schedule
+
+        switch banner {
+        case .one(let notification): scheduleViewModel.openDay(notification.date)
+        case .several: scheduleViewModel.destination = .notifications
+        }
+    }
+
     private func openToday() {
         selectedTab = .schedule
-        scheduleViewModel.openDay(DateFormat.date.string(from: .now))
+        scheduleViewModel.openDay(DateFormat.date.string(from: .now), keepsPushedScreen: tour.openPopups > 0)
         notificationTaps.consume()
     }
 }

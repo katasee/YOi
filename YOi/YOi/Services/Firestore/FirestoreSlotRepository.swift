@@ -1,6 +1,8 @@
 import FirebaseFirestore
 
 final class FirestoreSlotRepository: SlotRepository {
+    private let refusals = RefusalFeed()
+
     private var db: Firestore { Firestore.firestore() }
 
     func observeSlots() -> AsyncThrowingStream<[Slot], Error> {
@@ -14,6 +16,10 @@ final class FirestoreSlotRepository: SlotRepository {
                     .trustingOnlineFlag(hasPendingWrites: document.metadata.hasPendingWrites)
             }
         }
+    }
+
+    func refusedChanges() -> AsyncStream<RefusedChange> {
+        refusals.stream()
     }
 
     func fetchSlots(from: String, to: String) async throws -> [Slot] {
@@ -43,7 +49,8 @@ final class FirestoreSlotRepository: SlotRepository {
     func book(_ window: ShownWindow, _ booking: SlotBooking) throws {
         try merge(
             SlotFields.booked(booking, sawOnlineBooking: window.isBookedOnline),
-            into: window.id
+            into: window.id,
+            completion: reporting(RefusedChange(date: window.date, time: window.time, kind: .book))
         )
     }
 
@@ -56,7 +63,11 @@ final class FirestoreSlotRepository: SlotRepository {
             let id = Slot.documentId(date: slot.date, time: slot.time)
             let fields = SlotFields.booked(booking, sawOnlineBooking: onlineIds.contains(id))
 
-            try merge(fields.merging(["date": slot.date, "time": slot.time]) { $1 }, into: id)
+            try merge(
+                fields.merging(["date": slot.date, "time": slot.time]) { $1 },
+                into: id,
+                completion: reporting(RefusedChange(date: slot.date, time: slot.time, kind: .book))
+            )
         }
     }
 
@@ -85,7 +96,7 @@ final class FirestoreSlotRepository: SlotRepository {
             forDocument: collection.document(window.id),
             merge: true
         )
-        batch.commit(completion: nil)
+        batch.commit(completion: reporting(RefusedChange(date: date, time: time, kind: .move(from: window))))
     }
 
     func delete(_ window: ShownWindow) throws {
@@ -93,14 +104,48 @@ final class FirestoreSlotRepository: SlotRepository {
             try clearBooking(window)
         }
 
-        try db.userCollection("slots").document(window.id).delete(completion: nil)
+        try db.userCollection("slots").document(window.id).delete(
+            completion: reporting(RefusedChange(date: window.date, time: window.time, kind: .delete))
+        )
     }
 
-    private func merge(_ fields: [String: Any], into slotId: String) throws {
+    private func reporting(_ change: RefusedChange) -> (Error?) -> Void {
+        { [self] error in
+            guard Self.isRefusal(error) else { return }
+
+            Task {
+                await report(change)
+            }
+        }
+    }
+
+    private func report(_ change: RefusedChange) async {
+        let id = Slot.documentId(date: change.date, time: change.time)
+
+        guard
+            let document = try? await db.userCollection("slots").document(id).getDocument(source: .server),
+            let slot = try? document.data(as: Slot.self),
+            ShownWindow(slot).isBookedOnline
+        else { return }
+
+        refusals.send(change)
+    }
+
+    private static func isRefusal(_ error: Error?) -> Bool {
+        guard let error = error as NSError? else { return false }
+
+        return error.domain == FirestoreErrorDomain && error.code == FirestoreErrorCode.permissionDenied.rawValue
+    }
+
+    private func merge(
+        _ fields: [String: Any],
+        into slotId: String,
+        completion: ((Error?) -> Void)? = nil
+    ) throws {
         try db.userCollection("slots").document(slotId).setData(
             fields,
             merge: true,
-            completion: nil
+            completion: completion
         )
     }
 }

@@ -6,6 +6,17 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-122 — Protected online bookings.** The rules refuse a delete, or a change of guest or service, on a
+  slot that is still booked and `bookedOnline`, unless the write removes the mark. The app removes it
+  only when the master saw that booking (`ShownWindow`). After a cancel or a swipe delete, a ready
+  message for the client with a reminder that the client does not know yet (user).
+  - Accepted: refusals are silent (Y-127); a client booked offline over an unseen online booking and
+    then moved is lost from both windows; with two phones on one account an old queued cancel can
+    erase a newer online booking.
+  - Declined: blocking deletes offline. Booking offline is refused the same way, so nearly all of
+    Розклад would be blocked, and a phone does not always know it is offline.
+  - Verified: rules published on 2026-12-26 and their refusals checked in the Playground; on a real
+    phone (user) a knowing cancel stays free, and an offline delete brings the online booking back.
 - **Y-121 — Online booking settings saved.** The screen reads `settings/bookingPage` with a listener and
   saves through `PUT /booking-page`. No form before both the page and the services arrive, or after a
   failed load: a save would wipe the stored page. A refusal is kept with the value that was sent, so

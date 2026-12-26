@@ -10,9 +10,13 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 - **Online booking.** The server, the page and the Worker are live. The app screen
   saves its settings (Y-121), but releases hide it until step 5. Mockup of the notifications:
   https://claude.ai/artifact/MQA5UkSAnyXjnwz6YEc6Ag
-  1. **Y-122 protected bookings:** the rules refuse a stale write or delete on a slot that is
-     **still booked** and `bookedOnline`; knowing edits clear the flag. After a cancel, a ready
-     message for the client, like after "Перенести".
+  1. **Y-127 offline, told to the master:** the rules refuse a change made over an online booking she
+     has not seen (Y-122), but silently, so she thinks the window is deleted. Nothing is blocked
+     offline. Only with online booking on:
+     - a yellow strip in Розклад without internet: new online bookings are not visible, some changes
+       may not be saved. Mockup: https://claude.ai/artifact/FSNW41q87SVoP3JcLLLVi4
+     - when the server refuses a change, a message naming the window and why. It is lost if the app
+       is closed before the connection returns; the notifications below cover that.
   2. **Y-123 notifications, UI:** the bell with a red dot in Розклад, the list, the banner.
   3. **Y-124 notifications, logic:** the server writes one with each booking; a tap opens the booking.
   4. **Y-126 old links:** after a change the old link leads to her page, and nobody else can take it
@@ -20,8 +24,7 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
      freed at once, and clients could reach another master.
   5. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
      around the Profile row: a master must not get bookings she is not told about.
-  - By hand: publish `firestore.rules` before a build with the service emoji (Y-118) reaches a phone.
-  - Check live: a real booking on a phone reaching Розклад; "Додати в календар" inside Instagram.
+  - Check live: "Додати в календар" inside Instagram.
   - Before clients get links: a section for them in the privacy policy, and the 14 days of Y-126.
 - **SMS**, after online booking: automatic messages to clients who left a phone, a cancel included.
 

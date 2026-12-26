@@ -1,5 +1,6 @@
 protocol SlotRepository {
     func observeSlots() -> AsyncThrowingStream<[Slot], Error>
+    func refusedChanges() -> AsyncStream<RefusedChange>
     func fetchSlots(from: String, to: String) async throws -> [Slot]
     func add(_ slots: [Slot]) throws
     func book(_ window: ShownWindow, _ booking: SlotBooking) throws

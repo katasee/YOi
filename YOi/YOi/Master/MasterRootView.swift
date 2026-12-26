@@ -18,7 +18,7 @@ struct MasterRootView: View {
     @State private var deviceCalendar: DeviceCalendar
     @State private var googleCalendar: GoogleCalendar
     @State private var morningDigest: MorningDigest
-    @State private var notificationFeed = BookingNotificationFeed()
+    @State private var notificationFeed: BookingNotificationFeed
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
 
@@ -50,6 +50,9 @@ struct MasterRootView: View {
                 eventRepository: repositories.events,
                 clientRepository: repositories.clients
             )
+        )
+        _notificationFeed = State(
+            initialValue: BookingNotificationFeed(repository: repositories.bookingNotifications)
         )
         _scheduleViewModel = State(
             initialValue: ScheduleViewModel(
@@ -161,8 +164,8 @@ struct MasterRootView: View {
             await statsViewModel.syncMonthArchive()
         }
         #if DEBUG
-        .task {
-            await notificationFeed.playSampleIfAsked()
+        .task(id: notificationFeed.attempt) {
+            await notificationFeed.observe()
         }
         #endif
         .task {

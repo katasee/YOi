@@ -1,11 +1,18 @@
 import Foundation
 
 struct BookingNotification: Identifiable, Equatable {
+    static let keptDays = 30
+
     let id: String
+    let clientId: String
     let clientName: String
     let serviceName: String
     let date: String
     let time: String
     let createdAt: Date
-    let isSeen: Bool
+    var isSeen: Bool
+
+    static func historyStart(now: Date) -> Date {
+        DateFormat.calendar.date(byAdding: .day, value: -keptDays, to: now) ?? now
+    }
 }

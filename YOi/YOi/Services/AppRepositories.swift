@@ -12,6 +12,7 @@ struct AppRepositories {
     let onboarding: OnboardingRepository
     let currency: CurrencyRepository
     let bookingPage: BookingPageRepository
+    let bookingNotifications: BookingNotificationRepository
     let deviceCalendar: DeviceCalendarRepository
     let googleCalendar: GoogleCalendarRepository
     let notifications: NotificationScheduler
@@ -29,6 +30,7 @@ struct AppRepositories {
             onboarding: FirestoreOnboardingRepository(),
             currency: FirestoreCurrencyRepository(),
             bookingPage: ServerBookingPageRepository(),
+            bookingNotifications: FirestoreBookingNotificationRepository(),
             deviceCalendar: EventKitCalendarRepository(),
             googleCalendar: GoogleCalendarAPIRepository(),
             notifications: UserNotificationScheduler()

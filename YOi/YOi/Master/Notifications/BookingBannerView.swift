@@ -10,7 +10,9 @@ struct BookingBannerView: View {
     let onOpen: () -> Void
     let onDismiss: () -> Void
 
-    @GestureState(resetTransaction: Transaction(animation: .snappy)) private var drag: CGFloat?
+    @GestureState private var isDragging = false
+    @State private var offset: CGFloat = 0
+    @State private var isLeaving = false
 
     private enum Layout {
         static let duration: Duration = .seconds(6)
@@ -68,27 +70,44 @@ struct BookingBannerView: View {
         }
         .contentShape(.rect)
         .onTapGesture(perform: onOpen)
-        .gesture(swipe)
-        .offset(y: drag ?? 0)
-        .task(id: Countdown(banner: banner, isPaused: drag != nil), hideWhenTimeIsUp)
+        .highPriorityGesture(swipe)
+        .offset(y: offset)
+        .onChange(of: isDragging) { _, isDragging in
+            guard isDragging == false else { return }
+
+            settle()
+        }
+        .task(id: Countdown(banner: banner, isPaused: isDragging), hideWhenTimeIsUp)
     }
 
     private var swipe: some Gesture {
-        DragGesture()
-            .updating($drag) { value, drag, _ in
-                drag = min(value.translation.height, 0)
+        DragGesture(coordinateSpace: .global)
+            .updating($isDragging) { _, isDragging, _ in
+                isDragging = true
+            }
+            .onChanged { value in
+                offset = min(value.translation.height, 0)
             }
             .onEnded { value in
-                guard value.translation.height < -Layout.dismissDistance else { return }
+                guard value.predictedEndTranslation.height < -Layout.dismissDistance else { return }
 
+                isLeaving = true
                 onDismiss()
             }
+    }
+
+    private func settle() {
+        guard isLeaving == false else { return }
+
+        withAnimation(.snappy) {
+            offset = 0
+        }
     }
 
     @MainActor
     @Sendable
     private func hideWhenTimeIsUp() async {
-        guard drag == nil, (try? await Task.sleep(for: Layout.duration)) != nil else { return }
+        guard isDragging == false, (try? await Task.sleep(for: Layout.duration)) != nil else { return }
 
         onDismiss()
     }

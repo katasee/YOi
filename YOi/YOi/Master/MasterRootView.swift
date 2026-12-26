@@ -18,6 +18,8 @@ struct MasterRootView: View {
     @State private var deviceCalendar: DeviceCalendar
     @State private var googleCalendar: GoogleCalendar
     @State private var morningDigest: MorningDigest
+    @State private var refusalAlerts: RefusalAlerts
+    @State private var offlineWarning: OfflineWarning
     @State private var notificationFeed: BookingNotificationFeed
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
@@ -49,6 +51,13 @@ struct MasterRootView: View {
                 slotRepository: repositories.slots,
                 eventRepository: repositories.events,
                 clientRepository: repositories.clients
+            )
+        )
+        _refusalAlerts = State(initialValue: RefusalAlerts(slotRepository: repositories.slots))
+        _offlineWarning = State(
+            initialValue: OfflineWarning(
+                connectionMonitor: repositories.connection,
+                pageRepository: repositories.bookingPage
             )
         )
         _notificationFeed = State(
@@ -120,11 +129,13 @@ struct MasterRootView: View {
                     .environment(deviceCalendar)
                     .environment(googleCalendar)
                     .environment(morningDigest)
+                    .environment(offlineWarning)
                     .environment(notificationFeed)
                     .environment(\.currency, currencySetting.currency)
-                    .environment(\.popupPresenceChanged) { [tour, toastCenter] isOpen in
+                    .environment(\.popupPresenceChanged) { [tour, toastCenter, refusalAlerts] isOpen in
                         tour.popupPresenceChanged(isOpen)
                         toastCenter.popupPresenceChanged(isOpen)
+                        refusalAlerts.popupPresenceChanged(isOpen)
                     }
                     .onGeometryChange(for: CGFloat.self) { proxy in
                         proxy.safeAreaInsets.bottom
@@ -152,6 +163,15 @@ struct MasterRootView: View {
         }
         .bookingBanner(notificationFeed, onOpen: openBanner)
         .toast($toastCenter.message)
+        .alert(
+            refusalAlerts.notice?.title ?? "",
+            isPresented: $refusalAlerts.isPresented,
+            presenting: refusalAlerts.notice
+        ) { _ in
+            Button("common.action.ok", role: .cancel) {}
+        } message: { notice in
+            Text(verbatim: notice.message)
+        }
         .onChange(of: isBannerHeld, initial: true) { _, isHeld in
             notificationFeed.isHeld = isHeld
         }
@@ -173,6 +193,15 @@ struct MasterRootView: View {
         }
         .task {
             await morningDigest.observe()
+        }
+        .task {
+            await refusalAlerts.observe()
+        }
+        .task {
+            await offlineWarning.observeConnection()
+        }
+        .task {
+            await offlineWarning.observePage()
         }
         .task(id: selectedTab == .schedule) {
             guard selectedTab == .schedule else { return }
@@ -200,7 +229,7 @@ struct MasterRootView: View {
     }
 
     private var isBannerHeld: Bool {
-        tour.step != nil || tour.openPopups > 0 || toastCenter.message != nil
+        tour.step != nil || tour.openPopups > 0 || toastCenter.message != nil || refusalAlerts.isPresented
     }
 
     private func openBanner(_ banner: BookingBanner) {

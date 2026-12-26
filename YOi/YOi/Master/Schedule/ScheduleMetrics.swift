@@ -135,6 +135,7 @@ enum ScheduleMetrics {
         static let tabTrackPadding: CGFloat = 3
         static let modeSwitchTopPadding: CGFloat = 16
         static let modeSwitchBottomPadding: CGFloat = 8
+        static let offlineStripVerticalPadding: CGFloat = 4
         static let timeFieldSpacing: CGFloat = 8
         static let timeFieldLineSpacing: CGFloat = 2
         static let conflictPadding: CGFloat = 12

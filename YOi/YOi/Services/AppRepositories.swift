@@ -16,6 +16,7 @@ struct AppRepositories {
     let deviceCalendar: DeviceCalendarRepository
     let googleCalendar: GoogleCalendarRepository
     let notifications: NotificationScheduler
+    let connection: ConnectionMonitor
 
     static var firestore: AppRepositories {
         AppRepositories(
@@ -33,7 +34,8 @@ struct AppRepositories {
             bookingNotifications: FirestoreBookingNotificationRepository(),
             deviceCalendar: EventKitCalendarRepository(),
             googleCalendar: GoogleCalendarAPIRepository(),
-            notifications: UserNotificationScheduler()
+            notifications: UserNotificationScheduler(),
+            connection: NetworkConnectionMonitor()
         )
     }
 }

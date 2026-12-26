@@ -3,6 +3,7 @@ import Foundation
 #if DEBUG
 final class FakeSlotRepository: SlotRepository {
     private let collection: FakeCollection<Slot>
+    private let refusals = RefusalFeed()
 
     init(slots: [Slot] = []) {
         collection = FakeCollection(slots)
@@ -26,6 +27,10 @@ final class FakeSlotRepository: SlotRepository {
         collection.observe { $0 }
     }
 
+    func refusedChanges() -> AsyncStream<RefusedChange> {
+        refusals.stream()
+    }
+
     func fetchSlots(from: String, to: String) async throws -> [Slot] {
         collection.elements.filter { $0.date >= from && $0.date < to }
     }
@@ -43,7 +48,9 @@ final class FakeSlotRepository: SlotRepository {
     }
 
     func book(_ window: ShownWindow, _ booking: SlotBooking) throws {
-        try changeSlot(window) { Self.apply(booking, to: &$0) }
+        let change = RefusedChange(date: window.date, time: window.time, kind: .book)
+
+        try changeSlot(window, refusedAs: change) { Self.apply(booking, to: &$0) }
     }
 
     func addBooked(
@@ -55,7 +62,10 @@ final class FakeSlotRepository: SlotRepository {
             for slot in slots {
                 let id = Slot.documentId(date: slot.date, time: slot.time)
 
-                guard onlineIds.contains(id) || Self.isBookedOnline(id, in: stored) == false else { continue }
+                guard onlineIds.contains(id) || Self.isBookedOnline(id, in: stored) == false else {
+                    refusals.send(RefusedChange(date: slot.date, time: slot.time, kind: .book))
+                    continue
+                }
 
                 Self.book(booking, date: slot.date, time: slot.time, in: &stored)
             }
@@ -63,7 +73,7 @@ final class FakeSlotRepository: SlotRepository {
     }
 
     func clearBooking(_ window: ShownWindow) throws {
-        try changeSlot(window) { Self.apply(nil, to: &$0) }
+        try changeSlot(window, refusedAs: nil) { Self.apply(nil, to: &$0) }
     }
 
     func reschedule(
@@ -75,7 +85,10 @@ final class FakeSlotRepository: SlotRepository {
         try collection.write { stored in
             let targetId = Slot.documentId(date: date, time: time)
 
-            guard Self.accepts(window, in: stored), Self.isBookedOnline(targetId, in: stored) == false else { return }
+            guard Self.accepts(window, in: stored), Self.isBookedOnline(targetId, in: stored) == false else {
+                refusals.send(RefusedChange(date: date, time: time, kind: .move(from: window)))
+                return
+            }
 
             if let index = stored.firstIndex(where: { $0.id == window.id }) {
                 Self.apply(nil, to: &stored[index])
@@ -87,7 +100,10 @@ final class FakeSlotRepository: SlotRepository {
 
     func delete(_ window: ShownWindow) throws {
         try collection.write { stored in
-            guard Self.accepts(window, in: stored) else { return }
+            guard Self.accepts(window, in: stored) else {
+                refusals.send(RefusedChange(date: window.date, time: window.time, kind: .delete))
+                return
+            }
 
             stored.removeAll { $0.id == window.id }
         }
@@ -131,12 +147,18 @@ final class FakeSlotRepository: SlotRepository {
         stored.contains { $0.id == id && $0.bookedOnline == true }
     }
 
-    private func changeSlot(_ window: ShownWindow, _ apply: (inout Slot) -> Void) throws {
+    private func changeSlot(
+        _ window: ShownWindow,
+        refusedAs change: RefusedChange?,
+        _ apply: (inout Slot) -> Void
+    ) throws {
         try collection.write { stored in
-            guard
-                Self.accepts(window, in: stored),
-                let index = stored.firstIndex(where: { $0.id == window.id })
-            else { return }
+            guard Self.accepts(window, in: stored) else {
+                change.map(refusals.send)
+                return
+            }
+
+            guard let index = stored.firstIndex(where: { $0.id == window.id }) else { return }
 
             apply(&stored[index])
         }

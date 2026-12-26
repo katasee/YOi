@@ -35,6 +35,7 @@ struct ScheduleView: View {
     @State private var isConfirmingDelete = false
     @Environment(OnboardingTour.self) private var tour: OnboardingTour?
     @Environment(ToastCenter.self) private var toastCenter: ToastCenter?
+    @Environment(OfflineWarning.self) private var offlineWarning: OfflineWarning?
     @Environment(BookingNotificationFeed.self) private var notificationFeed: BookingNotificationFeed?
 
     init(viewModel: ScheduleViewModel) {
@@ -73,6 +74,12 @@ struct ScheduleView: View {
                     .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
                     .padding(.top, ScheduleMetrics.Spacing.modeSwitchTopPadding)
                     .padding(.bottom, ScheduleMetrics.Spacing.modeSwitchBottomPadding)
+
+                if offlineWarning?.isVisible == true {
+                    OfflineStrip()
+                        .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
+                        .padding(.vertical, ScheduleMetrics.Spacing.offlineStripVerticalPadding)
+                }
 
                 switch viewModel.mode {
                 case .week:

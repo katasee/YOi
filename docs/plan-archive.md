@@ -6,6 +6,18 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-127 — Offline, told to the master.** With online booking on, a yellow strip in Розклад without
+  internet. When the server refuses a change over an online booking she had not seen, one alert names
+  the windows and what did not happen: not deleted, not booked, not moved. Mockup:
+  https://claude.ai/artifact/FSNW41q87SVoP3JcLLLVi4
+  - Alert, not a toast (user): two seconds are too short for a lost change, and a list does not fit.
+  - Refusals arrive one by one, so they are gathered for a second and wait for an open popup. The
+    last refusal of a window wins; a list shows five, then "і ще N".
+  - A refusal alone does not prove a client booked (App Check refuses the same way), so the window is
+    read from the server first.
+  - Connection from `NWPathMonitor`: Firestore's `isFromCache` is exact but slow and flickers at launch.
+  - Accepted: a Wi-Fi without internet shows no strip; the alert is lost if the app is closed before
+    the connection returns (Y-124 covers that).
 - **Y-122 — Protected online bookings.** The rules refuse a delete, or a change of guest or service, on a
   slot that is still booked and `bookedOnline`, unless the write removes the mark. The app removes it
   only when the master saw that booking (`ShownWindow`). After a cancel or a swipe delete, a ready

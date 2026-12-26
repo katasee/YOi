@@ -3,10 +3,10 @@ import SwiftUI
 struct StatsView: View {
     @State private var viewModel: StatsViewModel
     @State private var path: [StatsRoute] = []
-    @State private var bookingPage: BookingPage?
     @Environment(\.currency) private var currency
 
     private let repositories: AppRepositories
+    private let toastCenter: ToastCenter
     private let profile: UserProfile
     private let onSelectCurrency: (Currency) -> Void
     private let onSignOut: () -> Void
@@ -15,6 +15,7 @@ struct StatsView: View {
     init(
         viewModel: StatsViewModel,
         repositories: AppRepositories,
+        toastCenter: ToastCenter,
         profile: UserProfile,
         onSelectCurrency: @escaping (Currency) -> Void,
         onSignOut: @escaping () -> Void,
@@ -22,6 +23,7 @@ struct StatsView: View {
     ) {
         _viewModel = State(initialValue: viewModel)
         self.repositories = repositories
+        self.toastCenter = toastCenter
         self.profile = profile
         self.onSelectCurrency = onSelectCurrency
         self.onSignOut = onSignOut
@@ -59,10 +61,9 @@ struct StatsView: View {
                     )
                 case .profile:
                     ProfileView(
-                        viewModel: ProfileViewModel(),
+                        viewModel: ProfileViewModel(bookingPageRepository: repositories.bookingPage),
                         profile: profile,
                         onSelectCurrency: onSelectCurrency,
-                        bookingLink: bookingPage?.publicLink,
                         onOpenOnlineBooking: showOnlineBooking,
                         onSignOut: onSignOut,
                         onAccountDeleted: onAccountDeleted
@@ -71,9 +72,10 @@ struct StatsView: View {
                     OnlineBookingView(
                         viewModel: OnlineBookingViewModel(
                             displayName: profile.name,
-                            savedPage: bookingPage
+                            pageRepository: repositories.bookingPage,
+                            serviceRepository: repositories.services,
+                            toastCenter: toastCenter
                         ),
-                        onSaved: { bookingPage = $0 },
                         onOpenServices: showServices
                     )
                 }
@@ -184,6 +186,7 @@ struct StatsView: View {
             summaryRepository: FakeMonthlySummaryRepository(summaries: StatsPreviewData.summaries)
         ),
         repositories: .fake(),
+        toastCenter: ToastCenter(),
         profile: ProfilePreviewData.profile,
         onSelectCurrency: { _ in },
         onSignOut: {},

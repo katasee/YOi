@@ -17,40 +17,42 @@ struct OnlineBookingView: View {
     @State private var popup: Popup?
     @Environment(ToastCenter.self) private var toastCenter: ToastCenter?
 
-    private let onSaved: (BookingPage?) -> Void
     private let onOpenServices: () -> Void
 
-    init(
-        viewModel: OnlineBookingViewModel,
-        onSaved: @escaping (BookingPage?) -> Void,
-        onOpenServices: @escaping () -> Void
-    ) {
+    init(viewModel: OnlineBookingViewModel, onOpenServices: @escaping () -> Void) {
         _viewModel = State(initialValue: viewModel)
-        self.onSaved = onSaved
         self.onOpenServices = onOpenServices
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: OnlineBookingMetrics.Spacing.sectionSpacing) {
-                if viewModel.hasOfferedService == false {
-                    BookingNoServicesCard(onAddService: onOpenServices)
+        ScrollViewReader { proxy in
+            ScrollView {
+                if showsForm {
+                    OnlineBookingForm(viewModel: viewModel, onOpenServices: onOpenServices)
+                        .disabled(viewModel.isSaving)
+                        .padding(.horizontal, OnlineBookingMetrics.Spacing.horizontalPadding)
+                        .padding(.top, OnlineBookingMetrics.Spacing.contentTopPadding)
+                        .padding(.bottom, OnlineBookingMetrics.Spacing.contentBottomPadding)
                 }
-
-                BookingToggleCard(isEnabled: $viewModel.page.isEnabled)
-
-                settings
-                    .disabled(viewModel.page.isEnabled == false)
-                    .opacity(viewModel.page.isEnabled ? 1 : OnlineBookingMetrics.Opacity.disabled)
-                    .animation(.default, value: viewModel.page.isEnabled)
             }
-            .padding(.horizontal, OnlineBookingMetrics.Spacing.horizontalPadding)
-            .padding(.top, OnlineBookingMetrics.Spacing.contentTopPadding)
-            .padding(.bottom, OnlineBookingMetrics.Spacing.contentBottomPadding)
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: viewModel.refusedField) { _, field in
+                scroll(proxy, to: field)
+            }
         }
-        .scrollIndicators(.hidden)
-        .scrollDismissesKeyboard(.interactively)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay {
+            if showsForm == false {
+                ListStatusOverlay(
+                    hasLoaded: viewModel.hasFailed,
+                    isEmpty: true,
+                    titleKey: "onlineBooking.loadFailed.title",
+                    messageKey: "onlineBooking.loadFailed.message",
+                    hasFailed: true
+                )
+            }
+        }
         .background(Color.background)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarRole(.editor)
@@ -62,8 +64,13 @@ struct OnlineBookingView: View {
             }
 
             ToolbarItem(placement: .topBarTrailing) {
-                Button("onlineBooking.action.save", systemImage: "checkmark", action: save)
-                    .disabled(viewModel.canSave == false)
+                if viewModel.isSaving {
+                    ProgressView()
+                        .tint(Color.ink)
+                } else {
+                    Button("onlineBooking.action.save", systemImage: "checkmark", action: save)
+                        .disabled(viewModel.canSave == false)
+                }
             }
         }
         .onChange(of: viewModel.page.slug, viewModel.normalizeSlug)
@@ -72,35 +79,16 @@ struct OnlineBookingView: View {
             popupContent(popup)
                 .presentationBackground(.clear)
         }
+        .task {
+            await viewModel.observePage()
+        }
+        .task {
+            await viewModel.observeServices()
+        }
     }
 
-    private var settings: some View {
-        VStack(alignment: .leading, spacing: OnlineBookingMetrics.Spacing.sectionSpacing) {
-            BookingLinkSection(
-                slug: $viewModel.page.slug,
-                problem: viewModel.slugProblem,
-                link: viewModel.link
-            )
-
-            ProfileActionRow(
-                titleKey: "onlineBooking.services",
-                systemImage: "list.bullet.rectangle",
-                showsChevron: true,
-                action: onOpenServices
-            )
-            .padding(.horizontal, OnlineBookingMetrics.Spacing.cardPadding)
-            .padding(.vertical, OnlineBookingMetrics.Spacing.toggleVerticalPadding)
-            .cardSurface(padding: 0, cornerRadius: OnlineBookingMetrics.Size.cardCornerRadius)
-
-            BookingProfileFields(page: $viewModel.page)
-
-            BookingSocialsSection(
-                socials: $viewModel.page.socials,
-                availableNetworks: viewModel.availableNetworks,
-                onAdd: viewModel.add,
-                onRemove: viewModel.remove
-            )
-        }
+    private var showsForm: Bool {
+        viewModel.hasLoaded && viewModel.hasFailed == false
     }
 
     @ViewBuilder
@@ -122,17 +110,18 @@ struct OnlineBookingView: View {
     }
 
     private func save() {
-        guard let result = viewModel.save() else { return }
+        Task { @MainActor in
+            guard let link = await viewModel.save() else { return }
 
-        onSaved(viewModel.savedPage)
+            show(.ready(link))
+        }
+    }
 
-        switch result {
-        case .published:
-            if let link = viewModel.link {
-                show(.ready(link))
-            }
-        case .updated:
-            toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.saved"), style: .success))
+    private func scroll(_ proxy: ScrollViewProxy, to field: BookingPageField?) {
+        guard let field else { return }
+
+        withAnimation {
+            proxy.scrollTo(field, anchor: .center)
         }
     }
 
@@ -147,9 +136,9 @@ struct OnlineBookingView: View {
     }
 
     private func close() {
-        viewModel.close()
-        onSaved(viewModel.savedPage)
-        toastCenter?.show(ToastMessage(text: String(localized: "onlineBooking.closed"), style: .success))
+        Task { @MainActor in
+            await viewModel.close()
+        }
     }
 
     private func show(_ popup: Popup) {
@@ -171,10 +160,10 @@ struct OnlineBookingView: View {
         OnlineBookingView(
             viewModel: OnlineBookingViewModel(
                 displayName: "Анна",
-                savedPage: OnlineBookingPreviewData.page,
-                hasOfferedService: false
+                pageRepository: FakeBookingPageRepository(page: OnlineBookingPreviewData.page),
+                serviceRepository: FakeServiceRepository(),
+                toastCenter: ToastCenter()
             ),
-            onSaved: { _ in },
             onOpenServices: {}
         )
     }

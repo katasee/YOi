@@ -102,6 +102,7 @@ struct MasterRootView: View {
                             StatsView(
                                 viewModel: statsViewModel,
                                 repositories: repositories,
+                                toastCenter: toastCenter,
                                 profile: profile,
                                 onSelectCurrency: currencySetting.select,
                                 onSignOut: onSignOut,

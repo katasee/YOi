@@ -123,7 +123,7 @@ struct GoogleCalendarAPIRepository: GoogleCalendarRepository {
             return error
         }
 
-        if let error = error as? HTTPError, error == .status(401) {
+        if case HTTPError.status(401, _) = error {
             return .expired
         }
 

@@ -43,7 +43,10 @@ Everything a master owns lives under `users/{uid}/`; repositories reach it throu
 - **Never `setData(from:)` or `addDocument(from:)`**: they have no `async` form, so `await` compiles
   and errors vanish. Encode with `Firestore.Encoder()`, then call the dictionary method.
 - **Most writes the master makes are fire-and-forget on purpose** (`completion: nil`): awaiting waits
-  for the server, and offline the popup spun forever. The cost: a server rejection is never seen.
+  for the server, and offline the popup spun forever. The cost: a server rejection is never seen,
+  except on a slot: there every write that can meet an online booking passes `reporting(_:)`, or she
+  believes a change that did not happen. A refused `clearBooking` stays silent: offline it only follows
+  her own refused booking.
   Only copy this where the form already enforces what the rules check. Editing and deleting a
   service still await.
 - Clear a field with `FieldValue.delete()`: the encoder omits `nil`, so the old value would stay.

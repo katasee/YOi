@@ -1066,6 +1066,12 @@ button.day:active,
   }
 }
 
+@media (min-width: 760px) {
+  .page:has(> .done) {
+    width: min(100%, 528px);
+  }
+}
+
 @media (max-width: 400px) {
   .seg {
     gap: 4px;

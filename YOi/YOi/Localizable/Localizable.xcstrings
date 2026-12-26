@@ -9665,6 +9665,50 @@
           }
         }
       }
+    },
+    "schedule.offline.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No internet"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak internetu"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає інтернету"
+          }
+        }
+      }
+    },
+    "schedule.offline.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New online bookings are not shown, and some changes may not be saved"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowych rezerwacji online nie widać, a niektóre zmiany mogą się nie zapisać"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нові онлайн-записи не видно, а деякі зміни можуть не зберегтися"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -17,7 +17,8 @@ extension AppRepositories {
             bookingPage: FakeBookingPageRepository(),
             deviceCalendar: FakeDeviceCalendarRepository(),
             googleCalendar: FakeGoogleCalendarRepository(),
-            notifications: FakeNotificationScheduler()
+            notifications: FakeNotificationScheduler(),
+            connection: FakeConnectionMonitor()
         )
     }
 

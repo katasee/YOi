@@ -19,6 +19,7 @@ struct MasterRootView: View {
     @State private var googleCalendar: GoogleCalendar
     @State private var morningDigest: MorningDigest
     @State private var refusalAlerts: RefusalAlerts
+    @State private var offlineWarning: OfflineWarning
     @State private var contentBottomInset: CGFloat = 0
     @State private var homeIndicatorInset: CGFloat = 0
 
@@ -52,6 +53,12 @@ struct MasterRootView: View {
             )
         )
         _refusalAlerts = State(initialValue: RefusalAlerts(slotRepository: repositories.slots))
+        _offlineWarning = State(
+            initialValue: OfflineWarning(
+                connectionMonitor: repositories.connection,
+                pageRepository: repositories.bookingPage
+            )
+        )
         _scheduleViewModel = State(
             initialValue: ScheduleViewModel(
                 toastCenter: toastCenter,
@@ -118,6 +125,7 @@ struct MasterRootView: View {
                     .environment(deviceCalendar)
                     .environment(googleCalendar)
                     .environment(morningDigest)
+                    .environment(offlineWarning)
                     .environment(\.currency, currencySetting.currency)
                     .environment(\.popupPresenceChanged) { [tour, toastCenter, refusalAlerts] isOpen in
                         tour.popupPresenceChanged(isOpen)
@@ -174,6 +182,12 @@ struct MasterRootView: View {
         }
         .task {
             await refusalAlerts.observe()
+        }
+        .task {
+            await offlineWarning.observeConnection()
+        }
+        .task {
+            await offlineWarning.observePage()
         }
         .task(id: selectedTab == .schedule) {
             guard selectedTab == .schedule else { return }

@@ -18,7 +18,6 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
   4. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
      around the Profile row: a master must not get bookings she is not told about.
   - Check live: "Додати в календар" inside Instagram.
-  - Check live on a phone (Y-127): the strip, and the alert after an offline delete.
   - Before clients get links: a section for them in the privacy policy, and the 14 days of Y-126.
 - **SMS**, after online booking: automatic messages to clients who left a phone, a cancel included.
 

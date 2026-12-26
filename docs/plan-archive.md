@@ -18,6 +18,7 @@ PRs go to the top of "Done".
   - Connection from `NWPathMonitor`: Firestore's `isFromCache` is exact but slow and flickers at launch.
   - Accepted: a Wi-Fi without internet shows no strip; the alert is lost if the app is closed before
     the connection returns (Y-124 covers that).
+  - Verified on a real phone (user), 2026-12-26.
 - **Y-122 — Protected online bookings.** The rules refuse a delete, or a change of guest or service, on a
   slot that is still booked and `bookedOnline`, unless the write removes the mark. The app removes it
   only when the master saw that booking (`ShownWindow`). After a cancel or a swipe delete, a ready

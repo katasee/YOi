@@ -727,6 +727,98 @@ struct ScheduleViewModelTests {
         #expect(DateFormat.date.string(from: viewModel.selectedDate) == "2026-12-25")
     }
 
+    @Test func aNotificationOpensItsBooking() async {
+        let fixture = Fixture(slots: [onlineBooking], clients: [client("a")])
+        let viewModel = fixture.viewModel
+        viewModel.destination = .notifications
+        viewModel.openBooking(notification(client: "a"))
+        let whileLoading = viewModel.isRequestedBookingReady
+
+        let tasks = fixture.listen()
+        defer { tasks.forEach { $0.cancel() } }
+        await eventually { viewModel.isRequestedBookingReady }
+        let opened = viewModel.takeRequestedBooking(now: now)
+
+        #expect(whileLoading == false)
+        #expect(opened != nil)
+        #expect(viewModel.destination == nil)
+        #expect(viewModel.isRequestedBookingReady == false)
+        #expect(fixture.toastCenter.message == nil)
+    }
+
+    @Test(arguments: [ScheduleViewModelTests.Listener.slots, .clients])
+    func aNotificationWaitsForTheOtherListener(_ loaded: Listener) async {
+        let fixture = Fixture(slots: [onlineBooking], clients: [client("a")])
+        let viewModel = fixture.viewModel
+        viewModel.openBooking(notification(client: "a"))
+
+        let task = fixture.listen(loaded)
+        defer { task.cancel() }
+        await settle()
+
+        #expect(viewModel.isRequestedBookingReady == false)
+        #expect(fixture.toastCenter.message == nil)
+    }
+
+    @Test(arguments: [nil, "b"])
+    func aCancelledOrReplacedBookingIsReportedGone(_ guest: String?) async {
+        let fixture = Fixture(
+            slots: [slot("2026-12-11", "10:00", client: guest)],
+            clients: [client("a"), client("b")]
+        )
+        let viewModel = fixture.viewModel
+        let tasks = fixture.listen()
+        defer { tasks.forEach { $0.cancel() } }
+        viewModel.openBooking(notification(client: "a"))
+        await eventually { viewModel.isRequestedBookingReady }
+
+        #expect(viewModel.takeRequestedBooking(now: now) == nil)
+        #expect(fixture.toastCenter.message != nil)
+        #expect(DateFormat.date.string(from: viewModel.selectedDate) == "2026-12-11")
+    }
+
+    @Test func aFailedScheduleDoesNotSayTheBookingIsGone() async {
+        let fixture = Fixture(slots: [onlineBooking], clients: [client("a")])
+        let viewModel = fixture.viewModel
+        let tasks = fixture.listen()
+        defer { tasks.forEach { $0.cancel() } }
+        await eventually { viewModel.areSlotsReady }
+        fixture.fail(.slots)
+        await eventually { viewModel.hasFailed }
+        viewModel.openBooking(notification(client: "a"))
+
+        #expect(viewModel.isRequestedBookingReady)
+        #expect(viewModel.takeRequestedBooking(now: now) == nil)
+        #expect(fixture.toastCenter.message == nil)
+    }
+
+    @Test func pickingAnotherDayDropsTheWaitingBooking() async {
+        let fixture = Fixture(slots: [onlineBooking], clients: [client("a")])
+        let viewModel = fixture.viewModel
+        viewModel.openBooking(notification(client: "a"))
+        viewModel.select(dayId: "2026-12-20")
+
+        let tasks = fixture.listen()
+        defer { tasks.forEach { $0.cancel() } }
+        await eventually { viewModel.isRequestedBookingReady }
+
+        #expect(viewModel.takeRequestedBooking(now: now) == nil)
+        #expect(fixture.toastCenter.message == nil)
+    }
+
+    private func notification(client: String) -> BookingNotification {
+        BookingNotification(
+            id: "n",
+            clientId: client,
+            clientName: "Олена",
+            serviceName: "Стрижка",
+            date: "2026-12-11",
+            time: "10:00",
+            createdAt: now,
+            isSeen: false
+        )
+    }
+
     private func viewModelWithFeedEvent() -> ScheduleViewModel {
         let feed = StubFeed()
         feed.events = [externalEvent(date: "2026-12-11")]

@@ -207,7 +207,7 @@ struct MasterRootView: View {
         selectedTab = .schedule
 
         switch banner {
-        case .one(let notification): scheduleViewModel.openDay(notification.date)
+        case .one(let notification): scheduleViewModel.openBooking(notification)
         case .several: scheduleViewModel.destination = .notifications
         }
     }

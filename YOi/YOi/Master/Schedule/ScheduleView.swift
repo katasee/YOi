@@ -108,6 +108,7 @@ struct ScheduleView: View {
             .onChange(of: viewModel.selectedDate, closeOpenRow)
             .onChange(of: viewModel.mode, viewModel.showMonthOfSelectedDate)
             .onChange(of: tour?.step, showFreeWindowForBooking)
+            .onChange(of: viewModel.isRequestedBookingReady, initial: true, openRequestedBooking)
             .onChange(of: onboardingProgress, initial: true) { _, steps in
                 tour?.record(steps)
             }
@@ -138,7 +139,7 @@ struct ScheduleView: View {
             ClientCardView(viewModel: viewModel.makeClientCardViewModel(clientId: clientId))
         case .notifications:
             if let notificationFeed {
-                BookingNotificationsView(feed: notificationFeed, onOpen: { viewModel.openDay($0.date) })
+                BookingNotificationsView(feed: notificationFeed, onOpen: viewModel.openBooking)
             }
         }
     }
@@ -432,6 +433,12 @@ struct ScheduleView: View {
 
     private func openBookingActions(_ item: SlotItem) {
         open(viewModel.makeBookingActionsViewModel(slotId: item.id).map(SchedulePopup.bookingActions))
+    }
+
+    private func openRequestedBooking() {
+        guard viewModel.isRequestedBookingReady, let booking = viewModel.takeRequestedBooking() else { return }
+
+        open(.bookingActions(booking))
     }
 
     private func openPlanActions(_ item: PlanItem) {

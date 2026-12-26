@@ -13,6 +13,7 @@ final class ScheduleViewModel {
     var destination: ScheduleDestination?
 
     private(set) var hasLoaded = false
+    private var requestedBooking: BookingNotification?
     private var failedListeners: Set<Listener> = []
     private var slots: [Slot] = []
     private var directory = ClientDirectory(clients: [], isLoaded: false)
@@ -53,6 +54,10 @@ final class ScheduleViewModel {
 
     var areSlotsReady: Bool {
         hasLoaded && hasFailed == false
+    }
+
+    var isRequestedBookingReady: Bool {
+        requestedBooking != nil && (hasFailed || (hasLoaded && directory.isLoaded))
     }
 
     private var selectedDayId: String {
@@ -299,6 +304,28 @@ final class ScheduleViewModel {
         }
     }
 
+    func openBooking(_ notification: BookingNotification) {
+        openDay(notification.date)
+        requestedBooking = notification
+    }
+
+    func takeRequestedBooking(now: Date = .now) -> BookingActionsViewModel? {
+        guard let requested = requestedBooking else { return nil }
+
+        requestedBooking = nil
+
+        guard hasFailed == false, requested.date == selectedDayId else { return nil }
+
+        let slotId = Slot.documentId(date: requested.date, time: requested.time)
+
+        guard slots.contains(where: { $0.id == slotId && $0.clientId == requested.clientId }) else {
+            toastCenter.show(.bookingGone)
+            return nil
+        }
+
+        return makeBookingActionsViewModel(slotId: slotId, now: now)
+    }
+
     func firstFreeSlotId(in items: [ScheduleItem]) -> String? {
         for case .slot(let slot) in items where slot.booking == nil && slot.isPast == false {
             return slot.id
@@ -526,5 +553,11 @@ final class ScheduleViewModel {
             eventDays: eventDays,
             now: now
         )
+    }
+}
+
+private extension ToastMessage {
+    static var bookingGone: ToastMessage {
+        ToastMessage(text: String(localized: "notifications.bookingGone"), style: .failure)
     }
 }

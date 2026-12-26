@@ -4,7 +4,7 @@ struct FillMonthPopup: View {
     @Bindable var viewModel: FillMonthViewModel
     let addPlan: AddPlanViewModel
     let onAddPlans: ([PlanEvent]) -> AddedNotice?
-    let onReplacePlans: ([String], [PlanEvent]) -> AddedNotice?
+    let onReplacePlans: ([ShownWindow], [PlanEvent]) -> AddedNotice?
     let onCutPlans: (WindowReplacement, AddedNotice?) -> AddedNotice?
     let onAdded: (AddedNotice?) -> Void
     let onDismiss: () -> Void
@@ -166,7 +166,7 @@ struct FillMonthPopup: View {
         case .plans:
             guard let replacement = addPlan.replacement else { return }
 
-            onAdded(onReplacePlans(replacement.windowIds, addPlan.replacingPlans()))
+            onAdded(onReplacePlans(replacement.windows, addPlan.replacingPlans()))
         }
 
         dismiss()

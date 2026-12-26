@@ -6,10 +6,7 @@ struct BookedSlotRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Text(verbatim: item.timeText)
-                .font(.elmsSans(.semiBold, ScheduleMetrics.Size.rowTime))
-                .foregroundStyle(Color.ink)
-                .frame(width: ScheduleMetrics.Size.rowTimeWidth, alignment: .leading)
+            ScheduleRowTime(text: item.timeText)
 
             VStack(alignment: .leading, spacing: ScheduleMetrics.Spacing.rowLineSpacing) {
                 Text(verbatim: booking.guestName)

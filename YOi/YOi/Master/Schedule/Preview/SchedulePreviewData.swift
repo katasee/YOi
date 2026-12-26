@@ -135,6 +135,15 @@ enum SchedulePreviewData {
         return viewModel
     }
 
+    static var cancelNotice: CancelNotice? {
+        CancelNotice(
+            slot: slots[1],
+            guestName: ClientsPreviewData.clients[0].displayName,
+            client: ClientsPreviewData.clients.first,
+            now: .distantPast
+        )
+    }
+
     @MainActor
     static var fillMonth: FillMonthViewModel {
         let viewModel = FillMonthViewModel(

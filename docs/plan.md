@@ -8,13 +8,25 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 - **Backend stage** (order set by the user): server, account deletion, online booking, SMS,
   subscription. The first two are done.
 - **Online booking.** The server, the page and the Worker are live. The app screen
-  (Y-117) is merged but saves nothing yet, so releases hide it. Left:
-  1. Publish `firestore.rules` before a build with the service emoji (Y-118) reaches a phone.
-  2. App logic: save the settings through `YOiAPI`, server errors per field, the real check for an
-     offered service, `Slot.bookedOnline` cleared on the knowing edits, then remove `#if DEBUG` around
-     the Profile row. The rule refuses only a slot that is **still booked** and `bookedOnline`.
-  3. Check live: a real booking on a phone reaching Розклад; "Додати в календар" inside Instagram.
-  4. Before clients get links: a section for them in the privacy policy.
+  saves its settings (Y-121), but releases hide it until step 5. Mockup of the notifications:
+  https://claude.ai/artifact/MQA5UkSAnyXjnwz6YEc6Ag
+  1. **Y-127 offline, told to the master:** the rules refuse a change made over an online booking she
+     has not seen (Y-122), but silently, so she thinks the window is deleted. Nothing is blocked
+     offline. Only with online booking on:
+     - a yellow strip in Розклад without internet: new online bookings are not visible, some changes
+       may not be saved. Mockup: https://claude.ai/artifact/FSNW41q87SVoP3JcLLLVi4
+     - when the server refuses a change, a message naming the window and why. It is lost if the app
+       is closed before the connection returns; the notifications below cover that.
+  2. **Y-123 notifications, UI:** the bell with a red dot in Розклад, the list, the banner.
+  3. **Y-124 notifications, logic:** the server writes one with each booking; a tap opens the booking.
+  4. **Y-126 old links:** after a change the old link leads to her page, and nobody else can take it
+     for 30 days; the app warns her. After account deletion: "not found", held for 14 days. Now it is
+     freed at once, and clients could reach another master.
+  5. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
+     around the Profile row: a master must not get bookings she is not told about.
+  - Check live: "Додати в календар" inside Instagram.
+  - Before clients get links: a section for them in the privacy policy, and the 14 days of Y-126.
+- **SMS**, after online booking: automatic messages to clients who left a phone, a cancel included.
 
 ## Next
 

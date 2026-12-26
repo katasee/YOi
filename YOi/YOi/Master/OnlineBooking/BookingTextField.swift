@@ -5,6 +5,7 @@ struct BookingTextField: View {
     let placeholderKey: LocalizedStringKey
     @Binding var text: String
     var axis: Axis = .horizontal
+    var problemKey: LocalizedStringKey?
 
     var body: some View {
         VStack(alignment: .leading, spacing: OnlineBookingMetrics.Spacing.labelSpacing) {
@@ -13,6 +14,10 @@ struct BookingTextField: View {
             TextField(placeholderKey, text: $text, axis: axis)
                 .submitLabel(axis == .horizontal ? .done : .return)
                 .inputFieldStyle()
+
+            if let problemKey {
+                BookingFootnote(textKey: problemKey, color: .destructive)
+            }
         }
     }
 }
@@ -25,7 +30,8 @@ struct BookingTextField: View {
         labelKey: "onlineBooking.field.about",
         placeholderKey: "onlineBooking.field.about.placeholder",
         text: $text,
-        axis: .vertical
+        axis: .vertical,
+        problemKey: "onlineBooking.problem.tooLong"
     )
     .padding()
     .background(Color.background)

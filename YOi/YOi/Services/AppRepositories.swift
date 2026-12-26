@@ -11,6 +11,7 @@ struct AppRepositories {
     let monthlySummaries: MonthlySummaryRepository
     let onboarding: OnboardingRepository
     let currency: CurrencyRepository
+    let bookingPage: BookingPageRepository
     let deviceCalendar: DeviceCalendarRepository
     let googleCalendar: GoogleCalendarRepository
     let notifications: NotificationScheduler
@@ -27,6 +28,7 @@ struct AppRepositories {
             monthlySummaries: FirestoreMonthlySummaryRepository(),
             onboarding: FirestoreOnboardingRepository(),
             currency: FirestoreCurrencyRepository(),
+            bookingPage: ServerBookingPageRepository(),
             deviceCalendar: EventKitCalendarRepository(),
             googleCalendar: GoogleCalendarAPIRepository(),
             notifications: UserNotificationScheduler()

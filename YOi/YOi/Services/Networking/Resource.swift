@@ -2,11 +2,13 @@ import Foundation
 
 enum HTTPMethod {
     case get([URLQueryItem])
+    case put(Data)
     case delete
 
     var name: String {
         switch self {
         case .get: "GET"
+        case .put: "PUT"
         case .delete: "DELETE"
         }
     }
@@ -24,6 +26,10 @@ struct Resource<Response> {
         request.httpMethod = method.name
         if let token {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        if case .put(let body) = method {
+            request.httpBody = body
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         return request
     }

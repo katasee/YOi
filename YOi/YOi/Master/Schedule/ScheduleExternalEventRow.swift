@@ -5,10 +5,7 @@ struct ScheduleExternalEventRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            Text(verbatim: item.timeText)
-                .font(.elmsSans(.semiBold, ScheduleMetrics.Size.rowTime))
-                .foregroundStyle(Color.ink)
-                .frame(width: ScheduleMetrics.Size.rowTimeWidth, alignment: .leading)
+            ScheduleRowTime(text: item.timeText)
 
             VStack(alignment: .leading, spacing: ScheduleMetrics.Spacing.rowLineSpacing) {
                 HStack(spacing: ScheduleMetrics.Spacing.externalEventDotSpacing) {

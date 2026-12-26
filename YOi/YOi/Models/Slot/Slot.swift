@@ -9,4 +9,14 @@ struct Slot: Identifiable, Codable {
     var serviceId: String?
     var serviceName: String?
     var servicePrice: Int?
+    var bookedOnline: Bool?
+}
+
+extension Slot {
+    func trustingOnlineFlag(hasPendingWrites: Bool) -> Slot {
+        var slot = self
+        slot.bookedOnline = hasPendingWrites ? nil : bookedOnline
+
+        return slot
+    }
 }

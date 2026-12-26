@@ -60,12 +60,12 @@ final class BookClientViewModel: Identifiable {
     }
 
     func book() {
-        guard let slotId = slot.id, let guest = choice.guest else { return }
+        guard let guest = choice.guest else { return }
 
         let booking = SlotBooking(guest: guest, service: choice.selectedService)
 
         do {
-            try slotRepository.book(slotId: slotId, booking)
+            try slotRepository.book(ShownWindow(slot), booking)
         } catch {
             toastCenter.reportSaveFailure()
         }

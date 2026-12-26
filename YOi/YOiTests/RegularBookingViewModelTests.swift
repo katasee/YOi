@@ -152,6 +152,36 @@ struct RegularBookingViewModelTests {
         #expect(replaced.serviceName == "Персональне")
     }
 
+    @Test func replaceOverwritesAnOnlineBookingSheSaw() {
+        let taken = online(slot("2026-12-07", "09:00", client: "olena"))
+        let repository = FakeSlotRepository(slots: [taken])
+        let viewModel = makeViewModel(
+            time: "09:00",
+            slots: [taken],
+            repository: repository
+        )
+
+        _ = viewModel.bookReplacing(now: now)
+
+        #expect(repository.slots.map(\.clientId) == ["anya"])
+    }
+
+    @Test func windowTakenOnlineMeanwhileKeepsItsBooking() {
+        let repository = FakeSlotRepository(slots: [online(slot("2026-12-14", "09:00", client: "olena"))])
+        let viewModel = makeViewModel(
+            time: "09:00",
+            slots: [slot("2026-12-14", "09:00")],
+            repository: repository
+        )
+        viewModel.days.toggleWeekday(MonthGrid.column(of: day))
+
+        _ = viewModel.book(now: now)
+
+        let clients = Dictionary(uniqueKeysWithValues: repository.slots.map { ($0.date, $0.clientId) })
+
+        #expect(clients == ["2026-12-07": "anya", "2026-12-14": "olena", "2026-12-21": "anya", "2026-12-28": "anya"])
+    }
+
     @Test func takenTimeAndPlanOnOneDayReplaceBoth() throws {
         let viewModel = makeViewModel(
             time: "09:00",
@@ -271,6 +301,13 @@ struct RegularBookingViewModelTests {
             time: time,
             clientId: client
         )
+    }
+
+    private func online(_ slot: Slot) -> Slot {
+        var slot = slot
+        slot.bookedOnline = true
+
+        return slot
     }
 
     private func plan(

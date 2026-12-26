@@ -27,7 +27,7 @@ enum ScheduleMetrics {
         static let monthTitle: CGFloat = 17
         static let monthChevron: CGFloat = 12
         static let monthRowHeight: CGFloat = 44
-        static let rowTimeWidth: CGFloat = 64
+        static let rowTimeMinWidth: CGFloat = 64
         static let rowName: CGFloat = 15
         static let rowService: CGFloat = 13
         static let bookTitle: CGFloat = 18
@@ -111,6 +111,7 @@ enum ScheduleMetrics {
         static let scrollShadowInset: CGFloat = 8
         static let monthChevronSpacing: CGFloat = 6
         static let rowLineSpacing: CGFloat = 2
+        static let rowTimeSpacing: CGFloat = 12
         static let bookTitleSpacing: CGFloat = 4
         static let bookOptionSpacing: CGFloat = 2
         static let bookRowPadding: CGFloat = 8

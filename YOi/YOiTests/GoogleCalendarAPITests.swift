@@ -66,13 +66,15 @@ struct GoogleCalendarAPITests {
     }
 
     @Test func unauthorizedThrowsItsStatus() async {
-        let lists = RecordingFetch([(401, #"{"error":{"code":401}}"#)])
-        let events = RecordingFetch([(401, #"{"error":{"code":401}}"#)])
+        let body = #"{"error":{"code":401}}"#
+        let lists = RecordingFetch([(401, body)])
+        let events = RecordingFetch([(401, body)])
+        let unauthorized = HTTPError.status(401, body: Data(body.utf8))
 
-        await #expect(throws: HTTPError.status(401)) {
+        await #expect(throws: unauthorized) {
             try await api(lists).calendarList(accessToken: "token")
         }
-        await #expect(throws: HTTPError.status(401)) {
+        await #expect(throws: unauthorized) {
             try await self.events(api(events))
         }
     }

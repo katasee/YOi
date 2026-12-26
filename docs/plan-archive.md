@@ -6,6 +6,29 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-122 — Protected online bookings.** The rules refuse a delete, or a change of guest or service, on a
+  slot that is still booked and `bookedOnline`, unless the write removes the mark. The app removes it
+  only when the master saw that booking (`ShownWindow`). After a cancel or a swipe delete, a ready
+  message for the client with a reminder that the client does not know yet (user).
+  - Also here (user): `ScheduleRowTime` sizes the time column of the Розклад rows by the widest time of
+    the phone's format, "12:00 PM" touched the name; the booking page centers its confirmation from
+    760 px.
+  - Accepted: refusals are silent (Y-127); a client booked offline over an unseen online booking and
+    then moved is lost from both windows; with two phones on one account an old queued cancel can
+    erase a newer online booking.
+  - Declined: blocking deletes offline. Booking offline is refused the same way, so nearly all of
+    Розклад would be blocked, and a phone does not always know it is offline.
+  - Verified: rules published on 2026-12-26 and their refusals checked in the Playground; on a real
+    phone (user) a knowing cancel stays free, and an offline delete brings the online booking back.
+- **Y-121 — Online booking settings saved.** The screen reads `settings/bookingPage` with a listener and
+  saves through `PUT /booking-page`. No form before both the page and the services arrive, or after a
+  failed load: a save would wipe the stored page. A refusal is kept with the value that was sent, so
+  a corrected field loses its error by itself; offline is a toast; a failed close turns the toggle
+  back on.
+  - **While a save is in flight a snapshot never replaces the form**: on a first save the listener
+    answers before the server's response and would wipe what she typed meanwhile.
+  - **A missing document counts only when the server confirms it** (`data.md`), so a master without a
+    page sees the spinner while offline.
 - **Y-120 — The Worker deploys itself.** `.github/workflows/worker.yml` replaces the deploy by hand:
   tests, then Wrangler, on a push to `main` that changes `worker/`. Considered and declined (user):
   dropping the Worker for a subdomain, because `getyoi.app/book/<slug>` is the better link.

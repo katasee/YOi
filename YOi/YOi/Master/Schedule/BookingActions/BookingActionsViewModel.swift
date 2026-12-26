@@ -6,7 +6,7 @@ enum BookingActionsMode {
     case changeService
     case reschedule
     case confirmReplace
-    case rescheduled(message: String)
+    case notifyClient(message: String, hint: String?)
 }
 
 @MainActor
@@ -59,7 +59,7 @@ final class BookingActionsViewModel: Identifiable {
     var title: String {
         switch mode {
         case .reschedule, .confirmReplace: String(localized: "schedule.reschedule.title")
-        case .actions, .changeService, .rescheduled: guestName
+        case .actions, .changeService, .notifyClient: guestName
         }
     }
 
@@ -67,7 +67,7 @@ final class BookingActionsViewModel: Identifiable {
         switch mode {
         case .reschedule, .confirmReplace:
             return "\(guestName) · \(SlotWhen.text(for: slot))"
-        case .rescheduled:
+        case .notifyClient:
             return String(localized: "schedule.reschedule.copied")
         case .actions, .changeService:
             let service = slot.serviceName ?? String(localized: "service.none")
@@ -128,12 +128,12 @@ final class BookingActionsViewModel: Identifiable {
     }
 
     func saveService() {
-        guard hasServiceChanged, let slotId = slot.id, let guest = slot.guest else { return }
+        guard hasServiceChanged, let guest = slot.guest else { return }
 
         let booking = SlotBooking(guest: guest, service: serviceChoice.selectedService)
 
         do {
-            try slotRepository.book(slotId: slotId, booking)
+            try slotRepository.book(ShownWindow(slot), booking)
         } catch {
             toastCenter.reportSaveFailure()
         }
@@ -214,13 +214,12 @@ final class BookingActionsViewModel: Identifiable {
     func reschedule() -> String? {
         guard
             let target = rescheduleChoice.target,
-            let slotId = slot.id,
             let booking = SlotBooking(bookedSlot: slot)
         else { return nil }
 
         do {
             try slotRepository.reschedule(
-                slotId: slotId,
+                ShownWindow(slot),
                 booking,
                 toDate: target.date,
                 time: target.time
@@ -231,7 +230,10 @@ final class BookingActionsViewModel: Identifiable {
         }
 
         if slot.guest?.clientId != nil {
-            mode = .rescheduled(message: RescheduleMessage.text(date: target.date, time: target.time))
+            mode = .notifyClient(
+                message: BookingMessage.rescheduled(date: target.date, time: target.time),
+                hint: nil
+            )
         }
 
         return target.date
@@ -248,12 +250,20 @@ final class BookingActionsViewModel: Identifiable {
     }
 
     func cancelBooking() {
-        guard let slotId = slot.id else { return }
-
         do {
-            try slotRepository.clearBooking(slotId: slotId)
+            try slotRepository.clearBooking(ShownWindow(slot))
         } catch {
             toastCenter.reportSaveFailure()
+            return
+        }
+
+        if let notice = CancelNotice(
+            slot: slot,
+            guestName: guestName,
+            client: client,
+            now: now
+        ) {
+            mode = .notifyClient(message: notice.message, hint: notice.hint)
         }
     }
 }

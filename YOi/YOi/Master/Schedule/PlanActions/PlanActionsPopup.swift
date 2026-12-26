@@ -4,7 +4,7 @@ struct PlanActionsPopup: View {
     @Bindable var viewModel: PlanActionsViewModel
     let onUpdate: (PlanEvent) -> Void
     let onDelete: (String) -> Void
-    let onReplace: ([String], PlanEvent) -> Void
+    let onReplace: ([ShownWindow], PlanEvent) -> Void
     let onDismiss: () -> Void
 
     var body: some View {
@@ -76,7 +76,7 @@ struct PlanActionsPopup: View {
     private func replace(_ replacement: PlanReplacement, then dismiss: () -> Void) {
         guard let plan = viewModel.move.movedPlan else { return }
 
-        onReplace(replacement.windowIds, plan)
+        onReplace(replacement.windows, plan)
         dismiss()
     }
 }

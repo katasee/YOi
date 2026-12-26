@@ -14,7 +14,7 @@ final class ServerUserDataRepository: UserDataRepository {
 
         do {
             try await api.deleteAccount(idToken: idToken)
-        } catch HTTPError.status(401) {
+        } catch HTTPError.status(401, _) {
             throw AccountError.requiresRecentLogin
         } catch is URLError {
             throw AccountError.network

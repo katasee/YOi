@@ -50,11 +50,20 @@ Everything a master owns lives under `users/{uid}/`; repositories reach it throu
 - Booking writes merge, and set one of `clientId` / `note` while deleting the other. A new booked
   window is one write with `date` and `time`: without them the bounded query never reads it.
   "Заповнити місяць" merges only `date` and `time`, which keeps an existing booking.
+- Only a write that **saw the online booking** may remove `bookedOnline`; the rules refuse the rest. What
+  she saw is the row or popup she confirmed (`ShownWindow`), never the latest snapshot, and "booked" is
+  not enough: offline it may be her own booking, made over an online one she has not received yet.
+- Until a queued write is answered, a local slot mixes its fields with the server's: her own guest can
+  carry someone else's `bookedOnline`. So the flag counts only without `hasPendingWrites`, and the
+  listener needs `includeMetadataChanges` to learn when the write is settled.
+- "Постійний запис" writes window by window: in a batch one refusal would drop every booking.
 - An edit of something that may have been deleted meanwhile uses `updateData`, which fails instead
   of recreating it.
 - The message template is the one whole `setData`: a merge never removes a map key.
 - `reorder(ids:)` always sends the full list, stopped services included. If one was deleted
   meanwhile the whole batch is refused: accepted; a merge would create a broken document.
+- **The booking page is read from Firestore but written only through our server** (`YOiAPI`): it owns
+  the slug index, so a direct write would leave the public link pointing at the wrong page.
 
 ## Reads
 
@@ -63,6 +72,9 @@ Everything a master owns lives under `users/{uid}/`; repositories reach it throu
   load-failed state. Розклад fails as a whole if any listener fails: a day without its plans invites
   a double booking. Clear the failure on the first snapshot, not on re-attach. A detail screen hides
   its loaded value rather than clearing it, or a `nil` snapshot is no longer read as "deleted".
+- **A missing document is "nothing stored" only once the server confirms it.** Offline the cache
+  answers "missing" too, and an empty form over a live page would wipe it on save: listen with
+  `includeMetadataChanges` and skip an absence from the cache.
 - Reads are billed and a listener re-reads everything when it re-attaches, so a growing collection
   is queried from `Slot.historyStart(now:)`.
 - **A write that freezes data reads from the server**, not the cache: after a reinstall the cache is

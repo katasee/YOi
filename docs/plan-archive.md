@@ -6,6 +6,11 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-131 — The lost tap on a service was the test's** (no app change). After a client is picked the booking
+  popup slides down for about half a second. `BookWindowUITests` read the chip's place during the slide
+  and, on a busy Mac, tapped what had moved there: the regular booking row. By hand on a phone the
+  service is picked normally (user). The test now waits with `tapWhenStill()`.
+
 - **Y-132 — Push about an online booking, app.** A switch "Сповіщати про нові записи" under "Приймати записи
   онлайн": per phone, off at first, applied at once, and usable while the page is closed. Online booking is
   no longer debug-only.

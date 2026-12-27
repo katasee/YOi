@@ -21,14 +21,9 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 
 ## Next
 
-1. **Y-131 A tap on a service is lost right after picking a client.** `BookWindowUITests` fails at its last
-   step on `main` too (3 of 3 finished runs, 2026-12-27): the booking is saved with no service and no
-   price. The recording shows the popup moving as the keyboard hides; that the tap lands in that
-   movement is a guess. First try it by hand on a phone: if a quick tap is lost there, fix the popup,
-   otherwise the test's wait.
-2. **Google Calendar.** Verification submitted on 2026-12-17, under review. Meanwhile: conflicts with
+1. **Google Calendar.** Verification submitted on 2026-12-17, under review. Meanwhile: conflicts with
    events (events block like plans; design paused, decisions made). Once verified, drop `#if DEBUG`.
-3. **Tests** against the Firebase emulator: security rules, the main flows end to end, the
+2. **Tests** against the Firebase emulator: security rules, the main flows end to end, the
    repositories. Later: snapshot tests; performance only if Статистика feels slow.
 
 ## Backlog (no order)

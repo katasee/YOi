@@ -35,6 +35,35 @@ struct YOiAPITests {
         #expect(saved.page == BookingPage(isEnabled: true, slug: "anna", displayName: "Anna"))
     }
 
+    @Test func saveDeviceSendsMethodURLBearerAndBody() async throws {
+        let recorder = RecordingFetch([(204, "")])
+        let sent = DeviceDocument(environment: .sandbox, language: "uk")
+
+        try await api(recorder).saveDevice(
+            sent,
+            token: "0aff",
+            idToken: "token"
+        )
+        let request = recorder.requests.first
+        let body = try JSONDecoder().decode([String: String].self, from: request?.httpBody ?? Data())
+
+        #expect(request?.httpMethod == "PUT")
+        #expect(request?.url?.absoluteString == "https://api.getyoi.app/devices/0aff")
+        #expect(request?.value(forHTTPHeaderField: "Authorization") == "Bearer token")
+        #expect(body == ["environment": "sandbox", "language": "uk"])
+    }
+
+    @Test func removeDeviceSendsMethodURLAndBearer() async throws {
+        let recorder = RecordingFetch([(204, "")])
+
+        try await api(recorder).removeDevice(token: "0aff", idToken: "token")
+        let request = recorder.requests.first
+
+        #expect(request?.httpMethod == "DELETE")
+        #expect(request?.url?.absoluteString == "https://api.getyoi.app/devices/0aff")
+        #expect(request?.value(forHTTPHeaderField: "Authorization") == "Bearer token")
+    }
+
     private func api(_ recorder: RecordingFetch) -> YOiAPI {
         YOiAPI(webService: WebService { recorder.respond(to: $0) })
     }

@@ -31,4 +31,34 @@ struct YOiAPI: Sendable {
 
         return try await webService.call(resource)
     }
+
+    func saveDevice(
+        _ document: DeviceDocument,
+        token: String,
+        idToken: String
+    ) async throws {
+        let resource = Resource<Void>(
+            url: Self.deviceURL(token),
+            method: .put(try JSONEncoder().encode(document)),
+            token: idToken,
+            timeout: Self.timeout
+        )
+
+        try await webService.call(resource)
+    }
+
+    func removeDevice(token: String, idToken: String) async throws {
+        let resource = Resource<Void>(
+            url: Self.deviceURL(token),
+            method: .delete,
+            token: idToken,
+            timeout: Self.timeout
+        )
+
+        try await webService.call(resource)
+    }
+
+    private static func deviceURL(_ token: String) -> URL {
+        baseURL.appending(path: "devices").appending(path: token)
+    }
 }

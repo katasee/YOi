@@ -22,6 +22,10 @@ extension ToastMessage {
     static var saveFailed: ToastMessage {
         ToastMessage(text: String(localized: "common.failure.save"), style: .failure)
     }
+
+    static var offline: ToastMessage {
+        ToastMessage(text: String(localized: "onlineBooking.failure.network"), style: .failure)
+    }
 }
 
 private struct ToastLabel: View {

@@ -42,6 +42,9 @@ final class BookingPushSetting {
     }
 
     func refreshAtLaunch() async {
+        guard device.isOn else { return }
+
+        await askIfNeeded()
         await refreshAccess()
 
         guard device.isOn else { return }
@@ -63,10 +66,14 @@ final class BookingPushSetting {
         }
     }
 
+    private func askIfNeeded() async {
+        guard await scheduler.access() == .notDetermined else { return }
+
+        _ = await scheduler.requestAccess()
+    }
+
     private func askAndConnect() async {
-        if await scheduler.access() == .notDetermined {
-            _ = await scheduler.requestAccess()
-        }
+        await askIfNeeded()
 
         guard await scheduler.access() == .granted else {
             isDenied = true
@@ -84,11 +91,5 @@ final class BookingPushSetting {
         } catch {
             toastCenter.reportSaveFailure()
         }
-    }
-}
-
-private extension ToastMessage {
-    static var offline: ToastMessage {
-        ToastMessage(text: String(localized: "onlineBooking.failure.network"), style: .failure)
     }
 }

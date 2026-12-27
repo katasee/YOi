@@ -75,6 +75,31 @@ struct BookingPushSettingTests {
         #expect(toastCenter.message == nil)
     }
 
+    @Test func aPhoneRestoredFromABackupAsksAgain() async {
+        await makeSetting().enable()
+        scheduler.accessValue = .notDetermined
+
+        let setting = makeSetting()
+        await setting.refreshAtLaunch()
+
+        #expect(scheduler.accessValue == .granted)
+        #expect(setting.isOn)
+        #expect(repository.saveCount == 2)
+    }
+
+    @Test func aRestoredPhoneThatRefusesTurnsOff() async {
+        await makeSetting().enable()
+        scheduler.accessValue = .notDetermined
+        scheduler.grantsAccess = false
+
+        let setting = makeSetting()
+        await setting.refreshAtLaunch()
+
+        #expect(setting.isOn == false)
+        #expect(setting.isDenied)
+        #expect(repository.saveCount == 1)
+    }
+
     @Test func launchWithTheSwitchOffRegistersNothing() async {
         scheduler.accessValue = .granted
 

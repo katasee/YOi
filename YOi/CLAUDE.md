@@ -52,6 +52,8 @@ cd YOi && xcodebuild test -scheme YOi -destination 'platform=iOS Simulator,name=
   Firebase, so it crashes.
 - One SDK, one place: EventKit, UserNotifications, Google and Apple sign-in are each imported only
   behind their protocol in `YOi/YOi/Services/`.
+- **A backup restores `UserDefaults` but not the notification permission**: a saved "on" does not mean
+  this phone may notify.
 - **`AppDelegate` answers UserNotifications through the completion handlers, not `async`**: the `async`
   form ends off the main thread, and UIKit crashes the app on a notification tap.
 - **Offline, iOS answers a push registration with neither callback**: `RemotePushRegistrar` ends the

@@ -76,6 +76,16 @@ describe('Keeping a public page in memory', () => {
     expect(await windowIds()).toEqual(['second']);
   });
 
+  it('does not read the windows again after a booking', async () => {
+    const loadOffer = jest.spyOn(bookingStore, 'loadOffer');
+    await windowIds();
+
+    await book('first').expect(201);
+    await windowIds();
+
+    expect(loadOffer).toHaveBeenCalledTimes(1);
+  });
+
   it('shows fresh windows after a refusal', async () => {
     await windowIds();
     bookingStore.slots.get('u1')![0].clientId = 'c1';

@@ -65,4 +65,52 @@ describe('TimedCache', () => {
       'new',
     );
   });
+
+  it('changes what it keeps without extending its life', async () => {
+    await cache.get('anya', start, () => Promise.resolve('old'));
+    cache.update('anya', (value) => `${value} changed`);
+    const load = () => Promise.resolve('new');
+
+    expect(await cache.get('anya', after(59_999), load)).toBe('old changed');
+    expect(await cache.get('anya', after(60_000), load)).toBe('new');
+  });
+
+  it('changes a load that is still on its way', async () => {
+    let finish: (value: string) => void = () => undefined;
+    void cache.get(
+      'anya',
+      start,
+      () => new Promise<string>((resolve) => (finish = resolve)),
+    );
+    cache.update('anya', (value) => `${value} changed`);
+    finish('old');
+
+    expect(await cache.get('anya', start, () => Promise.resolve('new'))).toBe(
+      'old changed',
+    );
+  });
+
+  it('does not keep a failed load that was changed', async () => {
+    let fail: (error: Error) => void = () => undefined;
+    const failed = cache.get(
+      'anya',
+      start,
+      () => new Promise<string>((_resolve, reject) => (fail = reject)),
+    );
+    cache.update('anya', (value) => `${value} changed`);
+    fail(new Error('unavailable'));
+    await expect(failed).rejects.toThrow('unavailable');
+
+    expect(await cache.get('anya', start, () => Promise.resolve('ok'))).toBe(
+      'ok',
+    );
+  });
+
+  it('has nothing to change for an unknown key', async () => {
+    cache.update('anya', (value) => `${value} changed`);
+
+    expect(await cache.get('anya', start, () => Promise.resolve('new'))).toBe(
+      'new',
+    );
+  });
 });

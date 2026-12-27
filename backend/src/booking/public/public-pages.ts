@@ -59,9 +59,12 @@ export class PublicPages {
     this.budget.spend(BOOKING_READS);
 
     try {
-      return await this.store.book(uid, booking, check);
-    } finally {
+      const completed = await this.store.book(uid, booking, check);
+      this.offers.update(uid, withoutSlot(booking.request.slotId));
+      return completed;
+    } catch (error) {
       this.forget(uid, page.slug);
+      throw error;
     }
   }
 
@@ -78,6 +81,13 @@ export class PublicPages {
     );
     return offer;
   }
+}
+
+function withoutSlot(id: string): (offer: StoredOffer) => StoredOffer {
+  return (offer) => ({
+    ...offer,
+    slots: offer.slots.filter((slot) => slot.id !== id),
+  });
 }
 
 function queryReads(documents: number): number {

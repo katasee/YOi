@@ -21,6 +21,15 @@ export class TimedCache<T> {
     return entry.value;
   }
 
+  update(key: string, change: (value: T) => T): void {
+    const entry = this.entries.get(key);
+
+    if (entry !== undefined) {
+      entry.value = entry.value.then(change);
+      entry.value.catch(() => this.deleteEntry(key, entry));
+    }
+  }
+
   delete(key: string): void {
     this.entries.delete(key);
   }

@@ -12,6 +12,10 @@ struct BookingNotification: Identifiable, Equatable {
     let createdAt: Date
     var isSeen: Bool
 
+    var slotId: String {
+        Slot.documentId(date: date, time: time)
+    }
+
     static func historyStart(now: Date) -> Date {
         DateFormat.calendar.date(byAdding: .day, value: -keptDays, to: now) ?? now
     }

@@ -112,6 +112,9 @@ struct ScheduleView: View {
             .task {
                 await viewModel.observeMessageTemplate()
             }
+            .task(id: viewModel.requestedBookingId) {
+                await viewModel.confirmRequestedBooking()
+            }
             .onChange(of: viewModel.selectedDate, closeOpenRow)
             .onChange(of: viewModel.mode, viewModel.showMonthOfSelectedDate)
             .onChange(of: tour?.step, showFreeWindowForBooking)
@@ -443,7 +446,7 @@ struct ScheduleView: View {
     }
 
     private func openRequestedBooking() {
-        guard viewModel.isRequestedBookingReady, let booking = viewModel.takeRequestedBooking() else { return }
+        guard let booking = viewModel.takeRequestedBooking(), popup == nil else { return }
 
         open(.bookingActions(booking))
     }

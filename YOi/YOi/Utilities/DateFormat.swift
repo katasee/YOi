@@ -26,6 +26,15 @@ enum DateFormat {
         return calendar
     }()
 
+    static func dayId(after dayId: String) -> String {
+        guard
+            let day = date.date(from: dayId),
+            let next = calendar.date(byAdding: .day, value: 1, to: day)
+        else { return dayId }
+
+        return date.string(from: next)
+    }
+
     static func storageTime(minutesOfDay: Int) -> String {
         let components = DateComponents(
             year: 2000,

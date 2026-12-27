@@ -8,12 +8,14 @@ PRs go to the top of "Done".
 
 - **Y-124 — Notifications about online bookings, logic** (still debug-only until Y-125). The server writes
   `users/{uid}/bookingNotifications` in the booking's transaction; the bell, the list and the banner
-  read it. A tap opens `BookingActionsPopup`, waiting for the windows and clients to load; if the
+  read it. A tap opens `BookingActionsPopup` once everything the popup reads has loaded; if the
   window no longer holds that client, the day and "Цього запису вже немає".
+  - **Only the server says a booking is gone**: the listeners of Розклад stop on another tab and under a
+    pushed screen, so its windows can be older than the notification.
   - `isSeen` is on each notification, not one "seen until" date: a tap on a one-booking banner marks
     only that one (user). A swiped banner may return after a relaunch until the list is opened.
-  - Kept for 30 days, so client names do not pile up (user): the app reads that far, and Firestore's
-    TTL policy on `expiresAt` deletes the rest.
+  - Kept for 30 days, so client names do not pile up (user): the app reads that far, and each new
+    booking deletes the master's expired ones. Firestore's TTL was declined: it needs billing (user).
 
 - **Y-127 — Offline, told to the master.** With online booking on, a yellow strip in Розклад without
   internet. When the server refuses a change over an online booking she had not seen, one alert names

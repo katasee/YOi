@@ -6,6 +6,15 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-124 — Notifications about online bookings, logic** (still debug-only until Y-125). The server writes
+  `users/{uid}/bookingNotifications` in the booking's transaction; the bell, the list and the banner
+  read it. A tap opens `BookingActionsPopup`, waiting for the windows and clients to load; if the
+  window no longer holds that client, the day and "Цього запису вже немає".
+  - `isSeen` is on each notification, not one "seen until" date: a tap on a one-booking banner marks
+    only that one (user). A swiped banner may return after a relaunch until the list is opened.
+  - Kept for 30 days, so client names do not pile up (user): the app reads that far, and Firestore's
+    TTL policy on `expiresAt` deletes the rest.
+
 - **Y-127 — Offline, told to the master.** With online booking on, a yellow strip in Розклад without
   internet. When the server refuses a change over an online booking she had not seen, one alert names
   the windows and what did not happen: not deleted, not booked, not moved. Mockup:

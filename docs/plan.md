@@ -8,15 +8,15 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 - **Backend stage** (order set by the user): server, account deletion, online booking, SMS,
   subscription. The first two are done.
 - **Online booking.** The server, the page and the Worker are live. The app screen
-  saves its settings (Y-121), but releases hide it until step 3. Mockup of the notifications:
+  saves its settings (Y-121), but releases hide it until step 2. Mockup of the notifications:
   https://claude.ai/artifact/MQA5UkSAnyXjnwz6YEc6Ag
-  1. **Y-124 notifications, logic:** the server writes one with each booking and keeps what she has
-     seen; a tap opens the booking. Remove `-sampleNotifications` (Y-123).
-  2. **Y-126 old links:** after a change the old link leads to her page, and nobody else can take it
-     for 30 days; the app warns her. After account deletion: "not found", held for 14 days. Now it is
-     freed at once, and clients could reach another master.
-  3. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
-     around the Profile row and the bell in Розклад: a master must not get bookings she is not told about.
+  1. **Y-126 permanent link:** she types the address once, when she first turns online booking on, and
+     confirms it; then the app locks it and the server refuses another. After account deletion: "not
+     found", held for 14 days. Now it is freed at once, and clients could reach another master.
+  2. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
+     around the Profile row, the bell in Розклад and the notifications listener: a master must not get
+     bookings she is not told about. A push tap opens the app on cached windows, where the new booking is
+     missing: "Цього запису вже немає" must wait for the server's answer.
   - Check live: "Додати в календар" inside Instagram.
   - Before clients get links: a section for them in the privacy policy, and the 14 days of Y-126.
 - **SMS**, after online booking: automatic messages to clients who left a phone, a cancel included.

@@ -23,3 +23,5 @@ them reaches a phone: most writes are fire-and-forget, so a refusal is never see
 - A new onboarding step, currency or stored property is an edit here in the same PR.
 - The Rules Playground cannot check `clients`: its timestamp type fails there. Its `update` merges the
   fields into the stored document, so it cannot show a write that **removes** one: check that live.
+- `bookingNotifications` are deleted by a TTL policy on `expiresAt`, set in Google Cloud Console → Firestore →
+  Time-to-live, not in this file. Without it client names stay forever.

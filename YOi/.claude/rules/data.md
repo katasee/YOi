@@ -63,6 +63,8 @@ Everything a master owns lives under `users/{uid}/`; repositories reach it throu
 - "Постійний запис" writes window by window: in a batch one refusal would drop every booking.
 - An edit of something that may have been deleted meanwhile uses `updateData`, which fails instead
   of recreating it.
+- Seen notifications are updated one by one, not in a batch: the server deletes old ones, and one missing
+  document refuses the whole batch.
 - The message template is the one whole `setData`: a merge never removes a map key.
 - `reorder(ids:)` always sends the full list, stopped services included. If one was deleted
   meanwhile the whole batch is refused: accepted; a merge would create a broken document.

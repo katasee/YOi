@@ -1,9 +1,8 @@
 import SwiftUI
 
-struct BookingLinkSection: View {
+struct BookingAddressField: View {
     @Binding var slug: String
     let problem: BookingSlug.Problem?
-    let link: URL?
 
     var body: some View {
         VStack(alignment: .leading, spacing: OnlineBookingMetrics.Spacing.labelSpacing) {
@@ -25,14 +24,6 @@ struct BookingLinkSection: View {
                 textKey: problem == .unavailable ? "onlineBooking.link.unavailable" : "onlineBooking.link.hint",
                 color: problem == nil ? .textSecondary : .destructive
             )
-
-            if let link {
-                BookingLinkRow(link: link)
-                    .cardSurface(
-                        padding: OnlineBookingMetrics.Spacing.cardPadding,
-                        cornerRadius: OnlineBookingMetrics.Size.cardCornerRadius
-                    )
-            }
         }
     }
 }
@@ -41,12 +32,8 @@ struct BookingLinkSection: View {
 #Preview {
     @Previewable @State var slug = "anna."
 
-    BookingLinkSection(
-        slug: $slug,
-        problem: .format,
-        link: AppLinks.bookingPage(slug: "anna")
-    )
-    .padding()
-    .background(Color.background)
+    BookingAddressField(slug: $slug, problem: .format)
+        .padding()
+        .background(Color.background)
 }
 #endif

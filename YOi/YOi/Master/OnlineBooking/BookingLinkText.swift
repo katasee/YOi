@@ -2,12 +2,13 @@ import SwiftUI
 
 struct BookingLinkText: View {
     let link: URL
+    var lineLimit: Int? = 1
 
     var body: some View {
         Text(verbatim: (link.host() ?? "") + link.path())
             .font(.elmsSans(.semiBold, OnlineBookingMetrics.Size.title))
             .foregroundStyle(Color.ink)
-            .lineLimit(1)
+            .lineLimit(lineLimit)
             .truncationMode(.middle)
     }
 }

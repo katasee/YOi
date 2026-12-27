@@ -1,4 +1,5 @@
 import { BookingPage } from './page/booking-page';
+import { SlugCheck } from './page/check-slug';
 import { BookingRequest } from './public/booking-request';
 import { BookingTarget, Refusal } from './public/check-booking';
 import { StoredService } from './public/offered-services';
@@ -13,6 +14,11 @@ export interface StoredOffer {
   currency: string;
   services: StoredService[];
   slots: StoredSlot[];
+}
+
+export interface PageSave {
+  page: BookingPage;
+  now: Date;
 }
 
 export interface NewBooking {
@@ -30,11 +36,11 @@ export interface BookedSlot {
 export type BookingCheck = (target: BookingTarget) => Refusal | null;
 
 export interface BookingStore {
-  savePage(uid: string, page: BookingPage): Promise<void>;
+  savePage(uid: string, save: PageSave, check: SlugCheck): Promise<void>;
   hasOfferedService(uid: string): Promise<boolean>;
   findPage(slug: string): Promise<FoundPage | null>;
   loadOffer(uid: string, fromDate: string): Promise<StoredOffer>;
-  releasePage(uid: string): Promise<void>;
+  releasePage(uid: string, now: Date): Promise<void>;
   book(
     uid: string,
     booking: NewBooking,
@@ -43,9 +49,3 @@ export interface BookingStore {
 }
 
 export const BOOKING_STORE = Symbol('BOOKING_STORE');
-
-export class SlugTakenError extends Error {
-  constructor() {
-    super('Slug taken');
-  }
-}

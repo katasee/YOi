@@ -73,6 +73,7 @@ final class RootViewModel {
 
     func signOut() async {
         await googleCalendar.disconnect()
+        let hadPushes = pushDevice.isOn
         await pushDevice.disconnect()
 
         do {
@@ -82,6 +83,10 @@ final class RootViewModel {
             state = .signedOut
         } catch {
             failure = .generic
+
+            if hadPushes {
+                try? await pushDevice.connect()
+            }
         }
     }
 

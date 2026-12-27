@@ -4,7 +4,6 @@ import Observation
 @MainActor
 @Observable
 final class BookingPushSetting {
-    private(set) var isOn: Bool
     private(set) var isDenied = false
     private(set) var isSwitching = false
 
@@ -20,7 +19,10 @@ final class BookingPushSetting {
         self.device = device
         self.scheduler = scheduler
         self.toastCenter = toastCenter
-        isOn = device.isOn
+    }
+
+    var isOn: Bool {
+        device.isOn
     }
 
     func enable() async {
@@ -28,7 +30,6 @@ final class BookingPushSetting {
 
         isSwitching = true
         await askAndConnect()
-        isOn = device.isOn
         isSwitching = false
     }
 
@@ -36,44 +37,41 @@ final class BookingPushSetting {
         guard isSwitching == false else { return }
 
         isSwitching = true
-        isOn = false
         await device.disconnect()
         isSwitching = false
     }
 
     func refreshAtLaunch() async {
-        guard device.isOn else { return }
+        guard isOn else { return }
 
-        await askIfNeeded()
+        if await scheduler.access() == .notDetermined {
+            device.disownToken()
+            _ = await scheduler.requestAccess()
+        }
+
         await refreshAccess()
 
-        guard device.isOn else { return }
+        guard isOn else { return }
 
         try? await device.connect()
-        isOn = device.isOn
     }
 
     func refreshAccess() async {
         switch await scheduler.access() {
         case .granted:
             isDenied = false
-        case .denied where device.isOn:
+        case .denied where isOn:
             isDenied = true
-            isOn = false
             await device.disconnect()
         default:
             break
         }
     }
 
-    private func askIfNeeded() async {
-        guard await scheduler.access() == .notDetermined else { return }
-
-        _ = await scheduler.requestAccess()
-    }
-
     private func askAndConnect() async {
-        await askIfNeeded()
+        if await scheduler.access() == .notDetermined {
+            _ = await scheduler.requestAccess()
+        }
 
         guard await scheduler.access() == .granted else {
             isDenied = true

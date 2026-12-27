@@ -1,17 +1,22 @@
 import Foundation
+import Observation
 
 @MainActor
+@Observable
 final class BookingPushDevice {
     private enum Key {
         static let isOn = "bookingPush.isOn"
         static let token = "bookingPush.token"
     }
 
+    private(set) var isOn: Bool
+
     private let registrar: PushRegistrar
     private let repository: DeviceRepository
     private let defaults: UserDefaults
     private let removalTimeout: Duration
     private var forgetCount = 0
+    private var connectCount = 0
 
     init(
         registrar: PushRegistrar,
@@ -23,14 +28,13 @@ final class BookingPushDevice {
         self.repository = repository
         self.defaults = defaults
         self.removalTimeout = removalTimeout
-    }
-
-    var isOn: Bool {
-        defaults.bool(forKey: Key.isOn)
+        isOn = defaults.bool(forKey: Key.isOn)
     }
 
     func connect() async throws {
         let startedAt = forgetCount
+        connectCount += 1
+        let attempt = connectCount
 
         do {
             let token = try await registrar.register()
@@ -39,10 +43,14 @@ final class BookingPushDevice {
             try await repository.save(token: token)
 
             guard startedAt == forgetCount else {
-                await remove(token)
+                if attempt == connectCount {
+                    await remove(token)
+                }
+
                 throw CancellationError()
             }
 
+            isOn = true
             defaults.set(true, forKey: Key.isOn)
             defaults.set(token, forKey: Key.token)
         } catch {
@@ -65,9 +73,14 @@ final class BookingPushDevice {
 
     func forget() {
         forgetCount += 1
+        isOn = false
         defaults.removeObject(forKey: Key.isOn)
-        defaults.removeObject(forKey: Key.token)
+        disownToken()
         registrar.unregister()
+    }
+
+    func disownToken() {
+        defaults.removeObject(forKey: Key.token)
     }
 
     private func remove(_ token: String) async {

@@ -70,6 +70,25 @@ struct RootViewModelTests {
         #expect(pushDevice.isOn == false)
     }
 
+    @Test func aFailedSignOutKeepsThePushesOn() async throws {
+        let devices = FakeDeviceRepository()
+        let pushDevice = makePushDevice(devices)
+        try await pushDevice.connect()
+
+        await makeViewModel(auth: FailingAuthRepository(), pushDevice: pushDevice).signOut()
+
+        #expect(pushDevice.isOn)
+        #expect(devices.tokens.count == 1)
+    }
+
+    @Test func aFailedSignOutLeavesPushesOffIfTheyWere() async {
+        let devices = FakeDeviceRepository()
+
+        await makeViewModel(auth: FailingAuthRepository(), pushDevice: makePushDevice(devices)).signOut()
+
+        #expect(devices.saveCount == 0)
+    }
+
     @Test func resetForgetsTheDeviceWithoutTheServer() async throws {
         let devices = FakeDeviceRepository()
         let pushDevice = makePushDevice(devices)
@@ -92,7 +111,7 @@ struct RootViewModelTests {
     private func makeViewModel(
         _ calendar: FakeGoogleCalendarRepository = FakeGoogleCalendarRepository(),
         notifications: FakeNotificationScheduler = FakeNotificationScheduler(),
-        auth: FakeAuthRepository? = nil,
+        auth: AuthRepository? = nil,
         pushDevice: BookingPushDevice? = nil
     ) -> RootViewModel {
         RootViewModel(

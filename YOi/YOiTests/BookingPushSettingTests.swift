@@ -98,6 +98,7 @@ struct BookingPushSettingTests {
         #expect(setting.isOn == false)
         #expect(setting.isDenied)
         #expect(repository.saveCount == 1)
+        #expect(repository.removeCount == 0)
     }
 
     @Test func launchWithTheSwitchOffRegistersNothing() async {

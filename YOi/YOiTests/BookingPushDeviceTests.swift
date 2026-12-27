@@ -84,6 +84,21 @@ struct BookingPushDeviceTests {
         #expect(repository.tokens.isEmpty)
     }
 
+    @Test func aStaleConnectKeepsTheTokenOfANewerOne() async throws {
+        repository.saveDelay = .milliseconds(200)
+        let device = makeDevice()
+        let stale = Task { try await device.connect() }
+        await eventually { repository.saveCount == 1 }
+        device.forget()
+        repository.saveDelay = nil
+
+        try await device.connect()
+
+        await #expect(throws: CancellationError.self) { try await stale.value }
+        #expect(device.isOn)
+        #expect(repository.tokens == ["0aff"])
+    }
+
     private func makeDevice() -> BookingPushDevice {
         BookingPushDevice(
             registrar: registrar,

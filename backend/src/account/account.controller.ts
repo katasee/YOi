@@ -9,6 +9,7 @@ import {
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { VerifiedUser } from '../auth/token-verifier';
 import { BOOKING_STORE, type BookingStore } from '../booking/booking-store';
+import { DEVICE_STORE, type DeviceStore } from '../devices/device-store';
 import { ACCOUNT_STORE, type AccountStore } from './account-store';
 import { RecentSignInGuard } from './recent-sign-in.guard';
 
@@ -19,6 +20,7 @@ export class AccountController {
   constructor(
     @Inject(ACCOUNT_STORE) private readonly store: AccountStore,
     @Inject(BOOKING_STORE) private readonly bookingStore: BookingStore,
+    @Inject(DEVICE_STORE) private readonly deviceStore: DeviceStore,
   ) {}
 
   @Delete()
@@ -26,6 +28,7 @@ export class AccountController {
   @UseGuards(RecentSignInGuard)
   async delete(@CurrentUser() user: VerifiedUser): Promise<void> {
     await this.bookingStore.releasePage(user.uid);
+    await this.deviceStore.removeAll(user.uid);
     await this.store.deleteUserData(user.uid);
     this.logger.log(`Account data deleted: ${user.uid}`);
   }

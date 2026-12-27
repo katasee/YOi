@@ -3,15 +3,17 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { FakeAccountStore } from './fake-account-store';
 import { FakeBookingStore } from './fake-booking-store';
+import { FakeDeviceStore } from './fake-device-store';
 import { createTestApp } from './test-app';
 
 describe('DELETE /account', () => {
   let app: INestApplication<App>;
   let accountStore: FakeAccountStore;
   let bookingStore: FakeBookingStore;
+  let deviceStore: FakeDeviceStore;
 
   beforeEach(async () => {
-    ({ app, accountStore, bookingStore } = await createTestApp());
+    ({ app, accountStore, bookingStore, deviceStore } = await createTestApp());
   });
 
   afterEach(async () => {
@@ -65,6 +67,21 @@ describe('DELETE /account', () => {
     await deleteAccount('stale').expect(401);
 
     expect(bookingStore.slugOwners.get('anya')).toBe('u1');
+  });
+
+  it("forgets the caller's phones, only with a fresh sign-in", async () => {
+    const token = 'a1'.repeat(32);
+    await deviceStore.save('u1', {
+      token,
+      environment: 'production',
+      language: 'uk',
+    });
+
+    await deleteAccount('stale').expect(401);
+    expect(await deviceStore.list('u1')).toHaveLength(1);
+
+    await deleteAccount('good').expect(204);
+    expect(await deviceStore.list('u1')).toEqual([]);
   });
 
   it('answers 204 again on an empty account', async () => {

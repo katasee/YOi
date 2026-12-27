@@ -7,11 +7,14 @@ singletons of our own.
 
 ```bash
 cd YOi && xcodebuild -scheme YOi -destination 'generic/platform=iOS Simulator' build
-cd YOi && xcodebuild test -scheme YOi -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
+cd YOi && xcodebuild test -scheme YOi -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=18.6'
 ```
 
 - The build must succeed before a change is done; tests too when it touches tested code. Any
   installed iPhone simulator name works.
+- One simulator at a time, on iOS 18.6: the Intel Mac has 16 GB, and two runs or cloned simulators time
+  the UI tests out. iOS 26 only to look at a screen. `/usr/local/bin/xcodebuild` queues the runs of all
+  sessions, so "waiting" is not a hang; do not go around it.
 - With Xcode open on the project add `-derivedDataPath <a scratch folder>`: a shared DerivedData
   breaks both builds ("database is locked").
 - During a task run only the suites it touches (`-only-testing:YOiTests/<Suite>`), the full suite

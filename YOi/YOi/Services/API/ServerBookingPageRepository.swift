@@ -3,7 +3,7 @@ import FirebaseFirestore
 final class ServerBookingPageRepository: BookingPageRepository {
     private struct Refusal: Decodable {
         let code: String
-        let field: String
+        let field: String?
     }
 
     private let accountRepository: AccountRepository
@@ -59,7 +59,7 @@ final class ServerBookingPageRepository: BookingPageRepository {
 
     private static func pageError(_ error: Error) -> BookingPageError {
         switch error {
-        case HTTPError.status(409, _): .slugTaken
+        case HTTPError.status(409, let body): refusal(in: body)?.code == "slug-taken" ? .slugTaken : .generic
         case HTTPError.status(400, let body): refusedField(in: body).map(BookingPageError.invalid) ?? .generic
         case is URLError, AccountError.network: .network
         default: .generic
@@ -68,10 +68,15 @@ final class ServerBookingPageRepository: BookingPageRepository {
 
     private static func refusedField(in body: Data) -> BookingPageField? {
         guard
-            let refusal = try? JSONDecoder().decode(Refusal.self, from: body),
-            refusal.code == "invalid"
+            let refusal = refusal(in: body),
+            refusal.code == "invalid",
+            let field = refusal.field
         else { return nil }
 
-        return BookingPageField(serverName: refusal.field)
+        return BookingPageField(serverName: field)
+    }
+
+    private static func refusal(in body: Data) -> Refusal? {
+        try? JSONDecoder().decode(Refusal.self, from: body)
     }
 }

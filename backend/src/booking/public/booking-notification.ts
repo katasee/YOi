@@ -1,3 +1,4 @@
+import { BookingEvent } from '../booking-event';
 import { BookedSlot } from '../booking-store';
 
 export interface BookingNotification {
@@ -34,4 +35,13 @@ export function bookingNotification(
     createdAt: now,
     expiresAt: new Date(now.getTime() + KEPT_MS),
   };
+}
+
+export function bookingEvent(
+  notificationId: string,
+  notification: BookingNotification,
+): BookingEvent {
+  const { date, time, clientId, clientName, serviceName } = notification;
+
+  return { notificationId, date, time, clientId, clientName, serviceName };
 }

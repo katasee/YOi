@@ -29,7 +29,7 @@ touches `backend/` deploys.**
   differs only by message: recheck `backend/src/firebase/verifier-outage.ts` on a major
   `firebase-admin` update.
 - Account deletion also needs a sign-in at most 5 minutes old, so a stolen token cannot wipe an
-  account. The Auth user is deleted by the app afterwards.
+  account. It forgets the phones too; the Auth user is deleted by the app afterwards.
 - A booking address never changes and is held for 14 days after account deletion, for the same person
   too: old links must not lead to another master. The hold stores no uid.
 - No keys in git or logs. Log a `uid` or an error code, never a token, an email or client data. The
@@ -51,4 +51,13 @@ touches `backend/` deploys.**
 - A public response returns only what the page shows. "Today" and the lead time are in the page's
   saved zone.
 - The slug rules exist in the app too: change both together.
+- `devices/{token}` is top-level so that a phone has one owner: a sign-in to another account takes it
+  over. Under `users/{uid}` the previous master's bookings would still reach it.
 - Public routes are throttled per client address, in memory: correct for one instance only.
+
+## Push
+
+- Straight to Apple, without Firebase Cloud Messaging (user, Y-125).
+- **A push never affects a booking**: it goes after the transaction, the response does not wait for it,
+  and `BookingPush.notify` never rejects.
+- Apple refuses a provider token renewed more often than every 20 minutes or older than an hour.

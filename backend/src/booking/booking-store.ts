@@ -1,3 +1,4 @@
+import { BookingEvent } from './booking-event';
 import { BookingPage } from './page/booking-page';
 import { SlugCheck } from './page/check-slug';
 import { BookingRequest } from './public/booking-request';
@@ -33,6 +34,11 @@ export interface BookedSlot {
   servicePrice: number;
 }
 
+export interface CompletedBooking {
+  slot: BookedSlot;
+  event: BookingEvent;
+}
+
 export type BookingCheck = (target: BookingTarget) => Refusal | null;
 
 export interface BookingStore {
@@ -45,7 +51,7 @@ export interface BookingStore {
     uid: string,
     booking: NewBooking,
     check: BookingCheck,
-  ): Promise<BookedSlot>;
+  ): Promise<CompletedBooking>;
 }
 
 export const BOOKING_STORE = Symbol('BOOKING_STORE');

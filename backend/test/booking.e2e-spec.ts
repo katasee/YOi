@@ -2,14 +2,18 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { FakeBookingStore } from './fake-booking-store';
+import { FakeDeviceStore } from './fake-device-store';
+import { FakePushSender } from './fake-push-sender';
 import { createTestApp } from './test-app';
 
 describe('POST /book/:slug/bookings', () => {
   let app: INestApplication<App>;
   let bookingStore: FakeBookingStore;
+  let deviceStore: FakeDeviceStore;
+  let pushSender: FakePushSender;
 
   beforeEach(async () => {
-    ({ app, bookingStore } = await createTestApp());
+    ({ app, bookingStore, deviceStore, pushSender } = await createTestApp());
     bookingStore.slugOwners.set('anya', 'u1');
     bookingStore.pages.set('u1', {
       isEnabled: true,
@@ -90,6 +94,47 @@ describe('POST /book/:slug/bookings', () => {
         serviceName: 'Манікюр',
       }),
     ]);
+  });
+
+  describe("on the master's phone", () => {
+    const token = 'a1'.repeat(32);
+
+    beforeEach(() =>
+      deviceStore.save('u1', {
+        token,
+        environment: 'production',
+        language: 'uk',
+      }),
+    );
+
+    it('is announced once, a refused repeat is not', async () => {
+      await book().expect(201);
+      await book().expect(409);
+
+      expect(pushSender.sent).toEqual([
+        {
+          token,
+          message: {
+            title: 'Новий запис: Оля',
+            body: 'Манікюр, 22 грудня о 10:00',
+            booking: {
+              notificationId: 'notification-1',
+              clientId: 'client-1',
+              date: '2026-12-22',
+              time: '10:00',
+            },
+          },
+        },
+      ]);
+    });
+
+    it('never keeps the client waiting', async () => {
+      pushSender.answers.set(token, () => new Promise(() => undefined));
+
+      await book().expect(201);
+
+      expect(pushSender.sent).toHaveLength(1);
+    });
   });
 
   it('finds a returning client by handle', async () => {

@@ -29,8 +29,8 @@ she books them herself, or they book a free window on her web page (below).
 - With online booking on, Розклад says when there is no internet. A change of hers that a client's
   online booking overtook is not saved, and an alert names the window (Y-127).
 - She is told about each online booking by a bell in Розклад with a list of the last 30 days and a
-  banner; a tap opens its day with the booking highlighted (Y-129). Planned (Y-125): a push, if she turns it on. Online booking is
-  not released before that.
+  banner; a tap opens its day with the booking highlighted (Y-129). Planned (Y-132): a push,
+  if she turns it on. Online booking is not released before that.
 - Light and dark themes (System / Light / Dark, per device), chosen on the Profile screen, which
   the round person button next to the "Статистика" title opens.
 - One currency per cabinet (Y-72): `PLN`, `UAH`, `USD` or `EUR`, chosen on the Profile screen and
@@ -81,10 +81,11 @@ bookingNotifications/{autoId}
 ```
 
 Slots booked on the public page also carry `bookedOnline: true`. Outside `users/`, the server
-keeps the page index:
+keeps the page index and the phones that want pushes:
 
 ```
 bookingPages/{slug}      uid, or heldUntil for 14 days after account deletion
+devices/{token}          uid, environment, language — one phone, one owner
 ```
 
 A slot is a **date + start time**; visits have no duration. Booking sets `clientId` or a typed `note` (Y-89) and a snapshot

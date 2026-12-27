@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { PushModule } from '../push/push.module';
 import { BOOKING_STORE } from './booking-store';
 import { FirestoreBookingStore } from './firestore-booking-store';
 import { BookingPageController } from './page/booking-page.controller';
@@ -9,6 +10,7 @@ import { proxySecret, throttlerOptions } from './public/throttling';
 
 @Module({
   imports: [
+    PushModule,
     ThrottlerModule.forRootAsync({
       useFactory: () => throttlerOptions(proxySecret(process.env)),
     }),

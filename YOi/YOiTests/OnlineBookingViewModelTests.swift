@@ -174,9 +174,11 @@ struct OnlineBookingViewModelTests {
         #expect(screen.viewModel.slugProblem == .unavailable)
         #expect(screen.viewModel.refusedField == .slug)
         #expect(screen.toastCenter.message == nil)
+        #expect(screen.viewModel.canSave == false)
 
         screen.viewModel.page.slug = "free"
         #expect(screen.viewModel.slugProblem == nil)
+        #expect(screen.viewModel.canSave)
     }
 
     @Test func refusedViberShowsUntilItChanges() async {

@@ -64,7 +64,7 @@ final class OnlineBookingViewModel {
             && lacksOfferedService == false
             && cleaned != savedPage
             && cleaned.displayName.isEmpty == false
-            && BookingSlug.problem(in: cleaned.slug) == nil
+            && slugProblem == nil
     }
 
     var refusedField: BookingPageField? {

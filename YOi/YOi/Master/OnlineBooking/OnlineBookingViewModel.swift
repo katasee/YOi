@@ -79,6 +79,14 @@ final class OnlineBookingViewModel {
         savedPage?.publicLink
     }
 
+    var isLinkLocked: Bool {
+        savedPage != nil
+    }
+
+    var address: URL {
+        AppLinks.bookingPage(slug: page.slug)
+    }
+
     var availableNetworks: [BookingNetwork] {
         BookingNetwork.allCases.filter { network in
             page.socials.contains { $0.network == network } == false
@@ -179,9 +187,13 @@ final class OnlineBookingViewModel {
         let isUntouched = savedPage == nil || page == savedPage
         savedPage = stored
 
-        guard let stored, isUntouched, isSaving == false else { return }
+        guard let stored else { return }
 
-        page = stored
+        if isUntouched, isSaving == false {
+            page = stored
+        } else {
+            page.slug = stored.slug
+        }
     }
 
     private func handleFailedSave(_ error: Error, of sent: BookingPage) {

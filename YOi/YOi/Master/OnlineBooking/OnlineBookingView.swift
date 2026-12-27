@@ -2,11 +2,13 @@ import SwiftUI
 
 struct OnlineBookingView: View {
     private enum Popup: Identifiable {
+        case confirmLink(URL)
         case ready(URL)
         case close
 
         var id: String {
             switch self {
+            case .confirmLink: "confirmLink"
             case .ready: "ready"
             case .close: "close"
             }
@@ -15,6 +17,7 @@ struct OnlineBookingView: View {
 
     @State private var viewModel: OnlineBookingViewModel
     @State private var popup: Popup?
+    @State private var isLinkConfirmed = false
     @Environment(ToastCenter.self) private var toastCenter: ToastCenter?
 
     private let onOpenServices: () -> Void
@@ -68,14 +71,14 @@ struct OnlineBookingView: View {
                     ProgressView()
                         .tint(Color.ink)
                 } else {
-                    Button("onlineBooking.action.save", systemImage: "checkmark", action: save)
+                    Button("onlineBooking.action.save", systemImage: "checkmark", action: confirmLinkOrSave)
                         .disabled(viewModel.canSave == false)
                 }
             }
         }
         .onChange(of: viewModel.page.slug, viewModel.normalizeSlug)
         .onChange(of: viewModel.page.isEnabled, confirmClosing)
-        .fullScreenCover(item: $popup) { popup in
+        .fullScreenCover(item: $popup, onDismiss: saveConfirmedLink) { popup in
             popupContent(popup)
                 .presentationBackground(.clear)
         }
@@ -94,6 +97,12 @@ struct OnlineBookingView: View {
     @ViewBuilder
     private func popupContent(_ popup: Popup) -> some View {
         switch popup {
+        case .confirmLink(let address):
+            BookingConfirmLinkPopup(
+                address: address,
+                onConfirm: confirmLink,
+                onDismiss: hidePopup
+            )
         case .ready(let link):
             BookingReadyPopup(
                 link: link,
@@ -107,6 +116,25 @@ struct OnlineBookingView: View {
                 onDismiss: hidePopup
             )
         }
+    }
+
+    private func confirmLinkOrSave() {
+        if viewModel.isLinkLocked {
+            save()
+        } else {
+            show(.confirmLink(viewModel.address))
+        }
+    }
+
+    private func confirmLink() {
+        isLinkConfirmed = true
+    }
+
+    private func saveConfirmedLink() {
+        guard isLinkConfirmed else { return }
+
+        isLinkConfirmed = false
+        save()
     }
 
     private func save() {

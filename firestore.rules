@@ -209,7 +209,9 @@ service cloud.firestore {
 
       // The style and language lists mirror MessageDayStyle and MessageLanguage; change them together.
       match /settings/{settingId} {
-        allow read, delete: if isVerifiedOwner(uid);
+        allow read: if isVerifiedOwner(uid);
+        // Without `bookingPage` the server would let her take a second booking address.
+        allow delete: if isVerifiedOwner(uid) && settingId != 'bookingPage';
         allow create, update: if isVerifiedOwner(uid) && hasValidMessageTemplate(settingId);
       }
     }

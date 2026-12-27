@@ -95,6 +95,35 @@ struct OnlineBookingViewModelTests {
         #expect(screen.viewModel.page.address == "")
     }
 
+    @Test func onlyAStoredPageLocksTheAddress() async {
+        let screen = await loadedScreen()
+        defer { screen.close() }
+        screen.viewModel.page = openPage
+        #expect(screen.viewModel.isLinkLocked == false)
+
+        _ = await screen.viewModel.save()
+        #expect(screen.viewModel.isLinkLocked)
+
+        await screen.viewModel.close()
+        #expect(screen.viewModel.isLinkLocked)
+        #expect(screen.viewModel.address == URL(string: "https://getyoi.app/book/anna"))
+    }
+
+    @Test func anAddressSavedOnAnotherPhoneReplacesTheTypedOne() async {
+        let screen = await loadedScreen(page: openPage)
+        defer { screen.close() }
+        screen.viewModel.page.slug = "typed"
+        screen.viewModel.page.about = "Draft"
+        var changed = openPage
+        changed.address = "Kyiv"
+
+        screen.pages.push(changed)
+        await eventually { screen.viewModel.savedPage == changed }
+
+        #expect(screen.viewModel.page.slug == "anna")
+        #expect(screen.viewModel.page.about == "Draft")
+    }
+
     @Test(arguments: [true, false])
     func editDuringASaveStays(isStored: Bool) async {
         let screen = await loadedScreen(page: isStored ? openPage : nil)
@@ -135,8 +164,9 @@ struct OnlineBookingViewModelTests {
 
     @Test(arguments: [BookingPageError.slugTaken, .invalid(.slug)])
     func refusedSlugShowsUntilItChanges(error: BookingPageError) async {
-        let screen = await loadedScreen(page: openPage)
+        let screen = await loadedScreen()
         defer { screen.close() }
+        screen.viewModel.page.isEnabled = true
         screen.viewModel.page.slug = "taken"
         screen.pages.saveError = error
 
@@ -289,9 +319,6 @@ struct OnlineBookingViewModelTests {
         #expect(viewModel.page == viewModel.savedPage)
         #expect(viewModel.canSave == false)
         #expect(screen.toastCenter.message == nil)
-
-        viewModel.page.slug = "anna.new"
-        #expect(viewModel.link == URL(string: "https://getyoi.app/book/anna"))
     }
 
     @Test func onlyANewOpenLinkIsPublished() async {
@@ -304,14 +331,10 @@ struct OnlineBookingViewModelTests {
         #expect(edited == nil)
         #expect(screen.toastCenter.message?.text == String(localized: "onlineBooking.saved"))
 
-        viewModel.page.slug = "anna.new"
-        let renamed = await viewModel.save()
-        #expect(renamed == URL(string: "https://getyoi.app/book/anna.new"))
-
         await viewModel.close()
         viewModel.page.isEnabled = true
         let reopened = await viewModel.save()
-        #expect(reopened == URL(string: "https://getyoi.app/book/anna.new"))
+        #expect(reopened == URL(string: "https://getyoi.app/book/anna"))
     }
 
     @Test func eachNetworkIsAddedOnce() {

@@ -4,7 +4,7 @@ import { App } from 'supertest/types';
 import { FakeAccountStore } from './fake-account-store';
 import { FakeBookingStore } from './fake-booking-store';
 import { FakeDeviceStore } from './fake-device-store';
-import { createTestApp } from './test-app';
+import { createTestApp, TEST_NOW } from './test-app';
 
 describe('DELETE /account', () => {
   let app: INestApplication<App>;
@@ -33,7 +33,7 @@ describe('DELETE /account', () => {
     expect(accountStore.deletedUids).toEqual(['u1']);
   });
 
-  it("frees the caller's booking link", async () => {
+  it("holds the caller's booking link for 14 days", async () => {
     bookingStore.slugOwners.set('anya', 'u1');
     bookingStore.pages.set('u1', {
       isEnabled: true,
@@ -45,6 +45,33 @@ describe('DELETE /account', () => {
     await deleteAccount('good').expect(204);
 
     expect(bookingStore.slugOwners.has('anya')).toBe(false);
+    expect([...bookingStore.heldSlugs]).toEqual([
+      ['anya', new Date('2027-01-04T08:00:00Z')],
+    ]);
+    await request(app.getHttpServer()).get('/book/anya/data').expect(404);
+  });
+
+  it('keeps the first date when the deletion is repeated', async () => {
+    const heldUntil = new Date('2026-12-30T08:00:00Z');
+    bookingStore.heldSlugs.set('anya', heldUntil);
+    bookingStore.pages.set('u1', {
+      isEnabled: true,
+      slug: 'anya',
+      displayName: 'Аня',
+      timeZone: 'Europe/Warsaw',
+    });
+
+    await deleteAccount('good').expect(204);
+
+    expect(bookingStore.heldSlugs.get('anya')).toEqual(heldUntil);
+  });
+
+  it('deletes the holds that are over', async () => {
+    bookingStore.heldSlugs.set('olya', TEST_NOW);
+
+    await deleteAccount('good').expect(204);
+
+    expect(bookingStore.heldSlugs.size).toBe(0);
   });
 
   it('keeps a link another master holds', async () => {

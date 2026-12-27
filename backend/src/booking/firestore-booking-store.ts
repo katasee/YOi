@@ -6,6 +6,7 @@ import {
   FieldValue,
   Firestore,
   getFirestore,
+  Query,
   Timestamp,
   Transaction,
 } from 'firebase-admin/firestore';
@@ -16,14 +17,22 @@ import {
   BookingStore,
   FoundPage,
   NewBooking,
+  PageSave,
   StoredOffer,
 } from './booking-store';
 import { BookingPage } from './page/booking-page';
-import { SlugCheck, SlugRefusedError } from './page/check-slug';
+import {
+  SlugCheck,
+  slugHeldUntil,
+  SlugHolder,
+  SlugRefusedError,
+} from './page/check-slug';
 import { BookingRequest, ClientContact } from './public/booking-request';
 import { BookingRefusedError } from './public/check-booking';
 import { StoredService } from './public/offered-services';
 import { StoredSlot } from './public/offered-windows';
+
+const EXPIRED_HOLDS_PER_WRITE = 100;
 
 @Injectable()
 export class FirestoreBookingStore implements BookingStore {
@@ -35,7 +44,7 @@ export class FirestoreBookingStore implements BookingStore {
 
   async savePage(
     uid: string,
-    page: BookingPage,
+    { page, now }: PageSave,
     check: SlugCheck,
   ): Promise<void> {
     const settingsPath = `${userPath(uid)}/settings/bookingPage`;
@@ -43,18 +52,22 @@ export class FirestoreBookingStore implements BookingStore {
     const claimed = this.firestore.doc(`bookingPages/${page.slug}`);
 
     await this.firestore.runTransaction(async (transaction) => {
-      const [current, owner] = await transaction.getAll(settings, claimed);
-
+      const [[current, index], expired] = await Promise.all([
+        transaction.getAll(settings, claimed),
+        transaction.get(this.expiredHolds(now)),
+      ]);
       const refusal = check({
         uid,
         slug: page.slug,
         savedSlug: textOrNull(current.get('slug')),
-        holder: textOrNull(owner.get('uid')),
+        holder: slugHolder(index),
+        now,
       });
 
       if (refusal !== null) {
         throw new SlugRefusedError(refusal);
       }
+      expired.docs.forEach((hold) => transaction.delete(hold.ref));
       transaction.set(claimed, { uid });
       transaction.set(settings, page);
     });
@@ -107,23 +120,36 @@ export class FirestoreBookingStore implements BookingStore {
     };
   }
 
-  async releasePage(uid: string): Promise<void> {
+  async releasePage(uid: string, now: Date): Promise<void> {
     const path = `${userPath(uid)}/settings/bookingPage`;
     const settings = this.firestore.doc(path);
 
     await this.firestore.runTransaction(async (transaction) => {
-      const slug: unknown = (await transaction.get(settings)).get('slug');
+      const [current, expired] = await Promise.all([
+        transaction.get(settings),
+        transaction.get(this.expiredHolds(now)),
+      ]);
+      const slug = textOrNull(current.get('slug'));
+      const index =
+        slug === null
+          ? null
+          : await transaction.get(this.firestore.doc(`bookingPages/${slug}`));
 
-      if (typeof slug !== 'string') {
-        return;
-      }
-      const index = this.firestore.doc(`bookingPages/${slug}`);
-      const owner: unknown = (await transaction.get(index)).get('uid');
+      expired.docs.forEach((hold) => transaction.delete(hold.ref));
 
-      if (owner === uid) {
-        transaction.delete(index);
+      if (index?.get('uid') === uid) {
+        transaction.set(index.ref, {
+          heldUntil: Timestamp.fromDate(slugHeldUntil(now)),
+        });
       }
     });
+  }
+
+  private expiredHolds(now: Date): Query {
+    return this.firestore
+      .collection('bookingPages')
+      .where('heldUntil', '<=', Timestamp.fromDate(now))
+      .limit(EXPIRED_HOLDS_PER_WRITE);
   }
 
   async book(
@@ -205,6 +231,18 @@ function addClient(
     createdAt: Timestamp.fromDate(now),
   });
   return client.id;
+}
+
+function slugHolder(index: DocumentSnapshot): SlugHolder | null {
+  const uid: unknown = index.get('uid');
+  const heldUntil: unknown = index.get('heldUntil');
+
+  if (typeof uid === 'string') {
+    return { uid };
+  }
+  return heldUntil instanceof Timestamp
+    ? { heldUntil: heldUntil.toDate() }
+    : null;
 }
 
 function textOrNull(value: unknown): string | null {

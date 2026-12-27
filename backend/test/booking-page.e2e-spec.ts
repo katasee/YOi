@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { FakeBookingStore } from './fake-booking-store';
-import { createTestApp } from './test-app';
+import { createTestApp, TEST_NOW } from './test-app';
 
 describe('PUT /booking-page', () => {
   let app: INestApplication<App>;
@@ -70,6 +70,28 @@ describe('PUT /booking-page', () => {
 
     expect(response.body).toMatchObject({ code: 'slug-taken' });
     expect(bookingStore.pages.size).toBe(0);
+  });
+
+  it("refuses a deleted master's address while it is held", async () => {
+    const heldUntil = new Date(TEST_NOW.getTime() + 1);
+    bookingStore.heldSlugs.set('anya.nails', heldUntil);
+
+    const response = await savePage().expect(409);
+
+    expect(response.body).toMatchObject({ code: 'slug-taken' });
+    expect(bookingStore.pages.size).toBe(0);
+  });
+
+  it('gives a held address out at its date and deletes the holds that are over', async () => {
+    const running = new Date(TEST_NOW.getTime() + 1);
+    bookingStore.heldSlugs.set('anya.nails', TEST_NOW);
+    bookingStore.heldSlugs.set('olya', TEST_NOW);
+    bookingStore.heldSlugs.set('ira', running);
+
+    await savePage().expect(200);
+
+    expect(bookingStore.slugOwners.get('anya.nails')).toBe('u1');
+    expect([...bookingStore.heldSlugs]).toEqual([['ira', running]]);
   });
 
   it('refuses to open a page without an offered service', async () => {

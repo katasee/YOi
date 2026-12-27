@@ -29,7 +29,10 @@ touches `backend/` deploys.**
   differs only by message: recheck `backend/src/firebase/verifier-outage.ts` on a major
   `firebase-admin` update.
 - Account deletion also needs a sign-in at most 5 minutes old, so a stolen token cannot wipe an
-  account. It frees the booking link, but the Auth user is deleted by the app afterwards.
+  account. The Auth user is deleted by the app afterwards.
+- A booking address never changes and is held for 14 days after account deletion, for the same person
+  too: old links must not lead to another master. The hold stores no uid, and an expired one is deleted
+  by the next page save or account deletion of anyone, because Firestore's TTL needs billing.
 - No keys in git or logs. Log a `uid` or an error code, never a token, an email or client data. The
   service-account key is kept outside the repo and in the gitignored local environment file; the
   agent never reads either, and a hook blocks commands that name them.

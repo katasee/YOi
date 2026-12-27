@@ -1,11 +1,17 @@
 import { BookingPage } from '../src/booking/page/booking-page';
-import { SlugCheck, SlugRefusedError } from '../src/booking/page/check-slug';
+import {
+  SlugCheck,
+  slugHeldUntil,
+  SlugHolder,
+  SlugRefusedError,
+} from '../src/booking/page/check-slug';
 import {
   BookedSlot,
   BookingCheck,
   BookingStore,
   FoundPage,
   NewBooking,
+  PageSave,
   StoredOffer,
 } from '../src/booking/booking-store';
 import {
@@ -35,22 +41,26 @@ export interface BookedStoredSlot extends StoredSlot {
 export class FakeBookingStore implements BookingStore {
   readonly pages = new Map<string, BookingPage>();
   readonly slugOwners = new Map<string, string>();
+  readonly heldSlugs = new Map<string, Date>();
   readonly offeredServices = new Set<string>();
   readonly currencies = new Map<string, string>();
   readonly services = new Map<string, StoredService[]>();
   readonly slots = new Map<string, BookedStoredSlot[]>();
   readonly clients = new Map<string, StoredClient[]>();
 
-  savePage(uid: string, page: BookingPage, check: SlugCheck): Promise<void> {
+  savePage(uid: string, save: PageSave, check: SlugCheck): Promise<void> {
+    const { page, now } = save;
     const refusal = check({
       uid,
       slug: page.slug,
       savedSlug: this.pages.get(uid)?.slug ?? null,
-      holder: this.slugOwners.get(page.slug) ?? null,
+      holder: this.slugHolder(page.slug),
+      now,
     });
     if (refusal !== null) {
       return Promise.reject(new SlugRefusedError(refusal));
     }
+    this.deleteExpiredHolds(now);
     this.slugOwners.set(page.slug, uid);
     this.pages.set(uid, page);
     return Promise.resolve();
@@ -78,10 +88,12 @@ export class FakeBookingStore implements BookingStore {
     });
   }
 
-  releasePage(uid: string): Promise<void> {
+  releasePage(uid: string, now: Date): Promise<void> {
+    this.deleteExpiredHolds(now);
     const slug = this.pages.get(uid)?.slug;
     if (slug !== undefined && this.slugOwners.get(slug) === uid) {
       this.slugOwners.delete(slug);
+      this.heldSlugs.set(slug, slugHeldUntil(now));
     }
     return Promise.resolve();
   }
@@ -117,6 +129,24 @@ export class FakeBookingStore implements BookingStore {
       time: slot.time,
       serviceName: service.name,
       servicePrice: service.price,
+    });
+  }
+
+  private slugHolder(slug: string): SlugHolder | null {
+    const uid = this.slugOwners.get(slug);
+    const heldUntil = this.heldSlugs.get(slug);
+
+    if (uid !== undefined) {
+      return { uid };
+    }
+    return heldUntil === undefined ? null : { heldUntil };
+  }
+
+  private deleteExpiredHolds(now: Date): void {
+    this.heldSlugs.forEach((heldUntil, slug) => {
+      if (heldUntil <= now) {
+        this.heldSlugs.delete(slug);
+      }
     });
   }
 

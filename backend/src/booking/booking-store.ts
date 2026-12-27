@@ -16,6 +16,11 @@ export interface StoredOffer {
   slots: StoredSlot[];
 }
 
+export interface PageSave {
+  page: BookingPage;
+  now: Date;
+}
+
 export interface NewBooking {
   request: BookingRequest;
   now: Date;
@@ -31,11 +36,11 @@ export interface BookedSlot {
 export type BookingCheck = (target: BookingTarget) => Refusal | null;
 
 export interface BookingStore {
-  savePage(uid: string, page: BookingPage, check: SlugCheck): Promise<void>;
+  savePage(uid: string, save: PageSave, check: SlugCheck): Promise<void>;
   hasOfferedService(uid: string): Promise<boolean>;
   findPage(slug: string): Promise<FoundPage | null>;
   loadOffer(uid: string, fromDate: string): Promise<StoredOffer>;
-  releasePage(uid: string): Promise<void>;
+  releasePage(uid: string, now: Date): Promise<void>;
   book(
     uid: string,
     booking: NewBooking,

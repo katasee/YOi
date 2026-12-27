@@ -4519,6 +4519,28 @@
         }
       }
     },
+    "onlineBooking.link.free" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link is available."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten link jest wolny."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це посилання вільне."
+          }
+        }
+      }
+    },
     "onlineBooking.link.hint" : {
       "localizations" : {
         "en" : {

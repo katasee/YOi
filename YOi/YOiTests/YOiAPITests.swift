@@ -35,6 +35,18 @@ struct YOiAPITests {
         #expect(saved.page == BookingPage(isEnabled: true, slug: "anna", displayName: "Anna"))
     }
 
+    @Test func slugCheckSendsMethodURLAndBearer() async throws {
+        let recorder = RecordingFetch([(200, #"{"isFree":true}"#)])
+
+        let isFree = try await api(recorder).isSlugFree("anna.b-1", idToken: "token")
+        let request = recorder.requests.first
+
+        #expect(isFree)
+        #expect(request?.httpMethod == "GET")
+        #expect(request?.url?.absoluteString == "https://api.getyoi.app/booking-page/slugs/anna.b-1")
+        #expect(request?.value(forHTTPHeaderField: "Authorization") == "Bearer token")
+    }
+
     private func api(_ recorder: RecordingFetch) -> YOiAPI {
         YOiAPI(webService: WebService { recorder.respond(to: $0) })
     }

@@ -4,6 +4,7 @@ import {
   slugHeldUntil,
   SlugHolder,
   SlugRefusedError,
+  SlugState,
 } from '../src/booking/page/check-slug';
 import {
   BookingCheck,
@@ -59,8 +60,7 @@ export class FakeBookingStore implements BookingStore {
     const refusal = check({
       uid,
       slug: page.slug,
-      savedSlug: this.pages.get(uid)?.slug ?? null,
-      holder: this.slugHolder(page.slug),
+      ...this.slugState(uid, page.slug),
       now,
     });
     if (refusal !== null) {
@@ -71,6 +71,10 @@ export class FakeBookingStore implements BookingStore {
     this.slugOwners.set(page.slug, uid);
     this.pages.set(uid, page);
     return Promise.resolve();
+  }
+
+  loadSlugState(uid: string, slug: string): Promise<SlugState> {
+    return Promise.resolve(this.slugState(uid, slug));
   }
 
   hasOfferedService(uid: string): Promise<boolean> {
@@ -144,6 +148,13 @@ export class FakeBookingStore implements BookingStore {
       slot: booked,
       event: bookingEvent(`notification-${earlier.length + 1}`, notification),
     });
+  }
+
+  private slugState(uid: string, slug: string): SlugState {
+    return {
+      savedSlug: this.pages.get(uid)?.slug ?? null,
+      holder: this.slugHolder(slug),
+    };
   }
 
   private slugHolder(slug: string): SlugHolder | null {

@@ -1,6 +1,6 @@
 import { BookingEvent } from './booking-event';
 import { BookingPage } from './page/booking-page';
-import { SlugCheck } from './page/check-slug';
+import { SlugCheck, SlugState } from './page/check-slug';
 import { BookingRequest } from './public/booking-request';
 import { BookingTarget, Refusal } from './public/check-booking';
 import { StoredService } from './public/offered-services';
@@ -43,6 +43,7 @@ export type BookingCheck = (target: BookingTarget) => Refusal | null;
 
 export interface BookingStore {
   savePage(uid: string, save: PageSave, check: SlugCheck): Promise<void>;
+  loadSlugState(uid: string, slug: string): Promise<SlugState>;
   hasOfferedService(uid: string): Promise<boolean>;
   findPage(slug: string): Promise<FoundPage | null>;
   loadOffer(uid: string, fromDate: string): Promise<StoredOffer>;

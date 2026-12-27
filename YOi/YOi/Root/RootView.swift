@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @State private var viewModel: RootViewModel
+    @State private var pushDevice: BookingPushDevice
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
     private let repositories: AppRepositories
@@ -15,6 +16,7 @@ struct RootView: View {
         self.repositories = repositories
         self.notificationTaps = notificationTaps
         let pushDevice = BookingPushDevice(registrar: pushRegistrar, repository: repositories.devices)
+        _pushDevice = State(initialValue: pushDevice)
         _viewModel = State(
             initialValue: RootViewModel(
                 repository: repositories.auth,
@@ -54,6 +56,7 @@ struct RootView: View {
                     profile: profile,
                     repositories: repositories,
                     notificationTaps: notificationTaps,
+                    pushDevice: pushDevice,
                     onSignOut: { Task { await viewModel.signOut() } },
                     onAccountDeleted: { Task { await viewModel.reset() } }
                 )

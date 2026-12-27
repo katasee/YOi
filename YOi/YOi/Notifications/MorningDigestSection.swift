@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct MorningDigestSection: View {
-    @Environment(\.openURL) private var openURL
     @Environment(MorningDigest.self) private var digest
     @State private var isEnabled = false
     @State private var time = MorningDigest.defaultTime
@@ -32,7 +31,7 @@ struct MorningDigestSection: View {
             .cardSurface(padding: 0, cornerRadius: ProfileMetrics.Size.cardCornerRadius)
 
             if digest.isDenied {
-                deniedNotice
+                NotificationsDeniedNotice(textKey: "profile.digest.denied")
             }
 
             Text("profile.digest.footer")
@@ -86,29 +85,6 @@ struct MorningDigestSection: View {
         .buttonStyle(.plain)
     }
 
-    private var deniedNotice: some View {
-        HStack(alignment: .firstTextBaseline, spacing: NotificationsMetrics.Spacing.deniedSpacing) {
-            Image(systemName: "bell.slash")
-                .font(.elmsSans(.semiBold, NotificationsMetrics.Size.deniedIcon))
-                .foregroundStyle(Color.destructive)
-
-            VStack(alignment: .leading, spacing: NotificationsMetrics.Spacing.deniedSpacing) {
-                Text("profile.digest.denied")
-                    .font(.elmsSans(.regular, NotificationsMetrics.Size.footer))
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Button("profile.digest.openSettings", action: openSettings)
-                    .font(.elmsSans(.semiBold, NotificationsMetrics.Size.footer))
-                    .foregroundStyle(Color.accentColor)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(NotificationsMetrics.Spacing.deniedPadding)
-        .background(Color.destructiveSoft, in: .rect(cornerRadius: ProfileMetrics.Size.cardCornerRadius))
-    }
-
     private var divider: some View {
         Color.hairline
             .frame(height: ProfileMetrics.Size.dividerHeight)
@@ -139,12 +115,6 @@ struct MorningDigestSection: View {
 
     private func toggleWheel() {
         showsWheel.toggle()
-    }
-
-    private func openSettings() {
-        if let url = URL(string: UIApplication.openSettingsURLString) {
-            openURL(url)
-        }
     }
 }
 

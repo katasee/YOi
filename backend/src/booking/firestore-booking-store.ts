@@ -16,10 +16,10 @@ import {
   BookingStore,
   FoundPage,
   NewBooking,
-  SlugTakenError,
   StoredOffer,
 } from './booking-store';
 import { BookingPage } from './page/booking-page';
+import { SlugCheck, SlugRefusedError } from './page/check-slug';
 import { BookingRequest, ClientContact } from './public/booking-request';
 import { BookingRefusedError } from './public/check-booking';
 import { StoredService } from './public/offered-services';
@@ -33,7 +33,11 @@ export class FirestoreBookingStore implements BookingStore {
     return getFirestore(this.app);
   }
 
-  async savePage(uid: string, page: BookingPage): Promise<void> {
+  async savePage(
+    uid: string,
+    page: BookingPage,
+    check: SlugCheck,
+  ): Promise<void> {
     const settingsPath = `${userPath(uid)}/settings/bookingPage`;
     const settings = this.firestore.doc(settingsPath);
     const claimed = this.firestore.doc(`bookingPages/${page.slug}`);
@@ -41,12 +45,15 @@ export class FirestoreBookingStore implements BookingStore {
     await this.firestore.runTransaction(async (transaction) => {
       const [current, owner] = await transaction.getAll(settings, claimed);
 
-      if (owner.exists && owner.get('uid') !== uid) {
-        throw new SlugTakenError();
-      }
-      const oldSlug: unknown = current.get('slug');
-      if (typeof oldSlug === 'string' && oldSlug !== page.slug) {
-        transaction.delete(this.firestore.doc(`bookingPages/${oldSlug}`));
+      const refusal = check({
+        uid,
+        slug: page.slug,
+        savedSlug: textOrNull(current.get('slug')),
+        holder: textOrNull(owner.get('uid')),
+      });
+
+      if (refusal !== null) {
+        throw new SlugRefusedError(refusal);
       }
       transaction.set(claimed, { uid });
       transaction.set(settings, page);
@@ -198,6 +205,10 @@ function addClient(
     createdAt: Timestamp.fromDate(now),
   });
   return client.id;
+}
+
+function textOrNull(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
 }
 
 function stored<T>(document: DocumentSnapshot): T | null {

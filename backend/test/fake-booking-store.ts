@@ -1,11 +1,11 @@
 import { BookingPage } from '../src/booking/page/booking-page';
+import { SlugCheck, SlugRefusedError } from '../src/booking/page/check-slug';
 import {
   BookedSlot,
   BookingCheck,
   BookingStore,
   FoundPage,
   NewBooking,
-  SlugTakenError,
   StoredOffer,
 } from '../src/booking/booking-store';
 import {
@@ -41,14 +41,15 @@ export class FakeBookingStore implements BookingStore {
   readonly slots = new Map<string, BookedStoredSlot[]>();
   readonly clients = new Map<string, StoredClient[]>();
 
-  savePage(uid: string, page: BookingPage): Promise<void> {
-    const owner = this.slugOwners.get(page.slug);
-    if (owner !== undefined && owner !== uid) {
-      return Promise.reject(new SlugTakenError());
-    }
-    const oldSlug = this.pages.get(uid)?.slug;
-    if (oldSlug !== undefined) {
-      this.slugOwners.delete(oldSlug);
+  savePage(uid: string, page: BookingPage, check: SlugCheck): Promise<void> {
+    const refusal = check({
+      uid,
+      slug: page.slug,
+      savedSlug: this.pages.get(uid)?.slug ?? null,
+      holder: this.slugOwners.get(page.slug) ?? null,
+    });
+    if (refusal !== null) {
+      return Promise.reject(new SlugRefusedError(refusal));
     }
     this.slugOwners.set(page.slug, uid);
     this.pages.set(uid, page);

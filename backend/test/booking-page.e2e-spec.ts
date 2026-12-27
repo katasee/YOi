@@ -45,11 +45,22 @@ describe('PUT /booking-page', () => {
     expect(bookingStore.slugOwners.get('anya.nails')).toBe('u1');
   });
 
-  it('frees the old slug when the slug changes', async () => {
+  it('refuses a different address once one is saved', async () => {
     await savePage().expect(200);
-    await savePage({ slug: 'anya' }).expect(200);
 
-    expect([...bookingStore.slugOwners]).toEqual([['anya', 'u1']]);
+    const response = await savePage({ slug: 'anya' }).expect(409);
+
+    expect(response.body).toMatchObject({ code: 'slug-locked' });
+    expect(bookingStore.pages.get('u1')?.slug).toBe('anya.nails');
+    expect([...bookingStore.slugOwners]).toEqual([['anya.nails', 'u1']]);
+  });
+
+  it('keeps the address when the page is closed and opened again', async () => {
+    await savePage().expect(200);
+    await savePage({ isEnabled: false }).expect(200);
+    await savePage().expect(200);
+
+    expect([...bookingStore.slugOwners]).toEqual([['anya.nails', 'u1']]);
   });
 
   it("refuses another master's slug", async () => {

@@ -10,11 +10,8 @@ import {
 import { CurrentUser } from '../../auth/current-user.decorator';
 import type { VerifiedUser } from '../../auth/token-verifier';
 import { BookingPage, parseBookingPage } from './booking-page';
-import {
-  BOOKING_STORE,
-  type BookingStore,
-  SlugTakenError,
-} from '../booking-store';
+import { checkSlug, SlugRefusedError } from './check-slug';
+import { BOOKING_STORE, type BookingStore } from '../booking-store';
 
 @Controller('booking-page')
 export class BookingPageController {
@@ -39,10 +36,10 @@ export class BookingPageController {
 
   private async savePage(uid: string, page: BookingPage): Promise<void> {
     try {
-      await this.store.savePage(uid, page);
+      await this.store.savePage(uid, page, checkSlug);
     } catch (error) {
-      if (error instanceof SlugTakenError) {
-        throw new ConflictException({ code: 'slug-taken' });
+      if (error instanceof SlugRefusedError) {
+        throw new ConflictException({ code: error.refusal });
       }
       throw error;
     }

@@ -9,6 +9,11 @@ final class OnlineBookingViewModel {
         let text: String?
     }
 
+    private struct SlugAnswer {
+        let slug: String
+        let isFree: Bool
+    }
+
     var page: BookingPage
 
     private(set) var savedPage: BookingPage?
@@ -19,21 +24,25 @@ final class OnlineBookingViewModel {
     private var hasPageFailed = false
     private var hasServicesFailed = false
     private var refusal: Refusal?
+    private var slugAnswer: SlugAnswer?
 
     private let pageRepository: BookingPageRepository
     private let serviceRepository: ServiceRepository
     private let toastCenter: ToastCenter
+    private let slugCheckDelay: Duration
 
     init(
         displayName: String,
         pageRepository: BookingPageRepository,
         serviceRepository: ServiceRepository,
-        toastCenter: ToastCenter
+        toastCenter: ToastCenter,
+        slugCheckDelay: Duration = .milliseconds(500)
     ) {
         page = BookingPage(displayName: displayName)
         self.pageRepository = pageRepository
         self.serviceRepository = serviceRepository
         self.toastCenter = toastCenter
+        self.slugCheckDelay = slugCheckDelay
     }
 
     var hasLoaded: Bool {
@@ -51,7 +60,21 @@ final class OnlineBookingViewModel {
     var slugProblem: BookingSlug.Problem? {
         guard page.isEnabled else { return nil }
 
-        return BookingSlug.problem(in: page.slug) ?? (problem(in: .slug) ? .unavailable : nil)
+        return BookingSlug.problem(in: page.slug) ?? (isSlugTaken ? .unavailable : nil)
+    }
+
+    var isSlugFree: Bool {
+        slugToCheck != nil && slugProblem == nil && currentSlugAnswer?.isFree == true
+    }
+
+    var slugToCheck: String? {
+        guard
+            page.isEnabled,
+            isLinkLocked == false,
+            BookingSlug.problem(in: page.slug) == nil
+        else { return nil }
+
+        return page.slug
     }
 
     var canSave: Bool {
@@ -126,6 +149,17 @@ final class OnlineBookingViewModel {
         page.slug = BookingSlug.normalized(page.slug)
     }
 
+    func checkSlug() async {
+        guard
+            let slug = slugToCheck,
+            (try? await Task.sleep(for: slugCheckDelay)) != nil,
+            let isFree = try? await pageRepository.isSlugFree(slug),
+            slug == slugToCheck
+        else { return }
+
+        slugAnswer = SlugAnswer(slug: slug, isFree: isFree)
+    }
+
     func add(_ network: BookingNetwork) {
         guard availableNetworks.contains(network) else { return }
 
@@ -181,6 +215,14 @@ final class OnlineBookingViewModel {
 
     func keepOpen() {
         page.isEnabled = true
+    }
+
+    private var isSlugTaken: Bool {
+        problem(in: .slug) || currentSlugAnswer?.isFree == false
+    }
+
+    private var currentSlugAnswer: SlugAnswer? {
+        slugAnswer?.slug == page.slug ? slugAnswer : nil
     }
 
     private func receive(_ stored: BookingPage?) {

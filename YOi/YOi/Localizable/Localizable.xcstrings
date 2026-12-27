@@ -4519,6 +4519,28 @@
         }
       }
     },
+    "onlineBooking.link.free" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address is free"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres jest wolny"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адреса вільна"
+          }
+        }
+      }
+    },
     "onlineBooking.link.hint" : {
       "localizations" : {
         "en" : {

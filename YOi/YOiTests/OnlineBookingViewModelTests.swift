@@ -181,6 +181,123 @@ struct OnlineBookingViewModelTests {
         #expect(screen.viewModel.canSave)
     }
 
+    @Test func takenAddressShowsAtOnceAndStopsTheSave() async {
+        let screen = await loadedScreen()
+        defer { screen.close() }
+        screen.pages.takenSlugs = ["taken"]
+        screen.viewModel.page.isEnabled = true
+        screen.viewModel.page.slug = "taken"
+        #expect(screen.viewModel.canSave)
+
+        await screen.viewModel.checkSlug()
+        #expect(screen.viewModel.slugProblem == .unavailable)
+        #expect(screen.viewModel.isSlugFree == false)
+        #expect(screen.viewModel.canSave == false)
+        #expect(screen.viewModel.refusedField == nil)
+
+        screen.viewModel.page.slug = "other"
+        #expect(screen.viewModel.slugProblem == nil)
+        #expect(screen.viewModel.canSave)
+    }
+
+    @Test func freeAddressShowsUntilItChanges() async {
+        let screen = await loadedScreen()
+        defer { screen.close() }
+        screen.viewModel.page.isEnabled = true
+        screen.viewModel.page.slug = "free"
+        #expect(screen.viewModel.isSlugFree == false)
+
+        await screen.viewModel.checkSlug()
+        #expect(screen.viewModel.isSlugFree)
+
+        screen.viewModel.page.slug = "other"
+        #expect(screen.viewModel.isSlugFree == false)
+    }
+
+    @Test func aRefusedSaveOutweighsAFreeAnswer() async {
+        let screen = await loadedScreen()
+        defer { screen.close() }
+        screen.viewModel.page.isEnabled = true
+        screen.viewModel.page.slug = "taken"
+        await screen.viewModel.checkSlug()
+        #expect(screen.viewModel.isSlugFree)
+        screen.pages.saveError = .slugTaken
+
+        _ = await screen.viewModel.save()
+
+        #expect(screen.viewModel.isSlugFree == false)
+        #expect(screen.viewModel.slugProblem == .unavailable)
+    }
+
+    @Test func aLateAnswerDoesNotReplaceTheCurrentOne() async {
+        let screen = await loadedScreen()
+        defer { screen.close() }
+        screen.pages.takenSlugs = ["taken"]
+        screen.pages.checkDelay = .milliseconds(200)
+        screen.viewModel.page.isEnabled = true
+        screen.viewModel.page.slug = "taken"
+        let late = Task { await screen.viewModel.checkSlug() }
+        await eventually { screen.pages.checkedSlugs == ["taken"] }
+
+        screen.pages.checkDelay = nil
+        screen.viewModel.page.slug = "free"
+        await screen.viewModel.checkSlug()
+        await late.value
+
+        #expect(screen.viewModel.isSlugFree)
+    }
+
+    @Test func aFailedCheckSaysNothingAndDoesNotBlock() async {
+        let screen = await loadedScreen()
+        defer { screen.close() }
+        screen.pages.checkError = .network
+        screen.viewModel.page.isEnabled = true
+        screen.viewModel.page.slug = "anna"
+
+        await screen.viewModel.checkSlug()
+
+        #expect(screen.pages.checkedSlugs == ["anna"])
+        #expect(screen.viewModel.slugProblem == nil)
+        #expect(screen.viewModel.isSlugFree == false)
+        #expect(screen.viewModel.canSave)
+        #expect(screen.toastCenter.message == nil)
+    }
+
+    @Test func typingOnCancelsTheWaitingCheck() async {
+        let screen = await loadedScreen(slugCheckDelay: .seconds(60))
+        defer { screen.close() }
+        screen.viewModel.page.isEnabled = true
+        screen.viewModel.page.slug = "ann"
+
+        let check = Task { await screen.viewModel.checkSlug() }
+        await settle()
+        #expect(screen.pages.checkedSlugs.isEmpty)
+        check.cancel()
+        await check.value
+
+        #expect(screen.pages.checkedSlugs.isEmpty)
+    }
+
+    @Test func onlyAnAddressThatCanBeChosenIsChecked() async {
+        let locked = await loadedScreen(page: openPage)
+        defer { locked.close() }
+        #expect(locked.viewModel.slugToCheck == nil)
+
+        let screen = await loadedScreen()
+        defer { screen.close() }
+        screen.viewModel.page.slug = "anna"
+        #expect(screen.viewModel.slugToCheck == nil)
+
+        screen.viewModel.page.isEnabled = true
+        #expect(screen.viewModel.slugToCheck == "anna")
+
+        screen.viewModel.page.slug = "an"
+        #expect(screen.viewModel.slugToCheck == nil)
+
+        screen.viewModel.page.slug = "admin"
+        #expect(screen.viewModel.slugToCheck == nil)
+    }
+
     @Test func refusedViberShowsUntilItChanges() async {
         let screen = await loadedScreen(page: openPage)
         defer { screen.close() }
@@ -368,12 +485,14 @@ struct OnlineBookingViewModelTests {
     private func loadedScreen(
         displayName: String = "Anna",
         page: BookingPage? = nil,
-        services: [Service]? = nil
+        services: [Service]? = nil,
+        slugCheckDelay: Duration = .zero
     ) async -> Screen {
         let screen = Screen(
             displayName: displayName,
             page: page,
-            services: services ?? [service(isActive: true)]
+            services: services ?? [service(isActive: true)],
+            slugCheckDelay: slugCheckDelay
         )
         screen.open()
         await eventually { screen.viewModel.hasLoaded }
@@ -393,7 +512,8 @@ private final class Screen {
     init(
         displayName: String = "Anna",
         page: BookingPage? = nil,
-        services: [Service] = []
+        services: [Service] = [],
+        slugCheckDelay: Duration = .zero
     ) {
         pages = FakeBookingPageRepository(page: page)
         self.services = FakeServiceRepository(services: services)
@@ -401,7 +521,8 @@ private final class Screen {
             displayName: displayName,
             pageRepository: pages,
             serviceRepository: self.services,
-            toastCenter: toastCenter
+            toastCenter: toastCenter,
+            slugCheckDelay: slugCheckDelay
         )
     }
 

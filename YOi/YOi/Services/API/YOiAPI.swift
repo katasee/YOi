@@ -1,6 +1,10 @@
 import Foundation
 
 struct YOiAPI: Sendable {
+    private struct SlugAvailability: Decodable {
+        let isFree: Bool
+    }
+
     private static let baseURL = URL(string: "https://api.getyoi.app")!
     private static let timeout: TimeInterval = 30
 
@@ -30,5 +34,15 @@ struct YOiAPI: Sendable {
         )
 
         return try await webService.call(resource)
+    }
+
+    func isSlugFree(_ slug: String, idToken: String) async throws -> Bool {
+        let resource = Resource<SlugAvailability>(
+            url: Self.baseURL.appending(path: "booking-page/slugs/\(slug)"),
+            token: idToken,
+            timeout: Self.timeout
+        )
+
+        return try await webService.call(resource).isFree
     }
 }

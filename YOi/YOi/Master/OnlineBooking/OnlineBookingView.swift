@@ -88,6 +88,9 @@ struct OnlineBookingView: View {
         .task {
             await viewModel.observeServices()
         }
+        .task(id: viewModel.slugToCheck) {
+            await viewModel.checkSlug()
+        }
     }
 
     private var showsForm: Bool {

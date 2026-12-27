@@ -47,6 +47,16 @@ final class ServerBookingPageRepository: BookingPageRepository {
         }
     }
 
+    func isSlugFree(_ slug: String) async throws -> Bool {
+        do {
+            let idToken = try await accountRepository.idToken()
+
+            return try await api.isSlugFree(slug, idToken: idToken)
+        } catch {
+            throw Self.pageError(error)
+        }
+    }
+
     private func document() throws -> DocumentReference {
         try db.userCollection("settings").document("bookingPage")
     }

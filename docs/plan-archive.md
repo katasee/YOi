@@ -11,6 +11,8 @@ PRs go to the top of "Done".
   opened at once, with "Скасувати запис" in it, though she had not asked to do anything. This replaces
   the "no step in between" of Y-123. A push tap (Y-125) does the same.
 
+- **Y-128 — Support in Профіль.** «Підтримка» above the privacy policy opens a new letter to support;
+  without a mail app it copies the address and says so in a toast. Y-126 reuses the same action.
 - **Y-124 — Notifications about online bookings, logic** (still debug-only until Y-125). The server writes
   `users/{uid}/bookingNotifications` in the booking's transaction; the bell, the list and the banner
   read it. A tap opens `BookingActionsPopup` once everything the popup reads has loaded; if the

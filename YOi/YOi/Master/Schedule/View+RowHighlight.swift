@@ -12,8 +12,8 @@ private struct RowHighlight: ViewModifier {
         content
             .overlay {
                 RoundedRectangle(cornerRadius: ScheduleMetrics.Size.rowCornerRadius)
-                    .fill(Color.wine.opacity(Layout.fillOpacity))
-                    .strokeBorder(Color.wine, lineWidth: ScheduleMetrics.Size.rowBorderWidth)
+                    .fill(Color.rowHighlight.opacity(Layout.fillOpacity))
+                    .strokeBorder(Color.rowHighlight, lineWidth: ScheduleMetrics.Size.rowBorderWidth)
                     .opacity(isOn ? 1 : 0)
                     .allowsHitTesting(false)
                     .animation(Layout.fade, value: isOn)

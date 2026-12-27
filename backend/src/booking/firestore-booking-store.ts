@@ -26,6 +26,8 @@ import { BookingRefusedError } from './public/check-booking';
 import { StoredService } from './public/offered-services';
 import { StoredSlot } from './public/offered-windows';
 
+const EXPIRED_PER_BOOKING = 100;
+
 @Injectable()
 export class FirestoreBookingStore implements BookingStore {
   constructor(@Inject(FIREBASE_APP) private readonly app: App) {}
@@ -138,9 +140,14 @@ export class FirestoreBookingStore implements BookingStore {
     const [field, value] = clientKey(request.contact);
 
     return this.firestore.runTransaction(async (transaction) => {
-      const [[slotDoc, serviceDoc], found] = await Promise.all([
+      const [[slotDoc, serviceDoc], found, expired] = await Promise.all([
         transaction.getAll(slotRef, serviceRef),
         transaction.get(clients.where(field, '==', value).limit(1)),
+        transaction.get(
+          notifications
+            .where('expiresAt', '<=', now)
+            .limit(EXPIRED_PER_BOOKING),
+        ),
       ]);
       const slot = stored<StoredSlot>(slotDoc);
       const service = stored<StoredService>(serviceDoc);
@@ -177,6 +184,9 @@ export class FirestoreBookingStore implements BookingStore {
       transaction.create(
         notifications.doc(),
         bookingNotification(booked, client, request.name, now),
+      );
+      expired.docs.forEach((notification) =>
+        transaction.delete(notification.ref),
       );
       return booked;
     });

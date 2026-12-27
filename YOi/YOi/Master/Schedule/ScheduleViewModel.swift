@@ -13,6 +13,9 @@ final class ScheduleViewModel {
     var destination: ScheduleDestination?
 
     private(set) var hasLoaded = false
+    private var requestedBooking: BookingNotification?
+    private var isRequestConfirmed = false
+    private var loadedListeners: Set<Listener> = []
     private var failedListeners: Set<Listener> = []
     private var slots: [Slot] = []
     private var directory = ClientDirectory(clients: [], isLoaded: false)
@@ -53,6 +56,21 @@ final class ScheduleViewModel {
 
     var areSlotsReady: Bool {
         hasLoaded && hasFailed == false
+    }
+
+    var isRequestedBookingReady: Bool {
+        guard
+            let requested = requestedBooking,
+            hasFailed == false,
+            loadedListeners.isSuperset(of: [.slots, .clients, .plans, .services]),
+            Self.holds(requested, in: slots)
+        else { return false }
+
+        return isRequestConfirmed || directory.client(for: requested.clientId) != nil
+    }
+
+    var requestedBookingId: String? {
+        requestedBooking?.id
     }
 
     private var selectedDayId: String {
@@ -215,6 +233,7 @@ final class ScheduleViewModel {
             for try await updatedSlots in slotRepository.observeSlots() {
                 slots = updatedSlots
                 failedListeners.remove(.slots)
+                loadedListeners.insert(.slots)
                 hasLoaded = true
             }
         } catch {
@@ -229,6 +248,7 @@ final class ScheduleViewModel {
             for try await updatedPlans in eventRepository.observeEvents() {
                 plans = updatedPlans
                 failedListeners.remove(.plans)
+                loadedListeners.insert(.plans)
             }
         } catch {
             plans = []
@@ -241,6 +261,7 @@ final class ScheduleViewModel {
             for try await updatedTemplates in templateRepository.observeTemplates() {
                 templates = updatedTemplates
                 failedListeners.remove(.templates)
+                loadedListeners.insert(.templates)
             }
         } catch {
             templates = []
@@ -253,6 +274,7 @@ final class ScheduleViewModel {
             for try await clients in clientRepository.observeClients() {
                 directory = ClientDirectory(clients: clients, isLoaded: true)
                 failedListeners.remove(.clients)
+                loadedListeners.insert(.clients)
             }
         } catch {
             directory = ClientDirectory(clients: [], isLoaded: false)
@@ -265,6 +287,7 @@ final class ScheduleViewModel {
             for try await template in messageTemplateRepository.observe() {
                 messageTemplate = template
                 failedListeners.remove(.messageTemplate)
+                loadedListeners.insert(.messageTemplate)
             }
         } catch {
             messageTemplate = MessageTemplate()
@@ -277,6 +300,7 @@ final class ScheduleViewModel {
             for try await updatedServices in serviceRepository.observeServices() {
                 services = updatedServices
                 failedListeners.remove(.services)
+                loadedListeners.insert(.services)
             }
         } catch {
             services = []
@@ -297,6 +321,53 @@ final class ScheduleViewModel {
         if keepsPushedScreen == false {
             destination = nil
         }
+    }
+
+    func openBooking(_ notification: BookingNotification) {
+        openDay(notification.date)
+        requestedBooking = notification
+        isRequestConfirmed = false
+    }
+
+    func confirmRequestedBooking() async {
+        guard let requested = requestedBooking, isRequestedBookingReady == false else { return }
+
+        guard
+            let stored = try? await slotRepository.fetchSlots(
+                from: requested.date,
+                to: DateFormat.dayId(after: requested.date)
+            ),
+            requested == requestedBooking
+        else { return }
+
+        guard Self.holds(requested, in: stored) == false else {
+            isRequestConfirmed = true
+            return
+        }
+
+        requestedBooking = nil
+
+        if isShowing(requested) {
+            toastCenter.show(.bookingGone)
+        }
+    }
+
+    func takeRequestedBooking(now: Date = .now) -> BookingActionsViewModel? {
+        guard let requested = requestedBooking, isRequestedBookingReady else { return nil }
+
+        requestedBooking = nil
+
+        guard isShowing(requested) else { return nil }
+
+        return makeBookingActionsViewModel(slotId: requested.slotId, now: now)
+    }
+
+    private func isShowing(_ requested: BookingNotification) -> Bool {
+        requested.date == selectedDayId && destination == nil
+    }
+
+    private static func holds(_ requested: BookingNotification, in slots: [Slot]) -> Bool {
+        slots.contains { $0.id == requested.slotId && $0.clientId == requested.clientId }
     }
 
     func firstFreeSlotId(in items: [ScheduleItem]) -> String? {
@@ -526,5 +597,11 @@ final class ScheduleViewModel {
             eventDays: eventDays,
             now: now
         )
+    }
+}
+
+private extension ToastMessage {
+    static var bookingGone: ToastMessage {
+        ToastMessage(text: String(localized: "notifications.bookingGone"), style: .failure)
     }
 }

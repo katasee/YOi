@@ -3441,6 +3441,28 @@
         }
       }
     },
+    "notifications.bookingGone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This booking is no longer there"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tej wizyty już nie ma"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цього запису вже немає"
+          }
+        }
+      }
+    },
     "notifications.empty.message" : {
       "localizations" : {
         "en" : {
@@ -3481,6 +3503,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поки що порожньо"
+          }
+        }
+      }
+    },
+    "notifications.loadFailed.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your connection and open this screen again."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź połączenie i otwórz ten ekran ponownie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте з'єднання й відкрийте цей екран знову."
+          }
+        }
+      }
+    },
+    "notifications.loadFailed.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load notifications"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać powiadomień"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося завантажити сповіщення"
           }
         }
       }

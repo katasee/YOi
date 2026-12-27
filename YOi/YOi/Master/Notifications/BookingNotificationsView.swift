@@ -13,10 +13,11 @@ struct BookingNotificationsView: View {
         }
         .overlay {
             ListStatusOverlay(
-                hasLoaded: true,
+                hasLoaded: feed.hasLoaded,
                 isEmpty: feed.notifications.isEmpty,
-                titleKey: "notifications.empty.title",
-                messageKey: "notifications.empty.message"
+                titleKey: feed.hasFailed ? "notifications.loadFailed.title" : "notifications.empty.title",
+                messageKey: feed.hasFailed ? "notifications.loadFailed.message" : "notifications.empty.message",
+                hasFailed: feed.hasFailed
             )
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -64,11 +65,15 @@ struct BookingNotificationsView: View {
 
 #if DEBUG
 #Preview {
-    @Previewable @State var feed = BookingNotificationFeed()
+    @Previewable @State var feed = BookingNotificationFeed(
+        repository: FakeBookingNotificationRepository(
+            notifications: NotificationPreviewData.notifications(now: .now)
+        )
+    )
 
     NavigationStack {
         BookingNotificationsView(feed: feed, onOpen: { _ in })
     }
-    .onAppear { feed.receive(NotificationPreviewData.notifications(now: .now)) }
+    .task { await feed.observe() }
 }
 #endif

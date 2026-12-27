@@ -73,6 +73,25 @@ describe('POST /book/:slug/bookings', () => {
     });
   });
 
+  it('leaves the master one notification, naming the client as she does', async () => {
+    bookingStore.clients.set('u1', [
+      { id: 'c7', name: 'Ольга', instagram: 'olya' },
+    ]);
+
+    await book().expect(201);
+    await book().expect(409);
+
+    expect(bookingStore.notifications.get('u1')).toEqual([
+      expect.objectContaining({
+        date: '2026-12-22',
+        time: '10:00',
+        clientId: 'c7',
+        clientName: 'Ольга',
+        serviceName: 'Манікюр',
+      }),
+    ]);
+  });
+
   it('finds a returning client by handle', async () => {
     bookingStore.clients.set('u1', [
       { id: 'c7', name: 'Ольга', instagram: 'olya.nails' },

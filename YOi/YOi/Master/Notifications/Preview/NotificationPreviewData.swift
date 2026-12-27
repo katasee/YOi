@@ -26,6 +26,7 @@ enum NotificationPreviewData {
 
         return BookingNotification(
             id: id,
+            clientId: id,
             clientName: clientName,
             serviceName: serviceName,
             date: DateFormat.date.string(from: day),

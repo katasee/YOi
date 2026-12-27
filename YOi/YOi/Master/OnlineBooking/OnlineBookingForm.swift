@@ -1,5 +1,16 @@
 import SwiftUI
 
+private struct BookingClosedDimming: ViewModifier {
+    let isClosed: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .disabled(isClosed)
+            .opacity(isClosed ? OnlineBookingMetrics.Opacity.disabled : 1)
+            .animation(.default, value: isClosed)
+    }
+}
+
 struct OnlineBookingForm: View {
     @Bindable var viewModel: OnlineBookingViewModel
     let onOpenServices: () -> Void
@@ -12,22 +23,26 @@ struct OnlineBookingForm: View {
 
             BookingToggleCard(isEnabled: $viewModel.page.isEnabled)
 
+            link
+                .id(BookingPageField.slug)
+
             settings
-                .disabled(viewModel.page.isEnabled == false)
-                .opacity(viewModel.page.isEnabled ? 1 : OnlineBookingMetrics.Opacity.disabled)
-                .animation(.default, value: viewModel.page.isEnabled)
+                .modifier(BookingClosedDimming(isClosed: viewModel.page.isEnabled == false))
+        }
+    }
+
+    @ViewBuilder
+    private var link: some View {
+        if viewModel.isLinkLocked {
+            BookingLockedAddress(address: viewModel.address, isLive: viewModel.link != nil)
+        } else {
+            BookingAddressField(slug: $viewModel.page.slug, problem: viewModel.slugProblem)
+                .modifier(BookingClosedDimming(isClosed: viewModel.page.isEnabled == false))
         }
     }
 
     private var settings: some View {
         VStack(alignment: .leading, spacing: OnlineBookingMetrics.Spacing.sectionSpacing) {
-            BookingLinkSection(
-                slug: $viewModel.page.slug,
-                problem: viewModel.slugProblem,
-                link: viewModel.link
-            )
-            .id(BookingPageField.slug)
-
             ProfileActionRow(
                 titleKey: "onlineBooking.services",
                 systemImage: "list.bullet.rectangle",

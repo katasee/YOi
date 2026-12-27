@@ -4255,6 +4255,50 @@
         }
       }
     },
+    "onlineBooking.confirmLink.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You won't be able to change it: clients will keep this link."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie będzie można go zmienić: klienci zapiszą sobie ten link."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Її не можна буде змінити: клієнти збережуть це посилання собі."
+          }
+        }
+      }
+    },
+    "onlineBooking.confirmLink.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the address"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź adres"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте адресу"
+          }
+        }
+      }
+    },
     "onlineBooking.copied" : {
       "localizations" : {
         "en" : {
@@ -4515,6 +4559,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "anna.studio"
+          }
+        }
+      }
+    },
+    "onlineBooking.link.support" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong address? Write to support"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Błąd w adresie? Napisz do pomocy"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помилилися в адресі? Напишіть у підтримку"
           }
         }
       }
@@ -4823,6 +4889,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Посилання *"
+          }
+        }
+      }
+    },
+    "onlineBooking.section.savedLink" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посилання"
           }
         }
       }

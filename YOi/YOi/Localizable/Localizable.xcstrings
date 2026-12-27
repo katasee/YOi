@@ -5509,6 +5509,28 @@
         }
       }
     },
+    "profile.action.support" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomoc"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підтримка"
+          }
+        }
+      }
+    },
     "profile.calendars.footer" : {
       "localizations" : {
         "en" : {
@@ -9676,6 +9698,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "до минулого місяця"
+          }
+        }
+      }
+    },
+    "support.copied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support address copied"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres pomocy skopiowany"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адресу підтримки скопійовано"
           }
         }
       }

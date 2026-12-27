@@ -43,12 +43,12 @@ describe('Keeping a public page in memory', () => {
     return windows.map(({ id }) => id);
   }
 
-  function book(slotId: string) {
+  function book(slotId: string, serviceId = 's1') {
     return request(app.getHttpServer())
       .post('/book/anya/bookings')
       .send({
         slotId,
-        serviceId: 's1',
+        serviceId,
         name: 'Оля',
         contact: { network: 'instagram', handle: 'olya' },
         consent: true,
@@ -93,6 +93,65 @@ describe('Keeping a public page in memory', () => {
     await book('first').expect(409);
 
     expect(await windowIds()).toEqual(['second']);
+  });
+
+  it('shows fresh services after a refusal', async () => {
+    bookingStore.services
+      .get('u1')!
+      .push({ id: 's2', name: 'Брови', price: 200 });
+    await windowIds();
+    bookingStore.services.set('u1', [
+      { id: 's1', name: 'Манікюр', price: 450 },
+      { id: 's2', name: 'Брови', price: 200, isActive: false },
+    ]);
+
+    await book('first', 's2').expect(409);
+
+    const { services } = (await offer()).body as { services: unknown[] };
+    expect(services).toHaveLength(1);
+  });
+
+  it.each([
+    ['window', 'nowhere', 's1'],
+    ['booked window', 'booked', 's1'],
+    ['service', 'first', 'nothing'],
+  ])(
+    'is not made to read again by a made-up %s',
+    async (_name, slot, service) => {
+      bookingStore.slots.get('u1')!.push({
+        id: 'booked',
+        date: '2026-12-22',
+        time: '14:00',
+        clientId: 'c1',
+      });
+      const loadOffer = jest.spyOn(bookingStore, 'loadOffer');
+      await windowIds();
+
+      await book(slot, service).expect(409);
+      await windowIds();
+
+      expect(loadOffer).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('reads again when it is not known whether a booking was saved', async () => {
+    const loadOffer = jest.spyOn(bookingStore, 'loadOffer');
+    await windowIds();
+    jest.spyOn(bookingStore, 'book').mockRejectedValueOnce(new Error('lost'));
+
+    await book('first').expect(500);
+    await windowIds();
+
+    expect(loadOffer).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops showing a page a booking did not find', async () => {
+    await offer().expect(200);
+    bookingStore.slugOwners.delete('anya');
+
+    await book('first').expect(404);
+
+    await offer().expect(404);
   });
 
   it('refuses a booking on a page closed since it was kept', async () => {

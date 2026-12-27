@@ -6,6 +6,18 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-135 — Public pages cannot spend the app's Firestore quota** (server only; finding F6 of the
+  2026-12-24 scan). One visitor reloading a page could use up the free 50 000 reads a day, shared with the
+  app. Now a page is kept in memory, and all public routes share 20 000 reads a day, then answer 503 until
+  midnight Pacific.
+  - **5 minutes, not 1** (user): at 1 minute a single reloaded page spends the budget in about 4 hours.
+    The price: a window changed in the app shows up to 5 minutes late. Bookings always check fresh data.
+  - A booking crosses its window out of the kept list instead of reading everything again. A refusal
+    reads again only when the kept list was wrong, so made-up bookings cannot force it.
+  - Account deletion and a save of the settings drop the kept page at once.
+  - Windows are offered 60 days ahead (user), which also bounds what one page costs.
+  - An unknown address is not remembered, so a new page opens at once.
+
 - **Y-131 — The lost tap on a service was the test's** (no app change). After a client is picked the booking
   popup slides down for about half a second. `BookWindowUITests` read the chip's place during the slide
   and, on a busy Mac, tapped what had moved there: the regular booking row. By hand on a phone the

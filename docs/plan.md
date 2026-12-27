@@ -15,6 +15,10 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
   - Check live: "Додати в календар" inside Instagram.
   - Check live after the Y-126 deploy, on the test account: deleting it holds the address, the page is
     "not found", and the address is refused to another account.
+  - Before clients get links: the Blaze plan with a budget alert (the user, in the console), **then**
+    `DAILY_READS` in `read-budget.ts` from 20 000 to 300 000. Never the other way round: on the free plan
+    that lets the pages spend the app's quota. Today's budget is by estimate 2-13 masters who publish a
+    month's schedule on the same day.
   - Before clients get links: a section for them in the privacy policy, and that a deleted master's
     address is kept for at least 14 days, without her data.
 - **SMS**, after online booking: automatic messages to clients who left a phone, a cancel included.
@@ -31,8 +35,8 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 - Deleting an account whose email is not verified: the screen offers only sign-out.
 - Direct requests to `api.getyoi.app` land in 2-3 throttle buckets: `trust proxy` probably reads a
   Railway hop.
-- Maybe shorten how long a public booking page is kept in memory for 5 minutes (Y-135): until then a
-  window the master fills or adds in the app shows late. Shorter costs more Firestore reads.
+- Public booking pages remember a page for 5 minutes (Y-135), so a window changed in the app shows late.
+  Shorten it, or let the server listen to Firestore instead: no delay and probably fewer reads.
 - Reminders for tomorrow's clients: the app reminds the master, she sends each in one tap.
 - Editor for the texts sent to clients.
 - "Надіслати прайс": the price list as text.

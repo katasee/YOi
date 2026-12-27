@@ -8,6 +8,8 @@ import {
   NewBooking,
   StoredOffer,
 } from '../booking-store';
+import { BookingRequest } from './booking-request';
+import { BookingRefusedError } from './check-booking';
 import { CLOCK, type Clock } from './clock';
 import { DateRange } from './offered-windows';
 import { ReadBudget } from './read-budget';
@@ -27,21 +29,18 @@ export class PublicPages {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async find(slug: string): Promise<FoundPage | null> {
-    const found = await this.pages.get(slug, this.clock.now(), () =>
-      this.findFresh(slug),
-    );
-
-    if (found === null) {
-      this.pages.delete(slug);
-    }
-    return found;
+  find(slug: string): Promise<FoundPage | null> {
+    return this.pages.get(slug, this.clock.now(), () => this.findFresh(slug));
   }
 
   async findFresh(slug: string): Promise<FoundPage | null> {
     this.budget.check();
     const found = await this.store.findPage(slug);
     this.budget.spend(found === null ? 1 : 2);
+
+    if (found === null) {
+      this.pages.delete(slug);
+    }
     return found;
   }
 
@@ -63,7 +62,11 @@ export class PublicPages {
       this.offers.update(uid, withoutSlot(booking.request.slotId));
       return completed;
     } catch (error) {
-      this.forget(uid, page.slug);
+      if (error instanceof BookingRefusedError) {
+        await this.offers.deleteIf(uid, isAllowed(booking.request, check));
+      } else {
+        this.forget(uid, page.slug);
+      }
       throw error;
     }
   }
@@ -81,6 +84,17 @@ export class PublicPages {
     );
     return offer;
   }
+}
+
+function isAllowed(
+  { slotId, serviceId }: BookingRequest,
+  check: BookingCheck,
+): (offer: StoredOffer) => boolean {
+  return ({ slots, services }) =>
+    check({
+      slot: slots.find(({ id }) => id === slotId) ?? null,
+      service: services.find(({ id }) => id === serviceId) ?? null,
+    }) === null;
 }
 
 function withoutSlot(id: string): (offer: StoredOffer) => StoredOffer {

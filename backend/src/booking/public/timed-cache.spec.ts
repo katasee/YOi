@@ -66,6 +66,23 @@ describe('TimedCache', () => {
     );
   });
 
+  it('keeps a newer load when an older one fails', async () => {
+    let fail: (error: Error) => void = () => undefined;
+    const old = cache.get(
+      'anya',
+      start,
+      () => new Promise<string>((_resolve, reject) => (fail = reject)),
+    );
+    cache.delete('anya');
+    await cache.get('anya', start, () => Promise.resolve('new'));
+    fail(new Error('unavailable'));
+    await expect(old).rejects.toThrow('unavailable');
+
+    expect(await cache.get('anya', start, () => Promise.resolve('again'))).toBe(
+      'new',
+    );
+  });
+
   it('changes what it keeps without extending its life', async () => {
     await cache.get('anya', start, () => Promise.resolve('old'));
     cache.update('anya', (value) => `${value} changed`);

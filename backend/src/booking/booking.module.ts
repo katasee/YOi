@@ -24,6 +24,6 @@ import {
     { provide: CLOCK, useValue: systemClock },
     { provide: PROXY_SECRET, useFactory: () => proxySecret(process.env) },
   ],
-  exports: [BOOKING_STORE, CLOCK],
+  exports: [BOOKING_STORE, CLOCK, PublicPages],
 })
 export class BookingModule {}

@@ -99,14 +99,14 @@ export class FakeBookingStore implements BookingStore {
     });
   }
 
-  releasePage(uid: string, now: Date): Promise<void> {
+  releasePage(uid: string, now: Date): Promise<string | null> {
     this.deleteExpiredHolds(now);
     const slug = this.pages.get(uid)?.slug;
     if (slug !== undefined && this.slugOwners.get(slug) === uid) {
       this.slugOwners.delete(slug);
       this.heldSlugs.set(slug, slugHeldUntil(now));
     }
-    return Promise.resolve();
+    return Promise.resolve(slug ?? null);
   }
 
   book(

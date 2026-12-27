@@ -136,11 +136,11 @@ export class FirestoreBookingStore implements BookingStore {
     };
   }
 
-  async releasePage(uid: string, now: Date): Promise<void> {
+  async releasePage(uid: string, now: Date): Promise<string | null> {
     const path = settingsPath(uid);
     const settings = this.firestore.doc(path);
 
-    await this.firestore.runTransaction(async (transaction) => {
+    return this.firestore.runTransaction(async (transaction) => {
       const [current, expired] = await Promise.all([
         transaction.get(settings),
         transaction.get(this.expiredHolds(now)),
@@ -158,6 +158,7 @@ export class FirestoreBookingStore implements BookingStore {
           heldUntil: Timestamp.fromDate(slugHeldUntil(now)),
         });
       }
+      return slug;
     });
   }
 

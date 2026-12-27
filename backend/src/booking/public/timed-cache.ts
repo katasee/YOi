@@ -30,6 +30,15 @@ export class TimedCache<T> {
     }
   }
 
+  async deleteIf(key: string, isStale: (value: T) => boolean): Promise<void> {
+    const entry = this.entries.get(key);
+    const value = await entry?.value.catch(() => undefined);
+
+    if (entry !== undefined && value !== undefined && isStale(value)) {
+      this.deleteEntry(key, entry);
+    }
+  }
+
   delete(key: string): void {
     this.entries.delete(key);
   }

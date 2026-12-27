@@ -106,6 +106,13 @@ describe('The daily read budget of the public pages', () => {
     expect(html.text).toContain('<title>YOi</title>');
   });
 
+  it('does not read the windows of a kept page once it is spent', async () => {
+    await get('/book/anya').expect(200);
+    budget.spend(DAILY_READS);
+
+    await get('/book/anya/data').expect(503);
+  });
+
   it('still shows a page it has kept', async () => {
     await get('/book/anya/data').expect(200);
     budget.spend(DAILY_READS);

@@ -1,4 +1,5 @@
-import { BookingEvent, bookingMessage } from './push-message';
+import { BookingEvent } from '../booking/booking-event';
+import { bookingMessage } from './push-message';
 
 const event: BookingEvent = {
   notificationId: 'n1',

@@ -1,7 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { BookingEvent } from '../booking/booking-event';
 import { Device } from '../devices/device';
 import { DEVICE_STORE, type DeviceStore } from '../devices/device-store';
-import { BookingEvent, bookingMessage } from './push-message';
+import { bookingMessage } from './push-message';
 import { PUSH_SENDER, type PushSender } from './push-sender';
 
 @Injectable()

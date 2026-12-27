@@ -1,4 +1,4 @@
-import { BookingEvent } from '../push/push-message';
+import { BookingEvent } from './booking-event';
 import { BookingPage } from './page/booking-page';
 import { BookingRequest } from './public/booking-request';
 import { BookingTarget, Refusal } from './public/check-booking';

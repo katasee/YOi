@@ -1,9 +1,9 @@
 import { Logger } from '@nestjs/common';
 import { FakeDeviceStore } from '../../test/fake-device-store';
 import { FakePushSender } from '../../test/fake-push-sender';
+import { BookingEvent } from '../booking/booking-event';
 import { Device } from '../devices/device';
 import { BookingPush } from './booking-push';
-import { BookingEvent } from './push-message';
 
 const event: BookingEvent = {
   notificationId: 'n1',

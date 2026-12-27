@@ -1,13 +1,5 @@
+import { BookingEvent } from '../booking/booking-event';
 import { PushLanguage } from '../devices/device';
-
-export interface BookingEvent {
-  notificationId: string;
-  clientId: string;
-  clientName: string;
-  serviceName: string;
-  date: string;
-  time: string;
-}
 
 export interface PushMessage {
   title: string;

@@ -9,6 +9,8 @@ import { FIREBASE_APP } from '../firebase/firebase-app';
 import { Device } from './device';
 import { DeviceStore } from './device-store';
 
+const PHONES_PER_MASTER = 10;
+
 @Injectable()
 export class FirestoreDeviceStore implements DeviceStore {
   constructor(@Inject(FIREBASE_APP) private readonly app: App) {}
@@ -36,7 +38,7 @@ export class FirestoreDeviceStore implements DeviceStore {
   }
 
   async list(uid: string): Promise<Device[]> {
-    const devices = await this.ownedBy(uid).get();
+    const devices = await this.ownedBy(uid).limit(PHONES_PER_MASTER).get();
 
     return devices.docs.map(
       (device) => ({ ...device.data(), token: device.id }) as Device,

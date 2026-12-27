@@ -8,13 +8,14 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 - **Backend stage** (order set by the user): server, account deletion, online booking, SMS,
   subscription. The first two are done.
 - **Online booking.** The server, the page and the Worker are live. The app screen
-  saves its settings (Y-121), but releases hide it until step 2. Mockup of the notifications:
+  saves its settings (Y-121), but releases hide it until step 3. Mockup of the notifications:
   https://claude.ai/artifact/MQA5UkSAnyXjnwz6YEc6Ag
   1. **Y-126 permanent link:** she types the address once, when she first turns online booking on, and
      confirms it; then the app locks it and the server refuses another. After account deletion: "not
      found", held for 14 days. Now it is freed at once, and clients could reach another master. A
      Firestore TTL policy cannot free it: it needs billing.
-  2. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
+  2. **Y-125 push, server:** done; the APNs key is still to be put on Railway.
+  3. **Y-132 push, app:** a switch on the «Онлайн-запис» screen. After Y-126, remove `#if DEBUG`
      around the Profile row, the bell in Розклад and the notifications listener: a master must not get
      bookings she is not told about.
   - Check live: "Додати в календар" inside Instagram.

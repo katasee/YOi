@@ -28,8 +28,8 @@ export class AccountController {
   @UseGuards(RecentSignInGuard)
   async delete(@CurrentUser() user: VerifiedUser): Promise<void> {
     await this.bookingStore.releasePage(user.uid);
-    await this.deviceStore.removeAll(user.uid);
     await this.store.deleteUserData(user.uid);
+    await this.deviceStore.removeAll(user.uid);
     this.logger.log(`Account data deleted: ${user.uid}`);
   }
 }

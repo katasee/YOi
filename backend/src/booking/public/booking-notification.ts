@@ -1,4 +1,4 @@
-import { BookingEvent } from '../../push/push-message';
+import { BookingEvent } from '../booking-event';
 import { BookedSlot } from '../booking-store';
 
 export interface BookingNotification {

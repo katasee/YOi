@@ -4524,19 +4524,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The address is free"
+            "value" : "This link is available."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adres jest wolny"
+            "value" : "Ten link jest wolny."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Адреса вільна"
+            "value" : "Це посилання вільне."
           }
         }
       }

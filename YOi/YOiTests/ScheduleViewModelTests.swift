@@ -744,6 +744,18 @@ struct ScheduleViewModelTests {
         #expect(fixture.toastCenter.message == nil)
     }
 
+    @Test(arguments: [true, false])
+    func aPushKeepsThePushedScreenOnlyUnderAPopup(isUnderPopup: Bool) {
+        let viewModel = Fixture().viewModel
+        viewModel.destination = .notifications
+
+        viewModel.openBooking(notification(client: "a").reference, keepsPushedScreen: isUnderPopup)
+
+        #expect((viewModel.destination == .notifications) == isUnderPopup)
+        #expect(viewModel.requestedBookingId == "n")
+        #expect(DateFormat.date.string(from: viewModel.selectedDate) == "2026-12-11")
+    }
+
     @Test func aNotificationWaitsForTheWindows() async {
         let fixture = Fixture(slots: [onlineBooking])
         let viewModel = fixture.viewModel

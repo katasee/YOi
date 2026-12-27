@@ -243,6 +243,11 @@ struct MasterRootView: View {
 
             openToday()
         }
+        .onChange(of: notificationTaps.booking, initial: true) { _, booking in
+            guard let booking else { return }
+
+            openPushed(booking)
+        }
     }
 
     private var isBannerHeld: Bool {
@@ -256,6 +261,13 @@ struct MasterRootView: View {
         case .one(let notification): scheduleViewModel.openBooking(notification)
         case .several: scheduleViewModel.destination = .notifications
         }
+    }
+
+    private func openPushed(_ booking: BookingReference) {
+        selectedTab = .schedule
+        scheduleViewModel.openBooking(booking, keepsPushedScreen: tour.openPopups > 0)
+        notificationFeed.opened(booking.notificationId)
+        notificationTaps.consume()
     }
 
     private func openToday() {

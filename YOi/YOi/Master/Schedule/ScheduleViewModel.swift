@@ -13,7 +13,7 @@ final class ScheduleViewModel {
     var destination: ScheduleDestination?
 
     private(set) var hasLoaded = false
-    private var requestedBooking: BookingNotification?
+    private var requestedBooking: BookingReference?
     private var failedListeners: Set<Listener> = []
     private var slots: [Slot] = []
     private var directory = ClientDirectory(clients: [], isLoaded: false)
@@ -63,7 +63,7 @@ final class ScheduleViewModel {
     }
 
     var requestedBookingId: String? {
-        requestedBooking?.id
+        requestedBooking?.notificationId
     }
 
     private var selectedDayId: String {
@@ -311,8 +311,12 @@ final class ScheduleViewModel {
     }
 
     func openBooking(_ notification: BookingNotification) {
-        openDay(notification.date)
-        requestedBooking = notification
+        openBooking(notification.reference)
+    }
+
+    func openBooking(_ booking: BookingReference, keepsPushedScreen: Bool = false) {
+        openDay(booking.date, keepsPushedScreen: keepsPushedScreen)
+        requestedBooking = booking
     }
 
     func confirmRequestedBooking() async {
@@ -342,11 +346,11 @@ final class ScheduleViewModel {
         return isShowing(requested) ? requested.slotId : nil
     }
 
-    private func isShowing(_ requested: BookingNotification) -> Bool {
+    private func isShowing(_ requested: BookingReference) -> Bool {
         requested.date == selectedDayId && destination == nil
     }
 
-    private static func holds(_ requested: BookingNotification, in slots: [Slot]) -> Bool {
+    private static func holds(_ requested: BookingReference, in slots: [Slot]) -> Bool {
         slots.contains { $0.id == requested.slotId && $0.clientId == requested.clientId }
     }
 

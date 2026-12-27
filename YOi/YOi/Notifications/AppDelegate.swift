@@ -32,15 +32,21 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .list, .sound]
+        guard BookingReference(userInfo: notification.request.content.userInfo) == nil else { return [] }
+
+        return [.banner, .list, .sound]
     }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
-        guard response.notification.request.identifier.hasPrefix(DigestNotification.idPrefix) else { return }
+        let request = response.notification.request
 
-        await taps.received()
+        if let booking = BookingReference(userInfo: request.content.userInfo) {
+            await taps.received(booking)
+        } else if request.identifier.hasPrefix(DigestNotification.idPrefix) {
+            await taps.received()
+        }
     }
 }

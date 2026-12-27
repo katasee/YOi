@@ -1,4 +1,5 @@
-import { ThrottlerModuleOptions } from '@nestjs/throttler';
+import { Inject, Injectable } from '@nestjs/common';
+import { ThrottlerGuard, ThrottlerModuleOptions } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { timingSafeEqual } from 'node:crypto';
 import type { IncomingHttpHeaders } from 'node:http';
@@ -19,16 +20,21 @@ export function proxySecret(env: NodeJS.ProcessEnv): string | undefined {
   return undefined;
 }
 
-export function throttlerOptions(
-  proxySecret: string | undefined,
-): ThrottlerModuleOptions {
-  return {
-    throttlers: [{ ttl: 60_000, limit: PAGE_REQUESTS_PER_MINUTE }],
-    getTracker: (request) => {
-      const { headers, ip } = request as Request;
-      return clientIp(headers, ip ?? '', proxySecret);
-    },
-  };
+export const PROXY_SECRET = Symbol('PROXY_SECRET');
+
+export const THROTTLER_OPTIONS: ThrottlerModuleOptions = {
+  throttlers: [{ ttl: 60_000, limit: PAGE_REQUESTS_PER_MINUTE }],
+};
+
+@Injectable()
+export class ClientThrottlerGuard extends ThrottlerGuard {
+  @Inject(PROXY_SECRET) private readonly proxySecret: string | undefined;
+
+  protected getTracker({ headers, ip }: Request): Promise<string> {
+    return super.getTracker({
+      ip: clientIp(headers, ip ?? '', this.proxySecret),
+    });
+  }
 }
 
 export function clientIp(

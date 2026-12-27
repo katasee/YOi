@@ -48,7 +48,7 @@ export class BookingPageController {
     @Param('slug') typed: string,
   ): Promise<{ isFree: boolean }> {
     const slug = normalizeSlug(typed) ?? refuse('slug');
-    const state = await this.store.findSlug(uid, slug);
+    const state = await this.store.loadSlugState(uid, slug);
     const refusal = checkSlug({ ...state, uid, slug, now: this.clock.now() });
 
     return { isFree: refusal === null };

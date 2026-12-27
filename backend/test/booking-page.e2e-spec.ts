@@ -166,6 +166,22 @@ describe('GET /booking-page/slugs/:slug', () => {
     expect(over.body).toEqual({ isFree: true });
   });
 
+  it('says that only her own address is free once she has one', async () => {
+    bookingStore.slugOwners.set('anya', 'u1');
+    bookingStore.pages.set('u1', {
+      isEnabled: true,
+      slug: 'anya',
+      displayName: 'Аня',
+      timeZone: 'Europe/Warsaw',
+    });
+
+    const own = await checkSlug('anya').expect(200);
+    const other = await checkSlug('olya').expect(200);
+
+    expect(own.body).toEqual({ isFree: true });
+    expect(other.body).toEqual({ isFree: false });
+  });
+
   it('refuses an address no page can have', async () => {
     const response = await checkSlug('ab').expect(400);
 

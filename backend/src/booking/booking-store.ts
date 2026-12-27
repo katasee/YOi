@@ -37,7 +37,7 @@ export type BookingCheck = (target: BookingTarget) => Refusal | null;
 
 export interface BookingStore {
   savePage(uid: string, save: PageSave, check: SlugCheck): Promise<void>;
-  findSlug(uid: string, slug: string): Promise<SlugState>;
+  loadSlugState(uid: string, slug: string): Promise<SlugState>;
   hasOfferedService(uid: string): Promise<boolean>;
   findPage(slug: string): Promise<FoundPage | null>;
   loadOffer(uid: string, fromDate: string): Promise<StoredOffer>;

@@ -72,7 +72,7 @@ export class FakeBookingStore implements BookingStore {
     return Promise.resolve();
   }
 
-  findSlug(uid: string, slug: string): Promise<SlugState> {
+  loadSlugState(uid: string, slug: string): Promise<SlugState> {
     return Promise.resolve(this.slugState(uid, slug));
   }
 

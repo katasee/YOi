@@ -50,3 +50,10 @@ the API key is committed.
   verification.
 - A signed-in user with no `users/{uid}` document gets one recreated, not a sign-out: otherwise a
   half-finished sign-up locks the email out.
+
+## App Store privacy answers
+
+- App Store Connect lists **10 data types on purpose**, more than `PrivacyInfo.xcprivacy`: Apple counts
+  what the SDKs collect too. Phone number, coarse location, other usage data, other data and the
+  Analytics purpose of the user and device IDs come from Google Sign-In; other diagnostic data from
+  Firebase. Do not remove them as unused; compare with the SDKs' own privacy manifests after an update.

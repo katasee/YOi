@@ -12,8 +12,13 @@ struct BookingNotification: Identifiable, Equatable {
     let createdAt: Date
     var isSeen: Bool
 
-    var slotId: String {
-        Slot.documentId(date: date, time: time)
+    var reference: BookingReference {
+        BookingReference(
+            notificationId: id,
+            clientId: clientId,
+            date: date,
+            time: time
+        )
     }
 
     static func historyStart(now: Date) -> Date {

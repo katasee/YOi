@@ -198,5 +198,6 @@ struct OnlineBookingView: View {
             onOpenServices: {}
         )
     }
+    .environment(OnlineBookingPreviewData.pushSetting())
 }
 #endif

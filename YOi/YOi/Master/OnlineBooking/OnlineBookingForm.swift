@@ -23,6 +23,8 @@ struct OnlineBookingForm: View {
 
             BookingToggleCard(isEnabled: $viewModel.page.isEnabled)
 
+            BookingPushCard()
+
             link
                 .id(BookingPageField.slug)
 
@@ -84,6 +86,7 @@ struct OnlineBookingForm: View {
             .padding()
     }
     .background(Color.background)
+    .environment(OnlineBookingPreviewData.pushSetting())
     .task { await viewModel.observePage() }
     .task { await viewModel.observeServices() }
 }

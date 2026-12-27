@@ -29,7 +29,7 @@ final class BookWindowUITests: XCTestCase {
         let match = app.buttons["Anna, @anna.brows"]
         XCTAssertTrue(match.waitForExistence(timeout: 5))
         match.tap()
-        app.staticTexts["Manicure"].tap()
+        app.staticTexts["Manicure"].tapWhenStill()
         app.buttons["Book"].tap()
 
         XCTAssertTrue(app.dayRow(at: "10:00 AM", containing: "Anna, Manicure").waitForExistence(timeout: 5))

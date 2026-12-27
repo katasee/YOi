@@ -18,6 +18,7 @@ struct MasterRootView: View {
     @State private var deviceCalendar: DeviceCalendar
     @State private var googleCalendar: GoogleCalendar
     @State private var morningDigest: MorningDigest
+    @State private var bookingPush: BookingPushSetting
     @State private var refusalAlerts: RefusalAlerts
     @State private var offlineWarning: OfflineWarning
     @State private var notificationFeed: BookingNotificationFeed
@@ -28,6 +29,7 @@ struct MasterRootView: View {
         profile: UserProfile,
         repositories: AppRepositories,
         notificationTaps: NotificationTaps,
+        pushDevice: BookingPushDevice,
         onSignOut: @escaping () -> Void,
         onAccountDeleted: @escaping () -> Void
     ) {
@@ -51,6 +53,13 @@ struct MasterRootView: View {
                 slotRepository: repositories.slots,
                 eventRepository: repositories.events,
                 clientRepository: repositories.clients
+            )
+        )
+        _bookingPush = State(
+            initialValue: BookingPushSetting(
+                device: pushDevice,
+                scheduler: repositories.notifications,
+                toastCenter: toastCenter
             )
         )
         _refusalAlerts = State(initialValue: RefusalAlerts(slotRepository: repositories.slots))
@@ -129,6 +138,7 @@ struct MasterRootView: View {
                     .environment(deviceCalendar)
                     .environment(googleCalendar)
                     .environment(morningDigest)
+                    .environment(bookingPush)
                     .environment(offlineWarning)
                     .environment(notificationFeed)
                     .environment(\.currency, currencySetting.currency)
@@ -183,16 +193,17 @@ struct MasterRootView: View {
         .task {
             await statsViewModel.syncMonthArchive()
         }
-        #if DEBUG
         .task(id: notificationFeed.attempt) {
             await notificationFeed.observe()
         }
-        #endif
         .task {
             await deviceCalendar.observeChanges()
         }
         .task {
             await morningDigest.observe()
+        }
+        .task {
+            await bookingPush.refreshAtLaunch()
         }
         .task {
             await refusalAlerts.observe()
@@ -215,6 +226,10 @@ struct MasterRootView: View {
                 await morningDigest.refreshAccess()
             }
 
+            Task {
+                await bookingPush.refreshAccess()
+            }
+
             guard selectedTab == .schedule else { return }
 
             Task {
@@ -225,6 +240,11 @@ struct MasterRootView: View {
             guard opensToday else { return }
 
             openToday()
+        }
+        .onChange(of: notificationTaps.booking, initial: true) { _, booking in
+            guard let booking else { return }
+
+            openPushed(booking)
         }
     }
 
@@ -241,6 +261,13 @@ struct MasterRootView: View {
         }
     }
 
+    private func openPushed(_ booking: BookingReference) {
+        selectedTab = .schedule
+        scheduleViewModel.openBooking(booking, keepsPushedScreen: tour.openPopups > 0)
+        notificationFeed.opened(booking.notificationId)
+        notificationTaps.consume()
+    }
+
     private func openToday() {
         selectedTab = .schedule
         scheduleViewModel.openDay(DateFormat.date.string(from: .now), keepsPushedScreen: tour.openPopups > 0)
@@ -254,6 +281,7 @@ struct MasterRootView: View {
         profile: ProfilePreviewData.profile,
         repositories: .fake(),
         notificationTaps: NotificationTaps(),
+        pushDevice: BookingPushDevice(registrar: FakePushRegistrar(), repository: FakeDeviceRepository()),
         onSignOut: {},
         onAccountDeleted: {}
     )

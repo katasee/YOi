@@ -251,7 +251,7 @@ final class OnlineBookingViewModel {
 
     private func showFailure(_ error: Error) {
         if error as? BookingPageError == .network {
-            toastCenter.show(.bookingPageOffline)
+            toastCenter.show(.offline)
         } else {
             toastCenter.reportSaveFailure()
         }
@@ -265,9 +265,5 @@ private extension ToastMessage {
 
     static var bookingPageClosed: ToastMessage {
         ToastMessage(text: String(localized: "onlineBooking.closed"), style: .success)
-    }
-
-    static var bookingPageOffline: ToastMessage {
-        ToastMessage(text: String(localized: "onlineBooking.failure.network"), style: .failure)
     }
 }

@@ -34,6 +34,8 @@ with its guard removed.
 
 - One `<Flow>UITests` class per flow, launched with `launchedOnFakes()`, in English. Find controls by
   their text or label; no `accessibilityIdentifier` in production code.
+- A control that is still sliding, as after the keyboard hides, is tapped with `tapWhenStill()`: a plain
+  `tap()` lands on what has moved into its old place.
 - `waitForExistence(timeout: 5)`, never a sleep. Reuse the shared seed in `AppRepositories.fake(now:)`.
 - Work on tomorrow (`showTomorrow()`), which is always in the future. Never swipe a day list: the
   row takes the swipe.

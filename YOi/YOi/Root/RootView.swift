@@ -2,19 +2,27 @@ import SwiftUI
 
 struct RootView: View {
     @State private var viewModel: RootViewModel
+    @State private var pushDevice: BookingPushDevice
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
     private let repositories: AppRepositories
     private let notificationTaps: NotificationTaps
 
-    init(repositories: AppRepositories, notificationTaps: NotificationTaps) {
+    init(
+        repositories: AppRepositories,
+        notificationTaps: NotificationTaps,
+        pushRegistrar: PushRegistrar
+    ) {
         self.repositories = repositories
         self.notificationTaps = notificationTaps
+        let pushDevice = BookingPushDevice(registrar: pushRegistrar, repository: repositories.devices)
+        _pushDevice = State(initialValue: pushDevice)
         _viewModel = State(
             initialValue: RootViewModel(
                 repository: repositories.auth,
                 googleCalendar: repositories.googleCalendar,
-                notifications: repositories.notifications
+                notifications: repositories.notifications,
+                pushDevice: pushDevice
             )
         )
     }
@@ -48,6 +56,7 @@ struct RootView: View {
                     profile: profile,
                     repositories: repositories,
                     notificationTaps: notificationTaps,
+                    pushDevice: pushDevice,
                     onSignOut: { Task { await viewModel.signOut() } },
                     onAccountDeleted: { Task { await viewModel.reset() } }
                 )
@@ -63,6 +72,10 @@ struct RootView: View {
 
 #if DEBUG
 #Preview {
-    RootView(repositories: .fake(), notificationTaps: NotificationTaps())
+    RootView(
+        repositories: .fake(),
+        notificationTaps: NotificationTaps(),
+        pushRegistrar: FakePushRegistrar()
+    )
 }
 #endif

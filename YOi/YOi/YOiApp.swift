@@ -37,8 +37,12 @@ struct YOiApp: App {
             if Self.isHostingTests {
                 Color.clear
             } else {
-                RootView(repositories: repositories, notificationTaps: appDelegate.taps)
-                    .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
+                RootView(
+                    repositories: repositories,
+                    notificationTaps: appDelegate.taps,
+                    pushRegistrar: appDelegate.pushRegistrar
+                )
+                .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
             }
         }
     }

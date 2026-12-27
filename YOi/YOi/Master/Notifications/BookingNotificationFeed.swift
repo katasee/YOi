@@ -74,6 +74,10 @@ final class BookingNotificationFeed {
         dismissBanner()
     }
 
+    func opened(_ id: String) {
+        markSeen([id])
+    }
+
     func listOpened() {
         isListOpen = true
         bannerIds = []

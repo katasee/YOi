@@ -122,6 +122,24 @@ struct BookingNotificationFeedTests {
         #expect(feed.hasUnseen)
     }
 
+    @Test func aBookingOpenedFromAPushLeavesTheBanner() {
+        let (repository, feed) = stored([a, b])
+        feed.receive([b, a])
+
+        feed.opened("a")
+
+        #expect(feed.banner == .one(b))
+        #expect(repository.seenIds == ["a"])
+    }
+
+    @Test func aPushOpenedBeforeTheFirstSnapshotMakesNoBanner() {
+        feed.opened("a")
+        feed.receive([a])
+
+        #expect(feed.banner == nil)
+        #expect(feed.hasUnseen == false)
+    }
+
     @Test func aBannerOfSeveralOrASwipedOneStoresNothing() {
         let (repository, feed) = stored([a, b])
         feed.receive([a, b])

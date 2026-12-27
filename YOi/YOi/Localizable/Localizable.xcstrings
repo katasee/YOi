@@ -4805,6 +4805,72 @@
         }
       }
     },
+    "onlineBooking.push.denied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To hear about new bookings, turn on notifications for YOi in iPhone Settings."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby wiedzieć o nowych wizytach, włącz powiadomienia dla YOi w ustawieniach iPhone'a."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб дізнаватися про нові записи, увімкніть сповіщення для YOi в налаштуваннях iPhone."
+          }
+        }
+      }
+    },
+    "onlineBooking.push.footer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notification comes to this phone, even when YOi is closed."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienie przyjdzie na ten telefon, nawet gdy YOi jest zamknięte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сповіщення прийде на цей телефон, навіть коли YOi закрито."
+          }
+        }
+      }
+    },
+    "onlineBooking.push.toggle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify me about new bookings"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadamiaj o nowych wizytach"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сповіщати про нові записи"
+          }
+        }
+      }
+    },
     "onlineBooking.ready.copy" : {
       "localizations" : {
         "en" : {

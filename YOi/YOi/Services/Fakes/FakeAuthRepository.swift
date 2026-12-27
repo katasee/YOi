@@ -3,6 +3,7 @@ import Foundation
 #if DEBUG
 final class FakeAuthRepository: AuthRepository {
     private let profile: UserProfile
+    private var isSignedOut = false
 
     let isEmailVerified: Bool
 
@@ -11,7 +12,7 @@ final class FakeAuthRepository: AuthRepository {
         self.isEmailVerified = isEmailVerified
     }
 
-    var currentUserId: String? { profile.uid }
+    var currentUserId: String? { isSignedOut ? nil : profile.uid }
 
     var currentEmail: String? { profile.email }
 
@@ -29,7 +30,9 @@ final class FakeAuthRepository: AuthRepository {
 
     func signInWithGoogle(_ credential: GoogleIDCredential) async throws {}
 
-    func signOut() async throws {}
+    func signOut() async throws {
+        isSignedOut = true
+    }
 
     func fetchProfile() async throws -> UserProfile {
         profile

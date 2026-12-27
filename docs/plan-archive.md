@@ -6,6 +6,20 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-131 — The lost tap on a service was the test's** (no app change). After a client is picked the booking
+  popup slides down for about half a second. `BookWindowUITests` read the chip's place during the slide
+  and, on a busy Mac, tapped what had moved there: the regular booking row. By hand on a phone the
+  service is picked normally (user). The test now waits with `tapWhenStill()`.
+
+- **Y-132 — Push about an online booking, app.** A switch "Сповіщати про нові записи" under "Приймати записи
+  онлайн": per phone, off at first, applied at once, and usable while the page is closed. Online booking is
+  no longer debug-only.
+  - A tap opens the day with the booking highlighted and marks it seen, so no banner repeats it. With YOi
+    open there is no push, only the banner.
+  - Sign-out waits for the server 3 seconds at most: `unregister` alone stops the pushes, and Apple's `410`
+    makes the server forget the phone later. Account deletion sends nothing: the server has already done it.
+  - A failed refresh at launch is silent and leaves the switch on.
+
 - **Y-126 — A permanent booking address** (still debug-only until Y-125). She types it once; before the
   first save a popup shows it in full and says it cannot be changed. Then the field is gone: the link
   with Copy and Share, and "Помилилися в адресі? Напишіть у підтримку". The server refuses another

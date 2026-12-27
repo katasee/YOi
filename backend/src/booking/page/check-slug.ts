@@ -24,9 +24,12 @@ export function checkSlug(claim: SlugClaim): SlugRefusal | null {
   if (holder === null) {
     return null;
   }
-  const isFree = 'uid' in holder ? holder.uid === uid : holder.heldUntil <= now;
+  if ('uid' in holder) {
+    return holder.uid === uid ? null : 'slug-taken';
+  }
+  const isUnfinishedDeletion = savedSlug === slug;
 
-  return isFree ? null : 'slug-taken';
+  return isUnfinishedDeletion || holder.heldUntil <= now ? null : 'slug-taken';
 }
 
 export function slugHeldUntil(releasedAt: Date): Date {

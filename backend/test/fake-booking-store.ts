@@ -66,6 +66,7 @@ export class FakeBookingStore implements BookingStore {
       return Promise.reject(new SlugRefusedError(refusal));
     }
     this.deleteExpiredHolds(now);
+    this.heldSlugs.delete(page.slug);
     this.slugOwners.set(page.slug, uid);
     this.pages.set(uid, page);
     return Promise.resolve();

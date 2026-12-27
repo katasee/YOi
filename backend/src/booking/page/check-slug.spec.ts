@@ -47,6 +47,13 @@ describe('checkSlug', () => {
     expect(checkSlug(claim({ holder: { heldUntil } }))).toBe('slug-taken');
   });
 
+  it('gives a held address back when her account deletion did not finish', () => {
+    const heldUntil = new Date(now.getTime() + 1);
+    const unfinished = claim({ savedSlug: 'anya', holder: { heldUntil } });
+
+    expect(checkSlug(unfinished)).toBeNull();
+  });
+
   it('frees a held address at its date', () => {
     expect(checkSlug(claim({ holder: { heldUntil: now } }))).toBeNull();
   });

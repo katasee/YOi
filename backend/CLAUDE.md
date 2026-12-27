@@ -46,6 +46,8 @@ touches `backend/` deploys.**
 - A booking is one transaction: on a conflict Firestore retries it, and the retry finds the window
   taken. Ids from a client must refuse `.`, `..` and `__x__`, which Firestore reserves.
 - A client or booking written here must have the shape the app writes and `firestore.rules` checks.
+- Expired notifications are deleted with the master's next booking, not by a Firestore TTL policy: TTL
+  needs billing, and the project is on the free plan.
 - A public response returns only what the page shows. "Today" and the lead time are in the page's
   saved zone.
 - The slug rules exist in the app too: change both together.

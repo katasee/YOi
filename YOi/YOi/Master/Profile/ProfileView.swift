@@ -11,6 +11,7 @@ struct ProfileView: View {
     @State private var viewModel: ProfileViewModel
     @State private var popup: Popup?
     @Environment(\.openURL) private var openURL
+    @Environment(ToastCenter.self) private var toastCenter: ToastCenter?
     @Environment(\.currency) private var currency
     @Environment(\.authorizationController) private var authorizationController
 
@@ -187,11 +188,21 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: ProfileMetrics.Spacing.sectionLabelSpacing) {
             SectionLabel(titleKey: "profile.section.about")
 
-            ProfileActionRow(
-                titleKey: "profile.action.privacy",
-                systemImage: "hand.raised",
-                action: openPrivacyPolicy
-            )
+            VStack(spacing: 0) {
+                ProfileActionRow(
+                    titleKey: "profile.action.support",
+                    systemImage: "questionmark.circle",
+                    action: writeToSupport
+                )
+
+                divider
+
+                ProfileActionRow(
+                    titleKey: "profile.action.privacy",
+                    systemImage: "hand.raised",
+                    action: openPrivacyPolicy
+                )
+            }
             .padding(.horizontal, ProfileMetrics.Spacing.cardPadding)
             .padding(.vertical, ProfileMetrics.Spacing.listVerticalPadding)
             .cardSurface(padding: 0, cornerRadius: ProfileMetrics.Size.cardCornerRadius)
@@ -217,6 +228,10 @@ struct ProfileView: View {
                 onDismiss: hidePopup
             )
         }
+    }
+
+    private func writeToSupport() {
+        openURL.writeToSupport(toastCenter: toastCenter)
     }
 
     private func openPrivacyPolicy() {

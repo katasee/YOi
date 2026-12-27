@@ -18,6 +18,10 @@ import {
   BookingRequest,
   ClientContact,
 } from '../src/booking/public/booking-request';
+import {
+  BookingNotification,
+  bookingNotification,
+} from '../src/booking/public/booking-notification';
 import { BookingRefusedError } from '../src/booking/public/check-booking';
 import { StoredService } from '../src/booking/public/offered-services';
 import { StoredSlot } from '../src/booking/public/offered-windows';
@@ -47,6 +51,7 @@ export class FakeBookingStore implements BookingStore {
   readonly services = new Map<string, StoredService[]>();
   readonly slots = new Map<string, BookedStoredSlot[]>();
   readonly clients = new Map<string, StoredClient[]>();
+  readonly notifications = new Map<string, BookingNotification[]>();
 
   savePage(uid: string, save: PageSave, check: SlugCheck): Promise<void> {
     const { page, now } = save;
@@ -103,7 +108,7 @@ export class FakeBookingStore implements BookingStore {
     booking: NewBooking,
     check: BookingCheck,
   ): Promise<BookedSlot> {
-    const { request } = booking;
+    const { request, now } = booking;
     const slots = this.slots.get(uid) ?? [];
     const slot = slots.find((stored) => stored.id === request.slotId) ?? null;
     const service =
@@ -124,12 +129,17 @@ export class FakeBookingStore implements BookingStore {
       servicePrice: service.price,
       bookedOnline: true,
     });
-    return Promise.resolve({
+    const booked = {
       date: slot.date,
       time: slot.time,
       serviceName: service.name,
       servicePrice: service.price,
-    });
+    };
+    this.notifications.set(uid, [
+      ...(this.notifications.get(uid) ?? []),
+      bookingNotification(booked, client, request.name, now),
+    ]);
+    return Promise.resolve(booked);
   }
 
   private slugHolder(slug: string): SlugHolder | null {

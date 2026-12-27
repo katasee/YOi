@@ -24,7 +24,7 @@ private struct BookingBannerModifier: ViewModifier {
     }
 
     private func open(_ banner: BookingBanner) {
-        feed.dismissBanner()
+        feed.bannerOpened()
         onOpen(banner)
     }
 }

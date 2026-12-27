@@ -8,24 +8,29 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 - **Backend stage** (order set by the user): server, account deletion, online booking, SMS,
   subscription. The first two are done.
 - **Online booking.** The server, the page and the Worker are live. The app screen
-  saves its settings (Y-121), but releases hide it until step 3. Mockup of the notifications:
+  saves its settings (Y-121), but releases hide it until step 2. Mockup of the notifications:
   https://claude.ai/artifact/MQA5UkSAnyXjnwz6YEc6Ag
-  1. **Y-124 notifications, logic:** the server writes one with each booking and keeps what she has
-     seen; a tap opens the booking. Remove `-sampleNotifications` (Y-123).
-  2. **Y-126 permanent link:** she types the address once, when she first turns online booking on, and
+  1. **Y-126 permanent link:** she types the address once, when she first turns online booking on, and
      confirms it; then the app locks it and the server refuses another. After account deletion: "not
-     found", held for 14 days. Now it is freed at once, and clients could reach another master.
-  3. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
-     around the Profile row and the bell in Розклад: a master must not get bookings she is not told about.
+     found", held for 14 days. Now it is freed at once, and clients could reach another master. A
+     Firestore TTL policy cannot free it: it needs billing.
+  2. **Y-125 push,** by a switch on the «Онлайн-запис» screen; may be split. Then remove `#if DEBUG`
+     around the Profile row, the bell in Розклад and the notifications listener: a master must not get
+     bookings she is not told about.
   - Check live: "Додати в календар" inside Instagram.
   - Before clients get links: a section for them in the privacy policy, and the 14 days of Y-126.
 - **SMS**, after online booking: automatic messages to clients who left a phone, a cancel included.
 
 ## Next
 
-1. **Google Calendar.** Verification submitted on 2026-12-17, under review. Meanwhile: conflicts with
+1. **Y-131 A tap on a service is lost right after picking a client.** `BookWindowUITests` fails at its last
+   step on `main` too (3 of 3 finished runs, 2026-12-27): the booking is saved with no service and no
+   price. The recording shows the popup moving as the keyboard hides; that the tap lands in that
+   movement is a guess. First try it by hand on a phone: if a quick tap is lost there, fix the popup,
+   otherwise the test's wait.
+2. **Google Calendar.** Verification submitted on 2026-12-17, under review. Meanwhile: conflicts with
    events (events block like plans; design paused, decisions made). Once verified, drop `#if DEBUG`.
-2. **Tests** against the Firebase emulator: security rules, the main flows end to end, the
+3. **Tests** against the Firebase emulator: security rules, the main flows end to end, the
    repositories. Later: snapshot tests; performance only if Статистика feels slow.
 
 ## Backlog (no order)

@@ -4,12 +4,20 @@ import Observation
 @Observable
 final class BookingNotificationFeed {
     private(set) var notifications: [BookingNotification] = []
+    private(set) var hasLoaded = false
+    private(set) var hasFailed = false
+    private(set) var attempt = 0
     var isHeld = false
     private var isListOpen = false
     private var announcedIds: Set<String> = []
     private var bannerIds: Set<String> = []
     private var newRowIds: Set<String> = []
     private var seenIds: Set<String> = []
+    private let repository: BookingNotificationRepository
+
+    init(repository: BookingNotificationRepository) {
+        self.repository = repository
+    }
 
     var hasUnseen: Bool {
         unseen.isEmpty == false
@@ -25,6 +33,20 @@ final class BookingNotificationFeed {
         guard let first = waiting.first else { return nil }
 
         return waiting.count == 1 ? .one(first) : .several(waiting)
+    }
+
+    func observe() async {
+        do {
+            for try await notifications in repository.observeNotifications() {
+                hasLoaded = true
+                hasFailed = false
+                receive(notifications)
+            }
+        } catch {
+            hasLoaded = true
+            hasFailed = true
+            notifications = []
+        }
     }
 
     func receive(_ notifications: [BookingNotification]) {
@@ -44,10 +66,22 @@ final class BookingNotificationFeed {
         bannerIds = []
     }
 
+    func bannerOpened() {
+        if case .one(let notification) = banner {
+            markSeen([notification.id])
+        }
+
+        dismissBanner()
+    }
+
     func listOpened() {
         isListOpen = true
         bannerIds = []
         markUnseenAsNewRows()
+
+        if hasFailed {
+            attempt += 1
+        }
     }
 
     func listClosed() {
@@ -66,6 +100,13 @@ final class BookingNotificationFeed {
     private func markUnseenAsNewRows() {
         let ids = unseen.map(\.id)
         newRowIds.formUnion(ids)
+        markSeen(ids)
+    }
+
+    private func markSeen(_ ids: [String]) {
+        guard ids.isEmpty == false else { return }
+
         seenIds.formUnion(ids)
+        try? repository.markSeen(ids: ids)
     }
 }

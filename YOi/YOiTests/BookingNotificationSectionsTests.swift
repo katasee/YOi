@@ -36,6 +36,7 @@ struct BookingNotificationSectionsTests {
     private func notification(_ id: String, createdAt: Date) -> BookingNotification {
         BookingNotification(
             id: id,
+            clientId: "olena",
             clientName: "Олена",
             serviceName: "Стрижка",
             date: "2026-12-25",

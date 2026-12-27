@@ -4,7 +4,7 @@ import Testing
 
 @MainActor
 struct BookingNotificationFeedTests {
-    private let feed = BookingNotificationFeed()
+    private let feed = BookingNotificationFeed(repository: FakeBookingNotificationRepository())
     private let a = notification("a", hour: 9)
     private let b = notification("b", hour: 10)
     private let c = notification("c", hour: 11)
@@ -102,6 +102,69 @@ struct BookingNotificationFeedTests {
         #expect(feed.banner == .one(a))
     }
 
+    @Test func openingTheListStoresEveryUnseenOne() {
+        let (repository, feed) = stored([a, b])
+        feed.receive([a, b])
+        feed.listOpened()
+
+        #expect(repository.seenIds == ["a", "b"])
+    }
+
+    @Test func openingAOneBookingBannerStoresOnlyThatOne() {
+        let (repository, feed) = stored([a, b])
+        feed.receive([a])
+        feed.dismissBanner()
+        feed.receive([b, a])
+        feed.bannerOpened()
+
+        #expect(repository.seenIds == ["b"])
+        #expect(feed.banner == nil)
+        #expect(feed.hasUnseen)
+    }
+
+    @Test func aBannerOfSeveralOrASwipedOneStoresNothing() {
+        let (repository, feed) = stored([a, b])
+        feed.receive([a, b])
+        feed.dismissBanner()
+        let afterSwipe = repository.seenIds
+        feed.receive([c, a, b])
+        feed.dismissBanner()
+
+        let (other, several) = stored([a, b])
+        several.receive([a, b])
+        several.bannerOpened()
+
+        #expect(afterSwipe.isEmpty)
+        #expect(other.seenIds.isEmpty)
+    }
+
+    @Test func aFailedListenerIsNotAnEmptyListAndCanBeRetried() async {
+        let (repository, feed) = stored([a])
+        let first = Task { await feed.observe() }
+        await eventually { feed.notifications == [a] }
+
+        repository.failListeners()
+        await eventually { feed.hasFailed }
+        await first.value
+        let attempt = feed.attempt
+        feed.listOpened()
+
+        #expect(feed.notifications.isEmpty)
+        #expect(feed.attempt == attempt + 1)
+
+        let second = Task { await feed.observe() }
+        defer { second.cancel() }
+        await eventually { feed.hasFailed == false && feed.notifications.map(\.id) == ["a"] }
+    }
+
+    private func stored(
+        _ notifications: [BookingNotification]
+    ) -> (FakeBookingNotificationRepository, BookingNotificationFeed) {
+        let repository = FakeBookingNotificationRepository(notifications: notifications)
+
+        return (repository, BookingNotificationFeed(repository: repository))
+    }
+
     private static func notification(
         _ id: String,
         hour: Int,
@@ -109,6 +172,7 @@ struct BookingNotificationFeedTests {
     ) -> BookingNotification {
         BookingNotification(
             id: id,
+            clientId: "olena",
             clientName: "Олена",
             serviceName: "Стрижка",
             date: "2026-12-25",

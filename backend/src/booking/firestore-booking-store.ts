@@ -27,12 +27,14 @@ import {
   SlugHolder,
   SlugRefusedError,
 } from './page/check-slug';
+import { bookingNotification } from './public/booking-notification';
 import { BookingRequest, ClientContact } from './public/booking-request';
 import { BookingRefusedError } from './public/check-booking';
 import { StoredService } from './public/offered-services';
 import { StoredSlot } from './public/offered-windows';
 
 const EXPIRED_HOLDS_PER_WRITE = 100;
+const EXPIRED_PER_BOOKING = 100;
 
 @Injectable()
 export class FirestoreBookingStore implements BookingStore {
@@ -164,12 +166,20 @@ export class FirestoreBookingStore implements BookingStore {
       `${path}/services/${request.serviceId}`,
     );
     const clients = this.firestore.collection(`${path}/clients`);
+    const notifications = this.firestore.collection(
+      `${path}/bookingNotifications`,
+    );
     const [field, value] = clientKey(request.contact);
 
     return this.firestore.runTransaction(async (transaction) => {
-      const [[slotDoc, serviceDoc], found] = await Promise.all([
+      const [[slotDoc, serviceDoc], found, expired] = await Promise.all([
         transaction.getAll(slotRef, serviceRef),
         transaction.get(clients.where(field, '==', value).limit(1)),
+        transaction.get(
+          notifications
+            .where('expiresAt', '<=', now)
+            .limit(EXPIRED_PER_BOOKING),
+        ),
       ]);
       const slot = stored<StoredSlot>(slotDoc);
       const service = stored<StoredService>(serviceDoc);
@@ -195,12 +205,22 @@ export class FirestoreBookingStore implements BookingStore {
         note: FieldValue.delete(),
         bookedOnline: true,
       });
-      return {
+      const booked = {
         date: slot.date,
         time: slot.time,
         serviceName: service.name,
         servicePrice: service.price,
       };
+      const client = { id: clientId, name: existing?.get('name') as unknown };
+
+      transaction.create(
+        notifications.doc(),
+        bookingNotification(booked, client, request.name, now),
+      );
+      expired.docs.forEach((notification) =>
+        transaction.delete(notification.ref),
+      );
+      return booked;
     });
   }
 }

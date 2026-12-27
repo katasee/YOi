@@ -1,8 +1,8 @@
 import { BookingPage } from '../src/booking/page/booking-page';
 import {
-  BookedSlot,
   BookingCheck,
   BookingStore,
+  CompletedBooking,
   FoundPage,
   NewBooking,
   SlugTakenError,
@@ -13,6 +13,7 @@ import {
   ClientContact,
 } from '../src/booking/public/booking-request';
 import {
+  bookingEvent,
   BookingNotification,
   bookingNotification,
 } from '../src/booking/public/booking-notification';
@@ -94,7 +95,7 @@ export class FakeBookingStore implements BookingStore {
     uid: string,
     booking: NewBooking,
     check: BookingCheck,
-  ): Promise<BookedSlot> {
+  ): Promise<CompletedBooking> {
     const { request, now } = booking;
     const slots = this.slots.get(uid) ?? [];
     const slot = slots.find((stored) => stored.id === request.slotId) ?? null;
@@ -122,11 +123,13 @@ export class FakeBookingStore implements BookingStore {
       serviceName: service.name,
       servicePrice: service.price,
     };
-    this.notifications.set(uid, [
-      ...(this.notifications.get(uid) ?? []),
-      bookingNotification(booked, client, request.name, now),
-    ]);
-    return Promise.resolve(booked);
+    const earlier = this.notifications.get(uid) ?? [];
+    const notification = bookingNotification(booked, client, request.name, now);
+    this.notifications.set(uid, [...earlier, notification]);
+    return Promise.resolve({
+      slot: booked,
+      event: bookingEvent(`notification-${earlier.length + 1}`, notification),
+    });
   }
 
   private findOrAddClient(uid: string, request: BookingRequest): StoredClient {

@@ -17,10 +17,12 @@ import {
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { Public } from '../../auth/public.decorator';
+import { BookingPush } from '../../push/booking-push';
 import {
   BookedSlot,
   BOOKING_STORE,
   type BookingStore,
+  CompletedBooking,
   FoundPage,
   NewBooking,
 } from '../booking-store';
@@ -47,6 +49,7 @@ export class PublicBookingController {
   constructor(
     @Inject(BOOKING_STORE) private readonly store: BookingStore,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly push: BookingPush,
   ) {}
 
   @Get(':slug')
@@ -89,10 +92,11 @@ export class PublicBookingController {
       throw new ConflictException({ code: 'closed' });
     }
     const booking = { request, now: this.clock.now() };
-    const booked = await this.bookSlot(uid, booking, page.timeZone);
+    const { slot, event } = await this.bookSlot(uid, booking, page.timeZone);
     this.logger.log(`Online booking: ${uid}`);
-    const startsAt = zonedInstant(booked.date, booked.time, page.timeZone);
-    return { ...booked, startsAt: startsAt.toISOString() };
+    void this.push.notify(uid, event);
+    const startsAt = zonedInstant(slot.date, slot.time, page.timeZone);
+    return { ...slot, startsAt: startsAt.toISOString() };
   }
 
   private async findPage(raw: string): Promise<FoundPage> {
@@ -132,7 +136,7 @@ export class PublicBookingController {
     uid: string,
     booking: NewBooking,
     timeZone: string,
-  ): Promise<BookedSlot> {
+  ): Promise<CompletedBooking> {
     try {
       return await this.store.book(uid, booking, (target) =>
         checkBooking(target, booking.now, timeZone),

@@ -11,16 +11,19 @@ import {
 } from 'firebase-admin/firestore';
 import { FIREBASE_APP } from '../firebase/firebase-app';
 import {
-  BookedSlot,
   BookingCheck,
   BookingStore,
+  CompletedBooking,
   FoundPage,
   NewBooking,
   SlugTakenError,
   StoredOffer,
 } from './booking-store';
 import { BookingPage } from './page/booking-page';
-import { bookingNotification } from './public/booking-notification';
+import {
+  bookingEvent,
+  bookingNotification,
+} from './public/booking-notification';
 import { BookingRequest, ClientContact } from './public/booking-request';
 import { BookingRefusedError } from './public/check-booking';
 import { StoredService } from './public/offered-services';
@@ -126,7 +129,7 @@ export class FirestoreBookingStore implements BookingStore {
     uid: string,
     booking: NewBooking,
     check: BookingCheck,
-  ): Promise<BookedSlot> {
+  ): Promise<CompletedBooking> {
     const path = userPath(uid);
     const { request, now } = booking;
     const slotRef = this.firestore.doc(`${path}/slots/${request.slotId}`);
@@ -181,14 +184,22 @@ export class FirestoreBookingStore implements BookingStore {
       };
       const client = { id: clientId, name: existing?.get('name') as unknown };
 
-      transaction.create(
-        notifications.doc(),
-        bookingNotification(booked, client, request.name, now),
+      const notificationRef = notifications.doc();
+      const notification = bookingNotification(
+        booked,
+        client,
+        request.name,
+        now,
       );
+
+      transaction.create(notificationRef, notification);
       expired.docs.forEach((notification) =>
         transaction.delete(notification.ref),
       );
-      return booked;
+      return {
+        slot: booked,
+        event: bookingEvent(notificationRef.id, notification),
+      };
     });
   }
 }

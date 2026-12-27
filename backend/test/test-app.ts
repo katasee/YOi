@@ -10,9 +10,11 @@ import { CLOCK } from '../src/booking/public/clock';
 import { configureApp } from '../src/configure-app';
 import { DEVICE_STORE } from '../src/devices/device-store';
 import { FIREBASE_APP } from '../src/firebase/firebase-app';
+import { PUSH_SENDER } from '../src/push/push-sender';
 import { FakeAccountStore } from './fake-account-store';
 import { FakeBookingStore } from './fake-booking-store';
 import { FakeDeviceStore } from './fake-device-store';
+import { FakePushSender } from './fake-push-sender';
 import { FakeTokenVerifier } from './fake-token-verifier';
 
 export const TEST_NOW = new Date('2026-12-21T08:00:00Z');
@@ -22,12 +24,14 @@ export interface TestApp {
   accountStore: FakeAccountStore;
   bookingStore: FakeBookingStore;
   deviceStore: FakeDeviceStore;
+  pushSender: FakePushSender;
 }
 
 export async function createTestApp(): Promise<TestApp> {
   const accountStore = new FakeAccountStore();
   const bookingStore = new FakeBookingStore();
   const deviceStore = new FakeDeviceStore();
+  const pushSender = new FakePushSender();
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
   })
@@ -41,6 +45,8 @@ export async function createTestApp(): Promise<TestApp> {
     .useValue(bookingStore)
     .overrideProvider(DEVICE_STORE)
     .useValue(deviceStore)
+    .overrideProvider(PUSH_SENDER)
+    .useValue(pushSender)
     .overrideProvider(CLOCK)
     .useValue({ now: () => TEST_NOW })
     .compile();
@@ -52,5 +58,6 @@ export async function createTestApp(): Promise<TestApp> {
     accountStore,
     bookingStore,
     deviceStore,
+    pushSender,
   };
 }

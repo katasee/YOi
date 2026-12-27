@@ -6,6 +6,11 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-129 — A notification leads to the day, not to the actions** (user). A tap on the banner or a row
+  opens the day, scrolls to the booking and highlights it for 2 seconds. Before, `BookingActionsPopup`
+  opened at once, with "Скасувати запис" in it, though she had not asked to do anything. This replaces
+  the "no step in between" of Y-123. A push tap (Y-125) does the same.
+
 - **Y-124 — Notifications about online bookings, logic** (still debug-only until Y-125). The server writes
   `users/{uid}/bookingNotifications` in the booking's transaction; the bell, the list and the banner
   read it. A tap opens `BookingActionsPopup` once everything the popup reads has loaded; if the

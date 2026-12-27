@@ -14,8 +14,6 @@ final class ScheduleViewModel {
 
     private(set) var hasLoaded = false
     private var requestedBooking: BookingNotification?
-    private var isRequestConfirmed = false
-    private var loadedListeners: Set<Listener> = []
     private var failedListeners: Set<Listener> = []
     private var slots: [Slot] = []
     private var directory = ClientDirectory(clients: [], isLoaded: false)
@@ -59,14 +57,9 @@ final class ScheduleViewModel {
     }
 
     var isRequestedBookingReady: Bool {
-        guard
-            let requested = requestedBooking,
-            hasFailed == false,
-            loadedListeners.isSuperset(of: [.slots, .clients, .plans, .services]),
-            Self.holds(requested, in: slots)
-        else { return false }
+        guard let requested = requestedBooking, hasFailed == false else { return false }
 
-        return isRequestConfirmed || directory.client(for: requested.clientId) != nil
+        return Self.holds(requested, in: slots)
     }
 
     var requestedBookingId: String? {
@@ -233,7 +226,6 @@ final class ScheduleViewModel {
             for try await updatedSlots in slotRepository.observeSlots() {
                 slots = updatedSlots
                 failedListeners.remove(.slots)
-                loadedListeners.insert(.slots)
                 hasLoaded = true
             }
         } catch {
@@ -248,7 +240,6 @@ final class ScheduleViewModel {
             for try await updatedPlans in eventRepository.observeEvents() {
                 plans = updatedPlans
                 failedListeners.remove(.plans)
-                loadedListeners.insert(.plans)
             }
         } catch {
             plans = []
@@ -261,7 +252,6 @@ final class ScheduleViewModel {
             for try await updatedTemplates in templateRepository.observeTemplates() {
                 templates = updatedTemplates
                 failedListeners.remove(.templates)
-                loadedListeners.insert(.templates)
             }
         } catch {
             templates = []
@@ -274,7 +264,6 @@ final class ScheduleViewModel {
             for try await clients in clientRepository.observeClients() {
                 directory = ClientDirectory(clients: clients, isLoaded: true)
                 failedListeners.remove(.clients)
-                loadedListeners.insert(.clients)
             }
         } catch {
             directory = ClientDirectory(clients: [], isLoaded: false)
@@ -287,7 +276,6 @@ final class ScheduleViewModel {
             for try await template in messageTemplateRepository.observe() {
                 messageTemplate = template
                 failedListeners.remove(.messageTemplate)
-                loadedListeners.insert(.messageTemplate)
             }
         } catch {
             messageTemplate = MessageTemplate()
@@ -300,7 +288,6 @@ final class ScheduleViewModel {
             for try await updatedServices in serviceRepository.observeServices() {
                 services = updatedServices
                 failedListeners.remove(.services)
-                loadedListeners.insert(.services)
             }
         } catch {
             services = []
@@ -326,7 +313,6 @@ final class ScheduleViewModel {
     func openBooking(_ notification: BookingNotification) {
         openDay(notification.date)
         requestedBooking = notification
-        isRequestConfirmed = false
     }
 
     func confirmRequestedBooking() async {
@@ -337,13 +323,9 @@ final class ScheduleViewModel {
                 from: requested.date,
                 to: DateFormat.dayId(after: requested.date)
             ),
-            requested == requestedBooking
+            requested == requestedBooking,
+            Self.holds(requested, in: stored) == false
         else { return }
-
-        guard Self.holds(requested, in: stored) == false else {
-            isRequestConfirmed = true
-            return
-        }
 
         requestedBooking = nil
 
@@ -352,14 +334,12 @@ final class ScheduleViewModel {
         }
     }
 
-    func takeRequestedBooking(now: Date = .now) -> BookingActionsViewModel? {
+    func takeRequestedBooking() -> String? {
         guard let requested = requestedBooking, isRequestedBookingReady else { return nil }
 
         requestedBooking = nil
 
-        guard isShowing(requested) else { return nil }
-
-        return makeBookingActionsViewModel(slotId: requested.slotId, now: now)
+        return isShowing(requested) ? requested.slotId : nil
     }
 
     private func isShowing(_ requested: BookingNotification) -> Bool {

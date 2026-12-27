@@ -7,6 +7,7 @@ import { BookingPageController } from './page/booking-page.controller';
 import { CLOCK, systemClock } from './public/clock';
 import { PublicBookingController } from './public/public-booking.controller';
 import { PublicPages } from './public/public-pages';
+import { ReadBudget } from './public/read-budget';
 import {
   PROXY_SECRET,
   proxySecret,
@@ -18,6 +19,7 @@ import {
   controllers: [BookingPageController, PublicBookingController],
   providers: [
     PublicPages,
+    ReadBudget,
     { provide: BOOKING_STORE, useClass: FirestoreBookingStore },
     { provide: CLOCK, useValue: systemClock },
     { provide: PROXY_SECRET, useFactory: () => proxySecret(process.env) },

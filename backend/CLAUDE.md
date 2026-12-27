@@ -53,6 +53,10 @@ touches `backend/` deploys.**
 - The slug rules exist in the app too: change both together.
 - `devices/{token}` is top-level so that a phone has one owner: a sign-in to another account takes it
   over. Under `users/{uid}` the previous master's bookings would still reach it.
+- **Public routes reach Firestore only through `PublicPages`**, which keeps a page for 5 minutes and stops
+  at a daily read budget: the free plan's 50 000 reads are shared with the app, so anonymous visitors
+  must not spend them all. A new public read is counted there too. Both are in memory: a deploy starts
+  the count again.
 - Public routes are throttled per client address, in memory: correct for one instance only. An IPv6
   client is its /64 network, since one connection owns all of it: a custom `getTracker` in the options
   skips the library's masking.

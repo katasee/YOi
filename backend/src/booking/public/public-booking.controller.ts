@@ -20,8 +20,6 @@ import { Public } from '../../auth/public.decorator';
 import { BookingPush } from '../../push/booking-push';
 import {
   BookedSlot,
-  BOOKING_STORE,
-  type BookingStore,
   CompletedBooking,
   FoundPage,
   NewBooking,
@@ -49,7 +47,6 @@ export class PublicBookingController {
   private readonly logger = new Logger(PublicBookingController.name);
 
   constructor(
-    @Inject(BOOKING_STORE) private readonly store: BookingStore,
     private readonly pages: PublicPages,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly push: BookingPush,
@@ -90,9 +87,10 @@ export class PublicBookingController {
     @Param('slug') slug: string,
     @Body() body: unknown,
   ): Promise<BookingConfirmation> {
-    const { uid, page } = existing(
+    const found = existing(
       await this.lookupPage(slug, (known) => this.pages.findFresh(known)),
     );
+    const { uid, page } = found;
     const request = parseBookingRequest(body);
 
     if (!page.isEnabled) {
@@ -100,7 +98,7 @@ export class PublicBookingController {
       throw new ConflictException({ code: 'closed' });
     }
     const booking = { request, now: this.clock.now() };
-    const { slot, event } = await this.bookSlot(uid, booking, page);
+    const { slot, event } = await this.bookSlot(found, booking);
     this.logger.log(`Online booking: ${uid}`);
     void this.push.notify(uid, event);
     const startsAt = zonedInstant(slot.date, slot.time, page.timeZone);
@@ -137,19 +135,15 @@ export class PublicBookingController {
   }
 
   private async bookSlot(
-    uid: string,
+    found: FoundPage,
     booking: NewBooking,
-    { slug, timeZone }: BookingPage,
   ): Promise<CompletedBooking> {
     try {
-      const completed = await this.store.book(uid, booking, (target) =>
-        checkBooking(target, booking.now, timeZone),
+      return await this.pages.book(found, booking, (target) =>
+        checkBooking(target, booking.now, found.page.timeZone),
       );
-      this.pages.forget(uid, slug);
-      return completed;
     } catch (error) {
       if (error instanceof BookingRefusedError) {
-        this.pages.forget(uid, slug);
         throw new ConflictException({ code: error.refusal });
       }
       throw error;

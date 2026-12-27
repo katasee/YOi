@@ -83,6 +83,10 @@ Everything a master owns lives under `users/{uid}/`; repositories reach it throu
   `includeMetadataChanges` and skip an absence from the cache.
 - Reads are billed and a listener re-reads everything when it re-attaches, so a growing collection
   is queried from `Slot.historyStart(now:)`.
+- **Never tell her something is gone from what a screen's listeners hold**: they stop on another tab and
+  under a pushed screen, so the data can be older than the notification she tapped. Ask the server.
+- `BookingNotification.keptDays` repeats the server's `backend/src/booking/public/booking-notification.ts`:
+  change both together.
 - **A write that freezes data reads from the server**, not the cache: after a reinstall the cache is
   empty and the archive would store a permanent zero.
 - Archive a month only once it can no longer be booked (`Slot.liveMonthsStartDate(now:)`): a stored

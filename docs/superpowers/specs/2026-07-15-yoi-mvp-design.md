@@ -28,8 +28,9 @@ she books them herself, or they book a free window on her web page (below).
   device, no server.
 - With online booking on, Розклад says when there is no internet. A change of hers that a client's
   online booking overtook is not saved, and an alert names the window (Y-127).
-- Planned (Y-123 to Y-125): she is told about each online booking by a bell in Розклад, a banner and,
-  if she turns it on, a push. Online booking is not released before that.
+- She is told about each online booking by a bell in Розклад with a list of the last 30 days and a
+  banner; a tap opens the booking (Y-124). Planned (Y-125): a push, if she turns it on. Online booking is
+  not released before that.
 - Light and dark themes (System / Light / Dark, per device), chosen on the Profile screen, which
   the round person button next to the "Статистика" title opens.
 - One currency per cabinet (Y-72): `PLN`, `UAH`, `USD` or `EUR`, chosen on the Profile screen and

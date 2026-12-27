@@ -31,6 +31,8 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 - Deleting an account whose email is not verified: the screen offers only sign-out.
 - Direct requests to `api.getyoi.app` land in 2-3 throttle buckets: `trust proxy` probably reads a
   Railway hop.
+- Maybe shorten how long a public booking page is kept in memory for 5 minutes (Y-135): until then a
+  window the master fills or adds in the app shows late. Shorter costs more Firestore reads.
 - Reminders for tomorrow's clients: the app reminds the master, she sends each in one tap.
 - Editor for the texts sent to clients.
 - "Надіслати прайс": the price list as text.

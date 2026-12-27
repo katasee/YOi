@@ -34,6 +34,7 @@ import { localNow, zonedInstant } from './local-time';
 import { BookingPage } from '../page/booking-page';
 import { closedOffer, openOffer, PageOffer } from './page-offer';
 import { PAGE_TEMPLATE, pageLanguage, pageMeta, renderPage } from './page-html';
+import { PublicPages } from './public-pages';
 import { BOOKING_LIMIT, ClientThrottlerGuard } from './throttling';
 
 export interface BookingConfirmation extends BookedSlot {
@@ -48,6 +49,7 @@ export class PublicBookingController {
 
   constructor(
     @Inject(BOOKING_STORE) private readonly store: BookingStore,
+    private readonly pages: PublicPages,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly push: BookingPush,
   ) {}
@@ -68,14 +70,16 @@ export class PublicBookingController {
 
   @Get(':slug/data')
   async offer(@Param('slug') slug: string): Promise<PageOffer> {
-    const { uid, page } = await this.findPage(slug);
+    const { uid, page } = existing(
+      await this.lookupPage(slug, (known) => this.pages.find(known)),
+    );
 
     if (!page.isEnabled) {
       return closedOffer(page);
     }
     const now = this.clock.now();
     const today = localNow(now, page.timeZone).date;
-    const offer = await this.store.loadOffer(uid, today);
+    const offer = await this.pages.offer(uid, today);
     return openOffer(page, offer, now, today);
   }
 
@@ -85,27 +89,21 @@ export class PublicBookingController {
     @Param('slug') slug: string,
     @Body() body: unknown,
   ): Promise<BookingConfirmation> {
-    const { uid, page } = await this.findPage(slug);
+    const { uid, page } = existing(
+      await this.lookupPage(slug, (known) => this.pages.findFresh(known)),
+    );
     const request = parseBookingRequest(body);
 
     if (!page.isEnabled) {
+      this.pages.forget(uid, page.slug);
       throw new ConflictException({ code: 'closed' });
     }
     const booking = { request, now: this.clock.now() };
-    const { slot, event } = await this.bookSlot(uid, booking, page.timeZone);
+    const { slot, event } = await this.bookSlot(uid, booking, page);
     this.logger.log(`Online booking: ${uid}`);
     void this.push.notify(uid, event);
     const startsAt = zonedInstant(slot.date, slot.time, page.timeZone);
     return { ...slot, startsAt: startsAt.toISOString() };
-  }
-
-  private async findPage(raw: string): Promise<FoundPage> {
-    const found = await this.lookupPage(raw);
-
-    if (found === null) {
-      throw new NotFoundException();
-    }
-    return found;
   }
 
   private async previewPage(
@@ -113,7 +111,9 @@ export class PublicBookingController {
     response: Response,
   ): Promise<BookingPage | null> {
     try {
-      const found = await this.lookupPage(slug);
+      const found = await this.lookupPage(slug, (known) =>
+        this.pages.find(known),
+      );
 
       if (found === null) {
         response.status(HttpStatus.NOT_FOUND);
@@ -125,9 +125,12 @@ export class PublicBookingController {
     }
   }
 
-  private async lookupPage(raw: string): Promise<FoundPage | null> {
+  private async lookupPage(
+    raw: string,
+    find: (slug: string) => Promise<FoundPage | null>,
+  ): Promise<FoundPage | null> {
     const slug = normalizeSlug(raw);
-    const found = slug === null ? null : await this.store.findPage(slug);
+    const found = slug === null ? null : await find(slug);
 
     return found?.page.slug === slug ? found : null;
   }
@@ -135,19 +138,29 @@ export class PublicBookingController {
   private async bookSlot(
     uid: string,
     booking: NewBooking,
-    timeZone: string,
+    { slug, timeZone }: BookingPage,
   ): Promise<CompletedBooking> {
     try {
-      return await this.store.book(uid, booking, (target) =>
+      const completed = await this.store.book(uid, booking, (target) =>
         checkBooking(target, booking.now, timeZone),
       );
+      this.pages.forget(uid, slug);
+      return completed;
     } catch (error) {
       if (error instanceof BookingRefusedError) {
+        this.pages.forget(uid, slug);
         throw new ConflictException({ code: error.refusal });
       }
       throw error;
     }
   }
+}
+
+function existing(found: FoundPage | null): FoundPage {
+  if (found === null) {
+    throw new NotFoundException();
+  }
+  return found;
 }
 
 function errorName(error: unknown): string {

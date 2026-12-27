@@ -93,9 +93,9 @@ export class FakeBookingStore implements BookingStore {
     return Promise.resolve({
       currency: this.currencies.get(uid) ?? 'PLN',
       services: this.services.get(uid) ?? [],
-      slots: (this.slots.get(uid) ?? []).filter(
-        (slot) => slot.date >= fromDate,
-      ),
+      slots: (this.slots.get(uid) ?? [])
+        .filter((slot) => slot.date >= fromDate)
+        .map((slot) => ({ ...slot })),
     });
   }
 

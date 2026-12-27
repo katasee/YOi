@@ -19,6 +19,7 @@ describe('FirestoreBookingStore', () => {
     'refuses the uid "%s" before reaching Firestore',
     async (uid) => {
       await expect(store.hasOfferedService(uid)).rejects.toThrow('Invalid uid');
+      await expect(store.findSlug(uid, 'anya')).rejects.toThrow('Invalid uid');
       await expect(store.releasePage(uid, booking.now)).rejects.toThrow(
         'Invalid uid',
       );

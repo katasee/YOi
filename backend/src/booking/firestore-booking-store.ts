@@ -26,6 +26,7 @@ import {
   slugHeldUntil,
   SlugHolder,
   SlugRefusedError,
+  SlugState,
 } from './page/check-slug';
 import { bookingNotification } from './public/booking-notification';
 import { BookingRequest, ClientContact } from './public/booking-request';
@@ -61,8 +62,7 @@ export class FirestoreBookingStore implements BookingStore {
       const refusal = check({
         uid,
         slug: page.slug,
-        savedSlug: textOrNull(current.get('slug')),
-        holder: slugHolder(index),
+        ...slugState(current, index),
         now,
       });
 
@@ -73,6 +73,16 @@ export class FirestoreBookingStore implements BookingStore {
       transaction.set(claimed, { uid });
       transaction.set(settings, page);
     });
+  }
+
+  async findSlug(uid: string, slug: string): Promise<SlugState> {
+    const settingsPath = `${userPath(uid)}/settings/bookingPage`;
+    const [current, index] = await this.firestore.getAll(
+      this.firestore.doc(settingsPath),
+      this.firestore.doc(`bookingPages/${slug}`),
+    );
+
+    return slugState(current, index);
   }
 
   async hasOfferedService(uid: string): Promise<boolean> {
@@ -251,6 +261,16 @@ function addClient(
     createdAt: Timestamp.fromDate(now),
   });
   return client.id;
+}
+
+function slugState(
+  current: DocumentSnapshot,
+  index: DocumentSnapshot,
+): SlugState {
+  return {
+    savedSlug: textOrNull(current.get('slug')),
+    holder: slugHolder(index),
+  };
 }
 
 function slugHolder(index: DocumentSnapshot): SlugHolder | null {

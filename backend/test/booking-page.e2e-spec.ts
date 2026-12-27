@@ -121,3 +121,58 @@ describe('PUT /booking-page', () => {
     expect(bookingStore.pages.size).toBe(0);
   });
 });
+
+describe('GET /booking-page/slugs/:slug', () => {
+  let app: INestApplication<App>;
+  let bookingStore: FakeBookingStore;
+
+  beforeEach(async () => {
+    ({ app, bookingStore } = await createTestApp());
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  function checkSlug(slug: string, token = 'good') {
+    return request(app.getHttpServer())
+      .get(`/booking-page/slugs/${slug}`)
+      .set('Authorization', `Bearer ${token}`);
+  }
+
+  it('says that a free address is free and does not claim it', async () => {
+    const response = await checkSlug('Anya.Nails').expect(200);
+
+    expect(response.body).toEqual({ isFree: true });
+    expect(bookingStore.slugOwners.size).toBe(0);
+  });
+
+  it("says only that another master's address is not free", async () => {
+    bookingStore.slugOwners.set('anya', 'u2');
+
+    const response = await checkSlug('anya').expect(200);
+
+    expect(response.body).toEqual({ isFree: false });
+  });
+
+  it('says that a held address is not free until its date', async () => {
+    bookingStore.heldSlugs.set('anya', new Date(TEST_NOW.getTime() + 1));
+    bookingStore.heldSlugs.set('olya', TEST_NOW);
+
+    const held = await checkSlug('anya').expect(200);
+    const over = await checkSlug('olya').expect(200);
+
+    expect(held.body).toEqual({ isFree: false });
+    expect(over.body).toEqual({ isFree: true });
+  });
+
+  it('refuses an address no page can have', async () => {
+    const response = await checkSlug('ab').expect(400);
+
+    expect(response.body).toMatchObject({ code: 'invalid', field: 'slug' });
+  });
+
+  it('answers 401 without a valid token', async () => {
+    await checkSlug('anya', 'nope').expect(401);
+  });
+});

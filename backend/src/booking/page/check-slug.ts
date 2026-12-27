@@ -3,11 +3,14 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type SlugHolder = { uid: string } | { heldUntil: Date };
 
-export interface SlugClaim {
-  uid: string;
-  slug: string;
+export interface SlugState {
   savedSlug: string | null;
   holder: SlugHolder | null;
+}
+
+export interface SlugClaim extends SlugState {
+  uid: string;
+  slug: string;
   now: Date;
 }
 

@@ -26,6 +26,7 @@ import {
   slugHeldUntil,
   SlugHolder,
   SlugRefusedError,
+  SlugState,
 } from './page/check-slug';
 import {
   bookingEvent,
@@ -52,8 +53,8 @@ export class FirestoreBookingStore implements BookingStore {
     { page, now }: PageSave,
     check: SlugCheck,
   ): Promise<void> {
-    const settingsPath = `${userPath(uid)}/settings/bookingPage`;
-    const settings = this.firestore.doc(settingsPath);
+    const path = settingsPath(uid);
+    const settings = this.firestore.doc(path);
     const claimed = this.firestore.doc(`bookingPages/${page.slug}`);
 
     await this.firestore.runTransaction(async (transaction) => {
@@ -64,8 +65,7 @@ export class FirestoreBookingStore implements BookingStore {
       const refusal = check({
         uid,
         slug: page.slug,
-        savedSlug: textOrNull(current.get('slug')),
-        holder: slugHolder(index),
+        ...slugState(current, index),
         now,
       });
 
@@ -76,6 +76,16 @@ export class FirestoreBookingStore implements BookingStore {
       transaction.set(claimed, { uid });
       transaction.set(settings, page);
     });
+  }
+
+  async loadSlugState(uid: string, slug: string): Promise<SlugState> {
+    const path = settingsPath(uid);
+    const [current, index] = await this.firestore.getAll(
+      this.firestore.doc(path),
+      this.firestore.doc(`bookingPages/${slug}`),
+    );
+
+    return slugState(current, index);
   }
 
   async hasOfferedService(uid: string): Promise<boolean> {
@@ -94,8 +104,8 @@ export class FirestoreBookingStore implements BookingStore {
     if (typeof uid !== 'string') {
       return null;
     }
-    const settingsPath = `${userPath(uid)}/settings/bookingPage`;
-    const settings = await this.firestore.doc(settingsPath).get();
+    const path = settingsPath(uid);
+    const settings = await this.firestore.doc(path).get();
 
     return settings.exists
       ? { uid, page: settings.data() as BookingPage }
@@ -126,7 +136,7 @@ export class FirestoreBookingStore implements BookingStore {
   }
 
   async releasePage(uid: string, now: Date): Promise<void> {
-    const path = `${userPath(uid)}/settings/bookingPage`;
+    const path = settingsPath(uid);
     const settings = this.firestore.doc(path);
 
     await this.firestore.runTransaction(async (transaction) => {
@@ -264,6 +274,16 @@ function addClient(
   return client.id;
 }
 
+function slugState(
+  current: DocumentSnapshot,
+  index: DocumentSnapshot,
+): SlugState {
+  return {
+    savedSlug: textOrNull(current.get('slug')),
+    holder: slugHolder(index),
+  };
+}
+
 function slugHolder(index: DocumentSnapshot): SlugHolder | null {
   const uid: unknown = index.get('uid');
   const heldUntil: unknown = index.get('heldUntil');
@@ -291,4 +311,8 @@ function userPath(uid: string): string {
     throw new Error('Invalid uid');
   }
   return `users/${uid}`;
+}
+
+function settingsPath(uid: string): string {
+  return `${userPath(uid)}/settings/bookingPage`;
 }

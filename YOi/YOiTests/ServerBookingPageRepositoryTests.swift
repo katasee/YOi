@@ -84,6 +84,23 @@ struct ServerBookingPageRepositoryTests {
         #expect(recorder.requests.isEmpty)
     }
 
+    @Test(arguments: [true, false])
+    func passesOnTheSlugAnswer(isFree: Bool) async throws {
+        let recorder = RecordingFetch([(200, #"{"isFree":\#(isFree)}"#)])
+
+        let answer = try await repository(recorder).isSlugFree("anna")
+
+        #expect(answer == isFree)
+    }
+
+    @Test func aFailedSlugCheckIsAPageError() async {
+        let recorder = RecordingFetch([(503, "")])
+
+        await #expect(throws: BookingPageError.generic) {
+            try await repository(recorder).isSlugFree("anna")
+        }
+    }
+
     private static let answer = """
     {
         "isEnabled": true,

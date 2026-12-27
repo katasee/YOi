@@ -38,7 +38,11 @@ struct OnlineBookingForm: View {
         if viewModel.isLinkLocked {
             BookingLockedAddress(address: viewModel.address, isLive: viewModel.link != nil)
         } else {
-            BookingAddressField(slug: $viewModel.page.slug, problem: viewModel.slugProblem)
+            BookingAddressField(
+                slug: $viewModel.page.slug,
+                problem: viewModel.slugProblem,
+                isFree: viewModel.isSlugFree
+            )
                 .modifier(BookingClosedDimming(isClosed: viewModel.page.isEnabled == false))
         }
     }

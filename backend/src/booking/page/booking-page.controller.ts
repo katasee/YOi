@@ -2,14 +2,18 @@ import {
   Body,
   ConflictException,
   Controller,
+  Get,
   Inject,
   Logger,
+  Param,
   Put,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { CurrentUser } from '../../auth/current-user.decorator';
 import type { VerifiedUser } from '../../auth/token-verifier';
 import { BookingPage, parseBookingPage } from './booking-page';
+import { refuse } from '../input';
+import { normalizeSlug } from '../slug';
 import { CLOCK, type Clock } from '../public/clock';
 import { checkSlug, SlugRefusedError } from './check-slug';
 import { BOOKING_STORE, type BookingStore } from '../booking-store';
@@ -36,6 +40,18 @@ export class BookingPageController {
     await this.savePage(user.uid, page);
     this.logger.log(`Booking page saved: ${user.uid}`);
     return page;
+  }
+
+  @Get('slugs/:slug')
+  async checkSlug(
+    @CurrentUser() { uid }: VerifiedUser,
+    @Param('slug') typed: string,
+  ): Promise<{ isFree: boolean }> {
+    const slug = normalizeSlug(typed) ?? refuse('slug');
+    const state = await this.store.loadSlugState(uid, slug);
+    const refusal = checkSlug({ ...state, uid, slug, now: this.clock.now() });
+
+    return { isFree: refusal === null };
   }
 
   private async savePage(uid: string, page: BookingPage): Promise<void> {

@@ -15,6 +15,7 @@ import { BookingPage, parseBookingPage } from './booking-page';
 import { refuse } from '../input';
 import { normalizeSlug } from '../slug';
 import { CLOCK, type Clock } from '../public/clock';
+import { PublicPages } from '../public/public-pages';
 import { checkSlug, SlugRefusedError } from './check-slug';
 import { BOOKING_STORE, type BookingStore } from '../booking-store';
 
@@ -24,6 +25,7 @@ export class BookingPageController {
 
   constructor(
     @Inject(BOOKING_STORE) private readonly store: BookingStore,
+    private readonly publicPages: PublicPages,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -38,6 +40,7 @@ export class BookingPageController {
       throw new UnprocessableEntityException({ code: 'no-offered-service' });
     }
     await this.savePage(user.uid, page);
+    this.publicPages.forget(user.uid, page.slug);
     this.logger.log(`Booking page saved: ${user.uid}`);
     return page;
   }

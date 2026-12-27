@@ -35,7 +35,7 @@ import {
 import { BookingRequest, ClientContact } from './public/booking-request';
 import { BookingRefusedError } from './public/check-booking';
 import { StoredService } from './public/offered-services';
-import { StoredSlot } from './public/offered-windows';
+import { DateRange, StoredSlot } from './public/offered-windows';
 
 const EXPIRED_HOLDS_PER_WRITE = 100;
 const EXPIRED_PER_BOOKING = 100;
@@ -112,14 +112,15 @@ export class FirestoreBookingStore implements BookingStore {
       : null;
   }
 
-  async loadOffer(uid: string, fromDate: string): Promise<StoredOffer> {
+  async loadOffer(uid: string, dates: DateRange): Promise<StoredOffer> {
     const path = userPath(uid);
     const [user, services, slots] = await Promise.all([
       this.firestore.doc(path).get(),
       this.firestore.collection(`${path}/services`).get(),
       this.firestore
         .collection(`${path}/slots`)
-        .where('date', '>=', fromDate)
+        .where('date', '>=', dates.from)
+        .where('date', '<=', dates.to)
         .get(),
     ]);
     const currency: unknown = user.get('currency');
@@ -135,11 +136,11 @@ export class FirestoreBookingStore implements BookingStore {
     };
   }
 
-  async releasePage(uid: string, now: Date): Promise<void> {
+  async releasePage(uid: string, now: Date): Promise<string | null> {
     const path = settingsPath(uid);
     const settings = this.firestore.doc(path);
 
-    await this.firestore.runTransaction(async (transaction) => {
+    return this.firestore.runTransaction(async (transaction) => {
       const [current, expired] = await Promise.all([
         transaction.get(settings),
         transaction.get(this.expiredHolds(now)),
@@ -157,6 +158,7 @@ export class FirestoreBookingStore implements BookingStore {
           heldUntil: Timestamp.fromDate(slugHeldUntil(now)),
         });
       }
+      return slug;
     });
   }
 

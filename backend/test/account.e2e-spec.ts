@@ -51,6 +51,22 @@ describe('DELETE /account', () => {
     await request(app.getHttpServer()).get('/book/anya/data').expect(404);
   });
 
+  it('stops showing a page that was open a moment ago', async () => {
+    bookingStore.slugOwners.set('anya', 'u1');
+    bookingStore.pages.set('u1', {
+      isEnabled: true,
+      slug: 'anya',
+      displayName: 'Аня',
+      timeZone: 'Europe/Warsaw',
+    });
+    const page = () => request(app.getHttpServer()).get('/book/anya/data');
+    await page().expect(200);
+
+    await deleteAccount('good').expect(204);
+
+    await page().expect(404);
+  });
+
   it('keeps the first date when the deletion is repeated', async () => {
     const heldUntil = new Date('2026-12-30T08:00:00Z');
     bookingStore.heldSlugs.set('anya', heldUntil);

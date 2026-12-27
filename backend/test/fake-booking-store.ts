@@ -26,7 +26,7 @@ import {
 } from '../src/booking/public/booking-notification';
 import { BookingRefusedError } from '../src/booking/public/check-booking';
 import { StoredService } from '../src/booking/public/offered-services';
-import { StoredSlot } from '../src/booking/public/offered-windows';
+import { DateRange, StoredSlot } from '../src/booking/public/offered-windows';
 
 export interface StoredClient {
   id: string;
@@ -89,24 +89,24 @@ export class FakeBookingStore implements BookingStore {
     );
   }
 
-  loadOffer(uid: string, fromDate: string): Promise<StoredOffer> {
+  loadOffer(uid: string, dates: DateRange): Promise<StoredOffer> {
     return Promise.resolve({
       currency: this.currencies.get(uid) ?? 'PLN',
       services: this.services.get(uid) ?? [],
-      slots: (this.slots.get(uid) ?? []).filter(
-        (slot) => slot.date >= fromDate,
-      ),
+      slots: (this.slots.get(uid) ?? [])
+        .filter((slot) => slot.date >= dates.from && slot.date <= dates.to)
+        .map((slot) => ({ ...slot })),
     });
   }
 
-  releasePage(uid: string, now: Date): Promise<void> {
+  releasePage(uid: string, now: Date): Promise<string | null> {
     this.deleteExpiredHolds(now);
     const slug = this.pages.get(uid)?.slug;
     if (slug !== undefined && this.slugOwners.get(slug) === uid) {
       this.slugOwners.delete(slug);
       this.heldSlugs.set(slug, slugHeldUntil(now));
     }
-    return Promise.resolve();
+    return Promise.resolve(slug ?? null);
   }
 
   book(

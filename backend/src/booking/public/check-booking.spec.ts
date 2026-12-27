@@ -26,6 +26,7 @@ describe('checkBooking', () => {
     ['booked by a client', { ...freeSlot, clientId: 'c1' }],
     ['booked with a note', { ...freeSlot, note: 'мама' }],
     ['an hour ahead', { ...freeSlot, date: '2026-12-21', time: '10:00' }],
+    ['61 days ahead', { ...freeSlot, date: '2027-02-20' }],
   ])('refuses a window that is %s', (_name, slot) => {
     expect(check({ slot })).toBe('taken');
   });

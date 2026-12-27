@@ -53,7 +53,9 @@ touches `backend/` deploys.**
 - The slug rules exist in the app too: change both together.
 - `devices/{token}` is top-level so that a phone has one owner: a sign-in to another account takes it
   over. Under `users/{uid}` the previous master's bookings would still reach it.
-- Public routes are throttled per client address, in memory: correct for one instance only.
+- Public routes are throttled per client address, in memory: correct for one instance only. An IPv6
+  client is its /64 network, since one connection owns all of it: a custom `getTracker` in the options
+  skips the library's masking.
 
 ## Push
 

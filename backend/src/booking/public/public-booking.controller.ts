@@ -14,7 +14,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { Public } from '../../auth/public.decorator';
 import { BookingPush } from '../../push/booking-push';
@@ -34,14 +34,14 @@ import { localNow, zonedInstant } from './local-time';
 import { BookingPage } from '../page/booking-page';
 import { closedOffer, openOffer, PageOffer } from './page-offer';
 import { PAGE_TEMPLATE, pageLanguage, pageMeta, renderPage } from './page-html';
-import { BOOKING_LIMIT } from './throttling';
+import { BOOKING_LIMIT, ClientThrottlerGuard } from './throttling';
 
 export interface BookingConfirmation extends BookedSlot {
   startsAt: string;
 }
 
 @Public()
-@UseGuards(ThrottlerGuard)
+@UseGuards(ClientThrottlerGuard)
 @Controller('book')
 export class PublicBookingController {
   private readonly logger = new Logger(PublicBookingController.name);

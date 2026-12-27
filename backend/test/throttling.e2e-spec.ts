@@ -23,6 +23,11 @@ describe('Throttling the public booking routes', () => {
       .send({});
   }
 
+  const client = (ip: string) => ({
+    'x-proxy-secret': 'test-secret',
+    'x-client-ip': ip,
+  });
+
   async function postTimes(count: number, headers = () => ({})) {
     for (let index = 0; index < count; index += 1) {
       await post(headers()).expect(404);
@@ -36,13 +41,24 @@ describe('Throttling the public booking routes', () => {
   });
 
   it('counts each client behind the Worker on its own', async () => {
-    const client = (ip: string) => ({
-      'x-proxy-secret': 'test-secret',
-      'x-client-ip': ip,
-    });
     await postTimes(30, () => client('198.51.100.1'));
 
     await post(client('198.51.100.2')).expect(404);
+    await post(client('198.51.100.1')).expect(429);
+  });
+
+  it('counts every IPv6 address of one /64 network as one client', async () => {
+    let next = 0;
+    await postTimes(30, () => client(`2001:db8:1:1::${(next += 1)}`));
+
+    await post(client('2001:db8:1:1:ffff::1')).expect(429);
+    await post(client('2001:db8:1:2::1')).expect(404);
+  });
+
+  it('keeps IPv4 clients apart when written as IPv6', async () => {
+    await postTimes(30, () => client('::ffff:198.51.100.1'));
+
+    await post(client('::ffff:198.51.100.2')).expect(404);
     await post(client('198.51.100.1')).expect(429);
   });
 

@@ -31,8 +31,7 @@ touches `backend/` deploys.**
 - Account deletion also needs a sign-in at most 5 minutes old, so a stolen token cannot wipe an
   account. The Auth user is deleted by the app afterwards.
 - A booking address never changes and is held for 14 days after account deletion, for the same person
-  too: old links must not lead to another master. The hold stores no uid, and an expired one is deleted
-  by the next page save or account deletion of anyone, because Firestore's TTL needs billing.
+  too: old links must not lead to another master. The hold stores no uid.
 - No keys in git or logs. Log a `uid` or an error code, never a token, an email or client data. The
   service-account key is kept outside the repo and in the gitignored local environment file; the
   agent never reads either, and a hook blocks commands that name them.
@@ -46,8 +45,9 @@ touches `backend/` deploys.**
 - A booking is one transaction: on a conflict Firestore retries it, and the retry finds the window
   taken. Ids from a client must refuse `.`, `..` and `__x__`, which Firestore reserves.
 - A client or booking written here must have the shape the app writes and `firestore.rules` checks.
-- Expired notifications are deleted with the master's next booking, not by a Firestore TTL policy: TTL
-  needs billing, and the project is on the free plan.
+- Expired documents are deleted by a later write, not by a Firestore TTL policy: TTL needs billing, and
+  the project is on the free plan. Notifications go with the master's next booking, address holds with
+  the next page save or account deletion of any master.
 - A public response returns only what the page shows. "Today" and the lead time are in the page's
   saved zone.
 - The slug rules exist in the app too: change both together.

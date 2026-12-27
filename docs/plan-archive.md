@@ -6,6 +6,16 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-126 — A permanent booking address** (still debug-only until Y-125). She types it once; before the
+  first save a popup shows it in full and says it cannot be changed. Then the field is gone: the link
+  with Copy and Share, and "Помилилися в адресі? Напишіть у підтримку". The server refuses another
+  address (`slug-locked`). This replaces the redirects and the 30-day hold decided on 2026-12-26.
+  - After account deletion the page is "not found" at once and nobody, herself included, can take the
+    address for exactly 14 days (user). A repeated deletion does not move the date.
+  - A switched-off page shows its address without Copy and Share: the link does not work then.
+  - An address saved on another phone replaces a typed one; the rest of the draft stays.
+  - A correction is made by hand through support: change both `settings/bookingPage` and `bookingPages`.
+
 - **Y-129 — A notification leads to the day, not to the actions** (user). A tap on the banner or a row
   opens the day, scrolls to the booking and highlights it for 2 seconds. Before, `BookingActionsPopup`
   opened at once, with "Скасувати запис" in it, though she had not asked to do anything. This replaces

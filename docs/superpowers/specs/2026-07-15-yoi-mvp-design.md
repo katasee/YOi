@@ -84,7 +84,7 @@ Slots booked on the public page also carry `bookedOnline: true`. Outside `users/
 keeps the page index:
 
 ```
-bookingPages/{slug}      uid
+bookingPages/{slug}      uid, or heldUntil for 14 days after account deletion
 ```
 
 A slot is a **date + start time**; visits have no duration. Booking sets `clientId` or a typed `note` (Y-89) and a snapshot

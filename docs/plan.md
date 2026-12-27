@@ -7,14 +7,11 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 
 - **Backend stage** (order set by the user): server, account deletion, online booking, SMS,
   subscription. The first two are done.
-- **Online booking.** The server, the page and the Worker are live. The app screen
-  saves its settings (Y-121), but releases hide it until Y-132. Mockup of the notifications:
-  https://claude.ai/artifact/MQA5UkSAnyXjnwz6YEc6Ag
-  - **Y-125 push, server:** done; the APNs key is still to be put on Railway.
-  - **Y-132 push, app:** a switch on the «Онлайн-запис» screen. Then remove `#if DEBUG` around the
-    Profile row, the bell in Розклад and the notifications listener: a master must not get bookings
-    she is not told about. Before the release, check that the privacy policy and the App Store privacy
-    answers cover the phone's push address and a client's name going through Apple.
+- **Online booking.** The server, the page, the Worker and the app are done (Y-132 shows it in
+  releases).
+  - **Before the release:** `APNS_KEY` and `APNS_KEY_ID` on Railway, then a real booking to a real iPhone;
+    the privacy policy covers the phone's push address and a client's name going through Apple; the App
+    Store privacy answers get "Device ID", linked, for app functionality, as in `PrivacyInfo.xcprivacy`.
   - Check live: "Додати в календар" inside Instagram.
   - Check live after the Y-126 deploy, on the test account: deleting it holds the address, the page is
     "not found", and the address is refused to another account.

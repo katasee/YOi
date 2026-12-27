@@ -52,11 +52,15 @@ cd YOi && xcodebuild test -scheme YOi -destination 'platform=iOS Simulator,name=
   Firebase, so it crashes.
 - One SDK, one place: EventKit, UserNotifications, Google and Apple sign-in are each imported only
   behind their protocol in `YOi/YOi/Services/`.
+- **`AppDelegate` answers UserNotifications through the completion handlers, not `async`**: the `async`
+  form ends off the main thread, and UIKit crashes the app on a notification tap.
+- **Offline, iOS answers a push registration with neither callback**: `RemotePushRegistrar` ends the
+  wait itself. Its one instance is made by `AppDelegate`, which receives the callbacks.
 - HTTP goes through `WebService`, which throws `HTTPError.status`; the **repository** maps it to a
   domain error, once. No error type per client.
 - State the whole app shares (`ToastCenter`, `OnboardingTour`, `CurrencySetting`, the calendars, the
-  morning digest, `BookingNotificationFeed`) is owned by `MasterRootView`. What must be undone at
-  sign-out is undone in `RootViewModel`, above the router.
+  morning digest, the push switch, `BookingNotificationFeed`) is owned by `MasterRootView`. What must
+  be undone at sign-out is undone in `RootViewModel`, above the router.
 
 ## Swift
 

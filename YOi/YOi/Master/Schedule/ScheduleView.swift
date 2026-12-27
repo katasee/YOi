@@ -47,12 +47,10 @@ struct ScheduleView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 LargeTitleHeader(titleKey: "schedule.title") {
-                    #if DEBUG
                     NotificationBell(
                         hasUnseen: notificationFeed?.hasUnseen == true,
                         action: openNotifications
                     )
-                    #endif
 
                     RoundIconButton(
                         systemImage: "paperplane",

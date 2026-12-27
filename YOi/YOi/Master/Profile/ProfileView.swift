@@ -42,9 +42,7 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: ProfileMetrics.Spacing.sectionSpacing) {
                     profileCard
-                    #if DEBUG
                     onlineBookingSection
-                    #endif
                     themeSection
                     currencySection
                     CalendarsSection()
@@ -73,11 +71,9 @@ struct ProfileView: View {
             popupContent(popup)
                 .presentationBackground(.clear)
         }
-        #if DEBUG
         .task {
             await viewModel.observeBookingPage()
         }
-        #endif
     }
 
     private var profileCard: some View {

@@ -193,11 +193,9 @@ struct MasterRootView: View {
         .task {
             await statsViewModel.syncMonthArchive()
         }
-        #if DEBUG
         .task(id: notificationFeed.attempt) {
             await notificationFeed.observe()
         }
-        #endif
         .task {
             await deviceCalendar.observeChanges()
         }

@@ -30,23 +30,31 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        guard BookingReference(userInfo: notification.request.content.userInfo) == nil else { return [] }
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        let isBooking = BookingReference(userInfo: notification.request.content.userInfo) != nil
 
-        return [.banner, .list, .sound]
+        completionHandler(isBooking ? [] : [.banner, .list, .sound])
     }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
         let request = response.notification.request
+        let booking = BookingReference(userInfo: request.content.userInfo)
+        let isDigest = request.identifier.hasPrefix(DigestNotification.idPrefix)
 
-        if let booking = BookingReference(userInfo: request.content.userInfo) {
-            await taps.received(booking)
-        } else if request.identifier.hasPrefix(DigestNotification.idPrefix) {
-            await taps.received()
+        MainActor.assumeIsolated {
+            if let booking {
+                taps.received(booking)
+            } else if isDigest {
+                taps.received()
+            }
         }
+
+        completionHandler()
     }
 }

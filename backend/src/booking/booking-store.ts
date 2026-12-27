@@ -4,7 +4,7 @@ import { SlugCheck, SlugState } from './page/check-slug';
 import { BookingRequest } from './public/booking-request';
 import { BookingTarget, Refusal } from './public/check-booking';
 import { StoredService } from './public/offered-services';
-import { StoredSlot } from './public/offered-windows';
+import { DateRange, StoredSlot } from './public/offered-windows';
 
 export interface FoundPage {
   uid: string;
@@ -46,7 +46,7 @@ export interface BookingStore {
   loadSlugState(uid: string, slug: string): Promise<SlugState>;
   hasOfferedService(uid: string): Promise<boolean>;
   findPage(slug: string): Promise<FoundPage | null>;
-  loadOffer(uid: string, fromDate: string): Promise<StoredOffer>;
+  loadOffer(uid: string, dates: DateRange): Promise<StoredOffer>;
   releasePage(uid: string, now: Date): Promise<void>;
   book(
     uid: string,

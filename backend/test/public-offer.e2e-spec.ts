@@ -61,6 +61,16 @@ describe('GET /book/:slug/data', () => {
     });
   });
 
+  it('reads only the days it can offer', async () => {
+    const loadOffer = jest.spyOn(bookingStore, 'loadOffer');
+
+    await offer('anya').expect(200);
+
+    expect(loadOffer.mock.calls).toEqual([
+      ['u1', { from: '2026-12-21', to: '2027-02-19' }],
+    ]);
+  });
+
   it('reads the slug in any case', async () => {
     await offer('Anya').expect(200);
   });

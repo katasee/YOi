@@ -6,6 +6,7 @@ import {
   StoredOffer,
 } from '../booking-store';
 import { CLOCK, type Clock } from './clock';
+import { DateRange } from './offered-windows';
 import { TimedCache } from './timed-cache';
 
 const LIFETIME_MS = 5 * 60_000;
@@ -35,9 +36,9 @@ export class PublicPages {
     return this.store.findPage(slug);
   }
 
-  offer(uid: string, today: string): Promise<StoredOffer> {
+  offer(uid: string, dates: DateRange): Promise<StoredOffer> {
     return this.offers.get(uid, this.clock.now(), () =>
-      this.store.loadOffer(uid, today),
+      this.store.loadOffer(uid, dates),
     );
   }
 

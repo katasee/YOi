@@ -33,6 +33,23 @@ describe('offeredWindows', () => {
     expect(offeredTimes(slots, 'Europe/Kyiv')).toEqual(['2026-12-21 12:00']);
   });
 
+  it('offers windows up to 60 days ahead', () => {
+    const slots = [slot('2027-02-19', '20:00'), slot('2027-02-20', '09:00')];
+
+    expect(offeredTimes(slots, 'Europe/Warsaw')).toEqual(['2027-02-19 20:00']);
+  });
+
+  it('counts the 60 days from the day in the zone of the page', () => {
+    const lateEvening = new Date('2026-12-21T23:30:00Z');
+    const slots = [slot('2027-02-20', '09:00'), slot('2027-02-21', '09:00')];
+
+    expect(
+      offeredWindows(slots, lateEvening, 'Europe/Warsaw').map(
+        ({ date }) => date,
+      ),
+    ).toEqual(['2027-02-20']);
+  });
+
   it('never offers a booked window', () => {
     const slots = [
       slot('2026-12-22', '10:00', { clientId: 'c' }),

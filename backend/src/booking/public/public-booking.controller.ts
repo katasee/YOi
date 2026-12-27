@@ -30,7 +30,8 @@ import { normalizeSlug } from '../slug';
 import { parseBookingRequest } from './booking-request';
 import { BookingRefusedError, checkBooking } from './check-booking';
 import { CLOCK, type Clock } from './clock';
-import { localNow, zonedInstant } from './local-time';
+import { zonedInstant } from './local-time';
+import { offeredDates } from './offered-windows';
 import { BookingPage } from '../page/booking-page';
 import { closedOffer, openOffer, PageOffer } from './page-offer';
 import { PAGE_TEMPLATE, pageLanguage, pageMeta, renderPage } from './page-html';
@@ -78,9 +79,9 @@ export class PublicBookingController {
       return closedOffer(page);
     }
     const now = this.clock.now();
-    const today = localNow(now, page.timeZone).date;
-    const offer = await this.pages.offer(uid, today);
-    return openOffer(page, offer, now, today);
+    const dates = offeredDates(now, page.timeZone);
+    const offer = await this.pages.offer(uid, dates);
+    return openOffer(page, offer, now, dates.from);
   }
 
   @Post(':slug/bookings')

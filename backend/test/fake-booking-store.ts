@@ -26,7 +26,7 @@ import {
 } from '../src/booking/public/booking-notification';
 import { BookingRefusedError } from '../src/booking/public/check-booking';
 import { StoredService } from '../src/booking/public/offered-services';
-import { StoredSlot } from '../src/booking/public/offered-windows';
+import { DateRange, StoredSlot } from '../src/booking/public/offered-windows';
 
 export interface StoredClient {
   id: string;
@@ -89,12 +89,12 @@ export class FakeBookingStore implements BookingStore {
     );
   }
 
-  loadOffer(uid: string, fromDate: string): Promise<StoredOffer> {
+  loadOffer(uid: string, dates: DateRange): Promise<StoredOffer> {
     return Promise.resolve({
       currency: this.currencies.get(uid) ?? 'PLN',
       services: this.services.get(uid) ?? [],
       slots: (this.slots.get(uid) ?? [])
-        .filter((slot) => slot.date >= fromDate)
+        .filter((slot) => slot.date >= dates.from && slot.date <= dates.to)
         .map((slot) => ({ ...slot })),
     });
   }

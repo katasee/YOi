@@ -75,6 +75,9 @@ eventTemplates/{autoId}  emoji, name                                      — "�
 services/{autoId}        name, price (whole units of the cabinet currency), isActive? (offered to clients),
                          position? (her own order), emoji? (Мої послуги and the booking page only)
 settings/bookingPage     the public page's settings                — written only by the server
+bookingNotifications/{autoId}
+                         date, time, clientId, clientName, serviceName, createdAt, expiresAt, isSeen?
+                         — written by the server with each online booking; the app only sets isSeen
 ```
 
 Slots booked on the public page also carry `bookedOnline: true`. Outside `users/`, the server

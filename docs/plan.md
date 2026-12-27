@@ -9,9 +9,9 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
   subscription. The first two are done.
 - **Online booking.** The server, the page, the Worker and the app are done (Y-132 shows it in
   releases).
-  - **Before the release:** `APNS_KEY` and `APNS_KEY_ID` on Railway, then a real booking to a real iPhone;
-    the privacy policy covers the phone's push address and a client's name going through Apple; the App
-    Store privacy answers get "Device ID", linked, for app functionality, as in `PrivacyInfo.xcprivacy`.
+  - **Before the release:** the privacy policy covers the phone's push address and a client's name going
+    through Apple; the App Store privacy answers get "Device ID", linked, for app functionality, as in
+    `PrivacyInfo.xcprivacy`.
   - Check live: "Додати в календар" inside Instagram.
   - Check live after the Y-126 deploy, on the test account: deleting it holds the address, the page is
     "not found", and the address is refused to another account.

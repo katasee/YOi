@@ -7,14 +7,20 @@ struct RootView: View {
     private let repositories: AppRepositories
     private let notificationTaps: NotificationTaps
 
-    init(repositories: AppRepositories, notificationTaps: NotificationTaps) {
+    init(
+        repositories: AppRepositories,
+        notificationTaps: NotificationTaps,
+        pushRegistrar: PushRegistrar
+    ) {
         self.repositories = repositories
         self.notificationTaps = notificationTaps
+        let pushDevice = BookingPushDevice(registrar: pushRegistrar, repository: repositories.devices)
         _viewModel = State(
             initialValue: RootViewModel(
                 repository: repositories.auth,
                 googleCalendar: repositories.googleCalendar,
-                notifications: repositories.notifications
+                notifications: repositories.notifications,
+                pushDevice: pushDevice
             )
         )
     }
@@ -63,6 +69,10 @@ struct RootView: View {
 
 #if DEBUG
 #Preview {
-    RootView(repositories: .fake(), notificationTaps: NotificationTaps())
+    RootView(
+        repositories: .fake(),
+        notificationTaps: NotificationTaps(),
+        pushRegistrar: FakePushRegistrar()
+    )
 }
 #endif

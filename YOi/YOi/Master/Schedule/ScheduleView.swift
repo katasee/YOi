@@ -28,6 +28,7 @@ struct ScheduleView: View {
     @Environment(\.currency) private var currency
     @State private var viewModel: ScheduleViewModel
     @State private var openRowId: String?
+    @State private var highlightedRowId: String?
     @State private var popup: SchedulePopup?
     @State private var pendingCardClientId: String?
     @State private var pendingDayId: String?
@@ -118,7 +119,8 @@ struct ScheduleView: View {
             .onChange(of: viewModel.selectedDate, closeOpenRow)
             .onChange(of: viewModel.mode, viewModel.showMonthOfSelectedDate)
             .onChange(of: tour?.step, showFreeWindowForBooking)
-            .onChange(of: viewModel.isRequestedBookingReady, initial: true, openRequestedBooking)
+            .onChange(of: viewModel.isRequestedBookingReady, initial: true, highlightRequestedBooking)
+            .task(id: highlightedRowId, fadeHighlight)
             .onChange(of: onboardingProgress, initial: true) { _, steps in
                 tour?.record(steps)
             }
@@ -324,6 +326,13 @@ struct ScheduleView: View {
         return ScrollViewReader { proxy in
             dayList(items, canQuickAdd: canQuickAdd, firstFreeSlotId: firstFreeSlotId)
                 .environment(\.onboardingScroll, proxy)
+                .onChange(of: highlightedRowId, initial: true) { _, rowId in
+                    guard let rowId else { return }
+
+                    withAnimation {
+                        proxy.scrollTo(rowId, anchor: .center)
+                    }
+                }
         }
     }
 
@@ -385,6 +394,7 @@ struct ScheduleView: View {
                 onBook: { openBookClient(item) },
                 onOpenActions: { openBookingActions(item) }
             )
+            .rowHighlight(item.id == highlightedRowId)
             .accessibilityAction(named: Text("schedule.action.deleteSlot")) {
                 requestDelete(item)
             }
@@ -445,10 +455,18 @@ struct ScheduleView: View {
         open(viewModel.makeBookingActionsViewModel(slotId: item.id).map(SchedulePopup.bookingActions))
     }
 
-    private func openRequestedBooking() {
-        guard let booking = viewModel.takeRequestedBooking(), popup == nil else { return }
+    private func highlightRequestedBooking() {
+        guard let slotId = viewModel.takeRequestedBooking() else { return }
 
-        open(.bookingActions(booking))
+        highlightedRowId = slotId
+    }
+
+    @MainActor
+    @Sendable
+    private func fadeHighlight() async {
+        guard highlightedRowId != nil, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+
+        highlightedRowId = nil
     }
 
     private func openPlanActions(_ item: PlanItem) {

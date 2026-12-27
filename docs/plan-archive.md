@@ -6,6 +6,11 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-129 — A notification leads to the day, not to the actions** (user). A tap on the banner or a row
+  opens the day, scrolls to the booking and highlights it for 2 seconds. Before, `BookingActionsPopup`
+  opened at once, with "Скасувати запис" in it, though she had not asked to do anything. This replaces
+  the "no step in between" of Y-123. A push tap (Y-125) does the same.
+
 - **Y-128 — Support in Профіль.** «Підтримка» above the privacy policy opens a new letter to support;
   without a mail app it copies the address and says so in a toast. Y-126 reuses the same action.
 - **Y-124 — Notifications about online bookings, logic** (still debug-only until Y-125). The server writes

@@ -105,7 +105,8 @@ and popups stay flat.
   `Destructive` text, `DestructiveFill` fill, `DestructiveSoft` under a conflict; `Warning` /
   `WarningSoft` a window too close to a plan; `StatusConfirmed` success; `CalendarMark` external
   calendar days; `Hairline` dividers, never a fill; `Stroke` dashed outlines; `Shadow`, `Backdrop`,
-  `TourDim`, `Highlight` what they say.
+  `TourDim`, `Highlight` what they say; `RowHighlight` the booking a notification leads to, black and
+  white on purpose, not wine (user).
 - `Wine` / `WineSoft` mark small things by name and never replace ink; the dark wine *fill* is
   `PrimaryFill`.
 - The `TabView` is tinted `Ink` and each tab's content back to `AccentColor`: wine on the dark bar is

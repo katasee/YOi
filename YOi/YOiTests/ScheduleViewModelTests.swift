@@ -727,7 +727,7 @@ struct ScheduleViewModelTests {
         #expect(DateFormat.date.string(from: viewModel.selectedDate) == "2026-12-25")
     }
 
-    @Test func aNotificationOpensItsBooking() async {
+    @Test func aNotificationPointsAtItsBooking() async {
         let fixture = Fixture(slots: [onlineBooking], clients: [client("a")])
         let viewModel = fixture.viewModel
         viewModel.destination = .notifications
@@ -736,28 +736,23 @@ struct ScheduleViewModelTests {
         let tasks = fixture.listen()
         defer { tasks.forEach { $0.cancel() } }
         await eventually { viewModel.isRequestedBookingReady }
-        let opened = viewModel.takeRequestedBooking(now: now)
+        let shown = viewModel.takeRequestedBooking()
 
-        #expect(opened != nil)
+        #expect(shown == windowId)
         #expect(viewModel.destination == nil)
         #expect(viewModel.requestedBookingId == nil)
         #expect(fixture.toastCenter.message == nil)
     }
 
-    @Test(arguments: [ScheduleViewModelTests.Listener.slots, .clients, .plans, .services])
-    func aNotificationWaitsForEveryListenerThePopupReads(_ missing: Listener) async {
-        let fixture = Fixture(slots: [onlineBooking], clients: [client("a")])
+    @Test func aNotificationWaitsForTheWindows() async {
+        let fixture = Fixture(slots: [onlineBooking])
         let viewModel = fixture.viewModel
         viewModel.openBooking(notification(client: "a"))
-
-        let tasks = Listener.allCases.filter { $0 != missing }.map(fixture.listen)
-        defer { tasks.forEach { $0.cancel() } }
         await viewModel.confirmRequestedBooking()
-        await settle()
         let whileMissing = viewModel.isRequestedBookingReady
 
-        let last = fixture.listen(missing)
-        defer { last.cancel() }
+        let slots = fixture.listen(.slots)
+        defer { slots.cancel() }
         await eventually { viewModel.isRequestedBookingReady }
 
         #expect(whileMissing == false)
@@ -784,7 +779,7 @@ struct ScheduleViewModelTests {
 
         #expect(onOldWindows == false)
         #expect(fixture.toastCenter.message == nil)
-        #expect(viewModel.takeRequestedBooking(now: now) != nil)
+        #expect(viewModel.takeRequestedBooking() == windowId)
     }
 
     @Test(arguments: [nil, "b"])
@@ -799,7 +794,7 @@ struct ScheduleViewModelTests {
         #expect(DateFormat.date.string(from: viewModel.selectedDate) == "2026-12-11")
     }
 
-    @Test func aBookingOpensOnceAFailedScheduleRecovers() async {
+    @Test func aBookingIsShownOnceAFailedScheduleRecovers() async {
         let fixture = Fixture(slots: [onlineBooking], clients: [client("a")])
         let viewModel = fixture.viewModel
         let tasks = fixture.listen()
@@ -829,7 +824,7 @@ struct ScheduleViewModelTests {
         defer { tasks.forEach { $0.cancel() } }
         await eventually { viewModel.isRequestedBookingReady }
 
-        #expect(viewModel.takeRequestedBooking(now: now) == nil)
+        #expect(viewModel.takeRequestedBooking() == nil)
         #expect(viewModel.requestedBookingId == nil)
     }
 

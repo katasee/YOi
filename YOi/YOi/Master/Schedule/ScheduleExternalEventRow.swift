@@ -5,9 +5,9 @@ struct ScheduleExternalEventRow: View {
 
     var body: some View {
         ScheduleLightRow(
-            timeText: item.timeText,
+            startText: item.timeText,
+            end: "schedule.plan.until \(item.endText)",
             title: item.title,
-            detail: "schedule.plan.until \(item.endText)",
             note: item.originText,
             isPast: item.isPast
         ) {

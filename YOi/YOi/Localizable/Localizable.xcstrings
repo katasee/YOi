@@ -7957,7 +7957,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "until %@"
+            "value" : "to %@"
           }
         },
         "pl" : {

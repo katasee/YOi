@@ -6,9 +6,9 @@ struct SchedulePlanRow: View {
 
     var body: some View {
         ScheduleLightRow(
-            timeText: item.timeText,
+            startText: item.timeText,
+            end: "schedule.plan.until \(item.endText)",
             title: item.name,
-            detail: "schedule.plan.until \(item.endText)",
             isPast: item.isPast
         ) {
             Text(verbatim: item.emoji)

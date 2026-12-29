@@ -19,7 +19,9 @@ struct ExternalEventItem: Identifiable {
         timeText = DateFormat.displayTime(start)
         endText = DateFormat.displayTime(end)
         title = event.displayTitle
-        originText = "\(event.calendarName) · \(event.source.name)"
+        originText = event.calendarName.contains("@")
+            ? event.source.name
+            : "\(event.calendarName) · \(event.source.name)"
         color = event.displayColor
         isPast = event.isPast(now: now)
     }

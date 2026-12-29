@@ -5,9 +5,9 @@ struct ScheduleAllDayRow: View {
 
     var body: some View {
         ScheduleLightRow(
-            timeText: "",
+            startText: nil,
+            end: "schedule.externalEvent.allDay",
             title: item.title,
-            detail: "schedule.externalEvent.allDay",
             note: item.originText,
             isPast: item.isPast
         ) {

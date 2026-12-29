@@ -57,6 +57,14 @@ struct ScheduleDayItemsTests {
         #expect(externalEvent(items.last)?.originText == "Home · \(CalendarSource.google.name)")
     }
 
+    @Test func calendarNamedByItsEmailShowsOnlyTheSource() {
+        let items = make(events: [
+            event("x", .timed(start: "09:00", end: "10:00"), calendarName: "kate@gmail.com", source: .google),
+        ])
+
+        #expect(externalEvent(items.first)?.originText == CalendarSource.google.name)
+    }
+
     @Test func bookingKeepsThePriceApartFromTheService() {
         let booking = booking(serviceName: "Manicure", servicePrice: 120)
 
@@ -126,6 +134,7 @@ struct ScheduleDayItemsTests {
         _ timing: ExternalEvent.Timing,
         title: String = "Event",
         date: String? = nil,
+        calendarName: String = "Home",
         source: CalendarSource = .iPhone
     ) -> ExternalEvent {
         ExternalEvent(
@@ -133,7 +142,7 @@ struct ScheduleDayItemsTests {
             title: title,
             date: date ?? day,
             timing: timing,
-            calendarName: "Home",
+            calendarName: calendarName,
             colorHex: "#FF9500",
             source: source
         )

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Testing
 @testable import YOi
 
@@ -22,6 +23,15 @@ struct OnboardingTourTests {
         tour.advance()
 
         #expect(tour.step == .sendSchedule)
+    }
+
+    @Test func anotherTabPointsAtTheTabNotAtAnOldFrame() {
+        let button = CGRect(x: 326, y: 71, width: 44, height: 44)
+        let tour = OnboardingTour(step: .windows, repository: repository)
+        tour.report(.fillMonth, frame: button)
+
+        #expect(tour.highlight(selectedTab: .schedule) == .target(.fillMonth, button))
+        #expect(tour.highlight(selectedTab: .cabinet) == .tab(.schedule))
     }
 
     @Test(arguments: ["services", "client"])

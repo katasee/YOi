@@ -4,7 +4,7 @@ enum OnboardingMetrics {
     enum TabBar {
         static var horizontalInset: CGFloat {
             if #available(iOS 26, *) {
-                58
+                72
             } else {
                 4
             }

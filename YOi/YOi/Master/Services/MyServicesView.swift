@@ -4,7 +4,6 @@ struct MyServicesView: View {
     @State private var viewModel: MyServicesViewModel
     @State private var formMode: ServiceFormMode?
     @State private var openRowId: String?
-    @Environment(OnboardingTour.self) private var tour: OnboardingTour?
 
     init(viewModel: MyServicesViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -18,22 +17,9 @@ struct MyServicesView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.background)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarRole(.editor)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("services.title")
-                    .font(.elmsSans(.semiBold, 17))
-                    .foregroundStyle(Color.ink)
-            }
-        }
+        .inlineTitle(Text("services.title"))
         .task {
             await viewModel.observeServices()
-        }
-        .onChange(of: viewModel.services.isEmpty, initial: true) { _, isEmpty in
-            guard isEmpty == false else { return }
-
-            tour?.record([.services])
         }
         .alert(
             viewModel.failure?.titleKey ?? "",
@@ -57,7 +43,6 @@ struct MyServicesView: View {
             Spacer(minLength: 0)
 
             addButton
-                .onboardingTarget(.addService)
         }
         .padding(.horizontal, ServicesMetrics.Spacing.horizontalPadding)
         .padding(.top, ServicesMetrics.Spacing.introTopPadding)

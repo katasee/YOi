@@ -20,7 +20,7 @@ struct OnboardingProgressDots: View {
 
 #if DEBUG
 #Preview {
-    OnboardingProgressDots(current: 1, count: 4)
+    OnboardingProgressDots(current: 1, count: 3)
         .padding()
         .background(Color.background)
 }

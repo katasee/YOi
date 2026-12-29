@@ -11,7 +11,6 @@ struct CabinetTileGrid: View {
         ) {
             GridRow {
                 card(.services)
-                    .onboardingTarget(.servicesTile)
                 card(.plans)
             }
 

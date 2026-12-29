@@ -9,7 +9,7 @@ struct UserProfile: Identifiable, Codable {
     var currency: String?
 
     var tourStep: OnboardingStep? {
-        onboardingStep.flatMap(OnboardingStep.init(rawValue:))
+        onboardingStep.flatMap(OnboardingStep.init(stored:))
     }
 
     var selectedCurrency: Currency {

@@ -1,0 +1,47 @@
+import Testing
+@testable import YOi
+
+@MainActor
+struct OnboardingTourTests {
+    private let repository = FakeOnboardingRepository()
+
+    @Test func stepsFollowTheirOrder() {
+        let tour = OnboardingTour(step: .welcome, repository: repository)
+
+        for _ in 0..<4 {
+            tour.advance()
+        }
+
+        #expect(repository.saved == [.windows, .sendSchedule, .booking, .finished])
+    }
+
+    @Test func stepsAlreadyDoneAreSkipped() {
+        let tour = OnboardingTour(step: .welcome, repository: repository)
+
+        tour.record([.windows])
+        tour.advance()
+
+        #expect(tour.step == .sendSchedule)
+    }
+
+    @Test(arguments: ["services", "client"])
+    func aRemovedStepContinuesFromTheWindows(_ stored: String) {
+        #expect(profile(step: stored).tourStep == .windows)
+    }
+
+    @Test func otherStoredStepsStayAsTheyAre() {
+        #expect(profile(step: "booking").tourStep == .booking)
+        #expect(profile(step: "unknown").tourStep == nil)
+        #expect(profile(step: nil).tourStep == nil)
+    }
+
+    private func profile(step: String?) -> UserProfile {
+        UserProfile(
+            uid: "u",
+            name: "Олена",
+            email: "a@b.c",
+            onboardingStep: step,
+            currency: nil
+        )
+    }
+}

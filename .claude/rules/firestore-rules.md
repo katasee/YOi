@@ -20,6 +20,7 @@ them reaches a phone: most writes are fire-and-forget, so a refusal is never see
   may only remove it: that is how a write says the master saw the online booking she is changing. A
   build from before Y-122 never does, so it cannot cancel an online booking, and fails silently.
 - String caps are generous on purpose: the forms have no limits.
-- A new onboarding step, currency or stored property is an edit here in the same PR.
+- A new onboarding step, currency or stored property is an edit here in the same PR. A removed
+  onboarding step stays in the list: released builds still write it.
 - The Rules Playground cannot check `clients`: its timestamp type fails there. Its `update` merges the
   fields into the stored document, so it cannot show a write that **removes** one: check that live.

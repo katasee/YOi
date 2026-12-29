@@ -4,8 +4,6 @@ private extension OnboardingStep {
     var titleKey: LocalizedStringKey {
         switch self {
         case .welcome: "onboarding.welcome.title"
-        case .services: "onboarding.services.title"
-        case .client: "onboarding.client.title"
         case .windows: "onboarding.windows.title"
         case .sendSchedule: "onboarding.sendSchedule.title"
         case .booking: "onboarding.booking.title"
@@ -16,8 +14,6 @@ private extension OnboardingStep {
     var messageKey: LocalizedStringKey {
         switch self {
         case .welcome: "onboarding.welcome.message"
-        case .services: "onboarding.services.message"
-        case .client: "onboarding.client.message"
         case .windows: "onboarding.windows.message"
         case .sendSchedule: "onboarding.sendSchedule.message"
         case .booking: "onboarding.booking.message"
@@ -88,8 +84,8 @@ struct OnboardingCard: View {
 #if DEBUG
 #Preview {
     OnboardingCard(
-        step: .services,
-        tab: .cabinet,
+        step: .windows,
+        tab: .schedule,
         onSkip: {},
         onClose: {}
     )

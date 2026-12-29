@@ -375,19 +375,12 @@ final class ScheduleViewModel {
         guard let nearest else { return }
 
         select(dayId: nearest.date)
+        mode = .week
     }
 
     func completedOnboardingSteps(now: Date) -> Set<OnboardingStep> {
         let upcoming = slots.filter { $0.isPast(now: now) == false }
         var steps: Set<OnboardingStep> = []
-
-        if services.isEmpty == false {
-            steps.insert(.services)
-        }
-
-        if directory.clients.isEmpty == false {
-            steps.insert(.client)
-        }
 
         if upcoming.isEmpty == false {
             steps.insert(.windows)

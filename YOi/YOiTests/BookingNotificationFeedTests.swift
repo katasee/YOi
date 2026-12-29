@@ -175,6 +175,24 @@ struct BookingNotificationFeedTests {
         await eventually { feed.hasFailed == false && feed.notifications.map(\.id) == ["a"] }
     }
 
+    @Test func recentCountCoversSevenDays() async {
+        let (repository, feed) = stored([
+            Self.notification("edge", hour: 12),
+            Self.notification("inside", hour: 13),
+            Self.notification("seen", hour: 14, isSeen: true),
+        ])
+        let now = TestDate.make(2026, 12, 31, 12)
+        #expect(feed.recentCount(now: now) == nil)
+
+        let observing = Task { await feed.observe() }
+        await eventually { feed.recentCount(now: now) == 2 }
+
+        repository.failListeners()
+        await observing.value
+
+        #expect(feed.recentCount(now: now) == nil)
+    }
+
     private func stored(
         _ notifications: [BookingNotification]
     ) -> (FakeBookingNotificationRepository, BookingNotificationFeed) {

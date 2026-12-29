@@ -3,7 +3,7 @@ import SwiftUI
 enum MasterTab: CaseIterable, Identifiable {
     case schedule
     case clients
-    case stats
+    case cabinet
 
     var id: Self { self }
 
@@ -11,7 +11,7 @@ enum MasterTab: CaseIterable, Identifiable {
         switch self {
         case .schedule: "calendar"
         case .clients: "person.2"
-        case .stats: "slider.horizontal.3"
+        case .cabinet: "square.grid.2x2"
         }
     }
 
@@ -19,7 +19,7 @@ enum MasterTab: CaseIterable, Identifiable {
         switch self {
         case .schedule: "tabBar.tab.schedule"
         case .clients: "tabBar.tab.clients"
-        case .stats: "tabBar.tab.stats"
+        case .cabinet: "cabinet.title"
         }
     }
 }

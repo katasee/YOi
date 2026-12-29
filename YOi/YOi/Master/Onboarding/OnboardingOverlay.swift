@@ -128,11 +128,11 @@ struct OnboardingOverlay: View {
 #if DEBUG
 #Preview {
     let tour = OnboardingTour(step: .services, repository: FakeOnboardingRepository())
-    let _ = tour.report(.servicesRow, frame: CGRect(x: 16, y: 320, width: 358, height: 64))
+    let _ = tour.report(.servicesTile, frame: CGRect(x: 16, y: 320, width: 358, height: 64))
 
     OnboardingOverlay(
         tour: tour,
-        selectedTab: .stats,
+        selectedTab: .cabinet,
         contentBottomInset: 83,
         homeIndicatorInset: 34,
         currency: .pln,

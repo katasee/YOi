@@ -1,107 +1,28 @@
 import SwiftUI
 
 struct StatsView: View {
-    @State private var viewModel: StatsViewModel
-    @State private var path: [StatsRoute] = []
+    let viewModel: StatsViewModel
+
     @Environment(\.currency) private var currency
 
-    private let repositories: AppRepositories
-    private let toastCenter: ToastCenter
-    private let profile: UserProfile
-    private let onSelectCurrency: (Currency) -> Void
-    private let onSignOut: () -> Void
-    private let onAccountDeleted: () -> Void
-
-    init(
-        viewModel: StatsViewModel,
-        repositories: AppRepositories,
-        toastCenter: ToastCenter,
-        profile: UserProfile,
-        onSelectCurrency: @escaping (Currency) -> Void,
-        onSignOut: @escaping () -> Void,
-        onAccountDeleted: @escaping () -> Void
-    ) {
-        _viewModel = State(initialValue: viewModel)
-        self.repositories = repositories
-        self.toastCenter = toastCenter
-        self.profile = profile
-        self.onSelectCurrency = onSelectCurrency
-        self.onSignOut = onSignOut
-        self.onAccountDeleted = onAccountDeleted
-    }
-
     var body: some View {
-        NavigationStack(path: $path) {
-            VStack(spacing: 0) {
-                LargeTitleHeader(titleKey: "stats.title") {
-                    RoundIconButton(
-                        systemImage: "person.crop.circle",
-                        accessibilityLabel: "profile.action.open",
-                        action: showProfile
-                    )
-                }
+        VStack(spacing: 0) {
+            monthRow
 
-                monthRow
-
-                content
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.background)
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: StatsRoute.self) { route in
-                switch route {
-                case .services:
-                    MyServicesView(viewModel: MyServicesViewModel(serviceRepository: repositories.services))
-                case .plans:
-                    MyPlansView(
-                        viewModel: MyPlansViewModel(
-                            templateRepository: repositories.eventTemplates,
-                            eventRepository: repositories.events
-                        )
-                    )
-                case .profile:
-                    ProfileView(
-                        viewModel: ProfileViewModel(bookingPageRepository: repositories.bookingPage),
-                        profile: profile,
-                        onSelectCurrency: onSelectCurrency,
-                        onOpenOnlineBooking: showOnlineBooking,
-                        onSignOut: onSignOut,
-                        onAccountDeleted: onAccountDeleted
-                    )
-                case .onlineBooking:
-                    OnlineBookingView(
-                        viewModel: OnlineBookingViewModel(
-                            displayName: profile.name,
-                            pageRepository: repositories.bookingPage,
-                            serviceRepository: repositories.services,
-                            toastCenter: toastCenter
-                        ),
-                        onOpenServices: showServices
-                    )
-                }
-            }
-            .task {
-                await viewModel.observeSlots()
-            }
-            .task {
-                await viewModel.observeSummaries()
-            }
-            .task {
-                await viewModel.refreshStats()
-            }
+            content
         }
-    }
-
-    private func showProfile() {
-        path.append(.profile)
-    }
-
-    private func showOnlineBooking() {
-        path.append(.onlineBooking)
-    }
-
-    private func showServices() {
-        path.append(.services)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.background)
+        .inlineTitle(Text("stats.title"))
+        .task {
+            await viewModel.observeSlots()
+        }
+        .task {
+            await viewModel.observeSummaries()
+        }
+        .task {
+            await viewModel.refreshStats()
+        }
     }
 
     private var monthRow: some View {
@@ -117,13 +38,6 @@ struct StatsView: View {
     }
 
     private var content: some View {
-        ScrollViewReader { proxy in
-            scrollContent
-                .environment(\.onboardingScroll, proxy)
-        }
-    }
-
-    private var scrollContent: some View {
         ScrollView {
             VStack(spacing: StatsMetrics.Spacing.cardSpacing) {
                 if viewModel.hasFailed {
@@ -143,9 +57,6 @@ struct StatsView: View {
                             .foregroundStyle(Color.ink)
                     }
                 }
-
-                servicesLink
-                plansLink
             }
             .padding(.horizontal, StatsMetrics.Spacing.horizontalPadding)
             .padding(.top, StatsMetrics.Spacing.contentTopPadding)
@@ -159,38 +70,17 @@ struct StatsView: View {
             }
         }
     }
-
-    private var servicesLink: some View {
-        StatsLinkRow(
-            titleKey: "services.action.open",
-            iconName: "list.bullet.rectangle",
-            route: .services
-        )
-        .onboardingTarget(.servicesRow)
-    }
-
-    private var plansLink: some View {
-        StatsLinkRow(
-            titleKey: "plans.action.open",
-            iconName: "checklist",
-            route: .plans
-        )
-    }
 }
 
 #if DEBUG
 #Preview {
-    StatsView(
-        viewModel: StatsViewModel(
-            slotRepository: FakeSlotRepository(slots: StatsPreviewData.slots),
-            summaryRepository: FakeMonthlySummaryRepository(summaries: StatsPreviewData.summaries)
-        ),
-        repositories: .fake(),
-        toastCenter: ToastCenter(),
-        profile: ProfilePreviewData.profile,
-        onSelectCurrency: { _ in },
-        onSignOut: {},
-        onAccountDeleted: {}
-    )
+    NavigationStack {
+        StatsView(
+            viewModel: StatsViewModel(
+                slotRepository: FakeSlotRepository(slots: StatsPreviewData.slots),
+                summaryRepository: FakeMonthlySummaryRepository(summaries: StatsPreviewData.summaries)
+            )
+        )
+    }
 }
 #endif

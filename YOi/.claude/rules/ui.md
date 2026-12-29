@@ -21,8 +21,8 @@ Strings and tone of copy: `copy.md`.
 - Every scrolling tab ends its content with its own bottom padding (24 pt), or the last row sits
   flush against the bar.
 - **Only a tab's root hides the navigation bar.** Hiding it also disables the edge swipe back. A
-  pushed screen uses the inline title mode, `.toolbarRole(.editor)`, a `.principal` `Text` in
-  `.elmsSans` (not `.navigationTitle`) and plain toolbar `Button`s. No `UINavigationBar.appearance()`.
+  pushed screen uses `.inlineTitle(_:)` (not `.navigationTitle`) and plain toolbar `Button`s. No
+  `UINavigationBar.appearance()`.
 - A stack driven by a `path` is pushed only through that `path`; mixing in
   `navigationDestination(item:)` loses a level.
 - Another feature's screen is pushed by id, after the popup is gone: store the id, move it into the

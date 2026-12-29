@@ -12,8 +12,6 @@ struct MorningDigestSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: ProfileMetrics.Spacing.sectionLabelSpacing) {
-            SectionLabel(titleKey: "profile.section.notifications")
-
             VStack(spacing: 0) {
                 toggleRow
 

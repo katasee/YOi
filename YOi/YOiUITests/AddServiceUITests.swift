@@ -9,8 +9,8 @@ final class AddServiceUITests: XCTestCase {
     func testAddedServiceAppearsInMyServices() {
         let app = XCUIApplication.launchedOnFakes()
 
-        app.tabBars.buttons["Stats"].tap()
-        app.buttons["My Services"].tap()
+        app.tabBars.buttons["Studio"].tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "My Services")).firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Manicure"].waitForExistence(timeout: 5))
 
         app.buttons["Add service"].tap()

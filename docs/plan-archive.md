@@ -6,6 +6,17 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-136/Y-137 — Cabinet.** The third tab is «Кабінет» instead of «Статистика»: this month's income, online
+  booking with its link, tiles for services, plans, calendars and the daily schedule. The last three entries
+  were hidden in the profile. Statistics opens from the income card.
+  - `MonthlyTotals.expected` already includes the revenue, so "expected more" is the difference; the spec's
+    formula would have counted the revenue twice.
+  - What has not loaded, or failed, is blank: never "0 zł" or "not set up". So the statistics failure now
+    clears on the first snapshot, not when the listener is attached again.
+  - The digest says «Щодня, 8:00», not «Щоранку»: the hour can be any. No new booking in 7 days says
+    «Увімкнено», not a zero. A calendar that lost its permission says «Немає доступу».
+  - The income card always opens the month it shows.
+
 - **Y-138 — Schedule screen redesign** (from the user's mockup). Only bookings are cards; plans and calendar
   events are light rows. The month takes the place of the large title.
   - Refused from the mockup (user): the full date in the header, dots under the week days, the "через 40 хв"

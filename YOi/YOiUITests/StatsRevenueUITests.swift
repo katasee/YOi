@@ -9,7 +9,10 @@ final class StatsRevenueUITests: XCTestCase {
     func testRevenueCountsPastBookings() {
         let app = XCUIApplication.launchedOnFakes()
 
-        app.tabBars.buttons["Stats"].tap()
+        app.tabBars.buttons["Studio"].tap()
+        let incomeCard = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Revenue for")).firstMatch
+        XCTAssertTrue(incomeCard.waitForExistence(timeout: 5))
+        incomeCard.tap()
         XCTAssertTrue(app.staticTexts["Revenue"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["PLN\u{00A0}450"].waitForExistence(timeout: 5))
 

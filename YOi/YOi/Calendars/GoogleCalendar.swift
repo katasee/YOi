@@ -50,8 +50,10 @@ final class GoogleCalendar: ExternalEventFeed, CalendarSourceControl {
 
     var isConnected: Bool { account != nil }
 
+    var hasLostAccess: Bool { isConnected && failure == .expired }
+
     var needsConnect: Bool {
-        isConnected == false || failure == .expired
+        isConnected == false || hasLostAccess
     }
 
     var source: CalendarSource { .google }

@@ -19,15 +19,7 @@ struct CalendarSourceView<Control: CalendarSourceControl>: View {
         .scrollIndicators(.hidden)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.background)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarRole(.editor)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text(verbatim: control.source.name)
-                    .font(.elmsSans(.semiBold, 17))
-                    .foregroundStyle(Color.ink)
-            }
-        }
+        .inlineTitle(Text(verbatim: control.source.name))
     }
 
     @ViewBuilder

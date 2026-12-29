@@ -5,7 +5,6 @@ enum StatsMetrics {
         static let cardCornerRadius: CGFloat = 24
         static let revenueValue: CGFloat = 40
         static let statValue: CGFloat = 26
-        static let chevron: CGFloat = 14
         static let dividerHeight: CGFloat = 1
     }
 
@@ -22,7 +21,6 @@ enum StatsMetrics {
         static let expectedSpacing: CGFloat = 6
         static let cardContentSpacing: CGFloat = 8
         static let trendSpacing: CGFloat = 4
-        static let linkSpacing: CGFloat = 12
     }
 
     enum Opacity {

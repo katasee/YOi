@@ -6,6 +6,13 @@ enum CalendarSource: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
+    var brand: String {
+        switch self {
+        case .iPhone: "iPhone"
+        case .google: "Google"
+        }
+    }
+
     var name: String {
         switch self {
         case .iPhone: String(localized: "calendars.source.iPhone")

@@ -12,10 +12,6 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
     alert (the user, in the console), **then** `DAILY_READS` in `read-budget.ts` from 20 000 to 300 000. Never the other way round: on the free plan
     that lets the pages spend the app's quota. Today's budget is by estimate 2-13 masters who publish a
     month's schedule on the same day.
-- **Cabinet.** The third tab becomes «Кабінет»: income, online booking, tiles for the features masters
-  do not find. The screen is ready on sample data (Y-136). Left, Y-137: live data, the tab, opening
-  today's Статистика from the income card, the tour, moving the same entries out of the profile; then
-  update the product spec (navigation, profile entry).
 - **SMS**, after online booking: automatic messages to clients who left a phone, a cancel included.
 
 ## Next

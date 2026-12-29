@@ -57,15 +57,8 @@ struct OnlineBookingView: View {
             }
         }
         .background(Color.background)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarRole(.editor)
+        .inlineTitle(Text("onlineBooking.title"))
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("onlineBooking.title")
-                    .font(.elmsSans(.semiBold, 17))
-                    .foregroundStyle(Color.ink)
-            }
-
             ToolbarItem(placement: .topBarTrailing) {
                 if viewModel.isSaving {
                     ProgressView()

@@ -1,5 +1,5 @@
 enum OnboardingTarget: Hashable {
-    case servicesRow
+    case servicesTile
     case addService
     case addClient
     case fillMonth

@@ -12,7 +12,8 @@ struct BookingOnCard: View {
                 CabinetRowLabel(
                     titleKey: "onlineBooking.title",
                     systemImage: "link",
-                    statusText: statusText
+                    statusText: statusText,
+                    isActive: link != nil
                 )
             }
             .buttonStyle(.plain)

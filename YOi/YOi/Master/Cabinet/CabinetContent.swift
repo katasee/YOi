@@ -8,6 +8,8 @@ struct CabinetContent: View {
     let onCopyLink: () -> Void
     let onOpenTile: (CabinetTile) -> Void
 
+    @State private var viewportHeight: CGFloat = 0
+
     var body: some View {
         VStack(spacing: 0) {
             LargeTitleHeader(titleKey: "cabinet.title") {
@@ -33,8 +35,15 @@ struct CabinetContent: View {
                 .padding(.horizontal, CabinetMetrics.Spacing.horizontalPadding)
                 .padding(.top, CabinetMetrics.Spacing.contentTopPadding)
                 .padding(.bottom, CabinetMetrics.Spacing.contentBottomPadding)
+                .frame(minHeight: viewportHeight)
             }
             .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.height
+            } action: { height in
+                viewportHeight = height
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.background)

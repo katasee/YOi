@@ -8,9 +8,8 @@ struct CabinetTileStatus {
 
         var color: Color {
             switch self {
-            case .neutral: Color.textSecondary
+            case .neutral, .active: Color.textSecondary
             case .invite: Color.wine
-            case .active: Color.statusConfirmed
             }
         }
     }

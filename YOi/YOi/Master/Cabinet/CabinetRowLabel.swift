@@ -4,10 +4,11 @@ struct CabinetRowLabel: View {
     let titleKey: LocalizedStringKey
     let systemImage: String
     let statusText: String?
+    let isActive: Bool
 
     var body: some View {
         HStack(spacing: CabinetMetrics.Spacing.rowSpacing) {
-            IconBadge(systemName: systemImage)
+            CabinetIcon(systemImage: systemImage, isActive: isActive)
 
             VStack(alignment: .leading, spacing: CabinetMetrics.Spacing.rowTextSpacing) {
                 Text(titleKey)
@@ -17,7 +18,7 @@ struct CabinetRowLabel: View {
                 if let statusText {
                     Text(verbatim: statusText)
                         .font(.elmsSans(.medium, CabinetMetrics.Size.status))
-                        .foregroundStyle(Color.statusConfirmed)
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
 
@@ -27,6 +28,7 @@ struct CabinetRowLabel: View {
                 .font(.elmsSans(.semiBold, CabinetMetrics.Size.chevron))
                 .foregroundStyle(Color.textSecondary)
         }
+        .padding(.vertical, CabinetMetrics.Spacing.rowVerticalPadding)
         .frame(minHeight: CabinetMetrics.Size.rowMinHeight)
         .contentShape(.rect)
     }
@@ -37,7 +39,8 @@ struct CabinetRowLabel: View {
     CabinetRowLabel(
         titleKey: "onlineBooking.title",
         systemImage: "link",
-        statusText: "3 нові записи за тиждень"
+        statusText: "3 нові записи за тиждень",
+        isActive: true
     )
     .padding()
     .background(Color.background)

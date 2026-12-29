@@ -6,7 +6,7 @@ struct BookingOffCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CabinetMetrics.Spacing.cardSpacing) {
             HStack(spacing: CabinetMetrics.Spacing.rowSpacing) {
-                IconBadge(systemName: "link", fill: .card)
+                CabinetIcon(systemImage: "link", isActive: false)
 
                 Text("onlineBooking.title")
                     .font(.elmsSans(.bold, CabinetMetrics.Size.bookingTitle))

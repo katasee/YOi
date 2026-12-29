@@ -19,7 +19,6 @@ struct CabinetTileGrid: View {
                 card(.digest)
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func card(_ tile: CabinetTile) -> some View {
@@ -34,6 +33,7 @@ struct CabinetTileGrid: View {
 #if DEBUG
 #Preview {
     CabinetTileGrid(statuses: CabinetPreviewData.working.statuses, onOpen: { _ in })
+        .fixedSize(horizontal: false, vertical: true)
         .padding()
         .background(Color.background)
 }

@@ -8,7 +8,7 @@ struct CabinetTileCard: View {
     var body: some View {
         Button(action: open) {
             VStack(alignment: .leading, spacing: CabinetMetrics.Spacing.rowTextSpacing) {
-                IconBadge(systemName: tile.systemImage)
+                CabinetIcon(systemImage: tile.systemImage, isActive: status?.tone == .active)
 
                 Spacer(minLength: CabinetMetrics.Spacing.rowSpacing)
 

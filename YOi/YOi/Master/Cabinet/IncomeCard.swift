@@ -12,10 +12,7 @@ struct IncomeCard: View {
 
                 amountRow
 
-                IncomeBar(share: income?.share ?? 0)
-                    .fill(Color.wine)
-                    .frame(height: CabinetMetrics.Size.incomeBarHeight)
-                    .background(Color.wineSoft, in: .capsule)
+                IncomeProgress(share: income?.share ?? 0)
                     .padding(.vertical, CabinetMetrics.Spacing.incomeBarPadding)
 
                 footnote
@@ -23,7 +20,7 @@ struct IncomeCard: View {
                     .foregroundStyle(Color.textSecondary)
             }
             .cardSurface(
-                padding: CabinetMetrics.Spacing.cardPadding,
+                padding: CabinetMetrics.Spacing.incomePadding,
                 cornerRadius: CabinetMetrics.Size.cardCornerRadius
             )
             .contentShape(.rect(cornerRadius: CabinetMetrics.Size.cardCornerRadius))

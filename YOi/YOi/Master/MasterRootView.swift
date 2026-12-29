@@ -12,6 +12,7 @@ struct MasterRootView: View {
     @State private var toastCenter: ToastCenter
     @State private var scheduleViewModel: ScheduleViewModel
     @State private var statsViewModel: StatsViewModel
+    @State private var cabinetViewModel: CabinetViewModel
     @State private var clientListViewModel: ClientListViewModel
     @State private var tour: OnboardingTour
     @State private var currencySetting: CurrencySetting
@@ -47,14 +48,13 @@ struct MasterRootView: View {
             toastCenter: toastCenter
         )
         _googleCalendar = State(initialValue: googleCalendar)
-        _morningDigest = State(
-            initialValue: MorningDigest(
-                scheduler: repositories.notifications,
-                slotRepository: repositories.slots,
-                eventRepository: repositories.events,
-                clientRepository: repositories.clients
-            )
+        let morningDigest = MorningDigest(
+            scheduler: repositories.notifications,
+            slotRepository: repositories.slots,
+            eventRepository: repositories.events,
+            clientRepository: repositories.clients
         )
+        _morningDigest = State(initialValue: morningDigest)
         _bookingPush = State(
             initialValue: BookingPushSetting(
                 device: pushDevice,
@@ -69,9 +69,8 @@ struct MasterRootView: View {
                 pageRepository: repositories.bookingPage
             )
         )
-        _notificationFeed = State(
-            initialValue: BookingNotificationFeed(repository: repositories.bookingNotifications)
-        )
+        let notificationFeed = BookingNotificationFeed(repository: repositories.bookingNotifications)
+        _notificationFeed = State(initialValue: notificationFeed)
         _scheduleViewModel = State(
             initialValue: ScheduleViewModel(
                 toastCenter: toastCenter,
@@ -84,10 +83,25 @@ struct MasterRootView: View {
                 eventFeeds: [deviceCalendar, googleCalendar]
             )
         )
-        _statsViewModel = State(
-            initialValue: StatsViewModel(
-                slotRepository: repositories.slots,
-                summaryRepository: repositories.monthlySummaries
+        let statsViewModel = StatsViewModel(
+            slotRepository: repositories.slots,
+            summaryRepository: repositories.monthlySummaries
+        )
+        _statsViewModel = State(initialValue: statsViewModel)
+        #if DEBUG
+        let calendars: [any CalendarSourceControl] = [deviceCalendar, googleCalendar]
+        #else
+        let calendars: [any CalendarSourceControl] = [deviceCalendar]
+        #endif
+        _cabinetViewModel = State(
+            initialValue: CabinetViewModel(
+                serviceRepository: repositories.services,
+                templateRepository: repositories.eventTemplates,
+                pageRepository: repositories.bookingPage,
+                stats: statsViewModel,
+                feed: notificationFeed,
+                digest: morningDigest,
+                calendars: calendars
             )
         )
         _clientListViewModel = State(
@@ -120,9 +134,10 @@ struct MasterRootView: View {
                             ScheduleView(viewModel: scheduleViewModel)
                         case .clients:
                             ClientsView(viewModel: clientListViewModel)
-                        case .stats:
-                            StatsView(
-                                viewModel: statsViewModel,
+                        case .cabinet:
+                            CabinetView(
+                                viewModel: cabinetViewModel,
+                                statsViewModel: statsViewModel,
                                 repositories: repositories,
                                 toastCenter: toastCenter,
                                 profile: profile,

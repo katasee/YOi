@@ -49,12 +49,11 @@ struct CalendarsSection: View {
     @Environment(DeviceCalendar.self) private var deviceCalendar
     @Environment(GoogleCalendar.self) private var googleCalendar
     @Environment(\.openURL) private var openURL
-    @State private var openSource: CalendarSource?
+
+    let onOpenSource: (CalendarSource) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: ProfileMetrics.Spacing.sectionLabelSpacing) {
-            SectionLabel(titleKey: "profile.section.calendars")
-
             VStack(spacing: 0) {
                 row(deviceCalendar, onOpen: openDeviceCalendar)
 
@@ -75,7 +74,6 @@ struct CalendarsSection: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, ProfileMetrics.Spacing.cardPadding)
         }
-        .navigationDestination(item: $openSource, destination: destination)
     }
 
     private func row(_ control: some CalendarSourceControl, onOpen: @escaping () -> Void) -> some View {
@@ -87,20 +85,10 @@ struct CalendarsSection: View {
         )
     }
 
-    @ViewBuilder
-    private func destination(_ source: CalendarSource) -> some View {
-        switch source {
-        case .iPhone:
-            CalendarSourceView(control: deviceCalendar)
-        case .google:
-            CalendarSourceView(control: googleCalendar)
-        }
-    }
-
     private func openDeviceCalendar() {
         switch deviceCalendar.status {
         case .connected:
-            openSource = .iPhone
+            onOpenSource(.iPhone)
         case .denied:
             if let url = URL(string: UIApplication.openSettingsURLString) {
                 openURL(url)
@@ -108,7 +96,7 @@ struct CalendarsSection: View {
         case .disconnected:
             Task { @MainActor in
                 if await deviceCalendar.connect() {
-                    openSource = .iPhone
+                    onOpenSource(.iPhone)
                 }
             }
         }
@@ -117,13 +105,13 @@ struct CalendarsSection: View {
     #if DEBUG
     private func openGoogleCalendar() {
         guard googleCalendar.needsConnect else {
-            openSource = .google
+            onOpenSource(.google)
             return
         }
 
         Task { @MainActor in
             if await googleCalendar.connect() {
-                openSource = .google
+                onOpenSource(.google)
             }
         }
     }
@@ -133,7 +121,7 @@ struct CalendarsSection: View {
 #if DEBUG
 #Preview {
     NavigationStack {
-        CalendarsSection()
+        CalendarsSection(onOpenSource: { _ in })
             .padding()
             .frame(maxHeight: .infinity, alignment: .top)
             .background(Color.background)

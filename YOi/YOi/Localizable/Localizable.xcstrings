@@ -5755,28 +5755,6 @@
         }
       }
     },
-    "plans.action.open" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Plans"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moje plany"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Мої справи"
-          }
-        }
-      }
-    },
     "plans.add.title" : {
       "localizations" : {
         "en" : {
@@ -6455,28 +6433,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Календарі"
-          }
-        }
-      }
-    },
-    "profile.section.notifications" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifications"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Powiadomienia"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сповіщення"
           }
         }
       }
@@ -9750,28 +9706,6 @@
         }
       }
     },
-    "services.action.open" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Services"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moje usługi"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Мої послуги"
-          }
-        }
-      }
-    },
     "services.add.submit" : {
       "localizations" : {
         "en" : {
@@ -10472,28 +10406,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Розклад"
-          }
-        }
-      }
-    },
-    "tabBar.tab.stats" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stats"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statystyki"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Статистика"
           }
         }
       }

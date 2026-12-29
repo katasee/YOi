@@ -7,7 +7,7 @@ extension OnboardingStep {
 
     var tab: MasterTab? {
         switch self {
-        case .services: .stats
+        case .services: .cabinet
         case .client: .clients
         case .windows, .sendSchedule, .booking: .schedule
         case .welcome, .finished: nil
@@ -16,7 +16,7 @@ extension OnboardingStep {
 
     var targets: [OnboardingTarget] {
         switch self {
-        case .services: [.servicesRow, .addService]
+        case .services: [.servicesTile, .addService]
         case .client: [.addClient]
         case .windows: [.fillMonth]
         case .sendSchedule: [.sendSchedule]

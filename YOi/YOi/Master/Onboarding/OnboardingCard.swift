@@ -89,7 +89,7 @@ struct OnboardingCard: View {
 #Preview {
     OnboardingCard(
         step: .services,
-        tab: .stats,
+        tab: .cabinet,
         onSkip: {},
         onClose: {}
     )

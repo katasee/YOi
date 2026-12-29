@@ -24,7 +24,7 @@ she books them herself, or they book a free window on her web page (below).
   writable only by her.
   Kept behind repository protocols so it can be swapped for SwiftData + CloudKit later.
 - No reminders to clients, no payments, nothing sent automatically to Instagram. The master gets
-  her own local daily digest (Y-107): today's bookings and plans at a time she picks in Profile, per
+  her own local daily digest (Y-107): today's bookings and plans at a time she picks in Кабінет, per
   device, no server.
 - With online booking on, Розклад says when there is no internet. A change of hers that a client's
   online booking overtook is not saved, and an alert names the window (Y-127).
@@ -32,7 +32,7 @@ she books them herself, or they book a free window on her web page (below).
   banner; a tap opens its day with the booking highlighted (Y-129). With YOi closed she gets a push,
   if she turned it on for this phone (Y-132).
 - Light and dark themes (System / Light / Dark, per device), chosen on the Profile screen, which
-  the round person button next to the "Статистика" title opens.
+  the round person button next to the "Кабінет" title opens.
 - One currency per cabinet (Y-72): `PLN`, `UAH`, `USD` or `EUR`, chosen on the Profile screen and
   stored on the account; a new account starts from the iPhone's region (Ukraine → `UAH`, else
   `PLN`). Switching relabels every price; nothing converts.
@@ -41,7 +41,7 @@ she books them herself, or they book a free window on her web page (below).
   steps already done are skipped, and it resumes where it stopped on any device. No way to replay
   it. The welcome card also shows the cabinet currency (the regional guess) and changes it
   (Y-84).
-- Her iPhone calendar in Розклад (Y-102): connected from Profile → «Календарі» with the system
+- Her iPhone calendar in Розклад (Y-102): connected from Кабінет → «Календарі» with the system
   permission, she picks calendars and their events show in the day list beside windows and plans,
   as cells in the Month table, and as a blue dot under the day in Fill month, My plan and Jump to
   date (Y-103).
@@ -52,7 +52,7 @@ she books them herself, or they book a free window on her web page (below).
 - A public booking page, `getyoi.app/book/<slug>` (Y-110…Y-116), served by our own server
   (`backend/`): the client picks a service, a day and a time, leaves a name and one contact, and
   the window is booked in the master's cabinet; no account, no payment. In Ukrainian, Polish and
-  English. The page is live. The app has its settings screen, Профіль → «Онлайн-запис» (Y-117),
+  English. The page is live. The app has its settings screen, Кабінет → «Онлайн-запис» (Y-117),
   but it does not save them yet, so releases hide it.
 - The interface in Ukrainian, Polish (Y-85) and English, following the iPhone's language; any
   other language falls back to English.
@@ -94,8 +94,10 @@ to another date/time in one batch and frees the old window.
 
 ## Navigation
 
-Three tabs: **Розклад / Клієнти / Статистика**. "Мої послуги" and "Мої справи" are entries inside
-Статистика ("set up once" screens), "Мої справи" also from the personal-plan sheet.
+Three tabs: **Розклад / Клієнти / Кабінет**. Кабінет (Y-136/Y-137) shows what the app can do and what is
+already on: this month's income, whose card opens Статистика; online booking with its link; and tiles
+for "Мої послуги", "Мої справи" (also from the personal-plan sheet), "Календарі" and "Графік дня". The
+profile keeps the theme, the currency, the account and the app's info.
 
 ## Flows
 

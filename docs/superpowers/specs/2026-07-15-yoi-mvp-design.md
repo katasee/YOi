@@ -36,7 +36,7 @@ she books them herself, or they book a free window on her web page (below).
 - One currency per cabinet (Y-72): `PLN`, `UAH`, `USD` or `EUR`, chosen on the Profile screen and
   stored on the account; a new account starts from the iPhone's region (Ukraine → `UAH`, else
   `PLN`). Switching relabels every price; nothing converts.
-- An onboarding tour, once, for new accounts only (Y-67/Y-68): welcome → a service → a client →
+- An onboarding tour, once, for new accounts only (Y-67/Y-68, shortened in Y-139): welcome →
   free windows → send the schedule → a booking → «Все готово!». Each step waits for its data,
   steps already done are skipped, and it resumes where it stopped on any device. No way to replay
   it. The welcome card also shows the cabinet currency (the regional guess) and changes it

@@ -4330,19 +4330,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap a free window, then pick your client and the service."
+            "value" : "Tap a free window and type who is coming. You can add a new client and service there too."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij wolne okienko i wybierz klienta oraz usługę."
+            "value" : "Stuknij wolne okienko i wpisz, kto przyjdzie. Nowego klienta i usługę dodasz w tym samym miejscu."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Торкніться вільного віконця й виберіть клієнта та послугу."
+            "value" : "Торкніться вільного віконця й впишіть, хто прийде. Нового клієнта й послугу можна додати там же."
           }
         }
       }
@@ -4369,68 +4369,24 @@
         }
       }
     },
-    "onboarding.client.message" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your client base: name, phone, Instagram. Add one client."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu trzymasz kontakty: imię, telefon, Instagram. Dodaj pierwszego klienta."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваша база: ім'я, телефон, Instagram. Додайте одного клієнта."
-          }
-        }
-      }
-    },
-    "onboarding.client.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now, your clients"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teraz klienci"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тепер — клієнти"
-          }
-        }
-      }
-    },
     "onboarding.finished.message" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Services, clients and windows are in place. You can take bookings."
+            "value" : "You can take bookings. Add your services and prices in “Studio”."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usługi, baza i wolne okienka już są. Czas na pierwsze wizyty!"
+            "value" : "Czas na pierwsze wizyty! Usługi z cenami dodasz w zakładce „Gabinet”."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Послуги, клієнти й вікна на місці. Можна приймати записи."
+            "value" : "Можна приймати записи. Послуги з цінами додайте в «Кабінеті»."
           }
         }
       }
@@ -4468,13 +4424,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gotowa lista wolnych okienek — na Instagram albo dla klienta."
+            "value" : "Gotowa lista wolnych okienek: na Instagram albo dla klienta."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Готовий текст з вашими вікнами — для Instagram або клієнту."
+            "value" : "Готовий текст з вашими вікнами: для Instagram або клієнту."
           }
         }
       }
@@ -4519,50 +4475,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Натисніть вкладку «%@» унизу"
-          }
-        }
-      }
-    },
-    "onboarding.services.message" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add what you do, with a price."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj swoje usługi z cenami."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Додайте те, що ви робите, з ціною."
-          }
-        }
-      }
-    },
-    "onboarding.services.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's start with your services"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zacznijmy od twoich usług"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Почнімо з ваших послуг"
           }
         }
       }

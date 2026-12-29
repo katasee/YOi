@@ -20,32 +20,29 @@ struct CabinetContent: View {
                 )
             }
 
-            ScrollViewReader { scroll in
-                ScrollView {
-                    VStack(spacing: CabinetMetrics.Spacing.cardSpacing) {
-                        IncomeCard(
-                            monthName: state.monthName,
-                            income: state.income,
-                            onOpen: onOpenStats
-                        )
+            ScrollView {
+                VStack(spacing: CabinetMetrics.Spacing.cardSpacing) {
+                    IncomeCard(
+                        monthName: state.monthName,
+                        income: state.income,
+                        onOpen: onOpenStats
+                    )
 
-                        bookingCard
+                    bookingCard
 
-                        CabinetTileGrid(statuses: state.statuses, onOpen: onOpenTile)
-                    }
-                    .padding(.horizontal, CabinetMetrics.Spacing.horizontalPadding)
-                    .padding(.top, CabinetMetrics.Spacing.contentTopPadding)
-                    .padding(.bottom, CabinetMetrics.Spacing.contentBottomPadding)
-                    .frame(minHeight: viewportHeight)
+                    CabinetTileGrid(statuses: state.statuses, onOpen: onOpenTile)
                 }
-                .scrollIndicators(.hidden)
-                .scrollBounceBehavior(.basedOnSize)
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.height
-                } action: { height in
-                    viewportHeight = height
-                }
-                .environment(\.onboardingScroll, scroll)
+                .padding(.horizontal, CabinetMetrics.Spacing.horizontalPadding)
+                .padding(.top, CabinetMetrics.Spacing.contentTopPadding)
+                .padding(.bottom, CabinetMetrics.Spacing.contentBottomPadding)
+                .frame(minHeight: viewportHeight)
+            }
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.height
+            } action: { height in
+                viewportHeight = height
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

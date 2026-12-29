@@ -90,10 +90,15 @@ final class OnboardingTour {
             return step == .welcome ? .welcome : .finished
         }
 
-        if let target = step.targets.last(where: { frames[$0] != nil }), let frame = frames[target] {
-            return .target(target, frame)
+        guard selectedTab == tab else { return .tab(tab) }
+
+        guard
+            let target = step.targets.last(where: { frames[$0] != nil }),
+            let frame = frames[target]
+        else {
+            return nil
         }
 
-        return selectedTab == tab ? nil : .tab(tab)
+        return .target(target, frame)
     }
 }

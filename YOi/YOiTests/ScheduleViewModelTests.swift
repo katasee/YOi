@@ -80,13 +80,11 @@ struct ScheduleViewModelTests {
     }
 
     enum OnboardingData: CaseIterable {
-        case nothing, service, client, pastWindow, upcomingWindow, upcomingBooking
+        case nothing, pastWindow, upcomingWindow, upcomingBooking
 
         var steps: Set<OnboardingStep> {
             switch self {
             case .nothing, .pastWindow: []
-            case .service: [.services]
-            case .client: [.client]
             case .upcomingWindow: [.windows]
             case .upcomingBooking: [.windows, .booking]
             }
@@ -551,6 +549,24 @@ struct ScheduleViewModelTests {
         #expect(viewModel.completedOnboardingSteps(now: now) == data.steps)
     }
 
+    @Test func nearestFreeWindowOpensInTheWeekMode() async {
+        let fixture = Fixture(slots: [
+            slot("2026-12-10", "09:00"),
+            slot("2026-12-11", "10:00", client: "a"),
+            slot("2026-12-12", "10:00")
+        ])
+        let viewModel = fixture.viewModel
+        let listening = fixture.listen()
+        defer { listening.forEach { $0.cancel() } }
+        await eventually { viewModel.areSlotsReady }
+        viewModel.mode = .month
+
+        viewModel.showNearestFreeWindow(now: now)
+
+        #expect(viewModel.mode == .week)
+        #expect(shownDay(viewModel) == "2026-12-12")
+    }
+
     @Test func quickAddWaitsForSlotsAndTheLiveWindow() async throws {
         let fixture = Fixture()
         let viewModel = fixture.viewModel
@@ -680,8 +696,6 @@ struct ScheduleViewModelTests {
     private func fixture(for data: OnboardingData) -> Fixture {
         switch data {
         case .nothing: Fixture()
-        case .service: Fixture(services: [Service(id: "s", name: "Манікюр", price: 500)])
-        case .client: Fixture(clients: [client("a")])
         case .pastWindow: Fixture(slots: [slot("2026-12-10", "09:00")])
         case .upcomingWindow: Fixture(slots: [slot("2026-12-10", "15:00")])
         case .upcomingBooking: Fixture(slots: [slot("2026-12-10", "15:00", client: "a")])

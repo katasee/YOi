@@ -7249,19 +7249,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the calendar at the top to add free slots"
+            "value" : "Tap the calendar icon with a plus to add free windows"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij kalendarz u góry, aby dodać wolne okienka"
+            "value" : "Dotknij ikony kalendarza z plusem, aby dodać wolne okienka"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Натисніть на календар угорі, щоб додати вільні вікна"
+            "value" : "Натисніть на іконку календаря з плюсом, щоб додати вільні вікна"
           }
         }
       }

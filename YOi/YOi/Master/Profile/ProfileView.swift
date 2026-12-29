@@ -52,15 +52,7 @@ struct ProfileView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.background)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarRole(.editor)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("profile.title")
-                    .font(.elmsSans(.semiBold, 17))
-                    .foregroundStyle(Color.ink)
-            }
-        }
+        .inlineTitle(Text("profile.title"))
         .fullScreenCover(item: $popup) { popup in
             popupContent(popup)
                 .presentationBackground(.clear)

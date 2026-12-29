@@ -19,7 +19,7 @@ enum CabinetPreviewData {
             .services: CabinetTileStatus(text: "12 послуг", tone: .neutral),
             .plans: CabinetTileStatus(text: "5 справ", tone: .neutral),
             .calendars: CabinetTileStatus(text: "Google, iPhone", tone: .active),
-            .digest: CabinetTileStatus(text: "Щоранку о 8:00", tone: .neutral)
+            .digest: CabinetTileStatus(text: "Щодня, 8:00", tone: .active)
         ]
     )
 }

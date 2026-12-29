@@ -120,12 +120,10 @@ struct CalendarsSection: View {
 
 #if DEBUG
 #Preview {
-    NavigationStack {
-        CalendarsSection(onOpenSource: { _ in })
-            .padding()
-            .frame(maxHeight: .infinity, alignment: .top)
-            .background(Color.background)
-    }
+    CalendarsSection(onOpenSource: { _ in })
+        .padding()
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Color.background)
     .environment(
         DeviceCalendar(
             repository: FakeDeviceCalendarRepository(

@@ -13,15 +13,7 @@ struct CalendarsView: View {
         .scrollIndicators(.hidden)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.background)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarRole(.editor)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("profile.section.calendars")
-                    .font(.elmsSans(.semiBold, 17))
-                    .foregroundStyle(Color.ink)
-            }
-        }
+        .inlineTitle(Text("profile.section.calendars"))
     }
 }
 

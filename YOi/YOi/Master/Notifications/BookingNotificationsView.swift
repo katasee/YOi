@@ -22,15 +22,7 @@ struct BookingNotificationsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.background)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarRole(.editor)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("notifications.title")
-                    .font(.elmsSans(.semiBold, 17))
-                    .foregroundStyle(Color.ink)
-            }
-        }
+        .inlineTitle(Text("notifications.title"))
         .onAppear(perform: feed.listOpened)
         .onDisappear(perform: feed.listClosed)
     }

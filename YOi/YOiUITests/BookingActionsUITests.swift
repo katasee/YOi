@@ -20,7 +20,7 @@ final class BookingActionsUITests: XCTestCase {
         done.tap()
 
         XCTAssertTrue(app.dayRow(at: "3:00 PM", containing: "Anna").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.dayRow(at: "1:00 PM", containing: "Free window").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.dayRow(at: "1:00 PM", containing: "Free").waitForExistence(timeout: 5))
     }
 
     func testCancelFreesTheWindow() {
@@ -33,7 +33,7 @@ final class BookingActionsUITests: XCTestCase {
         confirm.tap()
         closeMessageStep(in: app)
 
-        XCTAssertTrue(app.dayRow(at: "1:00 PM", containing: "Free window").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.dayRow(at: "1:00 PM", containing: "Free").waitForExistence(timeout: 5))
         XCTAssertFalse(app.dayRow(at: "1:00 PM", containing: "Anna").exists)
     }
 
@@ -50,7 +50,7 @@ final class BookingActionsUITests: XCTestCase {
         confirm.tap()
         closeMessageStep(in: app)
 
-        XCTAssertTrue(app.dayRow(at: "3:00 PM", containing: "Free window").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.dayRow(at: "3:00 PM", containing: "Free").waitForExistence(timeout: 5))
         XCTAssertFalse(booking.exists)
     }
 

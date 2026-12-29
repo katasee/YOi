@@ -7311,28 +7311,6 @@
         }
       }
     },
-    "schedule.externalEvent.detail %@ %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "until %1$@ · %2$@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "do %1$@ · %2$@"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "до %1$@ · %2$@"
-          }
-        }
-      }
-    },
     "schedule.externalEvent.unavailable %@" : {
       "localizations" : {
         "en" : {
@@ -9068,19 +9046,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free window"
+            "value" : "Free"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wolne okienko"
+            "value" : "Wolne"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вільне віконце"
+            "value" : "Вільно"
           }
         }
       }

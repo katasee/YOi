@@ -4,43 +4,15 @@ struct ScheduleAllDayRow: View {
     let item: AllDayEventItem
 
     var body: some View {
-        HStack(spacing: ScheduleMetrics.Spacing.externalEventDotSpacing) {
-            Circle()
-                .fill(item.color)
-                .frame(width: ScheduleMetrics.Size.externalEventDot, height: ScheduleMetrics.Size.externalEventDot)
-
-            HStack(spacing: 0) {
-                Text(verbatim: item.title)
-                    .font(.elmsSans(.semiBold, ScheduleMetrics.Size.rowService))
-                    .foregroundStyle(Color.ink)
-
-                Text(verbatim: " · ")
-                    .font(.elmsSans(.regular, ScheduleMetrics.Size.rowService))
-                    .foregroundStyle(Color.textSecondary)
-
-                Text("schedule.externalEvent.allDay")
-                    .font(.elmsSans(.regular, ScheduleMetrics.Size.rowService))
-                    .foregroundStyle(Color.textSecondary)
-                    .layoutPriority(1)
-            }
-            .lineLimit(1)
-
-            Spacer(minLength: 0)
-
-            Text(verbatim: item.sourceText)
-                .font(.elmsSans(.medium, ScheduleMetrics.Size.externalSource))
-                .foregroundStyle(Color.textSecondary)
-                .lineLimit(1)
+        ScheduleLightRow(
+            timeText: "",
+            title: item.title,
+            detail: "schedule.externalEvent.allDay",
+            isPast: item.isPast
+        ) {
+            Image(systemName: "calendar")
+                .foregroundStyle(item.color)
         }
-        .padding(.horizontal, ScheduleMetrics.Spacing.rowHorizontalPadding)
-        .padding(.vertical, ScheduleMetrics.Spacing.allDayVerticalPadding)
-        .frame(maxWidth: .infinity)
-        .background {
-            RoundedRectangle(cornerRadius: ScheduleMetrics.Size.allDayCornerRadius)
-                .fill(Color.background)
-                .strokeBorder(Color.hairline, lineWidth: ScheduleMetrics.Size.rowBorderWidth)
-        }
-        .opacity(item.isPast ? ScheduleMetrics.Size.pastOpacity : 1)
     }
 }
 

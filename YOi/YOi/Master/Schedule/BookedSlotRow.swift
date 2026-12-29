@@ -19,11 +19,20 @@ struct BookedSlotRow: View {
             }
             .lineLimit(1)
 
-            Spacer(minLength: 0)
+            Spacer(minLength: ScheduleMetrics.Spacing.rowTrailingSpacing)
 
-            if let mark {
-                ConflictGlyph(mark: mark)
+            HStack(spacing: ScheduleMetrics.Spacing.rowTrailingSpacing) {
+                if let mark {
+                    ConflictGlyph(mark: mark)
+                }
+
+                if let priceText = booking.priceText {
+                    Text(verbatim: priceText)
+                        .font(.elmsSans(.semiBold, ScheduleMetrics.Size.rowPrice))
+                        .foregroundStyle(Color.ink)
+                }
             }
+            .fixedSize()
         }
         .padding(.horizontal, ScheduleMetrics.Spacing.rowHorizontalPadding)
         .frame(maxWidth: .infinity, minHeight: ScheduleMetrics.Size.bookedRowHeight)

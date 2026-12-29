@@ -5,26 +5,15 @@ struct SchedulePlanRow: View {
     let onOpenActions: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            ScheduleRowTime(text: item.timeText)
-
-            VStack(alignment: .leading, spacing: ScheduleMetrics.Spacing.rowLineSpacing) {
-                Text(verbatim: item.title)
-                    .font(.elmsSans(.semiBold, ScheduleMetrics.Size.rowName))
-                    .foregroundStyle(Color.ink)
-
-                Text("schedule.plan.until \(item.endText)")
-                    .font(.elmsSans(.regular, ScheduleMetrics.Size.rowService))
-                    .foregroundStyle(Color.textSecondary)
-            }
-            .lineLimit(1)
-
-            Spacer(minLength: 0)
+        ScheduleLightRow(
+            timeText: item.timeText,
+            title: item.name,
+            detail: "schedule.plan.until \(item.endText)",
+            isPast: item.isPast
+        ) {
+            Text(verbatim: item.emoji)
         }
-        .padding(.horizontal, ScheduleMetrics.Spacing.rowHorizontalPadding)
-        .frame(maxWidth: .infinity, minHeight: ScheduleMetrics.Size.bookedRowHeight)
-        .cardSurface(padding: 0, cornerRadius: ScheduleMetrics.Size.rowCornerRadius)
-        .opacity(item.isPast ? ScheduleMetrics.Size.pastOpacity : 1)
+        .background(Color.background, in: .rect(cornerRadius: ScheduleMetrics.Size.rowCornerRadius))
         .contentShape(.rect(cornerRadius: ScheduleMetrics.Size.rowCornerRadius))
         .onTapGesture(perform: onOpenActions)
         .accessibilityElement(children: .combine)

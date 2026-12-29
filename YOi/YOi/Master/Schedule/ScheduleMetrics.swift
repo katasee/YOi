@@ -8,8 +8,10 @@ enum ScheduleMetrics {
         static let rowBorderWidth: CGFloat = 1.5
         static let rowDash: [CGFloat] = [5, 4]
         static let rowTime: CGFloat = 16
-        static let rowLabel: CGFloat = 13
-        static let rowLabelTracking: CGFloat = 0.8
+        static let rowPrice: CGFloat = 16
+        static let lightRowHeight: CGFloat = 44
+        static let lightRowIcon: CGFloat = 15
+        static let lightRowIconColumn: CGFloat = 26
         static let pastOpacity: Double = 0.45
         static let chipLiftScale: CGFloat = 1.03
         static let chipLongPress: Double = 0.3
@@ -89,10 +91,7 @@ enum ScheduleMetrics {
         static let monthHeaderNumber: CGFloat = 11
         static let monthWeekGap: CGFloat = 8
         static let monthDivider: CGFloat = 1
-        static let externalEventDot: CGFloat = 8
         static let monthCellEventDot: CGFloat = 7
-        static let allDayCornerRadius: CGFloat = 14
-        static let externalSource: CGFloat = 11
     }
 
     enum Spacing {
@@ -116,6 +115,7 @@ enum ScheduleMetrics {
         static let monthChevronSpacing: CGFloat = 6
         static let rowLineSpacing: CGFloat = 2
         static let rowTimeSpacing: CGFloat = 12
+        static let rowTrailingSpacing: CGFloat = 8
         static let bookTitleSpacing: CGFloat = 4
         static let bookOptionSpacing: CGFloat = 2
         static let bookRowPadding: CGFloat = 8
@@ -155,8 +155,6 @@ enum ScheduleMetrics {
         static let monthTodayHorizontalPadding: CGFloat = 4
         static let monthTodayVerticalPadding: CGFloat = 1
         static let monthHeaderNumberInset: CGFloat = 4
-        static let allDayVerticalPadding: CGFloat = 9
-        static let externalEventDotSpacing: CGFloat = 8
         static let monthCellEventDotSpacing: CGFloat = 5
     }
 }

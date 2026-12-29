@@ -7,6 +7,10 @@ enum UITestDay {
         calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
     }
 
+    static var todayNumber: String {
+        String(calendar.component(.day, from: now))
+    }
+
     static var tomorrowNumber: String {
         String(calendar.component(.day, from: tomorrow))
     }
@@ -24,9 +28,15 @@ enum UITestDay {
 
 extension XCUIApplication {
     func showTomorrow() {
-        let control = UITestDay.isTomorrowInNextWeek ? buttons["Forward"] : weekDayCell(UITestDay.tomorrowNumber)
-        XCTAssertTrue(control.waitForExistence(timeout: 5))
-        control.tap()
+        if UITestDay.isTomorrowInNextWeek {
+            let today = weekDayCell(UITestDay.todayNumber)
+            XCTAssertTrue(today.waitForExistence(timeout: 5))
+            today.swipeLeft()
+        }
+
+        let tomorrow = weekDayCell(UITestDay.tomorrowNumber)
+        XCTAssertTrue(tomorrow.waitForExistence(timeout: 5))
+        tomorrow.tap()
     }
 
     func timeChip(_ time: String) -> XCUIElement {

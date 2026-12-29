@@ -21,7 +21,6 @@ final class ScheduleViewModel {
     private var templates: [EventTemplate] = []
     private var plans: [PlanEvent] = []
     private var messageTemplate = MessageTemplate()
-    private var monthPager = MonthPager(showing: .now, earliest: Slot.historyStartDate(now: .now))
 
     private let slotRepository: SlotRepository
     private let clientRepository: ClientRepository
@@ -34,18 +33,6 @@ final class ScheduleViewModel {
 
     var unavailableSources: [CalendarSource] {
         eventFeeds.flatMap(\.unavailableSources)
-    }
-
-    var monthTitle: String {
-        DateFormat.monthYear.string(from: selectedDate).capitalized
-    }
-
-    var shownMonthTitle: String {
-        DateFormat.monthYear.string(from: monthPager.grid.start).capitalized
-    }
-
-    var canShowPreviousMonth: Bool {
-        monthPager.canGoBack
     }
 
     var hasFailed: Bool {
@@ -90,39 +77,35 @@ final class ScheduleViewModel {
         self.toastCenter = toastCenter
     }
 
-    func showMonthOfSelectedDate() {
-        monthPager = MonthPager(showing: selectedDate, earliest: Slot.historyStartDate(now: .now))
-    }
+    func monthTitle(now: Date = .now) -> String {
+        let date = switch mode {
+        case .week: selectedDate
+        case .month: shownMonth(now: now).start
+        }
 
-    func showPreviousMonth() {
-        monthPager.showPrevious()
-    }
-
-    func showNextMonth() {
-        monthPager.showNext()
+        return DateFormat.monthYear.string(from: date).capitalized
     }
 
     func monthScrollTarget(now: Date) -> String {
-        let month = monthPager.grid
+        let monthStart = shownMonth(now: now).start
 
-        guard month == MonthGrid(containing: now) else {
-            return DateFormat.date.string(from: month.start)
+        guard
+            MonthGrid(containing: selectedDate).start == monthStart,
+            let dayBefore = DateFormat.calendar.date(byAdding: .day, value: -1, to: selectedDate)
+        else {
+            return DateFormat.date.string(from: monthStart)
         }
 
-        let calendar = DateFormat.calendar
-        let today = calendar.component(.day, from: now)
-        let target = calendar.date(
-            byAdding: .day,
-            value: max(today - 2, 0),
-            to: month.start
-        ) ?? month.start
+        return DateFormat.date.string(from: max(dayBefore, monthStart))
+    }
 
-        return DateFormat.date.string(from: target)
+    private func shownMonth(now: Date) -> MonthGrid {
+        MonthPager(showing: selectedDate, earliest: Slot.historyStartDate(now: now)).grid
     }
 
     func monthTable(now: Date, currency: Currency) -> MonthTable {
         MonthTable.make(
-            month: monthPager.grid,
+            month: shownMonth(now: now),
             slots: slots,
             plans: plans,
             events: externalEvents,

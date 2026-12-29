@@ -7,9 +7,7 @@ struct WeekDayStrip: View {
 
     private enum Layout {
         static let daySpacing: CGFloat = 4
-        static let horizontalPadding: CGFloat = 6
-        static let chevronWidth: CGFloat = 32
-        static let chevronHeight: CGFloat = 44
+        static let horizontalPadding: CGFloat = 16
     }
 
     fileprivate static let selectionAnimation = Animation.spring(response: 0.35, dampingFraction: 0.75)
@@ -20,8 +18,6 @@ struct WeekDayStrip: View {
 
     var body: some View {
         HStack(spacing: Layout.daySpacing) {
-            weekNavButton(forward: false)
-
             ForEach(weekDates, id: \.self) { day in
                 WeekDayCell(
                     day: day,
@@ -31,8 +27,6 @@ struct WeekDayStrip: View {
                     action: { select(day) }
                 )
             }
-
-            weekNavButton(forward: true)
         }
         .padding(.horizontal, Layout.horizontalPadding)
     }
@@ -68,25 +62,6 @@ struct WeekDayStrip: View {
         )
 
         return isCurrentWeek ? now : week.start
-    }
-
-    private func shiftWeek(forward: Bool) {
-        if let day = Self.landingDay(shiftingWeekOf: selectedDate, forward: forward, now: .now) {
-            select(day)
-        }
-    }
-
-    private func weekNavButton(forward: Bool) -> some View {
-        Button {
-            shiftWeek(forward: forward)
-        } label: {
-            Image(systemName: forward ? "chevron.right" : "chevron.left")
-                .font(.elmsSans(.semiBold, 13))
-                .foregroundStyle(Color.textSecondary)
-                .frame(width: Layout.chevronWidth, height: Layout.chevronHeight)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
     }
 
     private static func weekDates(containing date: Date) -> [Date] {

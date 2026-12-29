@@ -50,7 +50,7 @@ struct MonthTableView: View {
         }
         .scrollIndicators(.hidden)
         .scrollPosition($position)
-        .onChange(of: table.days.first?.id, initial: true) {
+        .onChange(of: scrollTargetDayId, initial: true) {
             position.scrollTo(id: scrollTargetDayId, anchor: .topLeading)
         }
         .onGeometryChange(for: CGFloat.self) { proxy in

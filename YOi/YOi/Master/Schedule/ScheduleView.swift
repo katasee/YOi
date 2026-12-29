@@ -46,7 +46,7 @@ struct ScheduleView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                LargeTitleHeader(titleKey: "schedule.title") {
+                ScheduleHeader(monthTitle: viewModel.monthTitle(), onOpenMonth: openJumpToDate) {
                     NotificationBell(
                         hasUnseen: notificationFeed?.hasUnseen == true,
                         action: openNotifications
@@ -115,7 +115,6 @@ struct ScheduleView: View {
                 await viewModel.confirmRequestedBooking()
             }
             .onChange(of: viewModel.selectedDate, closeOpenRow)
-            .onChange(of: viewModel.mode, viewModel.showMonthOfSelectedDate)
             .onChange(of: tour?.step, showFreeWindowForBooking)
             .onChange(of: viewModel.isRequestedBookingReady, initial: true, highlightRequestedBooking)
             .task(id: highlightedRowId, fadeHighlight)
@@ -156,8 +155,6 @@ struct ScheduleView: View {
 
     @ViewBuilder
     private var week: some View {
-        ScheduleMonthButton(title: viewModel.monthTitle, action: openJumpToDate)
-
         WeekDayStrip(selectedDate: $viewModel.selectedDate)
             .padding(.vertical, ScheduleMetrics.Spacing.stripVerticalPadding)
 
@@ -171,16 +168,6 @@ struct ScheduleView: View {
 
     @ViewBuilder
     private var month: some View {
-        MonthHeader(
-            title: viewModel.shownMonthTitle,
-            canGoBack: viewModel.canShowPreviousMonth,
-            canGoForward: true,
-            onPrevious: viewModel.showPreviousMonth,
-            onNext: viewModel.showNextMonth
-        )
-        .frame(minHeight: ScheduleMetrics.Size.monthRowHeight)
-        .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
-
         if viewModel.areSlotsReady {
             TimelineView(.everyMinute) { context in
                 MonthTableView(

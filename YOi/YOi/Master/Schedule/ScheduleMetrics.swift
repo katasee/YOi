@@ -24,8 +24,9 @@ enum ScheduleMetrics {
         static let chipTime: CGFloat = 15
         static let chipGlyph: CGFloat = 10
         static let chipTextScale: CGFloat = 0.75
-        static let monthTitle: CGFloat = 17
-        static let monthChevron: CGFloat = 12
+        static let monthTitle: CGFloat = 24
+        static let monthTitleScale: CGFloat = 0.7
+        static let monthChevron: CGFloat = 14
         static let monthRowHeight: CGFloat = 44
         static let rowTimeMinWidth: CGFloat = 64
         static let rowName: CGFloat = 15
@@ -96,6 +97,9 @@ enum ScheduleMetrics {
 
     enum Spacing {
         static let horizontalPadding: CGFloat = 16
+        static let headerSpacing: CGFloat = 12
+        static let headerHorizontalPadding: CGFloat = 20
+        static let headerTopPadding: CGFloat = 12
         static let ownPlanRowSpacing: CGFloat = 12
         static let stripVerticalPadding: CGFloat = 12
         static let listTopPadding: CGFloat = 8

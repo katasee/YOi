@@ -9151,28 +9151,6 @@
         }
       }
     },
-    "schedule.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schedule"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grafik"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Розклад"
-          }
-        }
-      }
-    },
     "service.none" : {
       "extractionState" : "manual",
       "localizations" : {

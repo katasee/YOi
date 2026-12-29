@@ -8,6 +8,7 @@ struct ScheduleExternalEventRow: View {
             timeText: item.timeText,
             title: item.title,
             detail: "schedule.plan.until \(item.endText)",
+            note: item.originText,
             isPast: item.isPast
         ) {
             Image(systemName: "calendar")

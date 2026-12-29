@@ -47,6 +47,16 @@ struct ScheduleDayItemsTests {
         #expect(items.compactMap(externalEvent).map(\.isPast) == [true, false])
     }
 
+    @Test func rowNamesItsCalendarAndSource() {
+        let items = make(events: [
+            event("x", .allDay, source: .google),
+            event("y", .timed(start: "09:00", end: "10:00"), source: .google),
+        ])
+
+        #expect(allDayEvent(items.first)?.originText == CalendarSource.google.name)
+        #expect(externalEvent(items.last)?.originText == "Home · \(CalendarSource.google.name)")
+    }
+
     @Test func bookingKeepsThePriceApartFromTheService() {
         let booking = booking(serviceName: "Manicure", servicePrice: 120)
 
@@ -115,7 +125,8 @@ struct ScheduleDayItemsTests {
         _ id: String,
         _ timing: ExternalEvent.Timing,
         title: String = "Event",
-        date: String? = nil
+        date: String? = nil,
+        source: CalendarSource = .iPhone
     ) -> ExternalEvent {
         ExternalEvent(
             id: id,
@@ -124,7 +135,7 @@ struct ScheduleDayItemsTests {
             timing: timing,
             calendarName: "Home",
             colorHex: "#FF9500",
-            source: .iPhone
+            source: source
         )
     }
 

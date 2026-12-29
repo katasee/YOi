@@ -5,6 +5,7 @@ struct ExternalEventItem: Identifiable {
     let timeText: String
     let endText: String
     let title: String
+    let originText: String
     let color: Color
     let isPast: Bool
 
@@ -18,6 +19,7 @@ struct ExternalEventItem: Identifiable {
         timeText = DateFormat.displayTime(start)
         endText = DateFormat.displayTime(end)
         title = event.displayTitle
+        originText = "\(event.calendarName) · \(event.source.name)"
         color = event.displayColor
         isPast = event.isPast(now: now)
     }

@@ -8,6 +8,7 @@ struct ScheduleAllDayRow: View {
             timeText: "",
             title: item.title,
             detail: "schedule.externalEvent.allDay",
+            note: item.originText,
             isPast: item.isPast
         ) {
             Image(systemName: "calendar")

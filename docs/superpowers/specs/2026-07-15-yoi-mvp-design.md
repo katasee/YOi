@@ -108,8 +108,8 @@ profile keeps the theme, the currency, the account and the app's info.
    "Історія записів" (newest first, or "Ще немає записів") — from the slots already read, i.e. the
    last 3 months and everything ahead, not a separate per-client query.
 2. **Free windows** — the calendar button → "Вільні вікна на місяць": select several days on a month grid, pick
-   hours, add them all at once. Repeat for days with other hours. The month under the Розклад
-   title opens a month calendar to jump straight to any day (back to the 3 months of history that
+   hours, add them all at once. Repeat for days with other hours. The month in the Розклад
+   header opens a month calendar to jump straight to any day (back to the 3 months of history that
    are read, forward without limit).
 3. **Send the schedule** — "Надіслати графік" on Розклад: the free windows of a month (the
    current one from now on, later ones whole; arrows like a calendar) as text built from the
@@ -149,7 +149,7 @@ profile keeps the theme, the currency, the account and the app's info.
 6. **Personal plans** — "Своя справа" (boxing, gym): a "Мої справи" template (emoji + name), or a
    one-off plan typed in place (an emoji tile that opens the emoji grid + a name; not saved as a
    template; a typed name and a template chip exclude each other), start–end, on one or several picked days (the "Мої справи" tab of Розклад's calendar button) or weekly on
-   chosen days; shown in the day list like a booking, tap → change (always offered: another template or a one-off name) / move / delete. A free window that overlaps a plan (assuming
+   chosen days; shown in the day list as a light row, not a card like a booking (Y-138), tap → change (always offered: another template or a one-off name) / move / delete. A free window that overlaps a plan (assuming
    a 60-minute visit) is flagged and left out of what is published; it is not deleted. Adding
    something that overlaps on **one** day offers "Замінити" after a confirmation listing what
    changes: a plan deletes the windows under it (booked ones too); a booking or window trims the
@@ -160,9 +160,10 @@ profile keeps the theme, the currency, the account and the app's info.
 7. **Month table** — Розклад switches between "Тиждень" (week strip + day list) and "Місяць"
    (Y-86/Y-87): the month as the master's Notes table, one row per day (empty days too, a band
    before each week), the day's windows and plans as cells in the day list's order, no column cap.
-   Months page back to the 3 months that are read. A cell opens the same popup as its row in the
-   day list; a date opens that day in "Тиждень". No swipe-to-delete there. The current month
-   opens with yesterday at the top.
+   Months page by arrows beside the switch or by the calendar behind the month in the header, back to
+   the 3 months that are read. A cell opens the same popup as its row in the
+   day list; a date opens that day in "Тиждень". No swipe-to-delete there. The table
+   opens at the selected day, with the day before it at the top.
 
 ## Statistics (calendar month, navigable back)
 

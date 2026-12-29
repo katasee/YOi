@@ -10,12 +10,18 @@ struct ScheduleMonthButton: View {
                 Text(verbatim: title)
                     .font(.elmsSans(.semiBold, ScheduleMetrics.Size.monthTitle))
                     .foregroundStyle(Color.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(ScheduleMetrics.Size.monthTitleScale)
 
                 Image(systemName: "chevron.down")
                     .font(.elmsSans(.semiBold, ScheduleMetrics.Size.monthChevron))
                     .foregroundStyle(Color.textSecondary)
             }
-            .frame(maxWidth: .infinity, minHeight: ScheduleMetrics.Size.monthRowHeight)
+            .frame(
+                maxWidth: .infinity,
+                minHeight: ScheduleMetrics.Size.monthRowHeight,
+                alignment: .leading
+            )
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

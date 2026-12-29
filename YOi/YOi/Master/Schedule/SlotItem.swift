@@ -3,6 +3,7 @@ import Foundation
 struct SlotBookingItem {
     let guestName: String
     let serviceText: String
+    let priceText: String?
 
     init(
         slot: Slot,
@@ -10,11 +11,14 @@ struct SlotBookingItem {
         currency: Currency
     ) {
         self.guestName = guestName
-        serviceText = ServiceFormat.summary(
-            name: slot.serviceName,
-            price: slot.servicePrice,
-            currency: currency
-        )
+
+        if let name = slot.serviceName, let price = slot.servicePrice {
+            serviceText = name
+            priceText = ServiceFormat.price(price, currency: currency)
+        } else {
+            serviceText = String(localized: "service.none")
+            priceText = nil
+        }
     }
 }
 

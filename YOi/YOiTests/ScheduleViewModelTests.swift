@@ -141,7 +141,6 @@ struct ScheduleViewModelTests {
         feed.events = [externalEvent(date: "2026-12-11")]
         let viewModel = Fixture(eventFeeds: [feed]).viewModel
         viewModel.select(dayId: "2026-12-11")
-        viewModel.showMonthOfSelectedDate()
 
         let day = viewModel.monthTable(now: now, currency: .pln).days.first { $0.id == "2026-12-11" }
 
@@ -613,30 +612,69 @@ struct ScheduleViewModelTests {
         #expect(viewModel.makeQuickAddPlanViewModel(currency: .pln, now: now) != nil)
     }
 
-    @Test func monthScrollTargetIsYesterday() {
+    @Test(arguments: [
+        ("2026-12-10", "2026-12-09"),
+        ("2026-12-01", "2026-12-01"),
+        ("2027-01-15", "2027-01-14"),
+    ])
+    func monthTableOpensJustAboveThePickedDay(picked: String, target: String) {
         let viewModel = Fixture().viewModel
-        viewModel.selectedDate = now
-        viewModel.showMonthOfSelectedDate()
+        viewModel.mode = .month
+        viewModel.select(dayId: picked)
 
-        #expect(viewModel.monthScrollTarget(now: now) == "2026-12-09")
+        let table = viewModel.monthTable(now: now, currency: .pln)
+
+        #expect(viewModel.monthScrollTarget(now: now) == target)
+        #expect(table.days.contains { $0.id == picked })
     }
 
-    @Test func monthScrollTargetOfAnotherMonthIsItsFirstDay() {
+    @Test func monthTitleFollowsThePickedDay() {
         let viewModel = Fixture().viewModel
-        viewModel.selectedDate = now
-        viewModel.showMonthOfSelectedDate()
-        viewModel.showNextMonth()
+        viewModel.select(dayId: "2027-01-15")
+        let weekTitle = viewModel.monthTitle(now: now)
+        viewModel.mode = .month
 
-        #expect(viewModel.monthScrollTarget(now: now) == "2027-01-01")
+        #expect(weekTitle == title(ofMonth: "2027-01-01"))
+        #expect(viewModel.monthTitle(now: now) == weekTitle)
     }
 
-    @Test func monthScrollTargetNearTheFirstStaysInTheMonth() {
-        let firstDay = TestDate.make(2026, 12, 1, 12)
+    @Test func monthModeStopsAtTheEarliestMonth() {
+        let earliest = DateFormat.date.string(from: MonthGrid(containing: Slot.historyStartDate(now: now)).start)
         let viewModel = Fixture().viewModel
-        viewModel.selectedDate = firstDay
-        viewModel.showMonthOfSelectedDate()
+        viewModel.mode = .month
+        viewModel.select(dayId: "2020-05-20")
 
-        #expect(viewModel.monthScrollTarget(now: firstDay) == "2026-12-01")
+        #expect(viewModel.monthScrollTarget(now: now) == earliest)
+        #expect(viewModel.monthTitle(now: now) == title(ofMonth: earliest))
+    }
+
+    @Test func monthArrowsLandOnTheFirstDayAndBackOnToday() {
+        let viewModel = Fixture().viewModel
+        viewModel.mode = .month
+        viewModel.selectedDate = now
+
+        viewModel.showNextMonth(now: now)
+        let next = DateFormat.date.string(from: viewModel.selectedDate)
+        viewModel.showPreviousMonth(now: now)
+
+        #expect(next == "2027-01-01")
+        #expect(viewModel.selectedDate == now)
+    }
+
+    @Test func previousMonthStopsAtTheEarliest() {
+        let earliest = MonthGrid(containing: Slot.historyStartDate(now: now)).start
+        let viewModel = Fixture().viewModel
+        viewModel.mode = .month
+        viewModel.selectedDate = earliest
+
+        viewModel.showPreviousMonth(now: now)
+
+        #expect(viewModel.canShowPreviousMonth(now: now) == false)
+        #expect(viewModel.selectedDate == earliest)
+    }
+
+    private func title(ofMonth dayId: String) -> String? {
+        DateFormat.date.date(from: dayId).map { DateFormat.monthYear.string(from: $0).capitalized }
     }
 
     private func fixture(for data: OnboardingData) -> Fixture {

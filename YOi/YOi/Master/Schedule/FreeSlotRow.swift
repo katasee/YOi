@@ -4,15 +4,26 @@ struct FreeSlotRow: View {
     let item: SlotItem
 
     var body: some View {
-        ZStack {
-            time
-            freeLabel
+        HStack(spacing: 0) {
+            ScheduleRowTime(text: item.timeText)
 
-            if let mark {
-                ConflictGlyph(mark: mark)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+            Text("schedule.slot.free")
+                .font(.elmsSans(.medium, ScheduleMetrics.Size.rowName))
+                .foregroundStyle(Color.textSecondary)
+
+            Spacer(minLength: ScheduleMetrics.Spacing.rowTrailingSpacing)
+
+            HStack(spacing: ScheduleMetrics.Spacing.rowTrailingSpacing) {
+                if let mark {
+                    ConflictGlyph(mark: mark)
+                }
+
+                Text("schedule.book.submit")
+                    .font(.elmsSans(.semiBold, ScheduleMetrics.Size.rowName))
+                    .foregroundStyle(Color.wine)
             }
         }
+        .lineLimit(1)
         .padding(.horizontal, ScheduleMetrics.Spacing.rowHorizontalPadding)
         .frame(maxWidth: .infinity, minHeight: ScheduleMetrics.Size.rowHeight)
         .overlay {
@@ -40,21 +51,6 @@ struct FreeSlotRow: View {
         } else {
             .stroke
         }
-    }
-
-    private var time: some View {
-        Text(verbatim: item.timeText)
-            .font(.elmsSans(.semiBold, ScheduleMetrics.Size.rowTime))
-            .foregroundStyle(Color.ink)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var freeLabel: some View {
-        Text("schedule.slot.free")
-            .font(.elmsSans(.medium, ScheduleMetrics.Size.rowLabel))
-            .textCase(.uppercase)
-            .tracking(ScheduleMetrics.Size.rowLabelTracking)
-            .foregroundStyle(Color.textSecondary)
     }
 }
 

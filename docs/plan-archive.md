@@ -17,6 +17,16 @@ PRs go to the top of "Done".
     «Увімкнено», not a zero. A calendar that lost its permission says «Немає доступу».
   - The income card always opens the month it shows.
 
+- **Y-138 — Schedule screen redesign** (from the user's mockup). Only bookings are cards; plans and calendar
+  events are light rows. The month takes the place of the large title.
+  - Refused from the mockup (user): the full date in the header, dots under the week days, the "через 40 хв"
+    label, a text link instead of the "Швидко додати" button.
+  - The arrows were removed and brought back (user): beside the week days and beside the Week / Month switch.
+  - Week and Month share one selected day; the month has no state of its own.
+  - A calendar named by its email shows only its source.
+  - Left as is after the review (user): an all-day event shows only the source, and after a booking the month
+    table moves to that day and back to its first column.
+
 - **Y-135 — Public pages cannot spend the app's Firestore quota** (server only; finding F6 of the
   2026-12-24 scan). One visitor reloading a page could use up the free 50 000 reads a day, shared with the
   app. Now a page is kept in memory, and all public routes share 20 000 reads a day, then answer 503 until

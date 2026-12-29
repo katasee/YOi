@@ -47,10 +47,38 @@ struct ScheduleDayItemsTests {
         #expect(items.compactMap(externalEvent).map(\.isPast) == [true, false])
     }
 
-    @Test func rowNamesItsSource() {
+    @Test func allDayRowNamesOnlyItsSource() {
         let items = make(events: [event("x", .allDay, source: .google)])
 
-        #expect(allDayEvent(items.first)?.sourceText == CalendarSource.google.name)
+        #expect(allDayEvent(items.first)?.originText == CalendarSource.google.name)
+    }
+
+    @Test func timedRowNamesItsCalendarAndSource() {
+        let items = make(events: [event("x", .timed(start: "09:00", end: "10:00"), source: .google)])
+
+        #expect(externalEvent(items.first)?.originText == "Home · \(CalendarSource.google.name)")
+    }
+
+    @Test func calendarNamedByItsEmailShowsOnlyTheSource() {
+        let items = make(events: [
+            event("x", .timed(start: "09:00", end: "10:00"), calendarName: "kate@gmail.com", source: .google),
+        ])
+
+        #expect(externalEvent(items.first)?.originText == CalendarSource.google.name)
+    }
+
+    @Test func bookingKeepsThePriceApartFromTheService() {
+        let booking = booking(serviceName: "Manicure", servicePrice: 120)
+
+        #expect(booking?.serviceText == "Manicure")
+        #expect(booking?.priceText == ServiceFormat.price(120, currency: .pln))
+    }
+
+    @Test func bookingWithoutAServiceHasNoPrice() {
+        let booking = booking(serviceName: nil, servicePrice: nil)
+
+        #expect(booking?.serviceText == String(localized: "service.none"))
+        #expect(booking?.priceText == nil)
     }
 
     private let day = "2026-12-16"
@@ -77,6 +105,21 @@ struct ScheduleDayItemsTests {
         Slot(id: "slot-\(time)", date: day, time: time)
     }
 
+    private func booking(serviceName: String?, servicePrice: Int?) -> SlotBookingItem? {
+        let booked = Slot(
+            id: "booked",
+            date: day,
+            time: "11:00",
+            clientId: "anna",
+            serviceName: serviceName,
+            servicePrice: servicePrice
+        )
+
+        guard case .slot(let item) = make(slots: [booked]).first else { return nil }
+
+        return item.booking
+    }
+
     private func plan(_ start: String, _ end: String) -> PlanEvent {
         PlanEvent(
             id: "plan-\(start)",
@@ -93,6 +136,7 @@ struct ScheduleDayItemsTests {
         _ timing: ExternalEvent.Timing,
         title: String = "Event",
         date: String? = nil,
+        calendarName: String = "Home",
         source: CalendarSource = .iPhone
     ) -> ExternalEvent {
         ExternalEvent(
@@ -100,7 +144,7 @@ struct ScheduleDayItemsTests {
             title: title,
             date: date ?? day,
             timing: timing,
-            calendarName: "Home",
+            calendarName: calendarName,
             colorHex: "#FF9500",
             source: source
         )

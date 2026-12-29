@@ -2,6 +2,7 @@ import SwiftUI
 
 struct IconBadge: View {
     let systemName: String
+    var fill: Color = .wineSoft
 
     private enum Layout {
         static let size: CGFloat = 40
@@ -14,7 +15,7 @@ struct IconBadge: View {
             .font(.elmsSans(.medium, Layout.icon))
             .foregroundStyle(Color.wine)
             .frame(width: Layout.size, height: Layout.size)
-            .background(Color.wineSoft, in: .rect(cornerRadius: Layout.cornerRadius))
+            .background(fill, in: .rect(cornerRadius: Layout.cornerRadius))
             .accessibilityHidden(true)
     }
 }

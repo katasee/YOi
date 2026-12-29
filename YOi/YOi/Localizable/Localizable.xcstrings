@@ -9046,19 +9046,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free"
+            "value" : "Free window"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wolne"
+            "value" : "Wolne okienko"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вільно"
+            "value" : "Вільне віконце"
           }
         }
       }

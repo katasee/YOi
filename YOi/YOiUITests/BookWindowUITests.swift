@@ -19,7 +19,7 @@ final class BookWindowUITests: XCTestCase {
         hour.tap()
         app.buttons["Add 1 window"].tap()
 
-        let window = app.dayRow(at: "10:00 AM", containing: "Free")
+        let window = app.dayRow(at: "10:00 AM", containing: "Free window")
         XCTAssertTrue(window.waitForExistence(timeout: 5))
         window.tap()
         let guest = app.textFields["Name or handle — whatever works"]

@@ -109,6 +109,8 @@ struct CabinetView: View {
     }
 
     private func showCalendarSource(_ source: CalendarSource) {
+        guard path.last == .calendars else { return }
+
         path.append(.calendarSource(source))
     }
 

@@ -47,14 +47,16 @@ struct ScheduleDayItemsTests {
         #expect(items.compactMap(externalEvent).map(\.isPast) == [true, false])
     }
 
-    @Test func rowNamesItsCalendarAndSource() {
-        let items = make(events: [
-            event("x", .allDay, source: .google),
-            event("y", .timed(start: "09:00", end: "10:00"), source: .google),
-        ])
+    @Test func allDayRowNamesOnlyItsSource() {
+        let items = make(events: [event("x", .allDay, source: .google)])
 
         #expect(allDayEvent(items.first)?.originText == CalendarSource.google.name)
-        #expect(externalEvent(items.last)?.originText == "Home · \(CalendarSource.google.name)")
+    }
+
+    @Test func timedRowNamesItsCalendarAndSource() {
+        let items = make(events: [event("x", .timed(start: "09:00", end: "10:00"), source: .google)])
+
+        #expect(externalEvent(items.first)?.originText == "Home · \(CalendarSource.google.name)")
     }
 
     @Test func calendarNamedByItsEmailShowsOnlyTheSource() {

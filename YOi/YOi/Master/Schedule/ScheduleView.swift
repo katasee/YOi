@@ -30,6 +30,7 @@ struct ScheduleView: View {
     @State private var openRowId: String?
     @State private var highlightedRowId: String?
     @State private var popup: SchedulePopup?
+    @State private var monthScrollRequest = 0
     @State private var pendingCardClientId: String?
     @State private var pendingDayId: String?
     @State private var pendingDelete: SlotItem?
@@ -178,6 +179,7 @@ struct ScheduleView: View {
                 MonthTableView(
                     table: viewModel.monthTable(now: context.date, currency: currency),
                     scrollTargetDayId: viewModel.monthScrollTarget(now: context.date),
+                    scrollRequest: monthScrollRequest,
                     onOpenSlot: openSlot,
                     onOpenPlan: openPlanActions,
                     onOpenDay: { viewModel.openDay($0) }
@@ -205,7 +207,7 @@ struct ScheduleView: View {
         case .jumpToDate(let jumpToDate):
             JumpToDatePopup(
                 viewModel: jumpToDate,
-                onPick: viewModel.select(dayId:),
+                onPick: jump(toDayId:),
                 onDismiss: closePopup
             )
         case .sendSchedule(let sendSchedule):
@@ -427,6 +429,11 @@ struct ScheduleView: View {
 
     private func openJumpToDate() {
         open(.jumpToDate(viewModel.makeJumpToDateViewModel()))
+    }
+
+    private func jump(toDayId dayId: String) {
+        viewModel.select(dayId: dayId)
+        monthScrollRequest += 1
     }
 
     private func openSlot(_ item: SlotItem) {

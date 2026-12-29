@@ -27,10 +27,10 @@ enum ScheduleMetrics {
         static let chipGlyph: CGFloat = 10
         static let chipTextScale: CGFloat = 0.75
         static let monthTitle: CGFloat = 24
-        static let monthTitleScale: CGFloat = 0.7
+        static let monthTitleScale: CGFloat = 0.5
         static let monthChevron: CGFloat = 14
         static let monthRowHeight: CGFloat = 44
-        static let rowTimeMinWidth: CGFloat = 64
+        static let rowTimeMinWidth: CGFloat = 72
         static let rowName: CGFloat = 15
         static let rowService: CGFloat = 13
         static let bookTitle: CGFloat = 18

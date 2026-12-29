@@ -1,5 +1,29 @@
 import SwiftUI
 
+private struct ScheduleRowSpan: View {
+    let startText: String?
+    let end: LocalizedStringKey
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            ScheduleRowTime(text: "")
+
+            VStack(alignment: .leading, spacing: ScheduleMetrics.Spacing.rowLineSpacing) {
+                if let startText {
+                    Text(verbatim: startText)
+                        .font(.elmsSans(.regular, ScheduleMetrics.Size.rowTime))
+                        .foregroundStyle(Color.ink)
+                }
+
+                Text(end)
+                    .font(.elmsSans(.regular, ScheduleMetrics.Size.rowService))
+                    .foregroundStyle(Color.textSecondary)
+            }
+            .fixedSize()
+        }
+    }
+}
+
 struct ScheduleLightRow<Icon: View>: View {
     let startText: String?
     let end: LocalizedStringKey

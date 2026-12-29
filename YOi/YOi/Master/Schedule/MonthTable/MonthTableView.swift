@@ -16,11 +16,14 @@ private struct MonthTableWeekGap: View {
 struct MonthTableView: View {
     let table: MonthTable
     let scrollTargetDayId: String
+    let scrollRequest: Int
     let onOpenSlot: (SlotItem) -> Void
     let onOpenPlan: (PlanItem) -> Void
     let onOpenDay: (String) -> Void
 
     @State private var viewportWidth: CGFloat = 0
+
+    private static let topId = "top"
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -29,6 +32,7 @@ struct MonthTableView: View {
                     MonthTableHeaderRow(columnCount: table.columnCount)
                         .pinnedToTopEdge()
                         .zIndex(1)
+                        .id(Self.topId)
 
                     ForEach(table.days) { day in
                         if day.startsWeek {
@@ -50,7 +54,10 @@ struct MonthTableView: View {
             }
             .scrollIndicators(.hidden)
             .onChange(of: scrollTargetDayId, initial: true) {
-                proxy.scrollTo(scrollTargetDayId, anchor: .topLeading)
+                scroll(with: proxy)
+            }
+            .onChange(of: scrollRequest) {
+                scroll(with: proxy)
             }
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
@@ -58,6 +65,12 @@ struct MonthTableView: View {
         } action: { width in
             viewportWidth = width
         }
+    }
+
+    private func scroll(with proxy: ScrollViewProxy) {
+        let isFirstDay = scrollTargetDayId == table.days.first?.id
+
+        proxy.scrollTo(isFirstDay ? Self.topId : scrollTargetDayId, anchor: .topLeading)
     }
 
     private var naturalWidth: CGFloat {
@@ -72,6 +85,7 @@ struct MonthTableView: View {
     MonthTableView(
         table: SchedulePreviewData.monthTable,
         scrollTargetDayId: SchedulePreviewData.monthTableAroundToday[0].id,
+        scrollRequest: 0,
         onOpenSlot: { _ in },
         onOpenPlan: { _ in },
         onOpenDay: { _ in }

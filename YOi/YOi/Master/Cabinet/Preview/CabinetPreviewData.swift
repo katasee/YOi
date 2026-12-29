@@ -22,30 +22,5 @@ enum CabinetPreviewData {
             .digest: CabinetTileStatus(text: "Щоранку о 8:00", tone: .neutral)
         ]
     )
-
-    static let firstDay = CabinetState(
-        monthName: "грудень",
-        income: CabinetIncome(
-            amountLabel: "0 zł",
-            trend: nil,
-            expectedLabel: nil,
-            share: 0,
-            isEmpty: true
-        ),
-        booking: .off,
-        statuses: [
-            .services: CabinetTileStatus(text: "Додайте з цінами", tone: .invite),
-            .plans: CabinetTileStatus(text: "Обід, навчання", tone: .neutral),
-            .calendars: CabinetTileStatus(text: "Підключити", tone: .invite),
-            .digest: CabinetTileStatus(text: "Вимкнено", tone: .neutral)
-        ]
-    )
-
-    static let loading = CabinetState(
-        monthName: "грудень",
-        income: nil,
-        booking: .unknown,
-        statuses: [:]
-    )
 }
 #endif

@@ -1,12 +1,10 @@
 import SwiftUI
 
-enum CabinetTile: CaseIterable, Identifiable {
+enum CabinetTile {
     case services
     case plans
     case calendars
     case digest
-
-    var id: Self { self }
 
     var titleKey: LocalizedStringKey {
         switch self {

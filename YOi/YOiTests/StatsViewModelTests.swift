@@ -121,6 +121,59 @@ struct StatsViewModelTests {
         #expect(viewModel.canGoBack == false)
     }
 
+    @Test func currentTotalsStayWhileAnotherMonthIsOpen() async {
+        let viewModel = StatsViewModel(
+            slotRepository: FakeSlotRepository(slots: [
+                slot(thisMonth, "00:00", client: "a", price: 300),
+                slot(month(-1, from: thisMonth), "10:00", client: "a", price: 500),
+            ]),
+            summaryRepository: FakeMonthlySummaryRepository()
+        )
+        let listening = Task { await viewModel.observeSlots() }
+        defer { listening.cancel() }
+
+        await eventually { viewModel.hasLoaded }
+        viewModel.showPreviousMonth()
+
+        #expect(viewModel.stats(currency: .pln)?.revenueLabel == price(500))
+        #expect(viewModel.currentTotals?.revenue == 300)
+        #expect(viewModel.currentMonthName == DateFormat.monthName.string(from: thisMonth))
+    }
+
+    @Test func currentTotalsAreBlankUntilLoadedAndAfterAFailure() async {
+        let repository = FakeSlotRepository()
+        let viewModel = StatsViewModel(
+            slotRepository: repository,
+            summaryRepository: FakeMonthlySummaryRepository()
+        )
+        #expect(viewModel.currentTotals == nil)
+
+        let listening = Task { await viewModel.observeSlots() }
+        await eventually { viewModel.currentTotals != nil }
+        repository.failListeners()
+        await listening.value
+        #expect(viewModel.currentTotals == nil)
+
+        repository.holdsSnapshots = true
+        let second = Task { await viewModel.observeSlots() }
+        defer { second.cancel() }
+        await settle()
+
+        #expect(viewModel.currentTotals == nil)
+    }
+
+    @Test func showCurrentMonthReturns() {
+        let viewModel = StatsViewModel(
+            slotRepository: FakeSlotRepository(),
+            summaryRepository: FakeMonthlySummaryRepository()
+        )
+        goBackAll(viewModel)
+
+        viewModel.showCurrentMonth()
+
+        #expect(viewModel.monthTitle == title(of: thisMonth))
+    }
+
     @Test func archiveWritesTheMonthBeforeTheLiveWindow() async {
         let missing = month(-1, from: liveStart)
         let summaries = FakeMonthlySummaryRepository()

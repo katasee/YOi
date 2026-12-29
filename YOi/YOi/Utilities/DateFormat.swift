@@ -8,6 +8,7 @@ enum DateFormat {
     static let weekdayLetter = displayFormatter("EEEEE")
     static let weekdayName = displayFormatter("cccc")
     static let weekdayShort = displayFormatter("EEEEEE")
+    static let monthName = displayFormatter("LLLL")
     static let monthYear = displayFormatter("LLLL y")
     static let dateTime = storageFormatter("yyyy-MM-dd HH:mm")
     static let dayMonth = templateFormatter("dMMMM")

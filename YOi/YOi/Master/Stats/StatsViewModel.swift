@@ -7,13 +7,19 @@ final class StatsViewModel {
     private static let refreshInterval = 60
 
     private var totals: MonthlyTotals?
+    private var currentMonthTotals: MonthlyTotals?
     private(set) var monthTitle: String
+    private(set) var currentMonthName: String
     private(set) var hasLoaded = false
     private var slotsFailed = false
     private var summariesFailed = false
 
     var hasFailed: Bool {
         slotsFailed || summariesFailed
+    }
+
+    var currentTotals: MonthlyTotals? {
+        hasLoaded && slotsFailed == false ? currentMonthTotals : nil
     }
 
     private let slotRepository: SlotRepository
@@ -46,6 +52,7 @@ final class StatsViewModel {
         self.summaryRepository = summaryRepository
         self.monthStart = start
         self.monthTitle = DateFormat.monthYear.string(from: start)
+        self.currentMonthName = DateFormat.monthName.string(from: start)
         self.totals = StatsCalculator.totals(
             slots: [],
             monthStart: start,
@@ -67,11 +74,10 @@ final class StatsViewModel {
     }
 
     func observeSlots() async {
-        slotsFailed = false
-
         do {
             for try await updatedSlots in slotRepository.observeSlots() {
                 slots = updatedSlots
+                slotsFailed = false
                 hasLoaded = true
             }
         } catch {
@@ -82,10 +88,9 @@ final class StatsViewModel {
     }
 
     func observeSummaries() async {
-        summariesFailed = false
-
         do {
             for try await updatedSummaries in summaryRepository.observeSummaries() {
+                summariesFailed = false
                 oldestStoredMonth = updatedSummaries
                     .compactMap(\.id)
                     .min()
@@ -164,6 +169,10 @@ final class StatsViewModel {
         monthStart = next
     }
 
+    func showCurrentMonth() {
+        monthStart = StatsCalculator.monthStart(containing: .now)
+    }
+
     private var oldestMonthStart: Date {
         let earliest = Slot.liveMonthsStartDate(now: .now)
 
@@ -174,21 +183,29 @@ final class StatsViewModel {
 
     private func rebuild() {
         let now = Date.now
+        let currentMonth = StatsCalculator.monthStart(containing: now)
+
+        currentMonthName = DateFormat.monthName.string(from: currentMonth)
+        currentMonthTotals = totals(of: currentMonth, now: now)
+        totals = totals(of: monthStart, now: now)
+    }
+
+    private func totals(of month: Date, now: Date) -> MonthlyTotals? {
         let previous = DateFormat.calendar
-            .date(byAdding: .month, value: -1, to: monthStart)
+            .date(byAdding: .month, value: -1, to: month)
             .flatMap { summaries[StatsCalculator.monthId($0)] }
 
-        if monthStart >= Slot.liveMonthsStartDate(now: now) {
-            totals = StatsCalculator.totals(
+        guard month < Slot.liveMonthsStartDate(now: now) else {
+            return StatsCalculator.totals(
                 slots: slots,
-                monthStart: monthStart,
+                monthStart: month,
                 previous: previous,
                 now: now
             )
-        } else if let summary = summaries[StatsCalculator.monthId(monthStart)] {
-            totals = StatsCalculator.totals(summary: summary, previous: previous)
-        } else {
-            totals = nil
+        }
+
+        return summaries[StatsCalculator.monthId(month)].map {
+            StatsCalculator.totals(summary: $0, previous: previous)
         }
     }
 }

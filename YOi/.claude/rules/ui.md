@@ -87,7 +87,7 @@ Strings and tone of copy: `copy.md`.
   `.scrollClipDisabled()`.
 
 **Liquid Glass** (iOS 26, with today's surface in the `else`) is for controls; cards, rows, fields
-and popups stay flat.
+and popups stay flat. The one exception is the income bar of the cabinet (user).
 - Put it on the view that is touched, with `.plain` button style; a marker may keep it in a
   background.
 - Never glass on glass, over text, or in a `.background` inside a `GlassEffectContainer` (the
@@ -106,7 +106,9 @@ and popups stay flat.
   `WarningSoft` a window too close to a plan; `StatusConfirmed` success; `CalendarMark` external
   calendar days; `Hairline` dividers, never a fill; `Stroke` dashed outlines; `Shadow`, `Backdrop`,
   `TourDim`, `Highlight` what they say; `RowHighlight` the booking a notification leads to, black and
-  white on purpose, not wine (user).
+  white on purpose, not wine (user); `IconTint` / `IconActive` a cabinet icon that is off / on: black
+  and bright green in light, where wine and `StatusConfirmed` were too close (user); `IncomeBarStart`
+  the pale end of the income bar.
 - `Wine` / `WineSoft` mark small things by name and never replace ink; the dark wine *fill* is
   `PrimaryFill`.
 - The `TabView` is tinted `Ink` and each tab's content back to `AccentColor`: wine on the dark bar is

@@ -32,6 +32,7 @@ struct StatsTrend {
 
 struct StatsTrendLabel: View {
     let trend: StatsTrend
+    var showsPeriod = true
 
     private enum Layout {
         static let spacing: CGFloat = 4
@@ -49,9 +50,11 @@ struct StatsTrendLabel: View {
             Text(verbatim: trend.valueLabel)
                 .font(.elmsSans(.semiBold, 13))
 
-            Text("stats.trend.previousMonth")
-                .font(.elmsSans(.regular, 13))
-                .foregroundStyle(Color.textSecondary)
+            if showsPeriod {
+                Text("stats.trend.previousMonth")
+                    .font(.elmsSans(.regular, 13))
+                    .foregroundStyle(Color.textSecondary)
+            }
         }
         .foregroundStyle(color)
         .lineLimit(2)

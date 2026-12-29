@@ -107,8 +107,8 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
    "Історія записів" (newest first, or "Ще немає записів") — from the slots already read, i.e. the
    last 3 months and everything ahead, not a separate per-client query.
 2. **Free windows** — the calendar button → "Вільні вікна на місяць": select several days on a month grid, pick
-   hours, add them all at once. Repeat for days with other hours. The month under the Розклад
-   title opens a month calendar to jump straight to any day (back to the 3 months of history that
+   hours, add them all at once. Repeat for days with other hours. The month in the Розклад
+   header opens a month calendar to jump straight to any day (back to the 3 months of history that
    are read, forward without limit).
 3. **Send the schedule** — "Надіслати графік" on Розклад: the free windows of a month (the
    current one from now on, later ones whole; arrows like a calendar) as text built from the

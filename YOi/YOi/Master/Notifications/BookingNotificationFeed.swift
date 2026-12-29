@@ -1,8 +1,11 @@
+import Foundation
 import Observation
 
 @MainActor
 @Observable
 final class BookingNotificationFeed {
+    private static let recentDays = 7
+
     private(set) var notifications: [BookingNotification] = []
     private(set) var hasLoaded = false
     private(set) var hasFailed = false
@@ -33,6 +36,16 @@ final class BookingNotificationFeed {
         guard let first = waiting.first else { return nil }
 
         return waiting.count == 1 ? .one(first) : .several(waiting)
+    }
+
+    func recentCount(now: Date) -> Int? {
+        guard
+            hasLoaded,
+            hasFailed == false,
+            let start = DateFormat.calendar.date(byAdding: .day, value: -Self.recentDays, to: now)
+        else { return nil }
+
+        return notifications.count { $0.createdAt > start }
     }
 
     func observe() async {

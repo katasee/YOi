@@ -20,7 +20,7 @@ final class DeviceCalendar: ExternalEventFeed, CalendarSourceControl {
     private(set) var selectedIds: Set<String>
     private(set) var events: [ExternalEvent] = []
 
-    private var isConnected: Bool
+    private var wantsConnection: Bool
     private var loadTask: Task<Void, Never>?
     private let repository: DeviceCalendarRepository
     private let defaults: UserDefaults
@@ -34,7 +34,7 @@ final class DeviceCalendar: ExternalEventFeed, CalendarSourceControl {
         self.repository = repository
         self.defaults = defaults
         self.now = now
-        isConnected = defaults.bool(forKey: Key.isConnected)
+        wantsConnection = defaults.bool(forKey: Key.isConnected)
         selectedIds = Set(defaults.stringArray(forKey: Key.selectedIds) ?? [])
         updateStatus()
     }
@@ -51,8 +51,12 @@ final class DeviceCalendar: ExternalEventFeed, CalendarSourceControl {
         }
     }
 
+    var isConnected: Bool { status == .connected }
+
+    var hasLostAccess: Bool { wantsConnection && status == .denied }
+
     var unavailableSources: [CalendarSource] {
-        isConnected && status == .denied ? [.iPhone] : []
+        hasLostAccess ? [.iPhone] : []
     }
 
     func connect() async -> Bool {
@@ -65,7 +69,7 @@ final class DeviceCalendar: ExternalEventFeed, CalendarSourceControl {
             return false
         }
 
-        isConnected = true
+        wantsConnection = true
         selectedIds = repository.calendars().defaultSelection
         save()
         reload()
@@ -74,7 +78,7 @@ final class DeviceCalendar: ExternalEventFeed, CalendarSourceControl {
 
     func disconnect() {
         loadTask?.cancel()
-        isConnected = false
+        wantsConnection = false
         selectedIds = []
         calendars = []
         events = []
@@ -127,13 +131,13 @@ final class DeviceCalendar: ExternalEventFeed, CalendarSourceControl {
     private func updateStatus() {
         status = switch repository.access {
         case .denied: .denied
-        case .granted where isConnected: .connected
+        case .granted where wantsConnection: .connected
         default: .disconnected
         }
     }
 
     private func save() {
-        defaults.set(isConnected, forKey: Key.isConnected)
+        defaults.set(wantsConnection, forKey: Key.isConnected)
         defaults.set(selectedIds.sorted(), forKey: Key.selectedIds)
     }
 }

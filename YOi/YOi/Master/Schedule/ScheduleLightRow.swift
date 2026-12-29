@@ -25,7 +25,7 @@ struct ScheduleLightRow<Icon: View>: View {
                     .fixedSize()
             }
             .font(.elmsSans(.medium, ScheduleMetrics.Size.rowName))
-            .foregroundStyle(Color.textSecondary)
+            .foregroundStyle(Color.ink)
             .lineLimit(1)
 
             Spacer(minLength: 0)

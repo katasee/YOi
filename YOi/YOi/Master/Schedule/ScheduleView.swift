@@ -121,7 +121,7 @@ struct ScheduleView: View {
                 await viewModel.confirmRequestedBooking()
             }
             .onChange(of: viewModel.selectedDate, closeOpenRow)
-            .onChange(of: tour?.step, showFreeWindowForBooking)
+            .onChange(of: isBookingStepReady, initial: true, showFreeWindowForBooking)
             .onChange(of: viewModel.isRequestedBookingReady, initial: true, highlightRequestedBooking)
             .task(id: highlightedRowId, fadeHighlight)
             .onChange(of: onboardingProgress, initial: true) { _, steps in
@@ -368,8 +368,12 @@ struct ScheduleView: View {
         return viewModel.completedOnboardingSteps(now: .now)
     }
 
+    private var isBookingStepReady: Bool {
+        tour?.step == .booking && viewModel.areSlotsReady
+    }
+
     private func showFreeWindowForBooking() {
-        guard tour?.step == .booking else { return }
+        guard isBookingStepReady else { return }
 
         viewModel.showNearestFreeWindow()
     }

@@ -21,37 +21,37 @@ struct MonthTableView: View {
     let onOpenDay: (String) -> Void
 
     @State private var viewportWidth: CGFloat = 0
-    @State private var position = ScrollPosition(idType: String.self)
 
     var body: some View {
-        ScrollView([.horizontal, .vertical]) {
-            VStack(spacing: 0) {
-                MonthTableHeaderRow(columnCount: table.columnCount)
-                    .pinnedToTopEdge()
-                    .zIndex(1)
+        ScrollViewReader { proxy in
+            ScrollView([.horizontal, .vertical]) {
+                VStack(spacing: 0) {
+                    MonthTableHeaderRow(columnCount: table.columnCount)
+                        .pinnedToTopEdge()
+                        .zIndex(1)
 
-                ForEach(table.days) { day in
-                    if day.startsWeek {
-                        MonthTableWeekGap()
+                    ForEach(table.days) { day in
+                        if day.startsWeek {
+                            MonthTableWeekGap()
+                        }
+
+                        MonthTableRow(
+                            day: day,
+                            columnCount: table.columnCount,
+                            onOpenSlot: onOpenSlot,
+                            onOpenPlan: onOpenPlan,
+                            onOpenDay: onOpenDay
+                        )
                     }
-
-                    MonthTableRow(
-                        day: day,
-                        columnCount: table.columnCount,
-                        onOpenSlot: onOpenSlot,
-                        onOpenPlan: onOpenPlan,
-                        onOpenDay: onOpenDay
-                    )
                 }
+                .padding(.trailing, ScheduleMetrics.Spacing.horizontalPadding)
+                .frame(width: max(viewportWidth, naturalWidth), alignment: .leading)
+                .padding(.bottom, ScheduleMetrics.Spacing.contentBottomPadding)
             }
-            .padding(.trailing, ScheduleMetrics.Spacing.horizontalPadding)
-            .frame(width: max(viewportWidth, naturalWidth), alignment: .leading)
-            .padding(.bottom, ScheduleMetrics.Spacing.contentBottomPadding)
-        }
-        .scrollIndicators(.hidden)
-        .scrollPosition($position)
-        .onChange(of: scrollTargetDayId, initial: true) {
-            position.scrollTo(id: scrollTargetDayId, anchor: .topLeading)
+            .scrollIndicators(.hidden)
+            .onChange(of: scrollTargetDayId, initial: true) {
+                proxy.scrollTo(scrollTargetDayId, anchor: .topLeading)
+            }
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width

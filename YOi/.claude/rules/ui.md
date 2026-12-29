@@ -60,6 +60,8 @@ Strings and tone of copy: `copy.md`.
   (`ClockTime`).
 - Haptics fire inside the button action, not `.sensoryFeedback`, which stalls the first popup.
 - A scroll position that needs a measured width is set by `scrollTo` once the width is known.
+- To put a row at the top use `ScrollViewReader`: `ScrollPosition.scrollTo(id:anchor:)` ignored the anchor
+  in the month table and only brought the row into view.
 - `onGeometryChange` fires only on a change; a view that reports its frame repeats it in `onAppear`.
 - System tab items cannot be measured: the tour computes them in `TabBarSlot`. Recheck its numbers on
   iOS 18 and 26 when the tab bar changes.
@@ -81,7 +83,8 @@ Strings and tone of copy: `copy.md`.
   `.cardSurface` for cards and boxes, `.raisedSurface` for small controls, `.selectableSurface` for
   a control that can be selected. They also make the depth in dark.
 - **Anything the user reads as an object is raised.** Flat on purpose, as markers: a free window,
-  today's ring, a conflict line, the dashed "+ Нова послуга" chip.
+  today's ring, a conflict line, the dashed "+ Нова послуга" chip. In the day list only a booking is a
+  card; plans and calendar events are light rows, so clients stand out (user).
 - Several cards repeat themselves: extract the surface, not one configurable card.
 - Put a shadow on the background shape, never on content. A horizontal scroll of raised chips needs
   `.scrollClipDisabled()`.

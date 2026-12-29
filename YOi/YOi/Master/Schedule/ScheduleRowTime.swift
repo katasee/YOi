@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ScheduleRowTime: View {
     let text: String
-    var isProminent = true
+    var weight = ElmsSans.semiBold
 
     private static let widestTimes = ["10:00", "12:00"].map(DateFormat.displayTime)
 
@@ -14,9 +14,9 @@ struct ScheduleRowTime: View {
             }
 
             Text(verbatim: text)
-                .foregroundStyle(isProminent ? Color.ink : Color.textSecondary)
+                .foregroundStyle(Color.ink)
         }
-        .font(.elmsSans(isProminent ? .semiBold : .regular, ScheduleMetrics.Size.rowTime))
+        .font(.elmsSans(weight, ScheduleMetrics.Size.rowTime))
         .fixedSize()
         .padding(.trailing, ScheduleMetrics.Spacing.rowTimeSpacing)
         .frame(minWidth: ScheduleMetrics.Size.rowTimeMinWidth, alignment: .leading)

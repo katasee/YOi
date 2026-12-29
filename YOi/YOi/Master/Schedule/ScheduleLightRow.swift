@@ -9,7 +9,7 @@ struct ScheduleLightRow<Icon: View>: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ScheduleRowTime(text: timeText, isProminent: false)
+            ScheduleRowTime(text: timeText, weight: .regular)
 
             icon
                 .font(.elmsSans(.medium, ScheduleMetrics.Size.lightRowIcon))

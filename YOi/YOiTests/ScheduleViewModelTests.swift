@@ -648,6 +648,31 @@ struct ScheduleViewModelTests {
         #expect(viewModel.monthTitle(now: now) == title(ofMonth: earliest))
     }
 
+    @Test func monthArrowsLandOnTheFirstDayAndBackOnToday() {
+        let viewModel = Fixture().viewModel
+        viewModel.mode = .month
+        viewModel.selectedDate = now
+
+        viewModel.showNextMonth(now: now)
+        let next = DateFormat.date.string(from: viewModel.selectedDate)
+        viewModel.showPreviousMonth(now: now)
+
+        #expect(next == "2027-01-01")
+        #expect(viewModel.selectedDate == now)
+    }
+
+    @Test func previousMonthStopsAtTheEarliest() {
+        let earliest = MonthGrid(containing: Slot.historyStartDate(now: now)).start
+        let viewModel = Fixture().viewModel
+        viewModel.mode = .month
+        viewModel.selectedDate = earliest
+
+        viewModel.showPreviousMonth(now: now)
+
+        #expect(viewModel.canShowPreviousMonth(now: now) == false)
+        #expect(viewModel.selectedDate == earliest)
+    }
+
     private func title(ofMonth dayId: String) -> String? {
         DateFormat.date.date(from: dayId).map { DateFormat.monthYear.string(from: $0).capitalized }
     }

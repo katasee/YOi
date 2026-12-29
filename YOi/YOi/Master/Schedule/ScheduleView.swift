@@ -69,10 +69,15 @@ struct ScheduleView: View {
                     .disabled(viewModel.areSlotsReady == false)
                 }
 
-                ScheduleTabs(selection: $viewModel.mode)
-                    .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
-                    .padding(.top, ScheduleMetrics.Spacing.modeSwitchTopPadding)
-                    .padding(.bottom, ScheduleMetrics.Spacing.modeSwitchBottomPadding)
+                ScheduleModeSwitch(
+                    mode: $viewModel.mode,
+                    canShowPreviousMonth: viewModel.canShowPreviousMonth(),
+                    onPreviousMonth: { viewModel.showPreviousMonth() },
+                    onNextMonth: { viewModel.showNextMonth() }
+                )
+                .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
+                .padding(.top, ScheduleMetrics.Spacing.modeSwitchTopPadding)
+                .padding(.bottom, ScheduleMetrics.Spacing.modeSwitchBottomPadding)
 
                 if offlineWarning?.isVisible == true {
                     OfflineStrip()

@@ -99,8 +99,30 @@ final class ScheduleViewModel {
         return DateFormat.date.string(from: max(dayBefore, monthStart))
     }
 
+    func canShowPreviousMonth(now: Date = .now) -> Bool {
+        monthPager(now: now).canGoBack
+    }
+
+    func showPreviousMonth(now: Date = .now) {
+        guard canShowPreviousMonth(now: now) else { return }
+
+        showMonth(shownMonth(now: now).shifted(by: -1), now: now)
+    }
+
+    func showNextMonth(now: Date = .now) {
+        showMonth(shownMonth(now: now).shifted(by: 1), now: now)
+    }
+
+    private func showMonth(_ month: MonthGrid, now: Date) {
+        selectedDate = month == MonthGrid(containing: now) ? now : month.start
+    }
+
     private func shownMonth(now: Date) -> MonthGrid {
-        MonthPager(showing: selectedDate, earliest: Slot.historyStartDate(now: now)).grid
+        monthPager(now: now).grid
+    }
+
+    private func monthPager(now: Date) -> MonthPager {
+        MonthPager(showing: selectedDate, earliest: Slot.historyStartDate(now: now))
     }
 
     func monthTable(now: Date, currency: Currency) -> MonthTable {

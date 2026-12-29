@@ -159,8 +159,8 @@ Three tabs: **Розклад / Клієнти / Статистика**. "Мої 
 7. **Month table** — Розклад switches between "Тиждень" (week strip + day list) and "Місяць"
    (Y-86/Y-87): the month as the master's Notes table, one row per day (empty days too, a band
    before each week), the day's windows and plans as cells in the day list's order, no column cap.
-   The month in the header opens a calendar that picks the day and month, back to the 3 months that
-   are read. A cell opens the same popup as its row in the
+   Months page by arrows beside the switch or by the calendar behind the month in the header, back to
+   the 3 months that are read. A cell opens the same popup as its row in the
    day list; a date opens that day in "Тиждень". No swipe-to-delete there. The table
    opens at the selected day, with the day before it at the top.
 

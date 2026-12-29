@@ -6,6 +6,17 @@ PRs go to the top of "Done".
 
 ## Done
 
+- **Y-136/Y-137 — Cabinet.** The third tab is «Кабінет» instead of «Статистика»: this month's income, online
+  booking with its link, tiles for services, plans, calendars and the daily schedule. The last three entries
+  were hidden in the profile. Statistics opens from the income card.
+  - `MonthlyTotals.expected` already includes the revenue, so "expected more" is the difference; the spec's
+    formula would have counted the revenue twice.
+  - What has not loaded, or failed, is blank: never "0 zł" or "not set up". So the statistics failure now
+    clears on the first snapshot, not when the listener is attached again.
+  - The digest says «Щодня, 8:00», not «Щоранку»: the hour can be any. No new booking in 7 days says
+    «Увімкнено», not a zero. A calendar that lost its permission says «Немає доступу».
+  - The income card always opens the month it shows.
+
 - **Y-135 — Public pages cannot spend the app's Firestore quota** (server only; finding F6 of the
   2026-12-24 scan). One visitor reloading a page could use up the free 50 000 reads a day, shared with the
   app. Now a page is kept in memory, and all public routes share 20 000 reads a day, then answer 503 until

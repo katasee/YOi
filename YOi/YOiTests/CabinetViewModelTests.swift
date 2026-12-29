@@ -32,6 +32,24 @@ struct CabinetViewModelTests {
         #expect(isUnknown(state.booking))
     }
 
+    @Test func incomeComesFromTheCurrentMonth() async {
+        let today = DateFormat.date.string(from: StatsCalculator.monthStart(containing: .now))
+        let stats = StatsViewModel(
+            slotRepository: FakeSlotRepository(slots: [
+                Slot(date: today, time: "00:00", clientId: "anna", servicePrice: 450),
+            ]),
+            summaryRepository: FakeMonthlySummaryRepository()
+        )
+        let viewModel = makeViewModel(stats: stats)
+        let observing = Task { await stats.observeSlots() }
+        defer { observing.cancel() }
+
+        await eventually { viewModel.state(currency: .pln).income != nil }
+
+        let amount = viewModel.state(currency: .pln).income?.amountLabel
+        #expect(amount == ServiceFormat.price(450, currency: .pln))
+    }
+
     @Test func servicesAreCountedThenBlankAfterAFailure() async throws {
         let viewModel = makeViewModel()
         let observing = Task { await viewModel.observeServices() }
@@ -166,6 +184,7 @@ struct CabinetViewModelTests {
     }
 
     private func makeViewModel(
+        stats: StatsViewModel? = nil,
         feed: BookingNotificationFeed? = nil,
         digest: MorningDigest? = nil,
         calendars: [any CalendarSourceControl] = []
@@ -174,7 +193,7 @@ struct CabinetViewModelTests {
             serviceRepository: services,
             templateRepository: templates,
             pageRepository: page,
-            stats: StatsViewModel(
+            stats: stats ?? StatsViewModel(
                 slotRepository: FakeSlotRepository(),
                 summaryRepository: FakeMonthlySummaryRepository()
             ),

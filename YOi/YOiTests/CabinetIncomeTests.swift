@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import YOi
 
@@ -35,15 +36,26 @@ struct CabinetIncomeTests {
         #expect(income.share == 1)
     }
 
+    @Test func trendComparesWithThePreviousMonth() {
+        let income = income(revenue: 300, expected: 300, previousRevenue: 200)
+
+        #expect(income.trend?.direction == .up)
+        #expect(income.trend?.valueLabel == 0.5.formatted(.percent))
+    }
+
     private func price(_ value: Int) -> String {
         ServiceFormat.price(value, currency: .pln)
     }
 
-    private func income(revenue: Int, expected: Int) -> CabinetIncome {
+    private func income(
+        revenue: Int,
+        expected: Int,
+        previousRevenue: Int? = nil
+    ) -> CabinetIncome {
         CabinetIncome(
             totals: MonthlyTotals(
                 revenue: revenue,
-                previousRevenue: nil,
+                previousRevenue: previousRevenue,
                 expected: expected,
                 visits: 0,
                 clients: 0,

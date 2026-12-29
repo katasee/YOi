@@ -7,27 +7,20 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 
 - **Backend stage** (order set by the user): server, account deletion, online booking, SMS,
   subscription. The first two are done.
-- **Online booking.** The server, the page, the Worker and the app are done (Y-132 shows it in
-  releases).
-  - **Before the release:** the privacy policy covers the phone's push address and a client's name going
-    through Apple; the App Store privacy answers get "Device ID", linked, for app functionality, as in
-    `PrivacyInfo.xcprivacy`.
-  - Check live: "Додати в календар" inside Instagram.
-  - Check live after the Y-126 deploy, on the test account: deleting it holds the address, the page is
-    "not found", and the address is refused to another account.
-  - Before clients get links: the Blaze plan with a budget alert (the user, in the console), **then**
-    `DAILY_READS` in `read-budget.ts` from 20 000 to 300 000. Never the other way round: on the free plan
+- **Online booking.** Released in 1.3.2. Left:
+  - Shortly before advertising starts, not earlier (few clients yet): the Blaze plan with a budget
+    alert (the user, in the console), **then** `DAILY_READS` in `read-budget.ts` from 20 000 to 300 000. Never the other way round: on the free plan
     that lets the pages spend the app's quota. Today's budget is by estimate 2-13 masters who publish a
     month's schedule on the same day.
-  - Before clients get links: a section for them in the privacy policy, and that a deleted master's
-    address is kept for at least 14 days, without her data.
 - **SMS**, after online booking: automatic messages to clients who left a phone, a cancel included.
 
 ## Next
 
-1. **Google Calendar.** Verification submitted on 2026-12-17, under review. Meanwhile: conflicts with
-   events (events block like plans; design paused, decisions made). Once verified, drop `#if DEBUG`.
-2. **Tests** against the Firebase emulator: security rules, the main flows end to end, the
+1. **Security scan of 2026-12-24.** Next F1, then F7. The checklist is only in the main checkout,
+   git-ignored: `CLAUDE-SECURITY-20261224-063533/SUMMARY-UK.md`.
+2. **Google Calendar.** Google approved the verification on 2026-12-28: drop `#if DEBUG`. Then conflicts
+   with events (events block like plans; decisions made).
+3. **Tests** against the Firebase emulator: security rules, the main flows end to end, the
    repositories. Later: snapshot tests; performance only if Статистика feels slow.
 
 ## Backlog (no order)

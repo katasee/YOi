@@ -1437,6 +1437,28 @@
         }
       }
     },
+    "cabinet.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gabinet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кабінет"
+          }
+        }
+      }
+    },
     "calendars.action.disconnect" : {
       "localizations" : {
         "en" : {

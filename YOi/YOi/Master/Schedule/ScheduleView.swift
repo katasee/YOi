@@ -30,6 +30,7 @@ struct ScheduleView: View {
     @State private var openRowId: String?
     @State private var highlightedRowId: String?
     @State private var popup: SchedulePopup?
+    @State private var monthScrollRequest = 0
     @State private var pendingCardClientId: String?
     @State private var pendingDayId: String?
     @State private var pendingDelete: SlotItem?
@@ -46,7 +47,7 @@ struct ScheduleView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                LargeTitleHeader(titleKey: "schedule.title") {
+                ScheduleHeader(monthTitle: viewModel.monthTitle(), onOpenMonth: openJumpToDate) {
                     NotificationBell(
                         hasUnseen: notificationFeed?.hasUnseen == true,
                         action: openNotifications
@@ -69,10 +70,15 @@ struct ScheduleView: View {
                     .disabled(viewModel.areSlotsReady == false)
                 }
 
-                ScheduleTabs(selection: $viewModel.mode)
-                    .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
-                    .padding(.top, ScheduleMetrics.Spacing.modeSwitchTopPadding)
-                    .padding(.bottom, ScheduleMetrics.Spacing.modeSwitchBottomPadding)
+                ScheduleModeSwitch(
+                    mode: $viewModel.mode,
+                    canShowPreviousMonth: viewModel.canShowPreviousMonth(),
+                    onPreviousMonth: { viewModel.showPreviousMonth() },
+                    onNextMonth: { viewModel.showNextMonth() }
+                )
+                .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
+                .padding(.top, ScheduleMetrics.Spacing.modeSwitchTopPadding)
+                .padding(.bottom, ScheduleMetrics.Spacing.modeSwitchBottomPadding)
 
                 if offlineWarning?.isVisible == true {
                     OfflineStrip()
@@ -115,7 +121,6 @@ struct ScheduleView: View {
                 await viewModel.confirmRequestedBooking()
             }
             .onChange(of: viewModel.selectedDate, closeOpenRow)
-            .onChange(of: viewModel.mode, viewModel.showMonthOfSelectedDate)
             .onChange(of: tour?.step, showFreeWindowForBooking)
             .onChange(of: viewModel.isRequestedBookingReady, initial: true, highlightRequestedBooking)
             .task(id: highlightedRowId, fadeHighlight)
@@ -156,8 +161,6 @@ struct ScheduleView: View {
 
     @ViewBuilder
     private var week: some View {
-        ScheduleMonthButton(title: viewModel.monthTitle, action: openJumpToDate)
-
         WeekDayStrip(selectedDate: $viewModel.selectedDate)
             .padding(.vertical, ScheduleMetrics.Spacing.stripVerticalPadding)
 
@@ -171,21 +174,12 @@ struct ScheduleView: View {
 
     @ViewBuilder
     private var month: some View {
-        MonthHeader(
-            title: viewModel.shownMonthTitle,
-            canGoBack: viewModel.canShowPreviousMonth,
-            canGoForward: true,
-            onPrevious: viewModel.showPreviousMonth,
-            onNext: viewModel.showNextMonth
-        )
-        .frame(minHeight: ScheduleMetrics.Size.monthRowHeight)
-        .padding(.horizontal, ScheduleMetrics.Spacing.horizontalPadding)
-
         if viewModel.areSlotsReady {
             TimelineView(.everyMinute) { context in
                 MonthTableView(
                     table: viewModel.monthTable(now: context.date, currency: currency),
                     scrollTargetDayId: viewModel.monthScrollTarget(now: context.date),
+                    scrollRequest: monthScrollRequest,
                     onOpenSlot: openSlot,
                     onOpenPlan: openPlanActions,
                     onOpenDay: { viewModel.openDay($0) }
@@ -213,7 +207,7 @@ struct ScheduleView: View {
         case .jumpToDate(let jumpToDate):
             JumpToDatePopup(
                 viewModel: jumpToDate,
-                onPick: viewModel.select(dayId:),
+                onPick: jump(toDayId:),
                 onDismiss: closePopup
             )
         case .sendSchedule(let sendSchedule):
@@ -435,6 +429,11 @@ struct ScheduleView: View {
 
     private func openJumpToDate() {
         open(.jumpToDate(viewModel.makeJumpToDateViewModel()))
+    }
+
+    private func jump(toDayId dayId: String) {
+        viewModel.select(dayId: dayId)
+        monthScrollRequest += 1
     }
 
     private func openSlot(_ item: SlotItem) {

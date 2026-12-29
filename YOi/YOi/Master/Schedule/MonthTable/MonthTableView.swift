@@ -16,48 +16,61 @@ private struct MonthTableWeekGap: View {
 struct MonthTableView: View {
     let table: MonthTable
     let scrollTargetDayId: String
+    let scrollRequest: Int
     let onOpenSlot: (SlotItem) -> Void
     let onOpenPlan: (PlanItem) -> Void
     let onOpenDay: (String) -> Void
 
     @State private var viewportWidth: CGFloat = 0
-    @State private var position = ScrollPosition(idType: String.self)
+
+    private static let topId = "top"
 
     var body: some View {
-        ScrollView([.horizontal, .vertical]) {
-            VStack(spacing: 0) {
-                MonthTableHeaderRow(columnCount: table.columnCount)
-                    .pinnedToTopEdge()
-                    .zIndex(1)
+        ScrollViewReader { proxy in
+            ScrollView([.horizontal, .vertical]) {
+                VStack(spacing: 0) {
+                    MonthTableHeaderRow(columnCount: table.columnCount)
+                        .pinnedToTopEdge()
+                        .zIndex(1)
+                        .id(Self.topId)
 
-                ForEach(table.days) { day in
-                    if day.startsWeek {
-                        MonthTableWeekGap()
+                    ForEach(table.days) { day in
+                        if day.startsWeek {
+                            MonthTableWeekGap()
+                        }
+
+                        MonthTableRow(
+                            day: day,
+                            columnCount: table.columnCount,
+                            onOpenSlot: onOpenSlot,
+                            onOpenPlan: onOpenPlan,
+                            onOpenDay: onOpenDay
+                        )
                     }
-
-                    MonthTableRow(
-                        day: day,
-                        columnCount: table.columnCount,
-                        onOpenSlot: onOpenSlot,
-                        onOpenPlan: onOpenPlan,
-                        onOpenDay: onOpenDay
-                    )
                 }
+                .padding(.trailing, ScheduleMetrics.Spacing.horizontalPadding)
+                .frame(width: max(viewportWidth, naturalWidth), alignment: .leading)
+                .padding(.bottom, ScheduleMetrics.Spacing.contentBottomPadding)
             }
-            .padding(.trailing, ScheduleMetrics.Spacing.horizontalPadding)
-            .frame(width: max(viewportWidth, naturalWidth), alignment: .leading)
-            .padding(.bottom, ScheduleMetrics.Spacing.contentBottomPadding)
-        }
-        .scrollIndicators(.hidden)
-        .scrollPosition($position)
-        .onChange(of: table.days.first?.id, initial: true) {
-            position.scrollTo(id: scrollTargetDayId, anchor: .topLeading)
+            .scrollIndicators(.hidden)
+            .onChange(of: scrollTargetDayId, initial: true) {
+                scroll(with: proxy)
+            }
+            .onChange(of: scrollRequest) {
+                scroll(with: proxy)
+            }
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
         } action: { width in
             viewportWidth = width
         }
+    }
+
+    private func scroll(with proxy: ScrollViewProxy) {
+        let isFirstDay = scrollTargetDayId == table.days.first?.id
+
+        proxy.scrollTo(isFirstDay ? Self.topId : scrollTargetDayId, anchor: .topLeading)
     }
 
     private var naturalWidth: CGFloat {
@@ -72,6 +85,7 @@ struct MonthTableView: View {
     MonthTableView(
         table: SchedulePreviewData.monthTable,
         scrollTargetDayId: SchedulePreviewData.monthTableAroundToday[0].id,
+        scrollRequest: 0,
         onOpenSlot: { _ in },
         onOpenPlan: { _ in },
         onOpenDay: { _ in }

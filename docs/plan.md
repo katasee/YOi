@@ -18,8 +18,8 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
 
 1. **Security scan of 2026-12-24.** Next F1, then F7. The checklist is only in the main checkout,
    git-ignored: `CLAUDE-SECURITY-20261224-063533/SUMMARY-UK.md`.
-2. **Google Calendar.** Google approved the verification on 2026-12-28: drop `#if DEBUG`. Then conflicts
-   with events (events block like plans; decisions made).
+2. **Google Calendar.** Open to everyone in the release after 1.3.3. Next: conflicts with events
+   (events block like plans; decisions made).
 3. **Tests** against the Firebase emulator: security rules, the main flows end to end, the
    repositories. Later: snapshot tests; performance only if Статистика feels slow.
 

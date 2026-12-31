@@ -57,12 +57,10 @@ struct CalendarsSection: View {
             VStack(spacing: 0) {
                 row(deviceCalendar, onOpen: openDeviceCalendar)
 
-                #if DEBUG
                 Color.hairline
                     .frame(height: ProfileMetrics.Size.dividerHeight)
 
                 row(googleCalendar, onOpen: openGoogleCalendar)
-                #endif
             }
             .padding(.horizontal, ProfileMetrics.Spacing.cardPadding)
             .padding(.vertical, ProfileMetrics.Spacing.listVerticalPadding)
@@ -102,7 +100,6 @@ struct CalendarsSection: View {
         }
     }
 
-    #if DEBUG
     private func openGoogleCalendar() {
         guard googleCalendar.needsConnect else {
             onOpenSource(.google)
@@ -115,7 +112,6 @@ struct CalendarsSection: View {
             }
         }
     }
-    #endif
 }
 
 #if DEBUG

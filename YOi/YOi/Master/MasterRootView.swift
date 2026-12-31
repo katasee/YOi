@@ -88,11 +88,6 @@ struct MasterRootView: View {
             summaryRepository: repositories.monthlySummaries
         )
         _statsViewModel = State(initialValue: statsViewModel)
-        #if DEBUG
-        let calendars: [any CalendarSourceControl] = [deviceCalendar, googleCalendar]
-        #else
-        let calendars: [any CalendarSourceControl] = [deviceCalendar]
-        #endif
         _cabinetViewModel = State(
             initialValue: CabinetViewModel(
                 serviceRepository: repositories.services,
@@ -101,7 +96,7 @@ struct MasterRootView: View {
                 stats: statsViewModel,
                 feed: notificationFeed,
                 digest: morningDigest,
-                calendars: calendars
+                calendars: [deviceCalendar, googleCalendar]
             )
         )
         _clientListViewModel = State(

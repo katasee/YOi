@@ -9975,7 +9975,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YOi keeps the bookings"
+            "value" : "YOi does the rest"
           }
         },
         "pl" : {
@@ -10085,19 +10085,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A month's schedule in a second"
+            "value" : "Create your work schedule in a second"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grafik na miesiąc w sekundę"
+            "value" : "Stwórz grafik pracy w sekundę"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Графік на місяць за секунду"
+            "value" : "Створіть робочий графік за секунду"
           }
         }
       }

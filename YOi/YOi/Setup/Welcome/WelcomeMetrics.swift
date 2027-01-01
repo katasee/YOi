@@ -23,7 +23,7 @@ enum WelcomeMetrics {
         static let benefitsTop: CGFloat = 24
         static let cards: CGFloat = 10
         static let cardPadding: CGFloat = 18
-        static let cardContent: CGFloat = 16
+        static let cardContent: CGFloat = 8
         static let banner: CGFloat = 12
         static let monthCells: CGFloat = 4
         static let bars: CGFloat = 6

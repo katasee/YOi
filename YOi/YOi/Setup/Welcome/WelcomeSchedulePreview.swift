@@ -181,7 +181,7 @@ struct WelcomeSchedulePreview: View {
     private let days: [Date]
     private let currency: Currency
 
-    init(today: Date = .now, currency: Currency = .regional(Locale.current.region)) {
+    init(today: Date = .now, currency: Currency = .sample(for: .current)) {
         self.today = today
         self.currency = currency
         let start = DateFormat.calendar.dateInterval(of: .weekOfYear, for: today)?.start ?? today

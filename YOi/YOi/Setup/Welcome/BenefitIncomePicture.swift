@@ -1,11 +1,11 @@
 import SwiftUI
 
 struct BenefitIncomePicture: View {
-    private static let sampleIncome = 1160
+    private static let sampleIncome = 12_480
     private static let pastBars: [CGFloat] = [16, 26, 20, 32]
     private static let currentBar: CGFloat = 44
 
-    private let currency = Currency.regional(Locale.current.region)
+    private let currency = Currency.sample(for: .current)
 
     var body: some View {
         VStack(alignment: .leading, spacing: WelcomeMetrics.Spacing.barsTop) {

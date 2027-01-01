@@ -18,13 +18,23 @@ struct YOiApp: App {
     private static let isHostingTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
 
+    #if DEBUG
+    private static let isShowingSetup = ProcessInfo.processInfo.arguments.contains("-setupFlow")
+    #else
+    private static let isShowingSetup = false
+    #endif
+
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     private let repositories: AppRepositories
 
     init() {
         repositories = Self.makeRepositories()
 
-        guard Self.isHostingTests == false, Self.isUITesting == false else { return }
+        guard
+            Self.isHostingTests == false,
+            Self.isUITesting == false,
+            Self.isShowingSetup == false
+        else { return }
 
         AppCheck.setAppCheckProviderFactory(AppCheckFactory())
         FirebaseApp.configure()
@@ -36,6 +46,8 @@ struct YOiApp: App {
         WindowGroup {
             if Self.isHostingTests {
                 Color.clear
+            } else if Self.isShowingSetup {
+                SetupFlowView(flow: SetupFlow())
             } else {
                 RootView(
                     repositories: repositories,

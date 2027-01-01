@@ -34,7 +34,7 @@ struct BenefitsView: View {
         VStack(spacing: WelcomeMetrics.Spacing.cards) {
             BenefitCard(
                 titleKey: "setup.benefits.online",
-                fill: SetupPalette.bookingCard,
+                tint: SetupPalette.rose,
                 minHeight: WelcomeMetrics.Size.wideCardHeight
             ) {
                 BenefitBookingPicture(isShown: isShown)
@@ -43,7 +43,7 @@ struct BenefitsView: View {
             HStack(spacing: WelcomeMetrics.Spacing.cards) {
                 BenefitCard(
                     titleKey: "setup.benefits.month",
-                    fill: SetupPalette.monthCard,
+                    tint: SetupPalette.lilac,
                     minHeight: WelcomeMetrics.Size.squareCardHeight
                 ) {
                     BenefitMonthPicture(isShown: isShown)
@@ -51,7 +51,7 @@ struct BenefitsView: View {
 
                 BenefitCard(
                     titleKey: "setup.benefits.income",
-                    fill: SetupPalette.incomeCard,
+                    tint: SetupPalette.peach,
                     minHeight: WelcomeMetrics.Size.squareCardHeight
                 ) {
                     BenefitIncomePicture()
@@ -61,7 +61,7 @@ struct BenefitsView: View {
 
             BenefitCard(
                 titleKey: "setup.benefits.clients",
-                fill: SetupPalette.card,
+                tint: SetupPalette.rose,
                 minHeight: WelcomeMetrics.Size.clientsCardHeight
             ) {
                 BenefitClientsPicture()

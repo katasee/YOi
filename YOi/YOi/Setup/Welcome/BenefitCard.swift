@@ -2,7 +2,7 @@ import SwiftUI
 
 struct BenefitCard<Picture: View>: View {
     let titleKey: LocalizedStringKey
-    let fill: LinearGradient
+    let tint: Color
     let minHeight: CGFloat
     @ViewBuilder let picture: Picture
 
@@ -21,11 +21,15 @@ struct BenefitCard<Picture: View>: View {
         .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: WelcomeMetrics.Size.cardCornerRadius)
-                .fill(fill)
-                .strokeBorder(
-                    .white.opacity(SetupMetrics.outlineOpacity),
-                    lineWidth: SetupMetrics.Size.outline
+                .fill(SetupPalette.benefitCard)
+                .fill(
+                    EllipticalGradient(
+                        colors: [tint.opacity(WelcomeMetrics.Glow.opacity), tint.opacity(0)],
+                        center: .topLeading,
+                        endRadiusFraction: WelcomeMetrics.Glow.radius
+                    )
                 )
+                .strokeBorder(WelcomeMetrics.Glow.rim, lineWidth: SetupMetrics.Size.outline)
         }
     }
 }
@@ -34,7 +38,7 @@ struct BenefitCard<Picture: View>: View {
 #Preview {
     BenefitCard(
         titleKey: "setup.benefits.income",
-        fill: SetupPalette.incomeCard,
+        tint: SetupPalette.peach,
         minHeight: WelcomeMetrics.Size.squareCardHeight
     ) {
         BenefitIncomePicture()

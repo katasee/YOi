@@ -13,6 +13,19 @@ enum WelcomeMetrics {
         static let fadeEnd: Double = 0.98
     }
 
+    enum Glow {
+        static let opacity: Double = 0.12
+        static let radius: CGFloat = 0.73
+        static let rim = LinearGradient(
+            stops: [
+                .init(color: .white.opacity(0.19), location: 0),
+                .init(color: .white.opacity(SetupMetrics.outlineOpacity), location: 0.15)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+    }
+
     enum Spacing {
         static let titleTop: CGFloat = 12
         static let buttonsTop: CGFloat = 22

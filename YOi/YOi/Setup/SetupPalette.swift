@@ -39,12 +39,6 @@ enum SetupPalette {
         endPoint: .bottomTrailing
     )
 
-    static let card = LinearGradient(
-        colors: [Color(rgb: 0x2A242A), Color(rgb: 0x1F1A1F)],
-        startPoint: .top,
-        endPoint: .bottom
-    )
-
     static let phoneFrame = LinearGradient(
         stops: [
             .init(color: Color(rgb: 0x8C7A83), location: 0),
@@ -56,21 +50,33 @@ enum SetupPalette {
         endPoint: .bottomTrailing
     )
 
-    static let bookingCard = tint(0x5B3140, 0x21171C)
-    static let monthCard = tint(0x3D2D49, 0x1B151E)
-    static let incomeCard = tint(0x4B3128, 0x1D1516)
-    static let banner = LinearGradient(
-        colors: [Color(rgb: 0x57464F), Color(rgb: 0x392F35)],
-        startPoint: .top,
-        endPoint: .bottom
+    static let benefitCard = Color(rgb: 0x171216)
+    static let benefitRaised = Color(rgb: 0x2A232A)
+    static let bookingIcon = LinearGradient(
+        colors: [rose, Color(rgb: 0xF4949F)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
     )
+    static let onBookingIcon = Color(rgb: 0x26130B)
     static let incomeBar = LinearGradient(
         colors: [peach, rose],
         startPoint: .top,
         endPoint: .bottom
     )
-    static let emptyDay = Color(rgb: 0x2A2230)
-    static let pastIncomeBar = Color(rgb: 0x4A3B42)
+    static let pastIncomeBar = Color(rgb: 0x352C34)
+    static let avatarOutline = Color(rgb: 0x1C161A)
+
+    static let monthDays = [
+        Color(rgb: 0xEB9FD3),
+        Color(rgb: 0xE69EDA),
+        Color(rgb: 0xE29DE2),
+        Color(rgb: 0xDD9CE9),
+        lilac,
+        Color(rgb: 0xD69AF0),
+        Color(rgb: 0xD399F1),
+        Color(rgb: 0xCF97F1),
+        Color(rgb: 0xCC96F2)
+    ]
 
     static let avatars = [
         avatar(0xC98A72, 0x6B3442),
@@ -81,17 +87,6 @@ enum SetupPalette {
         avatar(0x7F6FB0, 0x3F3566),
         avatar(0xA8596F, 0x552838)
     ]
-
-    private static func tint(_ top: UInt32, _ bottom: UInt32) -> LinearGradient {
-        LinearGradient(
-            stops: [
-                .init(color: Color(rgb: top), location: 0),
-                .init(color: Color(rgb: bottom), location: 0.8)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
 
     private static func avatar(_ top: UInt32, _ bottom: UInt32) -> LinearGradient {
         LinearGradient(

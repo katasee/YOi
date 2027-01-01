@@ -7,10 +7,10 @@ struct BenefitBookingPicture: View {
         HStack(spacing: WelcomeMetrics.Spacing.banner) {
             Image(systemName: "calendar")
                 .font(.elmsSans(.medium, WelcomeMetrics.FontSize.cardTitle))
-                .foregroundStyle(Color.onPrimary)
+                .foregroundStyle(SetupPalette.onBookingIcon)
                 .frame(width: WelcomeMetrics.Size.bannerIcon, height: WelcomeMetrics.Size.bannerIcon)
                 .background(
-                    SetupPalette.button,
+                    SetupPalette.bookingIcon,
                     in: .rect(cornerRadius: WelcomeMetrics.Size.bannerIconCornerRadius)
                 )
 
@@ -28,10 +28,11 @@ struct BenefitBookingPicture: View {
         }
         .padding(.horizontal, WelcomeMetrics.Spacing.banner)
         .frame(maxWidth: .infinity, minHeight: WelcomeMetrics.Size.bannerHeight, alignment: .leading)
-        .background(
-            SetupPalette.banner,
-            in: .rect(cornerRadius: WelcomeMetrics.Size.bannerCornerRadius)
-        )
+        .background {
+            RoundedRectangle(cornerRadius: WelcomeMetrics.Size.bannerCornerRadius)
+                .fill(SetupPalette.benefitRaised)
+                .strokeBorder(WelcomeMetrics.Glow.rim, lineWidth: SetupMetrics.Size.outline)
+        }
         .scaleEffect(isShown ? 1 : WelcomeMetrics.AnimationStyle.dropScale)
         .offset(y: isShown ? 0 : WelcomeMetrics.AnimationStyle.dropOffset)
         .opacity(isShown ? 1 : 0)

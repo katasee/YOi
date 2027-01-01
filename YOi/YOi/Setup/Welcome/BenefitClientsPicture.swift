@@ -13,7 +13,7 @@ struct BenefitClientsPicture: View {
                     .background {
                         Circle()
                             .fill(SetupPalette.avatars[index])
-                            .strokeBorder(Color.raised, lineWidth: WelcomeMetrics.Size.avatarOutline)
+                            .strokeBorder(SetupPalette.avatarOutline, lineWidth: WelcomeMetrics.Size.avatarOutline)
                     }
             }
         }

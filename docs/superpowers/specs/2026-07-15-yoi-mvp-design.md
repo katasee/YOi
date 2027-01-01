@@ -46,9 +46,8 @@ she books them herself, or they book a free window on her web page (below).
   as cells in the Month table, and as a blue dot under the day in Fill month, My plan and Jump to
   date (Y-103).
   Read only, on the device, never stored or sent. Google Calendar directly (Y-104 connect,
-  Y-105 events in the day list, refreshed every 5 minutes while Розклад is open) is built and
-  stays hidden until Google verifies the app (`docs/plan.md` item 35,
-  `2026-12-06-google-calendar-design.md`).
+  Y-105 events in the day list, refreshed every 5 minutes while Розклад is open) is open to
+  everyone since Y-140: Google verified the app on 2026-12-28.
 - A public booking page, `getyoi.app/book/<slug>` (Y-110…Y-116), served by our own server
   (`backend/`): the client picks a service, a day and a time, leaves a name and one contact, and
   the window is booked in the master's cabinet; no account, no payment. In Ukrainian, Polish and

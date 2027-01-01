@@ -34,8 +34,10 @@ struct AuthConsentLink: View {
     }
 }
 
+#if DEBUG
 #Preview {
     AuthConsentLink()
         .padding()
         .background(Color.background)
 }
+#endif

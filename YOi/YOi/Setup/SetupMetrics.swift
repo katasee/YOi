@@ -7,7 +7,6 @@ enum SetupMetrics {
         static let button: CGFloat = 17
         static let arrow: CGFloat = 16
         static let back: CGFloat = 16
-        static let caption: CGFloat = 13
     }
 
     enum Spacing {

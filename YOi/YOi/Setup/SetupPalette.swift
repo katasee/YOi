@@ -16,7 +16,6 @@ enum SetupPalette {
     static let lilac = Color(rgb: 0xD99BF0)
     static let glow = Color(rgb: 0x964E62)
     static let text = Color(rgb: 0xD2C9CF)
-    static let caption = Color(rgb: 0xBDB4BB)
 
     static let accent = LinearGradient(
         stops: [

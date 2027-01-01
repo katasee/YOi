@@ -205,7 +205,6 @@ struct WelcomeSchedulePreview: View {
                 )
             }
             .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 
     private var phone: some View {

@@ -3,6 +3,7 @@ paths:
   - "YOi/Master/**"
   - "YOi/Auth/**"
   - "YOi/Root/**"
+  - "YOi/Setup/**"
   - "YOi/Assets/**"
   - "YOi/Assets.xcassets/**"
   - "YOi/Appearance/**"
@@ -116,6 +117,8 @@ and popups stay flat. The one exception is the income bar of the cabinet (user).
   `PrimaryFill`.
 - The `TabView` is tinted `Ink` and each tab's content back to `AccentColor`: wine on the dark bar is
   unreadable. No other global tint.
+- The new onboarding (`YOi/YOi/Setup/`) is always dark (user), so its own colours are constants in
+  `SetupPalette`, not colorsets, and its main button keeps the wine gradient instead of glass.
 - Never name a colorset after a `Color` member (`Primary`): the symbols collide.
 - Text is always `Font.elmsSans(_:_:)`, never `.system`, `.bold()` or `.fontWeight()`. Tab labels are
   the exception. A new weight also goes into `UIAppFonts` in `Info.plist`, or it silently falls back.

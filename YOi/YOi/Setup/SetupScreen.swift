@@ -1,4 +1,4 @@
-enum SetupScreen: Hashable {
+enum SetupScreen: String {
     static let progressSteps = 6
 
     case welcome

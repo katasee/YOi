@@ -23,12 +23,34 @@ struct SetupFlowView: View {
         return { flow.goBack() }
     }
 
+    @ViewBuilder
     private var screen: some View {
-        SetupScreenLayout(glow: .importing) {
-            SetupHeader(progress: flow.screen.progress, onBack: back)
-        } footer: {
-            EmptyView()
+        switch flow.screen {
+        case .welcome:
+            WelcomeView(
+                isEnabled: true,
+                onAppleRequest: { _ in },
+                onAppleCompletion: { _ in openBenefits() },
+                onGoogle: openBenefits,
+                onEmail: openBenefits
+            )
+        case .benefits:
+            BenefitsView(onContinue: openImport)
+        default:
+            SetupScreenLayout(glow: .importing) {
+                SetupHeader(progress: flow.screen.progress, onBack: back)
+            } footer: {
+                EmptyView()
+            }
         }
+    }
+
+    private func openBenefits() {
+        flow.open(.benefits)
+    }
+
+    private func openImport() {
+        flow.open(.importing)
     }
 }
 

@@ -47,7 +47,7 @@ struct YOiApp: App {
             if Self.isHostingTests {
                 Color.clear
             } else if Self.isShowingSetup {
-                SetupFlowView(flow: SetupFlow())
+                SetupFlowView(flow: SetupFlow(screen: Self.firstSetupScreen))
             } else {
                 RootView(
                     repositories: repositories,
@@ -57,6 +57,10 @@ struct YOiApp: App {
                 .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
             }
         }
+    }
+
+    private static var firstSetupScreen: SetupScreen {
+        UserDefaults.standard.string(forKey: "setupFlow").flatMap(SetupScreen.init) ?? .welcome
     }
 
     private static func makeRepositories() -> AppRepositories {

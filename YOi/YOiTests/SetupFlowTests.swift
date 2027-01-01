@@ -13,6 +13,16 @@ struct SetupFlowTests {
         #expect(flow.canGoBack == false)
     }
 
+    @Test func aDoubleTapOpensTheScreenOnce() {
+        let flow = SetupFlow(screen: .benefits)
+
+        flow.open(.importing)
+        flow.open(.importing)
+        flow.goBack()
+
+        #expect(flow.screen == .benefits)
+    }
+
     @Test func nothingLeadsBackPastSavedServices() {
         let flow = SetupFlow(screen: .review)
 

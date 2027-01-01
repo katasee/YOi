@@ -29,6 +29,7 @@ struct SetupScreenLayout<Content: View, Footer: View>: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             footer
                 .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, SetupMetrics.Spacing.horizontalPadding)
                 .padding(.top, SetupMetrics.Spacing.footerTop)
                 .padding(.bottom, SetupMetrics.Spacing.footerBottom)
@@ -39,6 +40,7 @@ struct SetupScreenLayout<Content: View, Footer: View>: View {
                         endPoint: .center
                     )
                     .ignoresSafeArea()
+                    .allowsHitTesting(false)
                 }
         }
         .setupBackground(glow)

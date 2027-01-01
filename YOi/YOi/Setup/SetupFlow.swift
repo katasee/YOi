@@ -17,6 +17,8 @@ final class SetupFlow {
     }
 
     func open(_ screen: SetupScreen) {
+        guard screen != self.screen else { return }
+
         history.append(self.screen)
         self.screen = screen
     }

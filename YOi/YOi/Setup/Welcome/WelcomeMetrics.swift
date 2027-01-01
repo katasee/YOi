@@ -62,7 +62,7 @@ enum WelcomeMetrics {
     }
 
     enum FontSize {
-        static let cardTitle: CGFloat = 18
+        static let cardTitle: CGFloat = 17
         static let bannerTitle: CGFloat = 15
         static let bannerText: CGFloat = 14
         static let income: CGFloat = 25

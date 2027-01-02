@@ -5,7 +5,7 @@ struct BenefitIncomePicture: View {
     private static let pastBars: [CGFloat] = [16, 26, 20, 32]
     private static let currentBar: CGFloat = 44
 
-    private let currency = Currency.sample(for: .current)
+    private let currency = Currency.regional(.current)
 
     var body: some View {
         VStack(alignment: .leading, spacing: WelcomeMetrics.Spacing.barsTop) {

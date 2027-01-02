@@ -79,11 +79,7 @@ struct YOiApp: App {
         #if DEBUG
         .sample
         #else
-        ReviewViewModel(
-            entries: [],
-            questions: [],
-            profession: nil
-        )
+        ReviewViewModel(review: ImportReview(), profession: nil)
         #endif
     }
 

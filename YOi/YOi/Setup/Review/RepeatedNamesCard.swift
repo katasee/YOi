@@ -4,13 +4,7 @@ struct RepeatedNamesCard: View {
     let names: [RepeatedName]
     let onDone: (Set<RepeatedName.ID>) -> Void
 
-    @State private var onePerson: Set<RepeatedName.ID>
-
-    init(names: [RepeatedName], onDone: @escaping (Set<RepeatedName.ID>) -> Void) {
-        self.names = names
-        self.onDone = onDone
-        _onePerson = State(initialValue: Set(names.map(\.id)))
-    }
+    @State private var differentPeople: Set<RepeatedName.ID> = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: ReviewMetrics.Spacing.card) {
@@ -29,7 +23,7 @@ struct RepeatedNamesCard: View {
 
     private func row(_ repeated: RepeatedName) -> some View {
         Button {
-            onePerson.formSymmetricDifference([repeated.id])
+            differentPeople.formSymmetricDifference([repeated.id])
         } label: {
             HStack(spacing: ReviewMetrics.Spacing.rowItems) {
                 Text(verbatim: repeated.name)
@@ -44,7 +38,7 @@ struct RepeatedNamesCard: View {
 
                 Spacer(minLength: 0)
 
-                ReviewTick(isOn: onePerson.contains(repeated.id))
+                ReviewTick(isOn: differentPeople.contains(repeated.id) == false)
             }
             .contentShape(.rect)
         }
@@ -52,7 +46,7 @@ struct RepeatedNamesCard: View {
     }
 
     private func finish() {
-        onDone(onePerson)
+        onDone(Set(names.map(\.id)).subtracting(differentPeople))
     }
 }
 

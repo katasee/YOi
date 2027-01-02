@@ -78,13 +78,13 @@ final class ReviewViewModel {
         save(kept)
     }
 
-    func answerNames(_ names: [RepeatedName], onePerson: Set<RepeatedName.ID>) {
+    func answerNames(onePerson: Set<RepeatedName.ID>) {
+        guard case .repeatedNames(let names) = question else { return }
+
         let different = names.filter { onePerson.contains($0.id) == false }
 
-        questions.removeAll { $0 == .repeatedNames(names) }
-        questions += different.map { repeated in
-            .tellApart(entries.filter { $0.name == repeated.name })
-        }
+        questions.removeFirst()
+        questions += different.map { .tellApart(bookings(named: $0.name)) }
         refreshLists()
     }
 
@@ -92,12 +92,27 @@ final class ReviewViewModel {
         questions.removeAll { question in
             question.entries.contains { $0.id == id }
         }
+        questions = questions.compactMap(recounted)
 
         if hasBookings == false {
             questions = []
         }
 
         refreshLists()
+    }
+
+    private func recounted(_ question: ImportQuestion) -> ImportQuestion? {
+        guard case .repeatedNames(let names) = question else { return question }
+
+        let repeated = names
+            .map { RepeatedName(id: $0.id, name: $0.name, count: bookings(named: $0.name).count) }
+            .filter { $0.count > 1 }
+
+        return repeated.isEmpty ? nil : .repeatedNames(repeated)
+    }
+
+    private func bookings(named name: String) -> [ImportedEntry] {
+        entries.filter { $0.isIncluded && $0.name == name }
     }
 
     private func refreshLists() {

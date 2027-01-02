@@ -37,8 +37,10 @@ Strings and tone of copy: `copy.md`.
 - A screen with several popups holds one optional enum and one cover. Its `onDismiss` runs for every
   popup, so it checks its own pending state first.
 - A tap on the backdrop does nothing, so every step needs its own Cancel / Close / Done.
-- `PopupContainer` does not scroll: a tall step with text fields ignores the keyboard safe area,
-  keeps the fields at the top, single-line, with `.submitLabel(.done)`.
+- `PopupContainer` does not scroll: a tall step with text fields puts them in `PopupScrollContent`, or
+  ignores the keyboard safe area and keeps them at the top. Single-line, with `.submitLabel(.done)`.
+- A mask that inserts a character while she is still typing loses a fast digit: insert it only with the
+  last one (`EntryForm.maskedTime`).
 - Every toast goes through the one `ToastCenter`, from the view model that did the write. No `try?`
   on a write the master started and no per-popup failure flags: call `reportSaveFailure()`. One
   action never shows two toasts. A failed follow-up names the step that failed (`.windowsKept`,

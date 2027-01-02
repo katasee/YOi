@@ -36,6 +36,7 @@ struct EntryForm {
         saved.price = Int(price)
         saved.doubts = []
         saved.timeChoices = []
+        saved.isIncluded = true
         return saved
     }
 

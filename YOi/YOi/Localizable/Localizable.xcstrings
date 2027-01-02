@@ -11213,7 +11213,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie odczytaliśmy dnia"
+            "value" : "Nie udało się odczytać dnia"
           }
         },
         "uk" : {
@@ -11257,7 +11257,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie odczytaliśmy imienia"
+            "value" : "Nie udało się odczytać imienia"
           }
         },
         "uk" : {
@@ -11515,7 +11515,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie odczytaliśmy godziny"
+            "value" : "Nie udało się odczytać godziny"
           }
         },
         "uk" : {
@@ -11943,7 +11943,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Is it all right?"
+            "value" : "Is everything right?"
           }
         },
         "pl" : {

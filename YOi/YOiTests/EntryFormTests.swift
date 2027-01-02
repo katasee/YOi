@@ -56,6 +56,10 @@ struct EntryFormTests {
         #expect(EntryForm.maskedPrice(String(repeating: "9", count: 20)) == "999999")
     }
 
+    @Test func anEditedPersonalEventIsIncluded() {
+        #expect(saved { _ in }?.isIncluded == true)
+    }
+
     private func saved(_ change: (inout EntryForm) -> Void) -> ImportedEntry? {
         let entry = ImportedEntry(
             id: UUID(),
@@ -66,7 +70,8 @@ struct EntryFormTests {
             price: 120,
             source: .photo,
             doubts: [.time],
-            timeChoices: ["15:00", "18:00"]
+            timeChoices: ["15:00", "18:00"],
+            isIncluded: false
         )
         var form = EntryForm(entry)
         change(&form)

@@ -17,8 +17,18 @@ struct ReviewEntryRow: View {
                     .foregroundStyle(isTimeInDoubt ? SetupPalette.peach : Color.ink)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("\(name) \(service)")
-                        .lineLimit(1)
+                    HStack(alignment: .firstTextBaseline, spacing: ReviewMetrics.Spacing.rowText) {
+                        Text(verbatim: entry.name ?? "?")
+                            .font(.elmsSans(.semiBold, ReviewMetrics.FontSize.row))
+                            .layoutPriority(1)
+
+                        if let service = entry.service {
+                            Text(verbatim: service)
+                                .font(.elmsSans(.regular, ReviewMetrics.FontSize.row))
+                                .foregroundStyle(SetupPalette.note)
+                        }
+                    }
+                    .lineLimit(1)
 
                     if isTimeInDoubt, entry.time != nil {
                         Text("setup.review.checkTime")
@@ -49,17 +59,6 @@ struct ReviewEntryRow: View {
 
     private var isTimeInDoubt: Bool {
         entry.time == nil || entry.doubts.contains(.time)
-    }
-
-    private var name: Text {
-        Text(verbatim: entry.name ?? "?")
-            .font(.elmsSans(.semiBold, ReviewMetrics.FontSize.row))
-    }
-
-    private var service: Text {
-        Text(verbatim: entry.service ?? "")
-            .font(.elmsSans(.regular, ReviewMetrics.FontSize.row))
-            .foregroundStyle(SetupPalette.note)
     }
 
     private func column(_ text: String?, width: CGFloat) -> some View {

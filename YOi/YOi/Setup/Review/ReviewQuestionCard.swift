@@ -41,9 +41,7 @@ struct ReviewQuestionCard: View {
                 rows(entries)
             }
         case .repeatedNames(let names):
-            RepeatedNamesCard(names: names) { onePerson in
-                model.answerNames(names, onePerson: onePerson)
-            }
+            RepeatedNamesCard(names: names, onDone: model.answerNames(onePerson:))
         }
     }
 

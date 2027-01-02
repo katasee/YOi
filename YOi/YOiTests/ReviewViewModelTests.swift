@@ -58,9 +58,29 @@ struct ReviewViewModelTests {
         ]
         let model = makeModel([first, second, makeEntry("Оля")], questions: [.repeatedNames(names)])
 
-        model.answerNames(names, onePerson: ["оля"])
+        model.answerNames(onePerson: ["оля"])
 
         #expect(model.questions == [.tellApart([first, second])])
+    }
+
+    @Test func aNameLeftWithOneBookingIsNoLongerAsked() {
+        let deleted = makeEntry("Оля")
+        let names = [
+            RepeatedName(id: "марта", name: "Марта", count: 2),
+            RepeatedName(id: "оля", name: "Оля", count: 2)
+        ]
+        let model = makeModel(
+            [deleted, makeEntry("Оля"), makeEntry("Марта"), makeEntry("Марта")],
+            questions: [.repeatedNames(names)]
+        )
+
+        model.delete(deleted.id)
+
+        #expect(model.questions == [.repeatedNames([names[0]])])
+
+        model.answerNames(onePerson: ["марта"])
+
+        #expect(model.canConfirm)
     }
 
     @Test func aTickedPersonalEventStaysInItsList() {

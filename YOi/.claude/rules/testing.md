@@ -9,9 +9,14 @@ paths:
 New or changed logic ships with its tests in the same PR. Views are not unit-tested; check them on
 the simulator.
 
-**Red first.** Break the expected values of all the task's new tests at once, run once, read both
-values, restore. A lightly changed test is not broken again. A race test proves itself by failing
-with its guard removed.
+**One run, at the end of the PR**, after the review, its fixes and the approved design: the full
+suite, units and UI flows. If it fails, fix everything it found, then rerun only the failed suites
+(`-only-testing:YOiTests/<Suite>`); the full suite again only if the fix touched code other features
+use. A change to copy only needs no run.
+
+**Red first only where a mistake hurts a master**: money, dates, lost data, a wrong booking, a fixed
+bug. Just before the full run, break the expected values of all those tests at once, run their
+suites once, read both values, restore. A race test proves itself by failing with its guard removed.
 
 ## Units (`YOi/YOiTests/`, Swift Testing)
 

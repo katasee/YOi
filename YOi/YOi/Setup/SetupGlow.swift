@@ -47,6 +47,12 @@ extension SetupGlow {
         diameter: 520,
         offset: CGSize(width: 20, height: -200)
     )
+    static let services = SetupGlow(
+        color: SetupPalette.peach,
+        opacity: 0.18,
+        diameter: 520,
+        offset: CGSize(width: 40, height: -220)
+    )
     static let reading = SetupGlow(
         color: SetupPalette.glow,
         opacity: 0.8,

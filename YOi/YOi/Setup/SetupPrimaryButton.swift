@@ -44,6 +44,7 @@ struct SetupPrimaryButton: View {
         .buttonStyle(PressableButtonStyle())
         .disabled(isEnabled == false)
         .opacity(isEnabled ? 1 : SetupMetrics.disabledOpacity)
+        .background(Color.background, in: .capsule)
     }
 
     private var rim: LinearGradient {

@@ -62,6 +62,10 @@ enum SetupPalette {
     )
     static let editorRing = rose.opacity(0.5)
 
+    static let field = Color(rgb: 0x3A333A)
+    static let dash = Color(rgb: 0x6A5C68)
+    static let tickRing = Color(rgb: 0x7A6F78)
+
     static let benefitCard = Color(rgb: 0x171216)
     static let benefitRaised = Color(rgb: 0x2A232A)
     static let bookingIcon = LinearGradient(

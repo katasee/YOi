@@ -4,7 +4,7 @@ struct ImportView: View {
     let model: ImportViewModel
     let onBack: (() -> Void)?
     let onOpen: (ImportViewModel.Source) -> Void
-    let onSkip: () -> Void
+    let onContinue: () -> Void
 
     var body: some View {
         SetupScreenLayout(glow: .importing) {
@@ -33,7 +33,15 @@ struct ImportView: View {
                     .padding(.top, ImportMetrics.Spacing.noteTop)
             }
         } footer: {
-            SetupSecondaryButton(titleKey: "setup.import.skip", action: onSkip)
+            if model.hasImport {
+                SetupPrimaryButton(
+                    titleKey: "setup.action.next",
+                    systemImage: "arrow.right",
+                    action: onContinue
+                )
+            } else {
+                SetupSecondaryButton(titleKey: "setup.import.skip", action: onContinue)
+            }
         }
     }
 
@@ -82,7 +90,7 @@ struct ImportView: View {
         model: .sample,
         onBack: {},
         onOpen: { _ in },
-        onSkip: {}
+        onContinue: {}
     )
     .preferredColorScheme(.dark)
 }

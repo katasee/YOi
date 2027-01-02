@@ -54,7 +54,7 @@ struct SetupFlowView: View {
                 model: importModel,
                 onBack: back,
                 onOpen: openSource,
-                onSkip: leaveImport
+                onContinue: leaveImport
             )
         case .photo:
             photo

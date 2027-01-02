@@ -31,6 +31,7 @@ final class SetupImportUITests: XCTestCase {
 
     func testAConnectedCalendarIsShownOnTheImport() {
         let app = launchedOnImport()
+        XCTAssertTrue(app.buttons["Skip"].exists)
         app.buttons["Google"].tap()
 
         let next = app.buttons["Next"]
@@ -41,7 +42,8 @@ final class SetupImportUITests: XCTestCase {
         agree.tap()
 
         XCTAssertTrue(app.buttons["Connected"].waitForExistence(timeout: 5))
-        app.buttons["Skip"].tap()
+        XCTAssertFalse(app.buttons["Skip"].exists)
+        next.tap()
         XCTAssertTrue(app.buttons["Connected"].waitForNonExistence(timeout: 5))
     }
 

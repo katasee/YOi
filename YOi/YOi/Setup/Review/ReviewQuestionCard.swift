@@ -11,7 +11,7 @@ struct ReviewQuestionCard: View {
             card(Text(verbatim: entry.summary), hintKey: "setup.question.crossedOut") {
                 HStack(spacing: ReviewMetrics.Spacing.choices) {
                     ReviewChoiceButton(title: Text("setup.question.crossedOut.keep")) {
-                        model.keepCrossedOut(entry)
+                        model.keepCrossedOut(entry.id)
                     }
 
                     ReviewChoiceButton(title: Text("setup.entry.delete")) {
@@ -61,7 +61,7 @@ struct ReviewQuestionCard: View {
         HStack(spacing: ReviewMetrics.Spacing.choices) {
             ForEach(entry.timeChoices, id: \.self) { time in
                 ReviewChoiceButton(title: Text(verbatim: DateFormat.displayTime(time))) {
-                    model.chooseTime(time, for: entry)
+                    model.chooseTime(time, for: entry.id)
                 }
             }
 

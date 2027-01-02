@@ -39,7 +39,8 @@ Every feature goes through this without being asked:
 3. `swiftui-pro` reviews the Swift in the plan; fold the accepted fixes in first.
 4. **Claude writes the code, the user reads.** Task by task: implement, check, explain the one or two
    decisions worth remembering, commit, go on. No questions after a task. New or changed logic
-   ships with its tests in the same PR, seen red first.
+   ships with its tests in the same PR. In the app, a task is checked by a build only; the tests are
+   written with the code but not run yet.
 5. Before the PR description, a **fresh subagent** reviews the **branch diff** against `main`: the author
    does not see his own mistakes. Check each finding against the code, then fix the real ones. It looks at:
    - Bugs first. SwiftUI: `swiftui-pro`. Async code, streams, actors: `swift-concurrency-pro`.
@@ -50,6 +51,9 @@ Every feature goes through this without being asked:
      logic. When DRY and YAGNI disagree, a small repeat beats a shared helper made in advance.
    - **The rules themselves**: reread those of the parts the diff touches; fix or delete what the
      change made untrue.
+6. **App tests run last, once**: after the review, its fixes and, for UI work, the user's approval of
+   the design. Every earlier run is thrown away by the next change. This overrides the skills that
+   ask for a test run per task. How: `YOi/.claude/rules/testing.md`.
 
 Specs and plans of a feature are throwaway: delete them once it is merged. Update documents once, when
 the feature is settled, not on every turn.

@@ -33,7 +33,7 @@ private struct StoredProfession: Decodable {
 }
 
 struct ProfessionCatalog {
-    private static let tileIds = [
+    private static let firstTileIds = [
         "nails",
         "hair",
         "barber",
@@ -50,7 +50,6 @@ struct ProfessionCatalog {
 
     let professions: [Profession]
     let tiles: [Profession]
-    let others: [Profession]
 
     init(language: String, bundle: Bundle = .main) throws {
         guard let url = bundle.url(forResource: "professions", withExtension: "json") else {
@@ -66,9 +65,9 @@ struct ProfessionCatalog {
             id: "browsAndLashes",
             name: Self.browsAndLashesName.text(in: language)
         )
-        let known = professions + [browsAndLashes]
-        tiles = Self.tileIds.compactMap { id in known.first { $0.id == id } }
-        others = professions.filter { (Self.tileIds + browIds).contains($0.id) == false }
+        let known = professions.filter { browIds.contains($0.id) == false } + [browsAndLashes]
+        let first = Self.firstTileIds.compactMap { id in known.first { $0.id == id } }
+        tiles = first + known.filter { first.contains($0) == false }
     }
 
     private static func join(

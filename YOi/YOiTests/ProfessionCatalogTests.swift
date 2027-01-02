@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 @testable import YOi
 
 struct ProfessionCatalogTests {
@@ -33,13 +34,25 @@ struct ProfessionCatalogTests {
         #expect(polish?.services.first == "Manicure hybrydowy")
     }
 
+    @Test func everyProfessionHasATileWithItsPicture() throws {
+        let catalog = try ProfessionCatalog(language: "uk")
+        let ids = catalog.tiles.map(\.id)
+
+        #expect(ids.count == 24)
+        #expect(ids.prefix(4) == ["nails", "hair", "barber", "browsAndLashes"])
+        #expect(Set(ids) == Set(catalog.professions.map(\.id) + ["browsAndLashes"]).subtracting(["brows", "lashes"]))
+
+        for id in ids + ["other"] {
+            #expect(UIImage(named: "profession-\(id)") != nil, "\(id)")
+        }
+    }
+
     @Test func browsAndLashesShareOneTile() throws {
         let catalog = try ProfessionCatalog(language: "uk")
         let joined = try #require(catalog.tiles.first { $0.id == "browsAndLashes" })
         let brows = try #require(catalog.professions.first { $0.id == "brows" })
         let lashes = try #require(catalog.professions.first { $0.id == "lashes" })
 
-        #expect(catalog.tiles.count == 7)
         #expect(joined.name == "Брови та вії")
         #expect(Set(joined.services) == Set(brows.services + lashes.services))
         #expect(Set(joined.services).count == joined.services.count)

@@ -47,21 +47,6 @@ struct SetupFlowTests {
         #expect(flow.screen == .importing)
     }
 
-    @Test func aProfessionFromTheListReturnsToTheReview() {
-        let flow = SetupFlow(screen: .importing)
-        flow.open(.review)
-        flow.open(.profession)
-        flow.open(.otherProfessions)
-
-        flow.finishProfession(hasBookings: true)
-
-        #expect(flow.screen == .review)
-
-        flow.goBack()
-
-        #expect(flow.screen == .importing)
-    }
-
     @Test func aDoubleTapOnAProfessionStaysInTheReview() {
         let flow = SetupFlow(screen: .review)
         flow.open(.profession)

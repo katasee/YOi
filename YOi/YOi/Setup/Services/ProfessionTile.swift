@@ -15,7 +15,8 @@ struct ProfessionTile: View {
                 Text(verbatim: name)
                     .font(.elmsSans(.semiBold, ProfessionMetrics.FontSize.tile))
                     .foregroundStyle(Color.ink)
-                    .lineLimit(1)
+                    .lineLimit(ProfessionMetrics.nameLines)
+                    .multilineTextAlignment(.center)
                     .minimumScaleFactor(ProfessionMetrics.textScale)
             }
             .padding(.horizontal, ProfessionMetrics.Spacing.tile)

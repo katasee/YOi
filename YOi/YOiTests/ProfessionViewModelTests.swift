@@ -33,23 +33,6 @@ struct ProfessionViewModelTests {
         #expect(model.usualServices.source == .own)
     }
 
-    @Test func searchFindsByNameAndServiceAmongAll() throws {
-        let model = try makeModel()
-
-        model.query = " ГРУМ "
-        #expect(model.found.map(\.id) == ["groomer"])
-
-        model.query = "гель-лак"
-        #expect(model.found.first?.id == "nails")
-    }
-
-    @Test func theListWithoutASearchLeavesOutTheTiles() throws {
-        let model = try makeModel()
-
-        #expect(model.found.count == 17)
-        #expect(model.found.contains { model.tiles.contains($0) } == false)
-    }
-
     private func makeModel() throws -> ProfessionViewModel {
         ProfessionViewModel(catalog: try ProfessionCatalog(language: "uk"), currency: .pln)
     }

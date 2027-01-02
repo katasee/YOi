@@ -92,13 +92,6 @@ struct SetupFlowView: View {
             ProfessionView(
                 tiles: professionModel.tiles,
                 onBack: back,
-                onChoose: choose,
-                onOther: openOtherProfessions
-            )
-        case .otherProfessions:
-            OtherProfessionsView(
-                model: professionModel,
-                onBack: back,
                 onChoose: choose
             )
         case .services:
@@ -173,11 +166,6 @@ struct SetupFlowView: View {
 
     private func leaveImport() {
         flow.open(importModel.hasImport ? .review : .profession)
-    }
-
-    private func openOtherProfessions() {
-        professionModel.query = ""
-        flow.open(.otherProfessions)
     }
 
     private func choose(_ profession: Profession?) {

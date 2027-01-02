@@ -23,19 +23,15 @@ final class SetupServicesUITests: XCTestCase {
         XCTAssertEqual(app.textFields.firstMatch.value as? String, "150")
     }
 
-    func testAProfessionOutsideTheTilesIsFoundBySearch() {
+    func testOtherStartsWithHerOwnService() {
         let app = XCUIApplication.launchedOnSetup("profession")
         let other = app.buttons["Other"]
-        XCTAssertTrue(other.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Nails"].waitForExistence(timeout: 5))
+        for _ in 1...5 where other.exists == false || other.isHittable == false {
+            app.swipeUp()
+        }
         other.tapWhenStill()
 
-        let search = app.textFields["Profession or service"]
-        XCTAssertTrue(search.waitForExistence(timeout: 5))
-        search.tap()
-        search.typeText("groom")
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Pet grooming")).firstMatch.tapWhenStill()
-
-        XCTAssertTrue(app.staticTexts["Services and prices"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Next"].isEnabled)
+        XCTAssertTrue(app.textFields["Service name"].waitForExistence(timeout: 5))
     }
 }

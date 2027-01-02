@@ -3,8 +3,7 @@ import SwiftUI
 struct ProfessionView: View {
     let tiles: [Profession]
     let onBack: (() -> Void)?
-    let onChoose: (Profession) -> Void
-    let onOther: () -> Void
+    let onChoose: (Profession?) -> Void
 
     var body: some View {
         SetupScreenLayout(glow: .importing) {
@@ -26,7 +25,7 @@ struct ProfessionView: View {
                     ProfessionTile(
                         name: String(localized: "setup.profession.other"),
                         picture: "profession-other",
-                        action: onOther
+                        action: { onChoose(nil) }
                     )
                 }
                 .padding(.top, ProfessionMetrics.Spacing.tilesTop)
@@ -42,8 +41,7 @@ struct ProfessionView: View {
     ProfessionView(
         tiles: SetupPreviewData.catalog?.tiles ?? [],
         onBack: {},
-        onChoose: { _ in },
-        onOther: {}
+        onChoose: { _ in }
     )
     .preferredColorScheme(.dark)
 }

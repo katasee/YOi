@@ -35,8 +35,8 @@ struct PhotoReadingView: View {
                 labelKey: "setup.reading.stop",
                 action: onStop
             )
-                .padding(.leading, SetupMetrics.Spacing.horizontalPadding)
-                .padding(.top, SetupMetrics.Spacing.contentTop)
+            .padding(.leading, SetupMetrics.Spacing.horizontalPadding)
+            .padding(.top, SetupMetrics.Spacing.contentTop)
         }
         .setupBackground(.reading)
     }

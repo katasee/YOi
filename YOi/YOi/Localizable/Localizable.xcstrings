@@ -11267,19 +11267,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A recognition service reads the text with client names. Only what you confirm gets into the schedule."
+            "value" : "An AI service reads the text with client names. Only what you confirm gets into the schedule."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tekst z imionami klientów odczyta usługa rozpoznawania. Do grafiku trafi tylko to, co potwierdzisz."
+            "value" : "Tekst z imionami klientów odczyta usługa sztucznej inteligencji. Do grafiku trafi tylko to, co potwierdzisz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Текст з іменами клієнтів прочитає сервіс розпізнавання. У розклад потрапить лише те, що ви підтвердите."
+            "value" : "Текст з іменами клієнтів прочитає сервіс штучного інтелекту. У розклад потрапить лише те, що ви підтвердите."
           }
         }
       }

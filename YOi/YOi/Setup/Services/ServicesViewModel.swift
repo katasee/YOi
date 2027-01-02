@@ -15,26 +15,30 @@ final class ServicesViewModel {
 
     let source: Source
 
+    private let usual: [ImportedService]
+
     init(services: [ImportedService], currency: Currency) {
         self.services = services
         self.currency = currency
         source = .bookings
+        usual = []
     }
 
     init(
         professions: [Profession],
         addsOwn: Bool,
         currency: Currency,
-        typed: [ImportedService] = []
+        changed: [ImportedService] = []
     ) {
-        let offered = Self.services(of: professions).map { service in
-            typed.first { $0.price != nil && $0.name == service.name } ?? service
+        usual = Self.services(of: professions)
+        let offered = usual.map { service in
+            changed.first { $0.name == service.name } ?? service
         }
-        var own = typed.filter { service in
+        var own = changed.filter { service in
             service.isAdded && service.isBlank == false && offered.contains { $0.id == service.id } == false
         }
 
-        if addsOwn, own.isEmpty {
+        if addsOwn, own.isEmpty, offered.contains(where: \.isAdded) == false {
             own = [ImportedService(name: "", isAdded: true)]
         }
 
@@ -57,6 +61,14 @@ final class ServicesViewModel {
 
         return (all.filter(\.isKept) + all.filter { $0.isKept == false })
             .filter { names.insert($0.name).inserted }
+    }
+
+    var changed: [ImportedService] {
+        services.filter { service in
+            service.isAdded || service.price != nil || usual.contains {
+                $0.name == service.name && $0.isKept != service.isKept
+            }
+        }
     }
 
     var canContinue: Bool {

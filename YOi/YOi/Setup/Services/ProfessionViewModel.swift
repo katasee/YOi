@@ -39,7 +39,7 @@ final class ProfessionViewModel {
             professions: professions.filter { selectedIds.contains($0.id) },
             addsOwn: selectedIds.contains(Self.otherId),
             currency: usualServices.currency,
-            typed: usualServices.services
+            changed: usualServices.changed
         )
     }
 }

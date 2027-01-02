@@ -44,6 +44,44 @@ struct ProfessionViewModelTests {
         #expect(model.usualServices.currency == .eur)
     }
 
+    @Test func changedTicksSurviveAnotherChoice() {
+        let model = makeModel()
+        model.toggle("hair")
+        model.confirm()
+        model.usualServices.services[0].isKept = false
+        model.usualServices.services[2].isKept = true
+
+        model.toggle("nails")
+        model.confirm()
+
+        let services = model.usualServices.services
+        #expect(services.first { $0.name == "Стрижка" }?.isKept == false)
+        #expect(services.first { $0.name == "Фарбування" }?.isKept == true)
+    }
+
+    @Test func aNewProfessionTicksItsServiceSharedWithAnother() {
+        let model = makeModel()
+        model.toggle("hair")
+        model.confirm()
+
+        model.toggle("colourist")
+        model.confirm()
+
+        #expect(model.usualServices.services.first { $0.name == "Тонування" }?.isKept == true)
+    }
+
+    @Test func herOwnServiceIsNotRepeatedByAProfession() {
+        let model = makeModel()
+        model.toggle(ProfessionViewModel.otherId)
+        model.confirm()
+        model.usualServices.services[0].name = "Манікюр"
+
+        model.toggle("nails")
+        model.confirm()
+
+        #expect(model.usualServices.services.map(\.name) == ["Манікюр"])
+    }
+
     @Test func aRemovedProfessionTakesItsServicesButNotHerOwn() {
         let model = makeModel()
         model.toggle("hair")

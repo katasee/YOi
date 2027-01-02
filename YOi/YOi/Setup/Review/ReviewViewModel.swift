@@ -7,9 +7,8 @@ final class ReviewViewModel {
     private(set) var questions: [ImportQuestion] = []
     private(set) var bookings: [ImportedEntry] = []
     private(set) var personalEvents: [ImportedEntry] = []
+    private(set) var profession: String?
     private(set) var isProfessionConfirmed = false
-
-    let profession: String?
 
     private var review: ImportReview
     private var personalIds: Set<UUID>
@@ -39,6 +38,10 @@ final class ReviewViewModel {
 
     func confirmProfession() {
         isProfessionConfirmed = true
+    }
+
+    func rejectProfession() {
+        profession = nil
     }
 
     func isNew(_ entry: ImportedEntry) -> Bool {

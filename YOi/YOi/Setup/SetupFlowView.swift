@@ -6,15 +6,21 @@ struct SetupFlowView: View {
     @State private var flow: SetupFlow
     @State private var importModel: ImportViewModel
     @State private var reviewModel: ReviewViewModel
+    @State private var servicesModel: ServicesViewModel
+    @State private var professionModel: ProfessionViewModel
 
     init(
         flow: SetupFlow,
         importModel: ImportViewModel,
-        reviewModel: ReviewViewModel
+        reviewModel: ReviewViewModel,
+        servicesModel: ServicesViewModel,
+        professionModel: ProfessionViewModel
     ) {
         _flow = State(initialValue: flow)
         _importModel = State(initialValue: importModel)
         _reviewModel = State(initialValue: reviewModel)
+        _servicesModel = State(initialValue: servicesModel)
+        _professionModel = State(initialValue: professionModel)
     }
 
     var body: some View {
@@ -82,6 +88,24 @@ struct SetupFlowView: View {
                 onOtherProfession: openProfession,
                 onContinue: leaveReview
             )
+        case .profession:
+            ProfessionView(
+                model: professionModel,
+                onBack: back,
+                onContinue: leaveProfession
+            )
+        case .services:
+            ServicesView(
+                model: servicesModel,
+                onBack: back,
+                onContinue: flow.finishServices
+            )
+        case .usualServices:
+            ServicesView(
+                model: professionModel.usualServices,
+                onBack: back,
+                onContinue: flow.finishServices
+            )
         default:
             SetupScreenLayout(glow: .importing) {
                 SetupHeader(progress: flow.screen.progress, onBack: back)
@@ -144,6 +168,12 @@ struct SetupFlowView: View {
         flow.open(importModel.hasImport ? .review : .profession)
     }
 
+    private func leaveProfession() {
+        professionModel.confirm()
+        reviewModel.rejectProfession()
+        flow.finishProfession(hasBookings: reviewModel.hasBookings)
+    }
+
     private func chooseCalendars() {
         let source = ImportViewModel.Source.calendars(importModel.openedSource)
 
@@ -201,7 +231,9 @@ struct SetupFlowView: View {
     SetupFlowView(
         flow: SetupFlow(),
         importModel: .sample,
-        reviewModel: .sample
+        reviewModel: .sample,
+        servicesModel: ServicesViewModel(services: SetupPreviewData.services, currency: .pln),
+        professionModel: ProfessionViewModel(professions: SetupPreviewData.professions, currency: .pln)
     )
 }
 #endif

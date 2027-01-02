@@ -111,6 +111,14 @@ struct ReviewViewModelTests {
         #expect(model.nextScreen == .profession)
     }
 
+    @Test func aRejectedProfessionIsNotAskedAgain() {
+        let model = ReviewViewModel(review: ImportReview(entries: []), profession: "перукар")
+
+        model.rejectProfession()
+
+        #expect(model.profession == nil)
+    }
+
     private func makeModel(_ entries: [ImportedEntry]) -> ReviewViewModel {
         ReviewViewModel(review: ImportReview(entries: entries), profession: nil)
     }

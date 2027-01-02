@@ -56,8 +56,8 @@ Strings and tone of copy: `copy.md`.
 - A screen-wide swipe is `.gesture`, not `.simultaneousGesture`, so a row keeps its own; the list
   inside needs `.scrollBounceBehavior(.basedOnSize)`.
 - Mask input in `.onChange`, never with `Binding(get:set:)`: when the filtered text equals the old
-  value nothing changes and the rejected character stays. The view model stores the shown text and
-  derives the clean value. One value over several controls is a struct bound by key path
+  value nothing changes and the rejected character stays. The view model, or a field repeated in rows,
+  stores the shown text and derives the clean value. One value over several controls is a struct bound by key path
   (`ClockTime`).
 - A mask that inserts a character while she is still typing loses a fast digit: insert it only with the
   last one.

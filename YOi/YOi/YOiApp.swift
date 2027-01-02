@@ -50,7 +50,9 @@ struct YOiApp: App {
                 SetupFlowView(
                     flow: SetupFlow(screen: Self.firstSetupScreen),
                     importModel: Self.makeSetupImport(),
-                    reviewModel: Self.makeSetupReview()
+                    reviewModel: Self.makeSetupReview(),
+                    servicesModel: Self.makeSetupServices(),
+                    professionModel: Self.makeSetupProfession()
                 )
             } else {
                 RootView(
@@ -81,6 +83,23 @@ struct YOiApp: App {
         #else
         ReviewViewModel(review: ImportReview(), profession: nil)
         #endif
+    }
+
+    private static func makeSetupServices() -> ServicesViewModel {
+        #if DEBUG
+        ServicesViewModel(services: SetupPreviewData.services, currency: .regional(.current))
+        #else
+        ServicesViewModel(services: [], currency: .regional(.current))
+        #endif
+    }
+
+    private static func makeSetupProfession() -> ProfessionViewModel {
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+
+        return ProfessionViewModel(
+            professions: (try? ProfessionCatalog(language: language))?.professions ?? [],
+            currency: .regional(.current)
+        )
     }
 
     private static func makeRepositories() -> AppRepositories {

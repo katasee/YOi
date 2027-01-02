@@ -34,6 +34,8 @@ final class SetupFlow {
     }
 
     func finishProfession(hasBookings: Bool) {
+        guard screen == .profession else { return }
+
         if hasBookings, history.last == .review {
             goBack()
         } else {

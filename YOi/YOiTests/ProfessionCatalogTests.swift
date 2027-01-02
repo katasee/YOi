@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 @testable import YOi
 
 struct ProfessionCatalogTests {
@@ -31,6 +32,14 @@ struct ProfessionCatalogTests {
         #expect(ukrainian?.services.first == "Манікюр з гель-лаком")
         #expect(polish?.name == "Paznokcie")
         #expect(polish?.services.first == "Manicure hybrydowy")
+    }
+
+    @Test func everyProfessionHasAPicture() throws {
+        let ids = try ProfessionCatalog(language: "uk").professions.map(\.id)
+
+        for id in ids + [ProfessionViewModel.otherId] {
+            #expect(UIImage(named: "profession-\(id)") != nil, "\(id)")
+        }
     }
 
     @Test func anotherLanguageFallsBackToEnglish() throws {

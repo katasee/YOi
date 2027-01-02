@@ -5,17 +5,20 @@ struct SetupFlowView: View {
 
     @State private var flow: SetupFlow
     @State private var importModel: ImportViewModel
+    @State private var reviewModel: ReviewViewModel
     @State private var servicesModel: ServicesViewModel
     @State private var professionModel: ProfessionViewModel
 
     init(
         flow: SetupFlow,
         importModel: ImportViewModel,
+        reviewModel: ReviewViewModel,
         servicesModel: ServicesViewModel,
         professionModel: ProfessionViewModel
     ) {
         _flow = State(initialValue: flow)
         _importModel = State(initialValue: importModel)
+        _reviewModel = State(initialValue: reviewModel)
         _servicesModel = State(initialValue: servicesModel)
         _professionModel = State(initialValue: professionModel)
     }
@@ -78,6 +81,13 @@ struct SetupFlowView: View {
                 onBack: back,
                 onContinue: chooseCalendars
             )
+        case .review:
+            ReviewView(
+                model: reviewModel,
+                onBack: back,
+                onOtherProfession: openProfession,
+                onContinue: leaveReview
+            )
         case .profession:
             ProfessionView(
                 model: professionModel,
@@ -134,6 +144,14 @@ struct SetupFlowView: View {
         flow.open(.review)
     }
 
+    private func openProfession() {
+        flow.open(.profession)
+    }
+
+    private func leaveReview() {
+        flow.open(reviewModel.nextScreen)
+    }
+
     private func openSource(_ source: ImportViewModel.Source) {
         switch source {
         case .photo:
@@ -152,7 +170,7 @@ struct SetupFlowView: View {
 
     private func confirmProfession() {
         professionModel.confirm()
-        flow.finishProfession()
+        flow.finishProfession(hasBookings: reviewModel.hasBookings)
     }
 
     private func chooseCalendars() {
@@ -212,6 +230,7 @@ struct SetupFlowView: View {
     SetupFlowView(
         flow: SetupFlow(),
         importModel: .sample,
+        reviewModel: .sample,
         servicesModel: ServicesViewModel(services: SetupPreviewData.services, currency: .pln),
         professionModel: ProfessionViewModel(professions: SetupPreviewData.professions, currency: .pln)
     )

@@ -40,11 +40,14 @@ Every feature goes through this without being asked:
 4. **Claude writes the code, the user reads.** Task by task: implement, check, explain the one or two
    decisions worth remembering, commit, go on. No questions after a task. New or changed logic
    ships with its tests in the same PR, seen red first.
-5. Before the PR description, review the **branch diff** against `main` and fix what it finds:
-   - SwiftUI: `swiftui-pro`. Async code, streams, actors: `swift-concurrency-pro`.
-   - `backend/`: `/code-review` on a fresh subagent instead; check each finding against the code.
+5. Before the PR description, a **fresh subagent** reviews the **branch diff** against `main`: the author
+   does not see his own mistakes. Check each finding against the code, then fix the real ones. It looks at:
+   - Bugs first. SwiftUI: `swiftui-pro`. Async code, streams, actors: `swift-concurrency-pro`.
+     `backend/`: `/code-review`.
    - SOLID and clean code: one responsibility per type, dependencies through protocols, small
-     functions, honest names, no duplication or dead code, and the rules of the parts touched.
+     functions, honest names, no dead code, and the rules of the parts touched.
+   - KISS, YAGNI, DRY: the simplest thing that works, nothing for a need that may come, no duplicated
+     logic. When DRY and YAGNI disagree, a small repeat beats a shared helper made in advance.
    - **The rules themselves**: reread those of the parts the diff touches; fix or delete what the
      change made untrue.
 

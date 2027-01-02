@@ -14,7 +14,7 @@ struct ServiceTick: View {
             .overlay {
                 Image(systemName: "checkmark")
                     .font(.elmsSans(.bold, SetupServicesMetrics.FontSize.tick))
-                    .foregroundStyle(SetupPalette.onBookingIcon)
+                    .foregroundStyle(SetupPalette.onPeach)
                     .opacity(isOn ? 1 : 0)
             }
     }

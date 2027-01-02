@@ -48,7 +48,7 @@ final class SetupImportUITests: XCTestCase {
     }
 
     func testPagesAreReadAfterConsentAndCanBeStopped() {
-        let app = launched(on: "photo")
+        let app = XCUIApplication.launchedOnSetup("photo")
 
         let read = app.buttons["Read"]
         XCTAssertTrue(read.waitForExistence(timeout: 5))
@@ -68,15 +68,8 @@ final class SetupImportUITests: XCTestCase {
     }
 
     private func launchedOnImport() -> XCUIApplication {
-        let app = launched(on: "importing")
+        let app = XCUIApplication.launchedOnSetup("importing")
         XCTAssertTrue(app.buttons["Google"].waitForExistence(timeout: 5))
-        return app
-    }
-
-    private func launched(on screen: String) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["-setupFlow", screen, "-AppleLanguages", "(en)"]
-        app.launch()
         return app
     }
 }

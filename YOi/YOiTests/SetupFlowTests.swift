@@ -38,7 +38,7 @@ struct SetupFlowTests {
 
         flow.open(.review)
         flow.open(.profession)
-        flow.finishProfession()
+        flow.finishProfession(hasBookings: true)
 
         #expect(flow.screen == .review)
 
@@ -47,11 +47,20 @@ struct SetupFlowTests {
         #expect(flow.screen == .importing)
     }
 
+    @Test func anEmptiedReviewIsNotReturnedTo() {
+        let flow = SetupFlow(screen: .review)
+
+        flow.open(.profession)
+        flow.finishProfession(hasBookings: false)
+
+        #expect(flow.screen == .usualServices)
+    }
+
     @Test func professionWithoutBookingsOpensUsualServices() {
         let flow = SetupFlow(screen: .importing)
 
         flow.open(.profession)
-        flow.finishProfession()
+        flow.finishProfession(hasBookings: false)
 
         #expect(flow.screen == .usualServices)
     }

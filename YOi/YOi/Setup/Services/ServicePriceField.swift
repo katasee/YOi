@@ -22,7 +22,7 @@ struct ServicePriceField: View {
         .multilineTextAlignment(.center)
         .keyboardType(.numberPad)
         .frame(width: SetupServicesMetrics.Size.priceWidth, height: SetupServicesMetrics.Size.priceHeight)
-        .background(SetupPalette.field, in: .rect(cornerRadius: SetupServicesMetrics.Size.priceCorner))
+        .background(SetupPalette.choice, in: .rect(cornerRadius: SetupServicesMetrics.Size.priceCorner))
         .onChange(of: text, keepDigits)
     }
 

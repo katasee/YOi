@@ -1,4 +1,4 @@
-struct Profession: Identifiable, Decodable, Equatable {
+struct Profession: Identifiable, Equatable {
     let id: String
     let emoji: String
     let name: String

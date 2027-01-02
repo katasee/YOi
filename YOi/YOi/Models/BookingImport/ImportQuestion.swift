@@ -22,7 +22,7 @@ enum ImportQuestion: Identifiable, Equatable {
         case .missingTime: "missingTime \(entryKey)"
         case .missingName: "missingName \(entryKey)"
         case .sameTime: "sameTime \(entryKey)"
-        case .repeatedNames(let names): "repeatedNames \(names.map(\.id).joined(separator: " "))"
+        case .repeatedNames: "repeatedNames"
         case .tellApart: "tellApart \(entryKey)"
         }
     }

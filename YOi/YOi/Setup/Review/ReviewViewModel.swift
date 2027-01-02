@@ -91,7 +91,10 @@ final class ReviewViewModel {
         let different = names.filter { onePerson.contains($0.id) == false }
 
         questions.removeFirst()
-        questions += different.map { .tellApart(bookings(named: $0.name)) }
+        questions += different
+            .map { bookings(named: $0.name) }
+            .filter { $0.count > 1 }
+            .map { .tellApart($0) }
         refreshLists()
     }
 

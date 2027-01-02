@@ -39,8 +39,6 @@ Strings and tone of copy: `copy.md`.
 - A tap on the backdrop does nothing, so every step needs its own Cancel / Close / Done.
 - `PopupContainer` does not scroll: a tall step with text fields puts them in `PopupScrollContent`, or
   ignores the keyboard safe area and keeps them at the top. Single-line, with `.submitLabel(.done)`.
-- A mask that inserts a character while she is still typing loses a fast digit: insert it only with the
-  last one.
 - Every toast goes through the one `ToastCenter`, from the view model that did the write. No `try?`
   on a write the master started and no per-popup failure flags: call `reportSaveFailure()`. One
   action never shows two toasts. A failed follow-up names the step that failed (`.windowsKept`,
@@ -61,6 +59,8 @@ Strings and tone of copy: `copy.md`.
   value nothing changes and the rejected character stays. The view model stores the shown text and
   derives the clean value. One value over several controls is a struct bound by key path
   (`ClockTime`).
+- A mask that inserts a character while she is still typing loses a fast digit: insert it only with the
+  last one.
 - Haptics fire inside the button action, not `.sensoryFeedback`, which stalls the first popup.
 - A scroll position that needs a measured width is set by `scrollTo` once the width is known.
 - To put a row at the top use `ScrollViewReader`: `ScrollPosition.scrollTo(id:anchor:)` ignored the anchor

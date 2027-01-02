@@ -86,11 +86,23 @@ struct ReviewViewModelTests {
             questions: [.repeatedNames(names)]
         )
 
+        let askedId = model.question?.id
         model.delete(deleted.id)
 
         #expect(model.questions == [.repeatedNames([names[0]])])
+        #expect(model.question?.id == askedId)
 
         model.answerNames(onePerson: ["марта"])
+
+        #expect(model.canConfirm)
+    }
+
+    @Test func aNameWithoutBookingsIsNotToldApart() {
+        let event = makeEntry("Оля", isIncluded: false)
+        let names = [RepeatedName(id: "оля", name: "Оля", count: 2)]
+        let model = makeModel([event, makeEntry("Марта")], questions: [.repeatedNames(names)])
+
+        model.answerNames(onePerson: [])
 
         #expect(model.canConfirm)
     }

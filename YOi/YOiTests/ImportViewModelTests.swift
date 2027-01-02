@@ -67,13 +67,13 @@ struct ImportViewModelTests {
     @Test func aCalendarWithNothingChosenIsNotConnected() {
         let model = makeModel(calendars: [makeCalendar("work", isOwned: true)])
         model.confirmCalendars(of: .iPhone)
-        #expect(model.nextStep == .withoutNotebook)
+        #expect(model.hasImport)
 
         model.toggleCalendar("work")
         model.confirmCalendars(of: .iPhone)
 
         #expect(model.connectedCalendars.isEmpty)
-        #expect(model.nextStep == .withoutBookings)
+        #expect(model.hasImport == false)
     }
 
     @Test func aPageIsReadOnlyOnce() async {
@@ -90,7 +90,7 @@ struct ImportViewModelTests {
 
         #expect(reader.readIds == model.pages.map(\.id))
         #expect(model.readEntriesCount == 15)
-        #expect(model.nextStep == .review)
+        #expect(model.hasImport)
     }
 
     @Test func aStoppedPageDoesNotCount() async {
@@ -105,7 +105,7 @@ struct ImportViewModelTests {
         await settle()
 
         #expect(model.readEntriesCount == 0)
-        #expect(model.nextStep == .withoutBookings)
+        #expect(model.hasImport == false)
     }
 
     @Test func aRemovedPageTakesItsEntriesAway() async {

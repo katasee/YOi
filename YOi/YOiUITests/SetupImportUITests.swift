@@ -29,9 +29,8 @@ final class SetupImportUITests: XCTestCase {
         XCTAssertEqual(editor.value as? String, "Tue 5")
     }
 
-    func testAConnectedCalendarLeadsPastTheNotebook() {
+    func testAConnectedCalendarIsShownOnTheImport() {
         let app = launchedOnImport()
-        XCTAssertTrue(app.buttons["I have no bookings yet"].exists)
         app.buttons["Google"].tap()
 
         let next = app.buttons["Next"]
@@ -41,8 +40,9 @@ final class SetupImportUITests: XCTestCase {
         XCTAssertTrue(agree.waitForExistence(timeout: 5))
         agree.tap()
 
-        XCTAssertTrue(app.buttons["Continue without a notebook"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Connected"].exists)
+        XCTAssertTrue(app.buttons["Connected"].waitForExistence(timeout: 5))
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.buttons["Connected"].waitForNonExistence(timeout: 5))
     }
 
     func testPagesAreReadAfterConsentAndCanBeStopped() {

@@ -1,20 +1,10 @@
 import SwiftUI
 
-private extension ImportViewModel.NextStep {
-    var titleKey: LocalizedStringKey {
-        switch self {
-        case .withoutBookings: "setup.import.noBookings"
-        case .withoutNotebook: "setup.import.noNotebook"
-        case .review: "setup.action.next"
-        }
-    }
-}
-
 struct ImportView: View {
     let model: ImportViewModel
     let onBack: (() -> Void)?
     let onOpen: (ImportViewModel.Source) -> Void
-    let onNext: () -> Void
+    let onSkip: () -> Void
 
     var body: some View {
         SetupScreenLayout(glow: .importing) {
@@ -43,15 +33,7 @@ struct ImportView: View {
                     .padding(.top, ImportMetrics.Spacing.noteTop)
             }
         } footer: {
-            Button(action: onNext) {
-                Text(model.nextStep.titleKey)
-                    .font(.elmsSans(.medium, ImportMetrics.FontSize.link))
-                    .foregroundStyle(Color.wine)
-                    .frame(maxWidth: .infinity, minHeight: ImportMetrics.Size.linkHeight)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(PressableButtonStyle())
-            .padding(.top, ImportMetrics.Spacing.linkTop)
+            SetupSecondaryButton(titleKey: "setup.import.skip", action: onSkip)
         }
     }
 
@@ -100,7 +82,7 @@ struct ImportView: View {
         model: .sample,
         onBack: {},
         onOpen: { _ in },
-        onNext: {}
+        onSkip: {}
     )
     .preferredColorScheme(.dark)
 }

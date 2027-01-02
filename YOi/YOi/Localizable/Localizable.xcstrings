@@ -10498,50 +10498,6 @@
         }
       }
     },
-    "setup.import.noBookings" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I have no bookings yet"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie mam jeszcze wizyt"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Записів ще немає"
-          }
-        }
-      }
-    },
-    "setup.import.noNotebook" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue without a notebook"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dalej bez notesu"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Далі без блокнота"
-          }
-        }
-      }
-    },
     "setup.import.note" : {
       "localizations" : {
         "en" : {
@@ -10626,6 +10582,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сфотографувати"
+          }
+        }
+      }
+    },
+    "setup.import.skip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустити"
           }
         }
       }

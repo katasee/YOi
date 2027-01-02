@@ -54,7 +54,7 @@ struct SetupFlowView: View {
                 model: importModel,
                 onBack: back,
                 onOpen: openSource,
-                onNext: leaveImport
+                onSkip: leaveImport
             )
         case .photo:
             photo
@@ -122,12 +122,7 @@ struct SetupFlowView: View {
     }
 
     private func leaveImport() {
-        switch importModel.nextStep {
-        case .withoutBookings:
-            flow.open(.profession)
-        case .withoutNotebook, .review:
-            openReview()
-        }
+        flow.open(importModel.hasImport ? .review : .profession)
     }
 
     private func chooseCalendars() {

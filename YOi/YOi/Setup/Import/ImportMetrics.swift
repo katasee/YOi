@@ -10,7 +10,6 @@ enum ImportMetrics {
         static let cardIcon: CGFloat = 24
         static let chevron: CGFloat = 14
         static let note: CGFloat = 14
-        static let link: CGFloat = 16
         static let editor: CGFloat = 17
         static let count: CGFloat = 104
         static let countTracking: CGFloat = -4
@@ -48,7 +47,6 @@ enum ImportMetrics {
         static let count: CGFloat = 14
         static let countBottom: CGFloat = 8
         static let scanOverhang: CGFloat = 14
-        static let linkTop: CGFloat = 16
         static let listVertical: CGFloat = 6
         static let consentRows: CGFloat = 10
         static let consentIcon: CGFloat = 12
@@ -62,7 +60,6 @@ enum ImportMetrics {
         static let cardCorner: CGFloat = 28
         static let cardIconWidth: CGFloat = 30
         static let ring: CGFloat = 1.5
-        static let linkHeight: CGFloat = 44
         static let editorCorner: CGFloat = 26
         static let pageAspect: CGFloat = 0.72
         static let pageCorner: CGFloat = 16

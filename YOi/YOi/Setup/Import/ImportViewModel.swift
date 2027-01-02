@@ -10,12 +10,6 @@ final class ImportViewModel {
         case calendars(CalendarSource)
     }
 
-    enum NextStep {
-        case withoutBookings
-        case withoutNotebook
-        case review
-    }
-
     static let maxPages = 5
 
     var text = ""
@@ -62,14 +56,8 @@ final class ImportViewModel {
         pages.isEmpty == false && readCounts.count == pages.count
     }
 
-    var nextStep: NextStep {
-        if hasSentText || readCounts.isEmpty == false {
-            .review
-        } else if connectedCalendars.isEmpty == false {
-            .withoutNotebook
-        } else {
-            .withoutBookings
-        }
+    var hasImport: Bool {
+        hasSentText || readCounts.isEmpty == false || connectedCalendars.isEmpty == false
     }
 
     func request(_ source: Source) -> Bool {

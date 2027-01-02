@@ -1,70 +1,49 @@
 import SwiftUI
 
 struct ProfessionView: View {
-    @Bindable var model: ProfessionViewModel
+    let tiles: [Profession]
     let onBack: (() -> Void)?
-    let onContinue: () -> Void
-
-    @State private var isScrolling = false
-    @State private var continuesWhenStopped = false
+    let onChoose: (Profession) -> Void
+    let onOther: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SetupHeader(progress: SetupScreen.profession.progress, onBack: onBack)
+        SetupScreenLayout(glow: .importing) {
+            VStack(alignment: .leading, spacing: 0) {
+                SetupHeader(progress: SetupScreen.profession.progress, onBack: onBack)
 
-            SetupTitle(titleKey: "setup.profession.title", accentKey: "setup.profession.accent")
-                .padding(.top, ProfessionMetrics.titleTop)
+                SetupTitle(titleKey: "setup.profession.title", accentKey: "setup.profession.accent")
+                    .padding(.top, ProfessionMetrics.Spacing.titleTop)
 
-            ProfessionWheel(
-                names: names,
-                selection: $model.selectedIndex,
-                isScrolling: $isScrolling
-            )
-                .frame(maxHeight: ProfessionMetrics.wheelHeight)
-                .padding(.top, ProfessionMetrics.wheelTop)
+                LazyVGrid(columns: ProfessionMetrics.columns, spacing: ProfessionMetrics.Spacing.tiles) {
+                    ForEach(tiles) { profession in
+                        ProfessionTile(
+                            name: profession.name,
+                            picture: "profession-\(profession.id)",
+                            action: { onChoose(profession) }
+                        )
+                    }
 
-            Spacer(minLength: 0)
-
-            SetupPrimaryButton(
-                titleKey: "setup.action.next",
-                systemImage: "arrow.right",
-                action: proceed
-            )
-            .padding(.top, SetupMetrics.Spacing.footerTop)
-            .padding(.bottom, SetupMetrics.Spacing.footerBottom)
+                    ProfessionTile(
+                        name: String(localized: "setup.profession.other"),
+                        picture: "profession-other",
+                        action: onOther
+                    )
+                }
+                .padding(.top, ProfessionMetrics.Spacing.tilesTop)
+            }
+        } footer: {
+            EmptyView()
         }
-        .padding(.horizontal, SetupMetrics.Spacing.horizontalPadding)
-        .padding(.top, SetupMetrics.Spacing.contentTop)
-        .setupBackground(.importing)
-        .onChange(of: isScrolling, finishWaiting)
-    }
-
-    private func proceed() {
-        if isScrolling {
-            continuesWhenStopped = true
-        } else {
-            onContinue()
-        }
-    }
-
-    private func finishWaiting() {
-        guard isScrolling == false, continuesWhenStopped else { return }
-
-        continuesWhenStopped = false
-        onContinue()
-    }
-
-    private var names: [String] {
-        model.professions.map(\.name) + [String(localized: "setup.profession.other")]
     }
 }
 
 #if DEBUG
 #Preview {
     ProfessionView(
-        model: ProfessionViewModel(professions: SetupPreviewData.professions, currency: .pln),
+        tiles: SetupPreviewData.catalog?.tiles ?? [],
         onBack: {},
-        onContinue: {}
+        onChoose: { _ in },
+        onOther: {}
     )
     .preferredColorScheme(.dark)
 }

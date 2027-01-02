@@ -90,9 +90,16 @@ struct SetupFlowView: View {
             )
         case .profession:
             ProfessionView(
+                tiles: professionModel.tiles,
+                onBack: back,
+                onChoose: choose,
+                onOther: openOtherProfessions
+            )
+        case .otherProfessions:
+            OtherProfessionsView(
                 model: professionModel,
                 onBack: back,
-                onContinue: confirmProfession
+                onChoose: choose
             )
         case .services:
             ServicesView(
@@ -168,8 +175,12 @@ struct SetupFlowView: View {
         flow.open(importModel.hasImport ? .review : .profession)
     }
 
-    private func confirmProfession() {
-        professionModel.confirm()
+    private func openOtherProfessions() {
+        flow.open(.otherProfessions)
+    }
+
+    private func choose(_ profession: Profession?) {
+        professionModel.choose(profession)
         flow.finishProfession(hasBookings: reviewModel.hasBookings)
     }
 
@@ -232,7 +243,7 @@ struct SetupFlowView: View {
         importModel: .sample,
         reviewModel: .sample,
         servicesModel: ServicesViewModel(services: SetupPreviewData.services, currency: .pln),
-        professionModel: ProfessionViewModel(professions: SetupPreviewData.professions, currency: .pln)
+        professionModel: ProfessionViewModel(catalog: SetupPreviewData.catalog, currency: .pln)
     )
 }
 #endif

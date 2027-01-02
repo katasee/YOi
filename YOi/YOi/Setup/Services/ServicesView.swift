@@ -75,7 +75,7 @@ struct ServicesView: View {
 #if DEBUG
 #Preview {
     ServicesView(
-        model: ServicesViewModel(profession: SetupPreviewData.professions.first, currency: .pln),
+        model: ServicesViewModel(profession: SetupPreviewData.catalog?.tiles.first, currency: .pln),
         onBack: {},
         onContinue: {}
     )

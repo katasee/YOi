@@ -54,7 +54,7 @@ struct ServicePriceRow: View {
         } else if isTickable {
             Button(action: toggle) {
                 HStack(spacing: SetupServicesMetrics.Spacing.tick) {
-                    ServiceTick(isOn: service.isKept)
+                    ReviewTick(isOn: service.isKept)
 
                     title
                 }

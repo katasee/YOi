@@ -33,6 +33,19 @@ struct ProfessionCatalogTests {
         #expect(polish?.services.first == "Manicure hybrydowy")
     }
 
+    @Test func browsAndLashesShareOneTile() throws {
+        let catalog = try ProfessionCatalog(language: "uk")
+        let joined = try #require(catalog.tiles.first { $0.id == "browsAndLashes" })
+        let brows = try #require(catalog.professions.first { $0.id == "brows" })
+        let lashes = try #require(catalog.professions.first { $0.id == "lashes" })
+
+        #expect(catalog.tiles.count == 7)
+        #expect(joined.name == "Брови та вії")
+        #expect(Set(joined.services) == Set(brows.services + lashes.services))
+        #expect(Set(joined.services).count == joined.services.count)
+        #expect(joined.preselected == brows.preselected + lashes.preselected)
+    }
+
     @Test func anotherLanguageFallsBackToEnglish() throws {
         let german = try ProfessionCatalog(language: "de").professions
         let english = try ProfessionCatalog(language: "en").professions

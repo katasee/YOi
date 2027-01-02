@@ -6,7 +6,6 @@ enum SetupServicesMetrics {
         static let currency: CGFloat = 16
         static let name: CGFloat = 17
         static let sign: CGFloat = 15
-        static let tick: CGFloat = 12
         static let add: CGFloat = 16
     }
 
@@ -19,10 +18,10 @@ enum SetupServicesMetrics {
         static let rows: CGFloat = 8
         static let row: CGFloat = 8
         static let rowLeading: CGFloat = 20
-        static let tickLeading: CGFloat = 14
+        static let tickLeading: CGFloat = 5
         static let rowTrailing: CGFloat = 16
         static let rowVertical: CGFloat = 8
-        static let tick: CGFloat = 10
+        static let tick: CGFloat = 2
     }
 
     enum Size {
@@ -33,7 +32,6 @@ enum SetupServicesMetrics {
         static let priceHeight: CGFloat = 44
         static let priceCorner: CGFloat = 14
         static let signWidth: CGFloat = 36
-        static let tick: CGFloat = 26
         static let outline: CGFloat = 1.5
         static let addHeight: CGFloat = 54
     }

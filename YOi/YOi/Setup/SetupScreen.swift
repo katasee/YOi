@@ -9,6 +9,7 @@ enum SetupScreen: String {
     case calendars
     case review
     case profession
+    case otherProfessions
     case services
     case usualServices
     case hoursDemo
@@ -21,7 +22,7 @@ enum SetupScreen: String {
         switch self {
         case .welcome, .benefits, .ready: nil
         case .importing, .photo, .text, .calendars: 1
-        case .review, .profession: 2
+        case .review, .profession, .otherProfessions: 2
         case .services, .usualServices: 3
         case .hoursDemo, .hours: 4
         case .link: 5

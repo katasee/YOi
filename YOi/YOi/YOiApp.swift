@@ -98,11 +98,10 @@ struct YOiApp: App {
     }
 
     private static func makeSetupProfession() -> ProfessionViewModel {
-        #if DEBUG
-        ProfessionViewModel(professions: SetupPreviewData.professions, currency: .regional(.current))
-        #else
-        ProfessionViewModel(professions: [], currency: .regional(.current))
-        #endif
+        ProfessionViewModel(
+            catalog: try? ProfessionCatalog(language: Bundle.main.preferredLocalizations.first ?? "en"),
+            currency: .regional(.current)
+        )
     }
 
     private static func makeRepositories() -> AppRepositories {

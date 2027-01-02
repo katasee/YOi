@@ -1,29 +1,36 @@
+import Foundation
 import Observation
 
 @MainActor
 @Observable
 final class ProfessionViewModel {
-    let professions: [Profession]
-    var selectedIndex = 0
+    let tiles: [Profession]
+    var query = ""
 
     private(set) var usualServices: ServicesViewModel
 
-    private var confirmed: Profession?
+    private let others: [Profession]
+    private var chosen: Profession?
 
-    init(professions: [Profession], currency: Currency) {
-        self.professions = professions
-        confirmed = professions.first
-        usualServices = ServicesViewModel(profession: professions.first, currency: currency)
+    init(catalog: ProfessionCatalog?, currency: Currency) {
+        tiles = catalog?.tiles ?? []
+        others = catalog?.others ?? []
+        usualServices = ServicesViewModel(profession: nil, currency: currency)
     }
 
-    var selected: Profession? {
-        professions.indices.contains(selectedIndex) ? professions[selectedIndex] : nil
+    var found: [Profession] {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.isEmpty == false else { return others }
+
+        return (tiles + others).filter { profession in
+            ([profession.name] + profession.services).contains { $0.localizedStandardContains(text) }
+        }
     }
 
-    func confirm() {
-        guard selected != confirmed else { return }
+    func choose(_ profession: Profession?) {
+        guard profession != chosen else { return }
 
-        confirmed = selected
-        usualServices = ServicesViewModel(profession: selected, currency: usualServices.currency)
+        chosen = profession
+        usualServices = ServicesViewModel(profession: profession, currency: usualServices.currency)
     }
 }

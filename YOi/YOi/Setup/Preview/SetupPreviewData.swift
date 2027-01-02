@@ -18,54 +18,7 @@ enum SetupPreviewData {
         ImportedService(name: "Зачіска", price: 150)
     ]
 
-    static let professions = professionNames.enumerated().map { index, name in
-        Profession(
-            id: String(index),
-            emoji: "✨",
-            name: name,
-            services: usualServices[name] ?? [],
-            preselected: 4
-        )
-    }
-
-    private static let professionNames = [
-        "Нігті",
-        "Волосся",
-        "Барбер",
-        "Брови",
-        "Вії",
-        "Масаж",
-        "Косметолог",
-        "Депіляція",
-        "Візажист",
-        "Колорист",
-        "Тренер",
-        "Психолог",
-        "Репетитор",
-        "Викладач мов",
-        "Тату",
-        "Перманентний макіяж",
-        "Лазерна епіляція",
-        "Фотограф",
-        "Грумер",
-        "Подолог",
-        "Лікар-косметолог",
-        "Фізіотерапевт",
-        "Відновлення волосся",
-        "Зачіски й коси",
-        "Інструктор з водіння"
-    ]
-
-    private static let usualServices = [
-        "Нігті": [
-            "Манікюр з гель-лаком", "Манікюр", "Педикюр з гель-лаком",
-            "Педикюр", "Нарощування нігтів", "Корекція нарощування"
-        ],
-        "Волосся": [
-            "Жіноча стрижка", "Фарбування коренів", "Чоловіча стрижка",
-            "Укладка", "Фарбування в один тон", "Тонування"
-        ]
-    ]
+    static let catalog = try? ProfessionCatalog(language: "uk")
 
     private static let notebook = UIGraphicsImageRenderer(size: CGSize(width: 600, height: 840)).image { context in
         UIColor(red: 0.96, green: 0.91, blue: 0.92, alpha: 1).setFill()

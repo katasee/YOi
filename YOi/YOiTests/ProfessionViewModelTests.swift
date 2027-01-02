@@ -3,43 +3,54 @@ import Testing
 
 @MainActor
 struct ProfessionViewModelTests {
-    @Test func theSameProfessionKeepsTypedPrices() {
-        let model = makeModel()
+    @Test func theSameProfessionKeepsTypedPrices() throws {
+        let model = try makeModel()
+        model.choose(model.tiles[0])
         model.usualServices.services[0].price = 120
 
-        model.confirm()
+        model.choose(model.tiles[0])
 
         #expect(model.usualServices.services[0].price == 120)
     }
 
-    @Test func anotherProfessionBringsItsServicesAndKeepsTheCurrency() {
-        let model = makeModel()
+    @Test func anotherProfessionBringsItsServicesAndKeepsTheCurrency() throws {
+        let model = try makeModel()
+        model.choose(model.tiles[0])
         model.usualServices.currency = .eur
 
-        model.selectedIndex = 1
-        model.confirm()
+        model.choose(model.tiles[1])
 
-        #expect(model.usualServices.services.map(\.name) == ["Стрижка"])
+        #expect(model.usualServices.services.map(\.name) == model.tiles[1].services)
         #expect(model.usualServices.currency == .eur)
     }
 
-    @Test func theRowAfterTheLastProfessionIsOther() {
-        let model = makeModel()
+    @Test func noProfessionStartsWithHerOwnServices() throws {
+        let model = try makeModel()
+        model.choose(model.tiles[0])
 
-        model.selectedIndex = 2
-        model.confirm()
+        model.choose(nil)
 
-        #expect(model.selected == nil)
         #expect(model.usualServices.source == .own)
     }
 
-    private func makeModel() -> ProfessionViewModel {
-        ProfessionViewModel(
-            professions: [
-                Profession(id: "nails", emoji: "💅", name: "Нігті", services: ["Манікюр"], preselected: 1),
-                Profession(id: "hair", emoji: "💇‍♀️", name: "Волосся", services: ["Стрижка"], preselected: 1)
-            ],
-            currency: .pln
-        )
+    @Test func searchFindsByNameAndServiceAmongAll() throws {
+        let model = try makeModel()
+
+        model.query = " ГРУМ "
+        #expect(model.found.map(\.id) == ["groomer"])
+
+        model.query = "гель-лак"
+        #expect(model.found.first?.id == "nails")
+    }
+
+    @Test func theListWithoutASearchLeavesOutTheTiles() throws {
+        let model = try makeModel()
+
+        #expect(model.found.count == 17)
+        #expect(model.found.contains { model.tiles.contains($0) } == false)
+    }
+
+    private func makeModel() throws -> ProfessionViewModel {
+        ProfessionViewModel(catalog: try ProfessionCatalog(language: "uk"), currency: .pln)
     }
 }

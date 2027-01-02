@@ -33,7 +33,24 @@ private struct StoredProfession: Decodable {
 }
 
 struct ProfessionCatalog {
+    private static let tileIds = [
+        "nails",
+        "hair",
+        "barber",
+        "browsAndLashes",
+        "massage",
+        "cosmetologist",
+        "hairRemoval"
+    ]
+    private static let browsAndLashesName = LocalizedName(
+        uk: "Брови та вії",
+        en: "Brows and lashes",
+        pl: "Brwi i rzęsy"
+    )
+
     let professions: [Profession]
+    let tiles: [Profession]
+    let others: [Profession]
 
     init(language: String, bundle: Bundle = .main) throws {
         guard let url = bundle.url(forResource: "professions", withExtension: "json") else {
@@ -42,5 +59,32 @@ struct ProfessionCatalog {
 
         let stored = try JSONDecoder().decode([StoredProfession].self, from: Data(contentsOf: url))
         professions = stored.map { $0.profession(in: language) }
+
+        let browIds = ["brows", "lashes"]
+        let browsAndLashes = Self.join(
+            professions.filter { browIds.contains($0.id) },
+            id: "browsAndLashes",
+            name: Self.browsAndLashesName.text(in: language)
+        )
+        let known = professions + [browsAndLashes]
+        tiles = Self.tileIds.compactMap { id in known.first { $0.id == id } }
+        others = professions.filter { (Self.tileIds + browIds).contains($0.id) == false }
+    }
+
+    private static func join(
+        _ parts: [Profession],
+        id: String,
+        name: String
+    ) -> Profession {
+        let usual = parts.flatMap { $0.services.prefix($0.preselected) }
+        let rest = parts.flatMap { $0.services.dropFirst($0.preselected) }.filter { usual.contains($0) == false }
+
+        return Profession(
+            id: id,
+            emoji: parts.first?.emoji ?? "",
+            name: name,
+            services: usual + rest,
+            preselected: usual.count
+        )
     }
 }

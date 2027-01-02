@@ -34,8 +34,9 @@ final class SetupFlow {
     }
 
     func finishProfession(hasBookings: Bool) {
-        if hasBookings, history.last == .review {
-            goBack()
+        if hasBookings, let index = history.lastIndex(of: .review) {
+            history.removeSubrange(index...)
+            screen = .review
         } else {
             open(.usualServices)
         }

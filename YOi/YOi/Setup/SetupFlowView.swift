@@ -176,11 +176,13 @@ struct SetupFlowView: View {
     }
 
     private func openOtherProfessions() {
+        professionModel.query = ""
         flow.open(.otherProfessions)
     }
 
     private func choose(_ profession: Profession?) {
         professionModel.choose(profession)
+        reviewModel.rejectProfession()
         flow.finishProfession(hasBookings: reviewModel.hasBookings)
     }
 

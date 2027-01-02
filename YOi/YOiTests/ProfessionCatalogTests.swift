@@ -44,6 +44,8 @@ struct ProfessionCatalogTests {
         #expect(Set(joined.services) == Set(brows.services + lashes.services))
         #expect(Set(joined.services).count == joined.services.count)
         #expect(joined.preselected == brows.preselected + lashes.preselected)
+        let usual = [brows, lashes].flatMap { $0.services.prefix($0.preselected) }
+        #expect(Array(joined.services.prefix(joined.preselected)) == usual)
     }
 
     @Test func anotherLanguageFallsBackToEnglish() throws {

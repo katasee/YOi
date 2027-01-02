@@ -14,8 +14,8 @@ in `docs/plan-archive.md`, where the details of every item below also are: searc
     month's schedule on the same day.
 - **SMS**, after online booking: automatic messages to clients who left a phone, a cancel included.
 - **New onboarding with import** of a master's bookings from photos, text and calendars. Opens only with
-  `-setupFlow` until Y-155 replaces the tour. Screens up to the review are done (Y-141 to Y-143), and the
-  catalogue of professions (Y-146). Next: what the review asks (Y-144), services and prices (Y-145).
+  `-setupFlow` until Y-155 replaces the tour. Screens up to services and prices are done (Y-141 to Y-143,
+  Y-145), and the catalogue of professions (Y-146). Next: what the review asks (Y-144).
 
 ## Next
 

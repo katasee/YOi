@@ -34,6 +34,8 @@ final class SetupFlow {
     }
 
     func finishProfession(hasBookings: Bool) {
+        guard screen == .profession || screen == .otherProfessions else { return }
+
         if hasBookings, let index = history.lastIndex(of: .review) {
             history.removeSubrange(index...)
             screen = .review

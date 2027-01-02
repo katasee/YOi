@@ -8,7 +8,8 @@ paths:
 
 - User-facing text lives in `Localizable.xcstrings` under `feature.kind.name`, added in the change
   that uses it. Not localized: the "YOi" name, and the default message texts in `MessageLanguage`,
-  which are in the language picked per send; `professions.json`, whose names become the master's own data.
+  which are in the language picked per send; `professions.json`, whose names become the
+  master's own data, and the joined "Brows and lashes" name beside it in `ProfessionCatalog`.
 - **Every key carries `uk` (source), `en` and `pl`.** Without `pl` a Polish iPhone shows English,
   silently. Plurals need Polish `one` / `few` / `many` / `other`.
 - After merging `main` compare every key's `pl` with its `uk`: git merges the JSON as text and has

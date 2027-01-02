@@ -49,7 +49,9 @@ struct YOiApp: App {
             } else if Self.isShowingSetup {
                 SetupFlowView(
                     flow: SetupFlow(screen: Self.firstSetupScreen),
-                    importModel: Self.makeSetupImport()
+                    importModel: Self.makeSetupImport(),
+                    servicesModel: Self.makeSetupServices(),
+                    professionModel: Self.makeSetupProfession()
                 )
             } else {
                 RootView(
@@ -71,6 +73,22 @@ struct YOiApp: App {
         firstSetupScreen == .photo ? .sample : .sampleWithoutPages
         #else
         ImportViewModel(calendars: [], readPage: { _ in 0 })
+        #endif
+    }
+
+    private static func makeSetupServices() -> ServicesViewModel {
+        #if DEBUG
+        ServicesViewModel(services: SetupPreviewData.services, currency: .regional(.current))
+        #else
+        ServicesViewModel(services: [], currency: .regional(.current))
+        #endif
+    }
+
+    private static func makeSetupProfession() -> ProfessionViewModel {
+        #if DEBUG
+        ProfessionViewModel(professions: SetupPreviewData.professions, currency: .regional(.current))
+        #else
+        ProfessionViewModel(professions: [], currency: .regional(.current))
         #endif
     }
 

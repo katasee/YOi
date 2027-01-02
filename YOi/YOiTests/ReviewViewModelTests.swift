@@ -6,6 +6,7 @@ import Testing
 struct ReviewViewModelTests {
     @Test func bookingsAreSortedAndUnreadOnesComeLast() {
         let model = makeModel([
+            makeEntry("Закреслена", doubts: [.crossedOut]),
             makeEntry("Без дня", date: nil),
             makeEntry("Без часу", time: nil),
             makeEntry("Пізно", time: "18:00"),
@@ -16,14 +17,14 @@ struct ReviewViewModelTests {
         #expect(model.bookings.map(\.name) == ["Вчора", "Рано", "Пізно", "Без часу", "Без дня"])
     }
 
-    @Test func anOpenQuestionBlocksUntilItsEntryIsSaved() {
+    @Test func anOpenQuestionBlocksUntilItIsAnswered() {
         let entry = makeEntry("Катя", time: nil)
-        let model = makeModel([entry, makeEntry("Оля")], questions: [.missingTime(entry)])
+        let model = makeModel([entry, makeEntry("Оля")])
 
         #expect(model.canConfirm == false)
         #expect(model.bookings.map(\.name) == ["Оля"])
 
-        model.chooseTime("18:00", for: entry)
+        model.chooseTime("18:00", for: entry.id)
 
         #expect(model.canConfirm)
         #expect(model.bookings.map(\.time) == ["10:00", "18:00"])
@@ -41,68 +42,22 @@ struct ReviewViewModelTests {
         #expect(model.bookings.map(\.name) == ["Ніна", "Оля"])
     }
 
-    @Test func deletingAnEntryRemovesItsQuestion() {
-        let entry = makeEntry("Катя", time: nil)
-        let model = makeModel([entry, makeEntry("Оля")], questions: [.missingTime(entry)])
-
-        model.delete(entry.id)
-
-        #expect(model.canConfirm)
-        #expect(model.entries.map(\.name) == ["Оля"])
-    }
-
     @Test func aKeptCrossedOutLineIsABooking() {
-        let entry = makeEntry("Катя", doubts: [.crossedOut, .time])
-        let model = makeModel([entry], questions: [.crossedOut(entry)])
+        let entry = makeEntry("Катя", doubts: [.crossedOut])
+        let model = makeModel([entry])
 
-        model.keepCrossedOut(entry)
-
-        #expect(model.canConfirm)
-        #expect(model.bookings.first?.doubts == [.time])
-    }
-
-    @Test func differentPeopleWithOneNameAreToldApart() {
-        let first = makeEntry("Катя")
-        let second = makeEntry("Катя", time: "12:00")
-        let names = [
-            RepeatedName(id: "катя", name: "Катя", count: 2),
-            RepeatedName(id: "оля", name: "Оля", count: 2)
-        ]
-        let model = makeModel([first, second, makeEntry("Оля")], questions: [.repeatedNames(names)])
-
-        model.answerNames(onePerson: ["оля"])
-
-        #expect(model.questions == [.tellApart([first, second])])
-    }
-
-    @Test func aNameLeftWithOneBookingIsNoLongerAsked() {
-        let deleted = makeEntry("Оля")
-        let names = [
-            RepeatedName(id: "марта", name: "Марта", count: 2),
-            RepeatedName(id: "оля", name: "Оля", count: 2)
-        ]
-        let model = makeModel(
-            [deleted, makeEntry("Оля"), makeEntry("Марта"), makeEntry("Марта")],
-            questions: [.repeatedNames(names)]
-        )
-
-        let askedId = model.question?.id
-        model.delete(deleted.id)
-
-        #expect(model.questions == [.repeatedNames([names[0]])])
-        #expect(model.question?.id == askedId)
-
-        model.answerNames(onePerson: ["марта"])
+        model.keepCrossedOut(entry.id)
 
         #expect(model.canConfirm)
+        #expect(model.bookings.map(\.name) == ["Катя"])
     }
 
-    @Test func aNameWithoutBookingsIsNotToldApart() {
-        let event = makeEntry("Оля", isIncluded: false)
-        let names = [RepeatedName(id: "оля", name: "Оля", count: 2)]
-        let model = makeModel([event, makeEntry("Марта")], questions: [.repeatedNames(names)])
+    @Test func confirmedNamesLetHerGoOn() {
+        let model = makeModel([makeEntry("Катя"), makeEntry("Катя", time: "12:00")])
 
-        model.answerNames(onePerson: [])
+        #expect(model.canConfirm == false)
+
+        model.answerNames(onePerson: ["катя"])
 
         #expect(model.canConfirm)
     }
@@ -120,10 +75,35 @@ struct ReviewViewModelTests {
         #expect(model.nextScreen == .services)
     }
 
+    @Test func aTickThatRaisesAQuestionCanBeTakenBack() {
+        let event = makeEntry("Стоматолог", isIncluded: false)
+        let model = makeModel([makeEntry("Оля"), event])
+
+        model.toggleIncluded(event.id)
+
+        #expect(model.canConfirm == false)
+        #expect(model.personalEvents.map(\.id) == [event.id])
+
+        model.toggleIncluded(event.id)
+
+        #expect(model.canConfirm)
+    }
+
+    @Test func anEventMergedWithABookingLeavesThePersonalList() {
+        var event = makeEntry("Катя манікюр", isIncluded: false)
+        let model = makeModel([makeEntry("Катя"), event])
+
+        event.name = "Катя"
+        event.isIncluded = true
+        model.save(event)
+
+        #expect(model.bookings.map(\.id) == [event.id])
+        #expect(model.personalEvents.isEmpty)
+    }
+
     @Test func withEveryEntryDeletedSheGoesOnWithoutBookings() {
-        let entry = makeEntry("Катя")
-        let names = [RepeatedName(id: "катя", name: "Катя", count: 2)]
-        let model = makeModel([entry], questions: [.repeatedNames(names)])
+        let entry = makeEntry("Катя", time: nil)
+        let model = makeModel([entry])
 
         model.delete(entry.id)
 
@@ -131,15 +111,8 @@ struct ReviewViewModelTests {
         #expect(model.nextScreen == .profession)
     }
 
-    private func makeModel(
-        _ entries: [ImportedEntry],
-        questions: [ImportQuestion] = []
-    ) -> ReviewViewModel {
-        ReviewViewModel(
-            entries: entries,
-            questions: questions,
-            profession: nil
-        )
+    private func makeModel(_ entries: [ImportedEntry]) -> ReviewViewModel {
+        ReviewViewModel(review: ImportReview(entries: entries), profession: nil)
     }
 
     private func makeEntry(

@@ -16,6 +16,7 @@ enum SetupPalette {
     static let lilac = Color(rgb: 0xD99BF0)
     static let glow = Color(rgb: 0x964E62)
     static let text = Color(rgb: 0xD2C9CF)
+    static let note = Color(rgb: 0xBDB4BB)
 
     static let accent = LinearGradient(
         stops: [
@@ -48,6 +49,18 @@ enum SetupPalette {
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
+
+    static let importCard = LinearGradient(
+        colors: [Color(rgb: 0x2A242A), Color(rgb: 0x1F1A1F)],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+    static let editor = LinearGradient(
+        colors: [Color(rgb: 0x33222A), Color(rgb: 0x1B1318)],
+        startPoint: .topLeading,
+        endPoint: .bottom
+    )
+    static let editorRing = rose.opacity(0.5)
 
     static let benefitCard = Color(rgb: 0x171216)
     static let benefitRaised = Color(rgb: 0x2A232A)

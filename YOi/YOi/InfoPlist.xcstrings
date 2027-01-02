@@ -49,6 +49,29 @@
           }
         }
       }
+    },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To take a photo of a notebook page and move the bookings from it."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żeby zrobić zdjęcie strony z notesu i przenieść z niej wizyty."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб сфотографувати сторінку блокнота й перенести з неї записи."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

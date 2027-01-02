@@ -41,6 +41,18 @@ extension SetupGlow {
         diameter: 570,
         offset: CGSize(width: -90, height: -200)
     )
+    static let text = SetupGlow(
+        color: SetupPalette.rose,
+        opacity: 0.25,
+        diameter: 520,
+        offset: CGSize(width: 20, height: -200)
+    )
+    static let reading = SetupGlow(
+        color: SetupPalette.glow,
+        opacity: 0.8,
+        diameter: 580,
+        offset: CGSize(width: -90, height: -40)
+    )
 }
 
 extension View {

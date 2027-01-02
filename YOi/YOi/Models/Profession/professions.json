@@ -59,12 +59,12 @@
     "preselected": 3,
     "services": [
       {"uk": "Чоловіча стрижка", "en": "Men's haircut", "pl": "Strzyżenie męskie"},
-      {"uk": "Стрижка і борода", "en": "Haircut and beard", "pl": "Strzyżenie i broda"},
+      {"uk": "Стрижка і борода", "en": "Haircut and beard", "pl": "Strzyżenie włosów i brody"},
       {"uk": "Стрижка бороди", "en": "Beard trim", "pl": "Strzyżenie brody"},
       {"uk": "Фейд", "en": "Fade", "pl": "Fade"},
       {"uk": "Стрижка машинкою", "en": "Clipper cut", "pl": "Strzyżenie maszynką"},
       {"uk": "Дитяча стрижка", "en": "Kids' haircut", "pl": "Strzyżenie dziecięce"},
-      {"uk": "Подовжена стрижка", "en": "Long haircut", "pl": "Strzyżenie długich włosów"},
+      {"uk": "Подовжена стрижка", "en": "Long hair cut", "pl": "Strzyżenie długich włosów"},
       {"uk": "Окантовка", "en": "Line-up", "pl": "Kontury"},
       {"uk": "Королівське гоління", "en": "Hot towel shave", "pl": "Golenie brzytwą"},
       {"uk": "Батько і син", "en": "Father and son", "pl": "Ojciec i syn"},
@@ -73,7 +73,7 @@
       {"uk": "Камуфляж сивини", "en": "Grey hair camouflage", "pl": "Odsiwianie włosów"},
       {"uk": "Ваксинг носа та вух", "en": "Nose and ear waxing", "pl": "Woskowanie nosa i uszu"},
       {"uk": "Камуфляж бороди", "en": "Beard camouflage", "pl": "Odsiwianie brody"},
-      {"uk": "Корекція брів", "en": "Eyebrow shaping", "pl": "Regulacja brwi"},
+      {"uk": "Корекція брів", "en": "Brow shaping", "pl": "Regulacja brwi"},
       {"uk": "Чистка обличчя", "en": "Facial cleansing", "pl": "Oczyszczanie twarzy"}
     ]
   },
@@ -83,7 +83,7 @@
     "name": {"uk": "Брови", "en": "Brows", "pl": "Brwi"},
     "preselected": 3,
     "services": [
-      {"uk": "Корекція та фарбування", "en": "Shaping and tinting", "pl": "Regulacja i henna"},
+      {"uk": "Корекція та фарбування", "en": "Shaping and tinting", "pl": "Henna i regulacja"},
       {"uk": "Корекція брів", "en": "Brow shaping", "pl": "Regulacja brwi"},
       {"uk": "Ламінування брів", "en": "Brow lamination", "pl": "Laminacja brwi"},
       {"uk": "Фарбування брів", "en": "Brow tinting", "pl": "Farbowanie brwi"},
@@ -112,7 +112,7 @@
       {"uk": "Мегаоб'єм", "en": "Mega volume", "pl": "Mega volume"},
       {"uk": "Ботокс для вій", "en": "Lash botox", "pl": "Botoks rzęs"},
       {"uk": "Фарбування вій", "en": "Lash tinting", "pl": "Henna rzęs"},
-      {"uk": "Нарощування куточків", "en": "Corner lash extensions", "pl": "Przedłużanie kącików"},
+      {"uk": "Нарощування куточків", "en": "Corner lash extensions", "pl": "Przedłużanie rzęs: kąciki"},
       {"uk": "Кольорові вії", "en": "Coloured lashes", "pl": "Kolorowe rzęsy"},
       {"uk": "Нижні вії", "en": "Lower lashes", "pl": "Dolne rzęsy"}
     ]
@@ -174,7 +174,7 @@
   {
     "id": "hairRemoval",
     "emoji": "🌸",
-    "name": {"uk": "Депіляція", "en": "Waxing", "pl": "Depilacja"},
+    "name": {"uk": "Депіляція", "en": "Hair removal", "pl": "Depilacja"},
     "preselected": 4,
     "services": [
       {"uk": "Глибоке бікіні", "en": "Brazilian", "pl": "Bikini głębokie"},
@@ -208,7 +208,7 @@
       {"uk": "Макіяж із зачіскою", "en": "Makeup and hairstyle", "pl": "Makijaż z fryzurą"},
       {"uk": "Пробний весільний макіяж", "en": "Wedding makeup trial", "pl": "Próbny makijaż ślubny"},
       {"uk": "Макіяж на випускний", "en": "Prom makeup", "pl": "Makijaż na studniówkę"},
-      {"uk": "Урок макіяжу для себе", "en": "Personal makeup lesson", "pl": "Lekcja makijażu dla siebie"},
+      {"uk": "Урок макіяжу для себе", "en": "Personal makeup lesson", "pl": "Indywidualna lekcja makijażu"},
       {"uk": "Експрес-макіяж", "en": "Express makeup", "pl": "Makijaż ekspresowy"},
       {"uk": "Накладні вії", "en": "False lashes", "pl": "Sztuczne rzęsy"},
       {"uk": "Виїзд до клієнта", "en": "Home visit", "pl": "Dojazd do klienta"},
@@ -228,12 +228,12 @@
       {"uk": "Фарбування в один тон", "en": "Single-colour dye", "pl": "Farbowanie na jeden kolor"},
       {"uk": "Мелірування", "en": "Highlights", "pl": "Pasemka"},
       {"uk": "Аіртач", "en": "Airtouch", "pl": "Airtouch"},
-      {"uk": "Консультація колориста", "en": "Colour consultation", "pl": "Konsultacja koloryzacji"},
-      {"uk": "Контуринг", "en": "Contouring", "pl": "Konturowanie włosów"},
+      {"uk": "Консультація колориста", "en": "Colour consultation", "pl": "Konsultacja przed koloryzacją"},
+      {"uk": "Контуринг", "en": "Hair contouring", "pl": "Konturowanie włosów"},
       {"uk": "Шатуш", "en": "Shatush", "pl": "Shatush"},
       {"uk": "Омбре", "en": "Ombre", "pl": "Ombre"},
       {"uk": "Корекція кольору", "en": "Colour correction", "pl": "Korekta koloru"},
-      {"uk": "Тотальна блондинка", "en": "Full blonde", "pl": "Całościowy blond"},
+      {"uk": "Тотальна блондинка", "en": "Full blonde", "pl": "Total blond"},
       {"uk": "Вихід із чорного", "en": "Black colour removal", "pl": "Wyjście z czerni"},
       {"uk": "Догляд після фарбування", "en": "After-colour treatment", "pl": "Pielęgnacja po farbowaniu"},
       {"uk": "Камуфляж сивини", "en": "Grey hair camouflage", "pl": "Odsiwianie włosów"},
@@ -249,12 +249,12 @@
       {"uk": "Персональне тренування", "en": "Personal training", "pl": "Trening personalny"},
       {"uk": "Пробне тренування", "en": "Trial session", "pl": "Trening próbny"},
       {"uk": "Силове тренування", "en": "Strength training", "pl": "Trening siłowy"},
-      {"uk": "Супровід на місяць", "en": "Monthly coaching", "pl": "Opieka na miesiąc"},
+      {"uk": "Супровід на місяць", "en": "Monthly coaching", "pl": "Miesięczna opieka trenerska"},
       {"uk": "Онлайн-тренування", "en": "Online training", "pl": "Trening online"},
-      {"uk": "Тренування для двох", "en": "Training for two", "pl": "Trening dla dwojga"},
+      {"uk": "Тренування для двох", "en": "Training for two", "pl": "Trening dla dwóch osób"},
       {"uk": "Програма тренувань", "en": "Workout programme", "pl": "Program treningowy"},
       {"uk": "Функціональне тренування", "en": "Functional training", "pl": "Trening funkcjonalny"},
-      {"uk": "Складання плану", "en": "Plan design", "pl": "Układanie planu"},
+      {"uk": "Складання плану", "en": "Training plan design", "pl": "Ułożenie planu treningowego"},
       {"uk": "Розтяжка", "en": "Stretching", "pl": "Stretching"},
       {"uk": "Замір прогресу", "en": "Progress check", "pl": "Pomiar postępów"},
       {"uk": "Тренування на вулиці", "en": "Outdoor training", "pl": "Trening na świeżym powietrzu"}
@@ -270,7 +270,7 @@
       {"uk": "Онлайн-консультація", "en": "Online session", "pl": "Konsultacja online"},
       {"uk": "Перша зустріч", "en": "First meeting", "pl": "Pierwsze spotkanie"},
       {"uk": "Консультація для пари", "en": "Couples session", "pl": "Konsultacja dla pary"},
-      {"uk": "Консультація для підлітка", "en": "Teen session", "pl": "Konsultacja dla nastolatka"},
+      {"uk": "Консультація для підлітка", "en": "Teen session", "pl": "Konsultacja dla młodzieży"},
       {"uk": "Дитячий психолог", "en": "Child psychologist", "pl": "Psycholog dziecięcy"},
       {"uk": "Сімейна консультація", "en": "Family session", "pl": "Konsultacja rodzinna"},
       {"uk": "Психологічна діагностика", "en": "Psychological assessment", "pl": "Diagnoza psychologiczna"},
@@ -297,7 +297,7 @@
       {"uk": "Підготовка до школи", "en": "School readiness", "pl": "Przygotowanie do szkoły"},
       {"uk": "Біологія", "en": "Biology", "pl": "Biologia"},
       {"uk": "Історія", "en": "History", "pl": "Historia"},
-      {"uk": "Урок для двох", "en": "Lesson for two", "pl": "Lekcja dla dwojga"}
+      {"uk": "Урок для двох", "en": "Lesson for two", "pl": "Lekcja dla dwóch osób"}
     ]
   },
   {
@@ -312,7 +312,7 @@
       {"uk": "Розмовна практика", "en": "Conversation practice", "pl": "Konwersacje"},
       {"uk": "Підготовка до іспиту", "en": "Exam preparation", "pl": "Przygotowanie do egzaminu"},
       {"uk": "Мова для дітей", "en": "Language for kids", "pl": "Język dla dzieci"},
-      {"uk": "Урок для двох", "en": "Lesson for two", "pl": "Lekcja dla dwojga"},
+      {"uk": "Урок для двох", "en": "Lesson for two", "pl": "Lekcja dla dwóch osób"},
       {"uk": "Бізнес-мова", "en": "Business language", "pl": "Język biznesowy"},
       {"uk": "Визначення рівня", "en": "Level assessment", "pl": "Określenie poziomu"},
       {"uk": "Підготовка до співбесіди", "en": "Job interview preparation", "pl": "Przygotowanie do rozmowy o pracę"},
@@ -355,7 +355,7 @@
       {"uk": "Консультація", "en": "Consultation", "pl": "Konsultacja"},
       {"uk": "Видалення перманенту", "en": "Permanent makeup removal", "pl": "Usuwanie makijażu permanentnego"},
       {"uk": "Волоскова техніка", "en": "Hair strokes", "pl": "Metoda włoskowa"},
-      {"uk": "Перекриття старого перманенту", "en": "Old makeup cover-up", "pl": "Przykrycie starego makijażu permanentnego"},
+      {"uk": "Перекриття старого перманенту", "en": "Old permanent makeup cover-up", "pl": "Przykrycie starego makijażu permanentnego"},
       {"uk": "Трихопігментація", "en": "Scalp micropigmentation", "pl": "Mikropigmentacja skóry głowy"},
       {"uk": "Відновлення ареоли", "en": "Areola restoration", "pl": "Rekonstrukcja otoczki brodawki"}
     ]
@@ -394,7 +394,7 @@
       {"uk": "Сімейна фотосесія", "en": "Family photo shoot", "pl": "Sesja rodzinna"},
       {"uk": "Портрет", "en": "Portrait", "pl": "Portret"},
       {"uk": "Весільна зйомка", "en": "Wedding photography", "pl": "Fotografia ślubna"},
-      {"uk": "Love story", "en": "Love story", "pl": "Sesja dla pary"},
+      {"uk": "Love story", "en": "Couples photo shoot", "pl": "Sesja dla pary"},
       {"uk": "Контент для соцмереж", "en": "Social media content", "pl": "Treści do social mediów"},
       {"uk": "Дитяча фотосесія", "en": "Children's photo shoot", "pl": "Sesja dziecięca"},
       {"uk": "Ділова фотосесія", "en": "Business photo shoot", "pl": "Sesja biznesowa"},
@@ -421,7 +421,7 @@
       {"uk": "Стрижка кота", "en": "Cat haircut", "pl": "Strzyżenie kota"},
       {"uk": "Експрес-линька", "en": "Express de-shedding", "pl": "Ekspresowe usuwanie podszerstka"},
       {"uk": "Чистка вух", "en": "Ear cleaning", "pl": "Czyszczenie uszu"},
-      {"uk": "Розплутування ковтунів", "en": "Detangling", "pl": "Rozplątywanie kołtunów"},
+      {"uk": "Розплутування ковтунів", "en": "Dematting", "pl": "Rozplątywanie kołtunów"},
       {"uk": "Тримінг", "en": "Hand stripping", "pl": "Trymowanie"},
       {"uk": "Перший грумінг цуценяти", "en": "Puppy's first grooming", "pl": "Pierwszy grooming szczeniaka"},
       {"uk": "Чистка зубів", "en": "Teeth cleaning", "pl": "Czyszczenie zębów"},
@@ -461,7 +461,7 @@
       {"uk": "Біоревіталізація", "en": "Biorevitalisation", "pl": "Biorewitalizacja"},
       {"uk": "Контурна пластика", "en": "Dermal fillers", "pl": "Wypełniacze"},
       {"uk": "Мезотерапія обличчя", "en": "Face mesotherapy", "pl": "Mezoterapia twarzy"},
-      {"uk": "Контрольний огляд", "en": "Check-up", "pl": "Wizyta kontrolna"},
+      {"uk": "Контрольний огляд", "en": "Follow-up visit", "pl": "Wizyta kontrolna"},
       {"uk": "Плазмотерапія (PRP)", "en": "Plasma therapy (PRP)", "pl": "Osocze bogatopłytkowe (PRP)"},
       {"uk": "Біорепарація", "en": "Biorepair", "pl": "Bioregeneracja"},
       {"uk": "Серединний пілінг", "en": "Medium-depth peel", "pl": "Peeling średniogłęboki"},
@@ -481,7 +481,7 @@
     "services": [
       {"uk": "Перша консультація", "en": "First consultation", "pl": "Pierwsza konsultacja"},
       {"uk": "Фізіотерапія", "en": "Physiotherapy", "pl": "Fizjoterapia"},
-      {"uk": "Лікувальна гімнастика", "en": "Therapeutic exercise", "pl": "Gimnastyka lecznicza"},
+      {"uk": "Лікувальна гімнастика", "en": "Therapeutic exercise", "pl": "Ćwiczenia lecznicze"},
       {"uk": "Повторний прийом", "en": "Follow-up visit", "pl": "Kolejna wizyta"},
       {"uk": "Мануальна терапія", "en": "Manual therapy", "pl": "Terapia manualna"},
       {"uk": "Реабілітація після травми", "en": "Injury rehabilitation", "pl": "Rehabilitacja po urazie"},

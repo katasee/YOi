@@ -14,6 +14,8 @@ struct ProfessionCatalogTests {
         for profession in professions {
             let names = profession.services.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
 
+            #expect(profession.name.isEmpty == false, "\(profession.id)")
+            #expect(names.count > profession.preselected, "\(profession.id)")
             #expect(names.contains("") == false, "\(profession.id)")
             #expect(Set(names).count == names.count, "\(profession.id)")
             #expect((2...4).contains(profession.preselected), "\(profession.id)")
@@ -22,8 +24,13 @@ struct ProfessionCatalogTests {
     }
 
     @Test func namesFollowTheLanguage() throws {
-        #expect(try ProfessionCatalog(language: "uk").professions.first?.name == "Нігті")
-        #expect(try ProfessionCatalog(language: "pl").professions.first?.name == "Paznokcie")
+        let ukrainian = try ProfessionCatalog(language: "uk").professions.first
+        let polish = try ProfessionCatalog(language: "pl").professions.first
+
+        #expect(ukrainian?.name == "Нігті")
+        #expect(ukrainian?.services.first == "Манікюр з гель-лаком")
+        #expect(polish?.name == "Paznokcie")
+        #expect(polish?.services.first == "Manicure hybrydowy")
     }
 
     @Test func anotherLanguageFallsBackToEnglish() throws {

@@ -1,15 +1,16 @@
 import Foundation
 
-struct ProfessionCatalog {
-    let professions: [Profession]
+private struct LocalizedName: Decodable {
+    let uk: String
+    let en: String
+    let pl: String
 
-    init(language: String, bundle: Bundle = .main) throws {
-        guard let url = bundle.url(forResource: "professions", withExtension: "json") else {
-            throw CocoaError(.fileNoSuchFile)
+    func text(in language: String) -> String {
+        switch language {
+        case "uk": uk
+        case "pl": pl
+        default: en
         }
-
-        let stored = try JSONDecoder().decode([StoredProfession].self, from: Data(contentsOf: url))
-        professions = stored.map { $0.profession(in: language) }
     }
 }
 
@@ -31,16 +32,15 @@ private struct StoredProfession: Decodable {
     }
 }
 
-private struct LocalizedName: Decodable {
-    let uk: String
-    let en: String
-    let pl: String
+struct ProfessionCatalog {
+    let professions: [Profession]
 
-    func text(in language: String) -> String {
-        switch language {
-        case "uk": uk
-        case "pl": pl
-        default: en
+    init(language: String, bundle: Bundle = .main) throws {
+        guard let url = bundle.url(forResource: "professions", withExtension: "json") else {
+            throw CocoaError(.fileNoSuchFile)
         }
+
+        let stored = try JSONDecoder().decode([StoredProfession].self, from: Data(contentsOf: url))
+        professions = stored.map { $0.profession(in: language) }
     }
 }

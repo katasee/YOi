@@ -34,8 +34,8 @@ she books them herself, or they book a free window on her web page (below).
 - Light and dark themes (System / Light / Dark, per device), chosen on the Profile screen, which
   the round person button next to the "Кабінет" title opens.
 - One currency per cabinet (Y-72): `PLN`, `UAH`, `USD` or `EUR`, chosen on the Profile screen and
-  stored on the account; a new account starts from the iPhone's region (Ukraine → `UAH`, else
-  `PLN`). Switching relabels every price; nothing converts.
+  stored on the account; a new account starts from the currency of the iPhone's region, or `USD`
+  when it is not one of the four. Switching relabels every price; nothing converts.
 - An onboarding tour, once, for new accounts only (Y-67/Y-68, shortened in Y-139): welcome →
   free windows → send the schedule → a booking → «Все готово!». Each step waits for its data,
   steps already done are skipped, and it resumes where it stopped on any device. No way to replay

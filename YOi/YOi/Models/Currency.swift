@@ -8,7 +8,7 @@ enum Currency: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    static func regional(_ region: Locale.Region?) -> Currency {
-        region == .ukraine ? .uah : .pln
+    static func regional(_ locale: Locale) -> Currency {
+        locale.currency.flatMap { Currency(rawValue: $0.identifier) } ?? .usd
     }
 }

@@ -155,7 +155,7 @@ final class FirebaseAuthRepository: AuthRepository {
             name: name,
             email: email,
             onboardingStep: OnboardingStep.welcome.rawValue,
-            currency: Currency.regional(Locale.current.region).rawValue
+            currency: Currency.regional(.current).rawValue
         )
         let encoded = try Firestore.Encoder().encode(profile)
         try await db.collection("users")

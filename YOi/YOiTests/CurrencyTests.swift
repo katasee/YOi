@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import YOi
 
-struct SampleCurrencyTests {
+struct CurrencyTests {
     @Test(arguments: [
         ("uk_PL", Currency.pln),
         ("uk_UA", Currency.uah),
@@ -11,6 +11,6 @@ struct SampleCurrencyTests {
         ("en_GB", Currency.usd)
     ])
     func followsTheRegionAndFallsBackToDollars(identifier: String, expected: Currency) {
-        #expect(Currency.sample(for: Locale(identifier: identifier)) == expected)
+        #expect(Currency.regional(Locale(identifier: identifier)) == expected)
     }
 }

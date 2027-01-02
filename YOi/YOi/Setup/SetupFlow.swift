@@ -33,8 +33,8 @@ final class SetupFlow {
         openForGood(.hoursDemo)
     }
 
-    func finishProfession() {
-        if history.last == .review {
+    func finishProfession(hasBookings: Bool) {
+        if hasBookings, history.last == .review {
             goBack()
         } else {
             open(.usualServices)

@@ -3,7 +3,7 @@ import Foundation
 struct WheelGeometry {
     private static let radius: CGFloat = 300
     private static let edgeAngle: CGFloat = 1.06
-    private static let copies = 5
+    private static let copies = 41
 
     static let rowHeight: CGFloat = 56
 
@@ -35,7 +35,11 @@ struct WheelGeometry {
         let angle = distance / radius
 
         guard abs(angle) < edgeAngle else {
-            return Look(shift: 0, scale: CGSize(width: 1, height: 1), opacity: 0)
+            return Look(
+                shift: 0,
+                scale: CGSize(width: 1, height: 1),
+                opacity: 0
+            )
         }
 
         return Look(

@@ -3,15 +3,15 @@ import SwiftUI
 struct ProfessionWheel: View {
     let names: [String]
     @Binding var selection: Int
+    @Binding var isScrolling: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var position = ScrollPosition()
     @State private var height: CGFloat = 0
-    @State private var isScrolling = false
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
+            LazyVStack(spacing: 0) {
                 ForEach(geometry.rows, id: \.self) { row in
                     Button {
                         select(row)
@@ -93,11 +93,16 @@ struct ProfessionWheel: View {
 #if DEBUG
 #Preview {
     @Previewable @State var selection = 0
+    @Previewable @State var isScrolling = false
 
-    ProfessionWheel(names: SetupPreviewData.professions.map(\.name), selection: $selection)
-        .frame(height: ProfessionMetrics.wheelHeight)
-        .padding()
-        .background(Color.background)
-        .preferredColorScheme(.dark)
+    ProfessionWheel(
+        names: SetupPreviewData.professions.map(\.name),
+        selection: $selection,
+        isScrolling: $isScrolling
+    )
+    .frame(height: ProfessionMetrics.wheelHeight)
+    .padding()
+    .background(Color.background)
+    .preferredColorScheme(.dark)
 }
 #endif

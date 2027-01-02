@@ -5,6 +5,9 @@ struct ProfessionView: View {
     let onBack: (() -> Void)?
     let onContinue: () -> Void
 
+    @State private var isScrolling = false
+    @State private var continuesWhenStopped = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SetupHeader(progress: SetupScreen.profession.progress, onBack: onBack)
@@ -12,7 +15,11 @@ struct ProfessionView: View {
             SetupTitle(titleKey: "setup.profession.title", accentKey: "setup.profession.accent")
                 .padding(.top, ProfessionMetrics.titleTop)
 
-            ProfessionWheel(names: names, selection: $model.selectedIndex)
+            ProfessionWheel(
+                names: names,
+                selection: $model.selectedIndex,
+                isScrolling: $isScrolling
+            )
                 .frame(maxHeight: ProfessionMetrics.wheelHeight)
                 .padding(.top, ProfessionMetrics.wheelTop)
 
@@ -21,7 +28,7 @@ struct ProfessionView: View {
             SetupPrimaryButton(
                 titleKey: "setup.action.next",
                 systemImage: "arrow.right",
-                action: onContinue
+                action: proceed
             )
             .padding(.top, SetupMetrics.Spacing.footerTop)
             .padding(.bottom, SetupMetrics.Spacing.footerBottom)
@@ -29,6 +36,22 @@ struct ProfessionView: View {
         .padding(.horizontal, SetupMetrics.Spacing.horizontalPadding)
         .padding(.top, SetupMetrics.Spacing.contentTop)
         .setupBackground(.importing)
+        .onChange(of: isScrolling, finishWaiting)
+    }
+
+    private func proceed() {
+        if isScrolling {
+            continuesWhenStopped = true
+        } else {
+            onContinue()
+        }
+    }
+
+    private func finishWaiting() {
+        guard isScrolling == false, continuesWhenStopped else { return }
+
+        continuesWhenStopped = false
+        onContinue()
     }
 
     private var names: [String] {

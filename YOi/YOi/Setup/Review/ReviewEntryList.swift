@@ -4,7 +4,6 @@ struct ReviewEntryList: View {
     let titleKey: LocalizedStringKey
     let hintKey: LocalizedStringKey
     let entries: [ImportedEntry]
-    let currency: Currency
     var onToggle: ((ImportedEntry) -> Void)?
     let onEdit: (ImportedEntry) -> Void
 
@@ -48,7 +47,7 @@ struct ReviewEntryList: View {
                 .accessibilityLabel(Text("setup.review.include \(entry.summary)"))
             }
 
-            ReviewEntryRow(entry: entry, currency: currency, onEdit: { onEdit(entry) })
+            ReviewEntryRow(entry: entry, onEdit: { onEdit(entry) })
         }
     }
 }
@@ -59,7 +58,6 @@ struct ReviewEntryList: View {
         titleKey: "setup.review.personal",
         hintKey: "setup.review.personal.hint",
         entries: ReviewPreviewData.entries(),
-        currency: .pln,
         onToggle: { _ in },
         onEdit: { _ in }
     )

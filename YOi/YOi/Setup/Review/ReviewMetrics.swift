@@ -34,6 +34,7 @@ enum ReviewMetrics {
         static let sectionBottom: CGFloat = 8
         static let section: CGFloat = 8
         static let rowText: CGFloat = 5
+        static let addTop: CGFloat = 12
         static let rowItems: CGFloat = 8
         static let rowVertical: CGFloat = 6
         static let form: CGFloat = 10
@@ -47,7 +48,7 @@ enum ReviewMetrics {
         static let choiceHeight: CGFloat = 44
         static let rowHeight: CGFloat = 46
         static let rowDay: CGFloat = 66
-        static let rowTime: CGFloat = 50
+        static let rowTime: CGFloat = 60
         static let tick: CGFloat = 44
         static let formField: CGFloat = 54
         static let formFieldCorner: CGFloat = 20

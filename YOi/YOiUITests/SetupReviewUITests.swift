@@ -16,10 +16,7 @@ final class SetupReviewUITests: XCTestCase {
         let save = app.buttons["Save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         XCTAssertFalse(save.isEnabled)
-        let field = app.textFields["Time"]
-        field.tapWhenStill()
-        field.typeText("1730")
-        XCTAssertEqual(field.value as? String, "17:30")
+        chooseHalfPastFive(in: app)
         save.tapWhenStill()
 
         XCTAssertTrue(app.staticTexts["Bookings at the same time"].waitForExistence(timeout: 5))
@@ -57,6 +54,37 @@ final class SetupReviewUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
         app.buttons["Back"].tap()
         XCTAssertTrue(row("Kos", in: app).waitForExistence(timeout: 5))
+    }
+
+    func testAMissedBookingIsAddedByHand() {
+        let app = XCUIApplication.launchedOnSetup("review")
+        let add = app.buttons["Add a booking"]
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tapWhenStill()
+
+        let save = app.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["New booking"].exists)
+        let name = app.textFields["Client"]
+        name.tapWhenStill()
+        name.typeText("Zoe")
+        chooseHalfPastFive(in: app)
+        XCTAssertFalse(save.isEnabled)
+        let today = Calendar.current.component(.day, from: .now)
+        app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", ", \(today)")).firstMatch.tapWhenStill()
+        save.tapWhenStill()
+
+        XCTAssertTrue(row("Zoe", in: app).waitForExistence(timeout: 5))
+    }
+
+    private func chooseHalfPastFive(in app: XCUIApplication) {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Time")).firstMatch.tapWhenStill()
+        let hours = app.pickerWheels.element(boundBy: 0)
+        XCTAssertTrue(hours.waitForExistence(timeout: 5))
+        hours.adjust(toPickerWheelValue: "17")
+        app.pickerWheels.element(boundBy: 1).adjust(toPickerWheelValue: "30")
     }
 
     private func row(_ name: String, in app: XCUIApplication) -> XCUIElement {

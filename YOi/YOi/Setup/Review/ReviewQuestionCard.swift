@@ -3,7 +3,6 @@ import SwiftUI
 struct ReviewQuestionCard: View {
     let question: ImportQuestion
     let model: ReviewViewModel
-    let currency: Currency
     let onEdit: (ImportedEntry) -> Void
 
     var body: some View {
@@ -73,7 +72,7 @@ struct ReviewQuestionCard: View {
     private func rows(_ entries: [ImportedEntry]) -> some View {
         VStack(spacing: 0) {
             ForEach(entries) { entry in
-                ReviewEntryRow(entry: entry, currency: currency, onEdit: { onEdit(entry) })
+                ReviewEntryRow(entry: entry, onEdit: { onEdit(entry) })
             }
         }
     }
@@ -89,7 +88,6 @@ struct ReviewQuestionCard: View {
                 ReviewQuestionCard(
                     question: question,
                     model: model,
-                    currency: .pln,
                     onEdit: { _ in }
                 )
             }

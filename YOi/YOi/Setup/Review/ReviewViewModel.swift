@@ -46,10 +46,17 @@ final class ReviewViewModel {
         isProfessionConfirmed = true
     }
 
-    func save(_ entry: ImportedEntry) {
-        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+    func isNew(_ entry: ImportedEntry) -> Bool {
+        entries.contains { $0.id == entry.id } == false
+    }
 
-        entries[index] = entry
+    func save(_ entry: ImportedEntry) {
+        if let index = entries.firstIndex(where: { $0.id == entry.id }) {
+            entries[index] = entry
+        } else {
+            entries.append(entry)
+        }
+
         settle(entry.id)
     }
 

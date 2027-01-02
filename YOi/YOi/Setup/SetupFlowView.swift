@@ -7,8 +7,6 @@ struct SetupFlowView: View {
     @State private var importModel: ImportViewModel
     @State private var reviewModel: ReviewViewModel
 
-    private let currency = Currency.regional(.current)
-
     init(
         flow: SetupFlow,
         importModel: ImportViewModel,
@@ -80,7 +78,6 @@ struct SetupFlowView: View {
         case .review:
             ReviewView(
                 model: reviewModel,
-                currency: currency,
                 onBack: back,
                 onOtherProfession: openProfession,
                 onContinue: leaveReview

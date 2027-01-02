@@ -2,7 +2,6 @@ import SwiftUI
 
 struct ReviewEntryRow: View {
     let entry: ImportedEntry
-    let currency: Currency
     let onEdit: () -> Void
 
     var body: some View {
@@ -38,13 +37,6 @@ struct ReviewEntryRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                if let price = entry.price {
-                    Text(ServiceFormat.price(price, currency: currency))
-                        .font(.elmsSans(.semiBold, ReviewMetrics.FontSize.row))
-                        .lineLimit(1)
-                        .layoutPriority(1)
-                }
-
                 Image(systemName: "pencil")
                     .font(.elmsSans(.semiBold, ReviewMetrics.FontSize.pencil))
                     .foregroundStyle(Color.wine)
@@ -73,7 +65,7 @@ struct ReviewEntryRow: View {
 #Preview {
     VStack(spacing: 0) {
         ForEach(ReviewPreviewData.entries()) { entry in
-            ReviewEntryRow(entry: entry, currency: .pln, onEdit: {})
+            ReviewEntryRow(entry: entry, onEdit: {})
         }
     }
     .padding()

@@ -3,6 +3,7 @@ import Foundation
 enum ImportSource: Codable, Equatable {
     case photo
     case text
+    case manual
     case calendar(eventId: String)
 }
 

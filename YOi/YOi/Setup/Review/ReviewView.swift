@@ -2,7 +2,6 @@ import SwiftUI
 
 struct ReviewView: View {
     let model: ReviewViewModel
-    let currency: Currency
     let onBack: (() -> Void)?
     let onOtherProfession: () -> Void
     let onContinue: () -> Void
@@ -30,17 +29,18 @@ struct ReviewView: View {
                         titleKey: model.question == nil ? "setup.review.all" : "setup.review.rest",
                         hintKey: "setup.review.hint",
                         entries: model.bookings,
-                        currency: currency,
                         onEdit: edit
                     )
                 }
+
+                ReviewChoiceButton(title: Text("setup.review.add"), action: addEntry)
+                    .padding(.top, ReviewMetrics.Spacing.addTop)
 
                 if model.personalEvents.isEmpty == false {
                     ReviewEntryList(
                         titleKey: "setup.review.personal",
                         hintKey: "setup.review.personal.hint",
                         entries: model.personalEvents,
-                        currency: currency,
                         onToggle: { model.toggleIncluded($0.id) },
                         onEdit: edit
                     )
@@ -58,7 +58,7 @@ struct ReviewView: View {
         .fullScreenCover(item: $editedEntry) { entry in
             EntryFormPopup(
                 entry: entry,
-                currency: currency,
+                isNew: model.isNew(entry),
                 onFinish: finishEditing
             )
             .presentationBackground(.clear)
@@ -80,7 +80,6 @@ struct ReviewView: View {
                 ReviewQuestionCard(
                     question: question,
                     model: model,
-                    currency: currency,
                     onEdit: edit
                 )
                 .id(question.id)
@@ -93,6 +92,10 @@ struct ReviewView: View {
         withoutPresentationAnimation {
             editedEntry = entry
         }
+    }
+
+    private func addEntry() {
+        edit(ImportedEntry(id: UUID(), source: .manual))
     }
 
     private func finishEditing(_ outcome: EntryFormPopup.Outcome) {
@@ -115,7 +118,6 @@ struct ReviewView: View {
 #Preview {
     ReviewView(
         model: .sample,
-        currency: .pln,
         onBack: {},
         onOtherProfession: {},
         onContinue: {}

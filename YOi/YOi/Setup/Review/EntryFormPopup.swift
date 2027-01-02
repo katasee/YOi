@@ -8,19 +8,21 @@ struct EntryFormPopup: View {
     }
 
     let entry: ImportedEntry
-    let currency: Currency
+    let isNew: Bool
     let onFinish: (Outcome) -> Void
 
     @State private var form: EntryForm
     @State private var outcome = Outcome.closed
+    @FocusState private var isClientFocused: Bool
+    @FocusState private var isServiceFocused: Bool
 
     init(
         entry: ImportedEntry,
-        currency: Currency,
+        isNew: Bool,
         onFinish: @escaping (Outcome) -> Void
     ) {
         self.entry = entry
-        self.currency = currency
+        self.isNew = isNew
         self.onFinish = onFinish
         _form = State(initialValue: EntryForm(entry))
     }
@@ -28,19 +30,21 @@ struct EntryFormPopup: View {
     var body: some View {
         PopupContainer(onDismiss: finish) { dismiss in
             HStack {
-                Text("setup.entry.title")
+                Text(isNew ? "setup.entry.new" : "setup.entry.title")
                     .font(.elmsSans(.semiBold, ReviewMetrics.FontSize.formTitle))
                     .foregroundStyle(Color.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(ReviewMetrics.textScale)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                Button("setup.entry.delete") { close(.deleted(entry.id), dismiss) }
-                    .buttonStyle(.plain)
-                    .font(.elmsSans(.semiBold, ReviewMetrics.FontSize.formLabel))
-                    .foregroundStyle(Color.destructive)
-                    .frame(minHeight: ReviewMetrics.Size.choiceHeight)
-                    .contentShape(.rect)
+                if isNew == false {
+                    Button("setup.entry.delete") { close(.deleted(entry.id), dismiss) }
+                        .buttonStyle(.plain)
+                        .font(.elmsSans(.semiBold, ReviewMetrics.FontSize.formLabel))
+                        .foregroundStyle(Color.destructive)
+                        .frame(minHeight: ReviewMetrics.Size.choiceHeight)
+                        .contentShape(.rect)
+                }
             }
 
             PopupScrollContent {
@@ -60,12 +64,6 @@ struct EntryFormPopup: View {
                 )
             }
         }
-        .onChange(of: form.time) {
-            form.time = EntryForm.maskedTime(form.time)
-        }
-        .onChange(of: form.price) {
-            form.price = EntryForm.maskedPrice(form.price)
-        }
     }
 
     private var saved: ImportedEntry? {
@@ -74,26 +72,27 @@ struct EntryFormPopup: View {
 
     private var fields: some View {
         VStack(spacing: ReviewMetrics.Spacing.form) {
-            EntryFieldRow(label: Text("setup.entry.client"), text: $form.name)
+            EntryFieldRow(
+                titleKey: "setup.entry.client",
+                text: $form.name,
+                isFocused: $isClientFocused
+            )
 
             EntryDayPicker(date: $form.date)
 
-            EntryFieldRow(
-                label: Text("setup.entry.time"),
-                text: $form.time,
-                placeholder: "00:00",
-                keyboard: .numberPad
-            )
-
-            EntryFieldRow(label: Text("setup.entry.service"), text: $form.service)
+            EntryTimeRow(time: $form.time, onOpen: hideKeyboard)
 
             EntryFieldRow(
-                label: Text("setup.entry.price \(currency.rawValue)"),
-                text: $form.price,
-                placeholder: "0",
-                keyboard: .numberPad
+                titleKey: "setup.entry.service",
+                text: $form.service,
+                isFocused: $isServiceFocused
             )
         }
+    }
+
+    private func hideKeyboard() {
+        isClientFocused = false
+        isServiceFocused = false
     }
 
     private func save(_ dismiss: () -> Void) {
@@ -118,7 +117,7 @@ struct EntryFormPopup: View {
         .overlay {
             EntryFormPopup(
                 entry: ReviewPreviewData.entries()[0],
-                currency: .pln,
+                isNew: false,
                 onFinish: { _ in }
             )
         }

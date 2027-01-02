@@ -29,6 +29,18 @@ struct ReviewViewModelTests {
         #expect(model.bookings.map(\.time) == ["10:00", "18:00"])
     }
 
+    @Test func anAddedEntryJoinsTheBookings() {
+        let added = makeEntry("Ніна", time: "09:00")
+        let model = makeModel([makeEntry("Оля")])
+
+        #expect(model.isNew(added))
+
+        model.save(added)
+
+        #expect(model.isNew(added) == false)
+        #expect(model.bookings.map(\.name) == ["Ніна", "Оля"])
+    }
+
     @Test func deletingAnEntryRemovesItsQuestion() {
         let entry = makeEntry("Катя", time: nil)
         let model = makeModel([entry, makeEntry("Оля")], questions: [.missingTime(entry)])

@@ -40,7 +40,7 @@ Strings and tone of copy: `copy.md`.
 - `PopupContainer` does not scroll: a tall step with text fields puts them in `PopupScrollContent`, or
   ignores the keyboard safe area and keeps them at the top. Single-line, with `.submitLabel(.done)`.
 - A mask that inserts a character while she is still typing loses a fast digit: insert it only with the
-  last one (`EntryForm.maskedTime`).
+  last one.
 - Every toast goes through the one `ToastCenter`, from the view model that did the write. No `try?`
   on a write the master started and no per-popup failure flags: call `reportSaveFailure()`. One
   action never shows two toasts. A failed follow-up names the step that failed (`.windowsKept`,

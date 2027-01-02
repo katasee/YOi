@@ -10476,6 +10476,28 @@
         }
       }
     },
+    "setup.entry.new" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New booking"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowa wizyta"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий запис"
+          }
+        }
+      }
+    },
     "setup.entry.nextWeek" : {
       "localizations" : {
         "en" : {
@@ -10516,28 +10538,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Попередній тиждень"
-          }
-        }
-      }
-    },
-    "setup.entry.price %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Price, %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cena, %@"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ціна, %@"
           }
         }
       }
@@ -10604,6 +10604,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Час"
+          }
+        }
+      }
+    },
+    "setup.entry.time.choose" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрати"
           }
         }
       }
@@ -11714,6 +11736,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Читаємо сторінку"
+          }
+        }
+      }
+    },
+    "setup.review.add" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a booking"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj wizytę"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати запис"
           }
         }
       }

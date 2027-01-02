@@ -13,6 +13,7 @@ private extension Color {
 enum SetupPalette {
     static let rose = Color(rgb: 0xF28AA5)
     static let peach = Color(rgb: 0xF7B08A)
+    static let onPeach = Color(rgb: 0x26130B)
     static let lilac = Color(rgb: 0xD99BF0)
     static let glow = Color(rgb: 0x964E62)
     static let text = Color(rgb: 0xD2C9CF)
@@ -62,6 +63,9 @@ enum SetupPalette {
     )
     static let editorRing = rose.opacity(0.5)
 
+    static let choice = Color(rgb: 0x3A333A)
+    static let questionRing = peach.opacity(0.6)
+
     static let benefitCard = Color(rgb: 0x171216)
     static let benefitRaised = Color(rgb: 0x2A232A)
     static let bookingIcon = LinearGradient(
@@ -69,7 +73,6 @@ enum SetupPalette {
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
-    static let onBookingIcon = Color(rgb: 0x26130B)
     static let incomeBar = LinearGradient(
         colors: [peach, rose],
         startPoint: .top,

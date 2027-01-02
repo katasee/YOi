@@ -49,7 +49,8 @@ struct YOiApp: App {
             } else if Self.isShowingSetup {
                 SetupFlowView(
                     flow: SetupFlow(screen: Self.firstSetupScreen),
-                    importModel: Self.makeSetupImport()
+                    importModel: Self.makeSetupImport(),
+                    reviewModel: Self.makeSetupReview()
                 )
             } else {
                 RootView(
@@ -71,6 +72,18 @@ struct YOiApp: App {
         firstSetupScreen == .photo ? .sample : .sampleWithoutPages
         #else
         ImportViewModel(calendars: [], readPage: { _ in 0 })
+        #endif
+    }
+
+    private static func makeSetupReview() -> ReviewViewModel {
+        #if DEBUG
+        .sample
+        #else
+        ReviewViewModel(
+            entries: [],
+            questions: [],
+            profession: nil
+        )
         #endif
     }
 

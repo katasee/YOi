@@ -5,10 +5,16 @@ struct SetupFlowView: View {
 
     @State private var flow: SetupFlow
     @State private var importModel: ImportViewModel
+    @State private var reviewModel: ReviewViewModel
 
-    init(flow: SetupFlow, importModel: ImportViewModel) {
+    init(
+        flow: SetupFlow,
+        importModel: ImportViewModel,
+        reviewModel: ReviewViewModel
+    ) {
         _flow = State(initialValue: flow)
         _importModel = State(initialValue: importModel)
+        _reviewModel = State(initialValue: reviewModel)
     }
 
     var body: some View {
@@ -69,6 +75,13 @@ struct SetupFlowView: View {
                 onBack: back,
                 onContinue: chooseCalendars
             )
+        case .review:
+            ReviewView(
+                model: reviewModel,
+                onBack: back,
+                onOtherProfession: openProfession,
+                onContinue: leaveReview
+            )
         default:
             SetupScreenLayout(glow: .importing) {
                 SetupHeader(progress: flow.screen.progress, onBack: back)
@@ -105,6 +118,14 @@ struct SetupFlowView: View {
 
     private func openReview() {
         flow.open(.review)
+    }
+
+    private func openProfession() {
+        flow.open(.profession)
+    }
+
+    private func leaveReview() {
+        flow.open(reviewModel.nextScreen)
     }
 
     private func openSource(_ source: ImportViewModel.Source) {
@@ -177,6 +198,10 @@ struct SetupFlowView: View {
 
 #if DEBUG
 #Preview {
-    SetupFlowView(flow: SetupFlow(), importModel: .sample)
+    SetupFlowView(
+        flow: SetupFlow(),
+        importModel: .sample,
+        reviewModel: .sample
+    )
 }
 #endif

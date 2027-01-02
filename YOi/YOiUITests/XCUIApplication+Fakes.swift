@@ -17,4 +17,13 @@ extension XCUIApplication {
 
         return app
     }
+
+    @MainActor
+    static func launchedOnSetup(_ screen: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-setupFlow", screen, "-AppleLanguages", "(en)"]
+        app.launch()
+
+        return app
+    }
 }

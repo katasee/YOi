@@ -32,7 +32,8 @@ with its guard removed.
 
 ## UI flows (`YOi/YOiUITests/`, XCUITest)
 
-- One `<Flow>UITests` class per flow, launched with `launchedOnFakes()`, in English. Find controls by
+- One `<Flow>UITests` class per flow, launched with `launchedOnFakes()`, in English; the new
+  onboarding opens with `-setupFlow <screen>` until it replaces the tour. Find controls by
   their text or label; no `accessibilityIdentifier` in production code.
 - A control that is still sliding, as after the keyboard hides, is tapped with `tapWhenStill()`: a plain
   `tap()` lands on what has moved into its old place.

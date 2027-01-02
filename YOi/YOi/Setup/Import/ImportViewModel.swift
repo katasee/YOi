@@ -15,11 +15,14 @@ final class ImportViewModel {
     var text = ""
     private(set) var pages: [PhotoPage] = []
     private(set) var selectedCalendarIds: Set<String>
-    private(set) var connectedCalendars: Set<CalendarSource> = []
+    private(set) var confirmedCalendarIds: Set<String> = []
+    private(set) var openedSource = CalendarSource.iPhone
     private(set) var hasConsent = false
     private(set) var pendingSource: Source?
     private(set) var isReadingShown = false
     private(set) var readingPage: PhotoPage?
+    private(set) var isAddingPages = false
+    private(set) var hasFailedPhoto = false
 
     private let calendars: [ExternalCalendar]
     private let readPage: (PhotoPage) async -> Int
@@ -33,7 +36,9 @@ final class ImportViewModel {
     ) {
         self.calendars = calendars
         self.readPage = readPage
-        selectedCalendarIds = calendars.defaultSelection
+        selectedCalendarIds = calendars
+            .filter { $0.source == .iPhone }
+            .defaultSelection
     }
 
     var canReadText: Bool {
@@ -42,6 +47,10 @@ final class ImportViewModel {
 
     var freePages: Int {
         Self.maxPages - pages.count
+    }
+
+    var unreadPagesCount: Int {
+        pages.count - readCounts.count
     }
 
     var readPagesCount: Int {
@@ -53,11 +62,11 @@ final class ImportViewModel {
     }
 
     var hasReadAllPages: Bool {
-        pages.isEmpty == false && readCounts.count == pages.count
+        pages.isEmpty == false && unreadPagesCount == 0
     }
 
     var hasImport: Bool {
-        hasSentText || readCounts.isEmpty == false || connectedCalendars.isEmpty == false
+        (hasSentText && canReadText) || readCounts.isEmpty == false || confirmedCalendarIds.isEmpty == false
     }
 
     func request(_ source: Source) -> Bool {
@@ -84,6 +93,25 @@ final class ImportViewModel {
         hasSentText = true
     }
 
+    func addPhotos(_ loads: [@MainActor () async -> PhotoPage?]) {
+        guard isAddingPages == false, loads.isEmpty == false else { return }
+
+        isAddingPages = true
+        hasFailedPhoto = false
+
+        Task {
+            for load in loads {
+                if let page = await load() {
+                    addPages([page])
+                } else {
+                    hasFailedPhoto = true
+                }
+            }
+
+            isAddingPages = false
+        }
+    }
+
     func addPages(_ new: [PhotoPage]) {
         pages.append(contentsOf: new.prefix(freePages))
     }
@@ -105,28 +133,40 @@ final class ImportViewModel {
         isReadingShown = false
     }
 
-    func calendars(of source: CalendarSource) -> [ExternalCalendar] {
-        calendars.filter { $0.source == source }
+    var openedCalendars: [ExternalCalendar] {
+        calendars(of: openedSource)
     }
 
-    func hasSelection(in source: CalendarSource) -> Bool {
-        calendars(of: source).contains { selectedCalendarIds.contains($0.id) }
+    func isConnected(_ source: CalendarSource) -> Bool {
+        confirmedIds(of: source).isEmpty == false
+    }
+
+    func openCalendars(_ source: CalendarSource) {
+        let confirmed = confirmedIds(of: source)
+
+        openedSource = source
+        selectedCalendarIds = confirmed.isEmpty ? openedCalendars.defaultSelection : confirmed
     }
 
     func toggleCalendar(_ id: String) {
         selectedCalendarIds.formSymmetricDifference([id])
     }
 
-    func confirmCalendars(of source: CalendarSource) {
-        if hasSelection(in: source) {
-            connectedCalendars.insert(source)
-        } else {
-            connectedCalendars.remove(source)
-        }
+    func confirmCalendars() {
+        confirmedCalendarIds.subtract(confirmedIds(of: openedSource))
+        confirmedCalendarIds.formUnion(selectedCalendarIds)
+    }
+
+    private func calendars(of source: CalendarSource) -> [ExternalCalendar] {
+        calendars.filter { $0.source == source }
+    }
+
+    private func confirmedIds(of source: CalendarSource) -> Set<String> {
+        confirmedCalendarIds.intersection(calendars(of: source).map(\.id))
     }
 
     private func readNewPages() async {
-        for page in pages where readCounts[page.id] == nil {
+        while let page = pages.first(where: { readCounts[$0.id] == nil }) {
             readingPage = page
             let count = await readPage(page)
 

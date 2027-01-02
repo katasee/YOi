@@ -5,7 +5,6 @@ struct SetupFlowView: View {
 
     @State private var flow: SetupFlow
     @State private var importModel: ImportViewModel
-    @State private var calendarSource = CalendarSource.iPhone
 
     init(flow: SetupFlow, importModel: ImportViewModel) {
         _flow = State(initialValue: flow)
@@ -67,7 +66,6 @@ struct SetupFlowView: View {
         case .calendars:
             CalendarChoiceView(
                 model: importModel,
-                source: calendarSource,
                 onBack: back,
                 onContinue: chooseCalendars
             )
@@ -116,7 +114,7 @@ struct SetupFlowView: View {
         case .text:
             flow.open(.text)
         case .calendars(let calendars):
-            calendarSource = calendars
+            importModel.openCalendars(calendars)
             flow.open(.calendars)
         }
     }
@@ -126,26 +124,34 @@ struct SetupFlowView: View {
     }
 
     private func chooseCalendars() {
-        if importModel.hasSelection(in: calendarSource) {
-            request(.calendars(calendarSource))
+        let source = ImportViewModel.Source.calendars(importModel.openedSource)
+
+        if importModel.selectedCalendarIds.isEmpty {
+            send(source)
         } else {
-            send(.calendars(calendarSource))
+            request(source)
         }
     }
 
     private func request(_ source: ImportViewModel.Source) {
+        var isAllowed = false
         withoutPresentationAnimation {
-            if importModel.request(source) {
-                send(source)
-            }
+            isAllowed = importModel.request(source)
+        }
+
+        if isAllowed {
+            send(source)
         }
     }
 
     private func agree() {
+        var source: ImportViewModel.Source?
         withoutPresentationAnimation {
-            if let source = importModel.giveConsent() {
-                send(source)
-            }
+            source = importModel.giveConsent()
+        }
+
+        if let source {
+            send(source)
         }
     }
 
@@ -162,8 +168,8 @@ struct SetupFlowView: View {
         case .text:
             importModel.sendText()
             openReview()
-        case .calendars(let calendars):
-            importModel.confirmCalendars(of: calendars)
+        case .calendars:
+            importModel.confirmCalendars()
             flow.goBack()
         }
     }

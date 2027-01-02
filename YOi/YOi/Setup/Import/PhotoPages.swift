@@ -43,9 +43,11 @@ struct PhotoPages: View {
             }
 
             if isAdding {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
+                Color.clear
                     .aspectRatio(ImportMetrics.Size.pageAspect, contentMode: .fit)
+                    .overlay {
+                        ProgressView()
+                    }
                     .importCard(cornerRadius: ImportMetrics.Size.pageCorner)
             }
         }

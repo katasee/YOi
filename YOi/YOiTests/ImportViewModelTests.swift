@@ -66,14 +66,84 @@ struct ImportViewModelTests {
 
     @Test func aCalendarWithNothingChosenIsNotConnected() {
         let model = makeModel(calendars: [makeCalendar("work", isOwned: true)])
-        model.confirmCalendars(of: .iPhone)
+        model.confirmCalendars()
+        #expect(model.isConnected(.iPhone))
         #expect(model.hasImport)
 
         model.toggleCalendar("work")
-        model.confirmCalendars(of: .iPhone)
+        model.confirmCalendars()
 
-        #expect(model.connectedCalendars.isEmpty)
+        #expect(model.isConnected(.iPhone) == false)
         #expect(model.hasImport == false)
+    }
+
+    @Test func aChoiceSheDidNotConfirmIsForgotten() {
+        let model = makeModel(calendars: [
+            makeCalendar("work", isOwned: true),
+            makeCalendar("private", isOwned: false)
+        ])
+        model.confirmCalendars()
+
+        model.openCalendars(.iPhone)
+        model.toggleCalendar("private")
+        model.toggleCalendar("work")
+        #expect(model.confirmedCalendarIds == ["work"])
+
+        model.openCalendars(.iPhone)
+        #expect(model.selectedCalendarIds == ["work"])
+    }
+
+    @Test func aSecondSourceKeepsTheFirst() {
+        let model = makeModel(calendars: [
+            makeCalendar("work", isOwned: true),
+            makeCalendar("main", isOwned: true, source: .google)
+        ])
+        model.confirmCalendars()
+
+        model.openCalendars(.google)
+        model.confirmCalendars()
+
+        #expect(model.confirmedCalendarIds == ["work", "main"])
+    }
+
+    @Test func clearedTextIsNoLongerAnImport() {
+        let model = makeModel()
+        model.text = "Tue 5"
+        #expect(model.hasImport == false)
+        model.sendText()
+        #expect(model.hasImport)
+
+        model.text = ""
+
+        #expect(model.hasImport == false)
+    }
+
+    @Test func photosKeepLoadingWithoutTheScreen() async {
+        let model = makeModel()
+        let page = makePages(1)[0]
+
+        model.addPhotos([{ page }, { nil }])
+        #expect(model.isAddingPages)
+        model.addPhotos([{ page }])
+        await eventually { model.isAddingPages == false }
+
+        #expect(model.pages.map(\.id) == [page.id])
+        #expect(model.hasFailedPhoto)
+    }
+
+    @Test func aPageAddedDuringReadingIsReadToo() async {
+        let reader = PageReader(isHeld: true)
+        let model = makeModel(readPage: reader.read)
+        model.addPages(makePages(1))
+        model.startReading()
+        await eventually { reader.readIds.count == 1 }
+
+        model.addPages(makePages(1))
+        reader.release()
+        await eventually { model.readingPage == nil }
+
+        #expect(reader.readIds == model.pages.map(\.id))
+        #expect(model.hasReadAllPages)
     }
 
     @Test func aPageIsReadOnlyOnce() async {
@@ -132,14 +202,18 @@ struct ImportViewModelTests {
         (0..<count).map { _ in PhotoPage(id: UUID(), jpeg: Data(), preview: UIImage()) }
     }
 
-    private func makeCalendar(_ id: String, isOwned: Bool) -> ExternalCalendar {
+    private func makeCalendar(
+        _ id: String,
+        isOwned: Bool,
+        source: CalendarSource = .iPhone
+    ) -> ExternalCalendar {
         ExternalCalendar(
             id: id,
             name: id,
             account: "iCloud",
             colorHex: "#FF9500",
             isOwned: isOwned,
-            source: .iPhone
+            source: source
         )
     }
 }

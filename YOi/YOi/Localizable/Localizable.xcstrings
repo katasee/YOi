@@ -10586,6 +10586,28 @@
         }
       }
     },
+    "setup.import.photo.unread %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pages not read yet: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieodczytane strony: %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще не прочитано сторінок: %lld"
+          }
+        }
+      }
+    },
     "setup.import.skip" : {
       "localizations" : {
         "en" : {
@@ -10949,7 +10971,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do sprawdzenia"
+            "value" : "Przejdź do sprawdzenia"
           }
         },
         "uk" : {

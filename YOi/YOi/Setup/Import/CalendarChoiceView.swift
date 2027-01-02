@@ -2,7 +2,6 @@ import SwiftUI
 
 struct CalendarChoiceView: View {
     let model: ImportViewModel
-    let source: CalendarSource
     let onBack: (() -> Void)?
     let onContinue: () -> Void
 
@@ -11,16 +10,11 @@ struct CalendarChoiceView: View {
             VStack(alignment: .leading, spacing: 0) {
                 SetupHeader(progress: SetupScreen.calendars.progress, onBack: onBack)
 
-                SetupTitle(titleKey: "setup.calendars.title", accentKey: "setup.calendars.accent")
-                    .lineLimit(1)
-                    .minimumScaleFactor(ImportMetrics.titleScale)
-                    .padding(.top, ImportMetrics.Spacing.titleTop)
-
-                Text("setup.calendars.subtitle")
-                    .font(.elmsSans(.regular, ImportMetrics.FontSize.subtitle))
-                    .foregroundStyle(SetupPalette.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, ImportMetrics.Spacing.subtitleTop)
+                ImportHeading(
+                    titleKey: "setup.calendars.title",
+                    accentKey: "setup.calendars.accent",
+                    subtitleKey: "setup.calendars.subtitle"
+                )
 
                 list
                     .padding(.top, ImportMetrics.Spacing.sectionTop)
@@ -37,20 +31,16 @@ struct CalendarChoiceView: View {
         }
     }
 
-    private var calendars: [ExternalCalendar] {
-        model.calendars(of: source)
-    }
-
     private var list: some View {
         VStack(spacing: 0) {
-            ForEach(calendars) { calendar in
+            ForEach(model.openedCalendars) { calendar in
                 CalendarRow(
                     calendar: calendar,
                     isSelected: model.selectedCalendarIds.contains(calendar.id),
                     onToggle: { model.toggleCalendar(calendar.id) }
                 )
 
-                if calendar.id != calendars.last?.id {
+                if calendar.id != model.openedCalendars.last?.id {
                     Color.hairline
                         .frame(height: SetupMetrics.Size.outline)
                 }
@@ -66,7 +56,6 @@ struct CalendarChoiceView: View {
 #Preview {
     CalendarChoiceView(
         model: .sample,
-        source: .google,
         onBack: {},
         onContinue: {}
     )

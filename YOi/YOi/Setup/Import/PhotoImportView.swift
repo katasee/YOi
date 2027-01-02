@@ -8,31 +8,24 @@ struct PhotoImportView: View {
 
     @Environment(\.openURL) private var openURL
     @State private var pickedItems: [PhotosPickerItem] = []
-    @State private var isAdding = false
     @State private var isCameraShown = false
     @State private var isCameraDenied = false
-    @State private var hasFailedPhoto = false
 
     var body: some View {
         SetupScreenLayout(glow: .importing) {
             VStack(alignment: .leading, spacing: 0) {
                 SetupHeader(progress: SetupScreen.photo.progress, onBack: onBack)
 
-                SetupTitle(titleKey: "setup.photo.title", accentKey: "setup.photo.accent")
-                    .lineLimit(1)
-                    .minimumScaleFactor(ImportMetrics.titleScale)
-                    .padding(.top, ImportMetrics.Spacing.titleTop)
+                ImportHeading(
+                    titleKey: "setup.photo.title",
+                    accentKey: "setup.photo.accent",
+                    subtitleKey: "setup.photo.subtitle \(ImportViewModel.maxPages)"
+                )
 
-                Text("setup.photo.subtitle \(ImportViewModel.maxPages)")
-                    .font(.elmsSans(.regular, ImportMetrics.FontSize.subtitle))
-                    .foregroundStyle(SetupPalette.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, ImportMetrics.Spacing.subtitleTop)
-
-                if model.pages.isEmpty == false || isAdding {
+                if model.pages.isEmpty == false || model.isAddingPages {
                     PhotoPages(
                         pages: model.pages,
-                        isAdding: isAdding,
+                        isAdding: model.isAddingPages,
                         onRemove: model.removePage
                     )
                     .padding(.top, ImportMetrics.Spacing.sectionTop)
@@ -40,11 +33,11 @@ struct PhotoImportView: View {
 
                 if model.freePages > 0 {
                     sources
-                        .disabled(isAdding)
+                        .disabled(model.isAddingPages)
                         .padding(.top, ImportMetrics.Spacing.sectionTop)
                 }
 
-                if hasFailedPhoto {
+                if model.hasFailedPhoto {
                     ImportNote(textKey: "setup.photo.failed")
                         .padding(.top, ImportMetrics.Spacing.noteTop)
                 }
@@ -53,7 +46,7 @@ struct PhotoImportView: View {
             SetupPrimaryButton(
                 titleKey: "setup.photo.read",
                 systemImage: "arrow.right",
-                isEnabled: model.pages.isEmpty == false && isAdding == false,
+                isEnabled: model.pages.isEmpty == false && model.isAddingPages == false,
                 action: onRead
             )
         }
@@ -111,43 +104,22 @@ struct PhotoImportView: View {
     }
 
     private func addFromCamera(_ photo: UIImage) {
-        isAdding = true
-        hasFailedPhoto = false
-
-        Task { @MainActor in
-            add(await PhotoPage.make(from: photo))
-            isAdding = false
-        }
+        model.addPhotos([{ await PhotoPage.make(from: photo) }])
     }
 
     private func addFromLibrary(_ items: [PhotosPickerItem]) {
         guard items.isEmpty == false else { return }
 
         pickedItems = []
-        isAdding = true
-        hasFailedPhoto = false
-
-        Task { @MainActor in
-            for item in items {
-                add(await page(from: item))
-            }
-
-            isAdding = false
-        }
+        model.addPhotos(items.map { item in
+            { await page(from: item) }
+        })
     }
 
     private func page(from item: PhotosPickerItem) async -> PhotoPage? {
         guard let data = try? await item.loadTransferable(type: Data.self) else { return nil }
 
         return await PhotoPage.make(from: data)
-    }
-
-    private func add(_ page: PhotoPage?) {
-        if let page {
-            model.addPages([page])
-        } else {
-            hasFailedPhoto = true
-        }
     }
 }
 

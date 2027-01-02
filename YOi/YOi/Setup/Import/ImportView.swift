@@ -11,15 +11,11 @@ struct ImportView: View {
             VStack(alignment: .leading, spacing: 0) {
                 SetupHeader(progress: SetupScreen.importing.progress, onBack: onBack)
 
-                SetupTitle(titleKey: "setup.import.title", accentKey: "setup.import.accent")
-                    .lineLimit(1)
-                    .minimumScaleFactor(ImportMetrics.titleScale)
-                    .padding(.top, ImportMetrics.Spacing.titleTop)
-
-                Text("setup.import.subtitle")
-                    .font(.elmsSans(.regular, ImportMetrics.FontSize.subtitle))
-                    .foregroundStyle(SetupPalette.text)
-                    .padding(.top, ImportMetrics.Spacing.subtitleTop)
+                ImportHeading(
+                    titleKey: "setup.import.title",
+                    accentKey: "setup.import.accent",
+                    subtitleKey: "setup.import.subtitle"
+                )
 
                 sectionTitle("setup.import.calendars")
 
@@ -50,18 +46,24 @@ struct ImportView: View {
             ForEach(CalendarSource.allCases) { source in
                 CalendarConnectButton(
                     source: source,
-                    isConnected: model.connectedCalendars.contains(source),
+                    isConnected: model.isConnected(source),
                     action: { onOpen(.calendars(source)) }
                 )
             }
         }
     }
 
+    private var photoSubtitleKey: LocalizedStringKey {
+        model.unreadPagesCount > 0
+            ? "setup.import.photo.unread \(model.unreadPagesCount)"
+            : "setup.import.photo.subtitle"
+    }
+
     private var notebookCards: some View {
         VStack(spacing: ImportMetrics.Spacing.cards) {
             ImportSourceCard(
                 titleKey: "setup.import.photo.title",
-                subtitleKey: "setup.import.photo.subtitle",
+                subtitleKey: photoSubtitleKey,
                 systemImage: "camera",
                 action: { onOpen(.photo) }
             )

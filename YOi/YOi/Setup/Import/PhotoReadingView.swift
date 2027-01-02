@@ -30,7 +30,11 @@ struct PhotoReadingView: View {
             .padding(.bottom, SetupMetrics.Spacing.footerBottom)
         }
         .overlay(alignment: .topLeading) {
-            stopButton
+            SetupRoundButton(
+                systemImage: "xmark",
+                labelKey: "setup.reading.stop",
+                action: onStop
+            )
                 .padding(.leading, SetupMetrics.Spacing.horizontalPadding)
                 .padding(.top, SetupMetrics.Spacing.contentTop)
         }
@@ -107,19 +111,6 @@ struct PhotoReadingView: View {
             .tracking(ImportMetrics.FontSize.readingTracking)
             .foregroundStyle(Color.ink)
             .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var stopButton: some View {
-        Button(action: onStop) {
-            Image(systemName: "xmark")
-                .font(.elmsSans(.semiBold, SetupMetrics.FontSize.back))
-                .foregroundStyle(Color.ink)
-                .frame(width: SetupMetrics.Size.backButton, height: SetupMetrics.Size.backButton)
-                .raisedSurface(.circle)
-                .contentShape(.circle)
-        }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityLabel(Text("setup.reading.stop"))
     }
 }
 

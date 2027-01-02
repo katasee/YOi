@@ -98,8 +98,10 @@ struct YOiApp: App {
     }
 
     private static func makeSetupProfession() -> ProfessionViewModel {
-        ProfessionViewModel(
-            catalog: try? ProfessionCatalog(language: Bundle.main.preferredLocalizations.first ?? "en"),
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+
+        return ProfessionViewModel(
+            professions: (try? ProfessionCatalog(language: language))?.professions ?? [],
             currency: .regional(.current)
         )
     }

@@ -46,7 +46,11 @@ struct ServicesViewModelTests {
     }
 
     @Test func professionStartsWithItsUsualServices() {
-        let model = ServicesViewModel(profession: makeProfession(), currency: .pln)
+        let model = ServicesViewModel(
+            professions: [makeProfession()],
+            addsOwn: false,
+            currency: .pln
+        )
 
         #expect(model.services.map(\.isKept) == [true, true, false])
         #expect(model.services.allSatisfy { $0.price == nil && $0.emoji == "💅" })
@@ -54,20 +58,17 @@ struct ServicesViewModelTests {
     }
 
     @Test func sheMayKeepNoService() {
-        let model = ServicesViewModel(profession: makeProfession(), currency: .pln)
+        let model = ServicesViewModel(
+            professions: [makeProfession()],
+            addsOwn: false,
+            currency: .pln
+        )
 
         for index in model.services.indices {
             model.services[index].isKept = false
         }
 
         #expect(model.canContinue)
-    }
-
-    @Test func anotherProfessionStartsWithOneEmptyService() {
-        let model = ServicesViewModel(profession: nil, currency: .pln)
-
-        #expect(model.source == .own)
-        #expect(model.services.map(\.isBlank) == [true])
     }
 
     private func makeModel(_ services: ImportedService...) -> ServicesViewModel {

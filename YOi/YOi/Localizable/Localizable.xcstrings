@@ -11224,6 +11224,28 @@
         }
       }
     },
+    "setup.profession.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can choose several."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz wybrać kilka."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можна обрати кілька."
+          }
+        }
+      }
+    },
     "setup.profession.title" : {
       "localizations" : {
         "en" : {

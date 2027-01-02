@@ -34,31 +34,12 @@ struct ProfessionCatalogTests {
         #expect(polish?.services.first == "Manicure hybrydowy")
     }
 
-    @Test func everyProfessionHasATileWithItsPicture() throws {
-        let catalog = try ProfessionCatalog(language: "uk")
-        let ids = catalog.tiles.map(\.id)
+    @Test func everyProfessionHasAPicture() throws {
+        let ids = try ProfessionCatalog(language: "uk").professions.map(\.id)
 
-        #expect(ids.count == 24)
-        #expect(ids.prefix(4) == ["nails", "hair", "barber", "browsAndLashes"])
-        #expect(Set(ids) == Set(catalog.professions.map(\.id) + ["browsAndLashes"]).subtracting(["brows", "lashes"]))
-
-        for id in ids + ["other"] {
+        for id in ids + [ProfessionViewModel.otherId] {
             #expect(UIImage(named: "profession-\(id)") != nil, "\(id)")
         }
-    }
-
-    @Test func browsAndLashesShareOneTile() throws {
-        let catalog = try ProfessionCatalog(language: "uk")
-        let joined = try #require(catalog.tiles.first { $0.id == "browsAndLashes" })
-        let brows = try #require(catalog.professions.first { $0.id == "brows" })
-        let lashes = try #require(catalog.professions.first { $0.id == "lashes" })
-
-        #expect(joined.name == "Брови та вії")
-        #expect(Set(joined.services) == Set(brows.services + lashes.services))
-        #expect(Set(joined.services).count == joined.services.count)
-        #expect(joined.preselected == brows.preselected + lashes.preselected)
-        let usual = [brows, lashes].flatMap { $0.services.prefix($0.preselected) }
-        #expect(Array(joined.services.prefix(joined.preselected)) == usual)
     }
 
     @Test func anotherLanguageFallsBackToEnglish() throws {

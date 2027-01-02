@@ -18,7 +18,7 @@ enum SetupPreviewData {
         ImportedService(name: "Зачіска", price: 150)
     ]
 
-    static let catalog = try? ProfessionCatalog(language: "uk")
+    static let professions = (try? ProfessionCatalog(language: "uk"))?.professions ?? []
 
     private static let notebook = UIGraphicsImageRenderer(size: CGSize(width: 600, height: 840)).image { context in
         UIColor(red: 0.96, green: 0.91, blue: 0.92, alpha: 1).setFill()

@@ -21,22 +21,42 @@ final class ServicesViewModel {
         source = .bookings
     }
 
-    init(profession: Profession?, currency: Currency) {
-        self.currency = currency
+    init(
+        professions: [Profession],
+        addsOwn: Bool,
+        currency: Currency,
+        typed: [ImportedService] = []
+    ) {
+        let offered = Self.services(of: professions).map { service in
+            typed.first { $0.price != nil && $0.name == service.name } ?? service
+        }
+        var own = typed.filter { service in
+            service.isAdded && service.isBlank == false && offered.contains { $0.id == service.id } == false
+        }
 
-        if let profession, profession.services.isEmpty == false {
-            source = .profession
-            services = profession.services.enumerated().map { index, name in
+        if addsOwn, own.isEmpty {
+            own = [ImportedService(name: "", isAdded: true)]
+        }
+
+        self.currency = currency
+        services = offered + own
+        source = offered.isEmpty ? .own : .profession
+    }
+
+    private static func services(of professions: [Profession]) -> [ImportedService] {
+        let all = professions.flatMap { profession in
+            profession.services.enumerated().map { index, name in
                 ImportedService(
                     name: name,
                     emoji: profession.emoji,
                     isKept: index < profession.preselected
                 )
             }
-        } else {
-            source = .own
-            services = [ImportedService(name: "", isAdded: true)]
         }
+        var names: Set<String> = []
+
+        return (all.filter(\.isKept) + all.filter { $0.isKept == false })
+            .filter { names.insert($0.name).inserted }
     }
 
     var canContinue: Bool {

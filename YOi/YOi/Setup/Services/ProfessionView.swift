@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct ProfessionView: View {
-    let tiles: [Profession]
+    let model: ProfessionViewModel
     let onBack: (() -> Void)?
-    let onChoose: (Profession?) -> Void
+    let onContinue: () -> Void
 
     var body: some View {
         SetupScreenLayout(glow: .importing) {
@@ -13,35 +13,46 @@ struct ProfessionView: View {
                 SetupTitle(titleKey: "setup.profession.title", accentKey: "setup.profession.accent")
                     .padding(.top, ProfessionMetrics.Spacing.titleTop)
 
+                Text("setup.profession.subtitle")
+                    .font(.elmsSans(.regular, ProfessionMetrics.FontSize.subtitle))
+                    .foregroundStyle(SetupPalette.text)
+                    .padding(.top, ProfessionMetrics.Spacing.subtitleTop)
+
                 LazyVGrid(columns: ProfessionMetrics.columns, spacing: ProfessionMetrics.Spacing.tiles) {
-                    ForEach(tiles) { profession in
-                        ProfessionTile(
-                            name: profession.name,
-                            picture: "profession-\(profession.id)",
-                            action: { onChoose(profession) }
-                        )
+                    ForEach(model.professions) { profession in
+                        tile(profession.id, name: profession.name)
                     }
 
-                    ProfessionTile(
-                        name: String(localized: "setup.profession.other"),
-                        picture: "profession-other",
-                        action: { onChoose(nil) }
-                    )
+                    tile(ProfessionViewModel.otherId, name: String(localized: "setup.profession.other"))
                 }
                 .padding(.top, ProfessionMetrics.Spacing.tilesTop)
             }
         } footer: {
-            EmptyView()
+            SetupPrimaryButton(
+                titleKey: "setup.action.next",
+                systemImage: "arrow.right",
+                isEnabled: model.canContinue,
+                action: onContinue
+            )
         }
+    }
+
+    private func tile(_ id: String, name: String) -> some View {
+        ProfessionTile(
+            id: id,
+            name: name,
+            isSelected: model.selectedIds.contains(id),
+            action: { model.toggle(id) }
+        )
     }
 }
 
 #if DEBUG
 #Preview {
     ProfessionView(
-        tiles: SetupPreviewData.catalog?.tiles ?? [],
+        model: ProfessionViewModel(professions: SetupPreviewData.professions, currency: .pln),
         onBack: {},
-        onChoose: { _ in }
+        onContinue: {}
     )
     .preferredColorScheme(.dark)
 }

@@ -13,6 +13,8 @@
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>YOi shows events from your calendars in the Schedule so you don't book a client over busy time. YOi only reads them and never sends them anywhere.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>To take a photo of a notebook page and move the bookings from it.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>ElmsSans-SemiBold.ttf</string>

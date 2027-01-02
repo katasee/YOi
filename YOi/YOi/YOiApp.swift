@@ -47,7 +47,10 @@ struct YOiApp: App {
             if Self.isHostingTests {
                 Color.clear
             } else if Self.isShowingSetup {
-                SetupFlowView(flow: SetupFlow(screen: Self.firstSetupScreen))
+                SetupFlowView(
+                    flow: SetupFlow(screen: Self.firstSetupScreen),
+                    importModel: Self.makeSetupImport()
+                )
             } else {
                 RootView(
                     repositories: repositories,
@@ -61,6 +64,14 @@ struct YOiApp: App {
 
     private static var firstSetupScreen: SetupScreen {
         UserDefaults.standard.string(forKey: "setupFlow").flatMap(SetupScreen.init) ?? .welcome
+    }
+
+    private static func makeSetupImport() -> ImportViewModel {
+        #if DEBUG
+        firstSetupScreen == .photo ? .sample : .sampleWithoutPages
+        #else
+        ImportViewModel(calendars: [], readPage: { _ in 0 })
+        #endif
     }
 
     private static func makeRepositories() -> AppRepositories {

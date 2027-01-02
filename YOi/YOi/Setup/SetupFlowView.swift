@@ -1,10 +1,14 @@
 import SwiftUI
 
 struct SetupFlowView: View {
-    @State private var flow: SetupFlow
+    private static let providerName = "Claude"
 
-    init(flow: SetupFlow) {
+    @State private var flow: SetupFlow
+    @State private var importModel: ImportViewModel
+
+    init(flow: SetupFlow, importModel: ImportViewModel) {
         _flow = State(initialValue: flow)
+        _importModel = State(initialValue: importModel)
     }
 
     var body: some View {
@@ -15,6 +19,14 @@ struct SetupFlowView: View {
         }
         .animation(SetupMetrics.screenFade, value: flow.screen)
         .preferredColorScheme(.dark)
+        .fullScreenCover(isPresented: .constant(importModel.pendingSource != nil)) {
+            ImportConsentPopup(
+                providerName: Self.providerName,
+                onAgree: agree,
+                onDecline: decline
+            )
+            .presentationBackground(.clear)
+        }
     }
 
     private var back: (() -> Void)? {
@@ -36,12 +48,50 @@ struct SetupFlowView: View {
             )
         case .benefits:
             BenefitsView(onContinue: openImport)
+        case .importing:
+            ImportView(
+                model: importModel,
+                onBack: back,
+                onOpen: openSource,
+                onContinue: leaveImport
+            )
+        case .photo:
+            photo
+        case .text:
+            TextImportView(
+                model: importModel,
+                onBack: back,
+                onContinue: { request(.text) }
+            )
+        case .calendars:
+            CalendarChoiceView(
+                model: importModel,
+                onBack: back,
+                onContinue: chooseCalendars
+            )
         default:
             SetupScreenLayout(glow: .importing) {
                 SetupHeader(progress: flow.screen.progress, onBack: back)
             } footer: {
                 EmptyView()
             }
+        }
+    }
+
+    @ViewBuilder
+    private var photo: some View {
+        if importModel.isReadingShown {
+            PhotoReadingView(
+                model: importModel,
+                onStop: importModel.stopReading,
+                onContinue: openReview
+            )
+        } else {
+            PhotoImportView(
+                model: importModel,
+                onBack: back,
+                onRead: { request(.photo) }
+            )
         }
     }
 
@@ -52,10 +102,81 @@ struct SetupFlowView: View {
     private func openImport() {
         flow.open(.importing)
     }
+
+    private func openReview() {
+        flow.open(.review)
+    }
+
+    private func openSource(_ source: ImportViewModel.Source) {
+        switch source {
+        case .photo:
+            flow.open(.photo)
+        case .text:
+            flow.open(.text)
+        case .calendars(let calendars):
+            importModel.openCalendars(calendars)
+            flow.open(.calendars)
+        }
+    }
+
+    private func leaveImport() {
+        flow.open(importModel.hasImport ? .review : .profession)
+    }
+
+    private func chooseCalendars() {
+        let source = ImportViewModel.Source.calendars(importModel.openedSource)
+
+        if importModel.selectedCalendarIds.isEmpty {
+            send(source)
+        } else {
+            request(source)
+        }
+    }
+
+    private func request(_ source: ImportViewModel.Source) {
+        var isAllowed = false
+        withoutPresentationAnimation {
+            isAllowed = importModel.request(source)
+        }
+
+        if isAllowed {
+            send(source)
+        }
+    }
+
+    private func agree() {
+        var source: ImportViewModel.Source?
+        withoutPresentationAnimation {
+            source = importModel.giveConsent()
+        }
+
+        if let source {
+            send(source)
+        }
+    }
+
+    private func decline() {
+        withoutPresentationAnimation {
+            importModel.declineConsent()
+        }
+    }
+
+    private func send(_ source: ImportViewModel.Source) {
+        switch source {
+        case .photo:
+            importModel.startReading()
+        case .text:
+            importModel.sendText()
+            openReview()
+        case .calendars:
+            importModel.confirmCalendars()
+            flow.goBack()
+        }
+    }
 }
 
 #if DEBUG
 #Preview {
-    SetupFlowView(flow: SetupFlow())
+    SetupFlowView(flow: SetupFlow(), importModel: .sample)
 }
 #endif

@@ -123,13 +123,20 @@ struct ImportReview: Codable, Equatable {
     }
 
     private mutating func absorbDuplicates(of id: UUID) {
-        guard let entry = entries.first(where: { $0.id == id }) else { return }
+        guard
+            let entry = entries.first(where: { $0.id == id }),
+            let key = entry.nameKey,
+            differentNames.contains(key) == false
+        else { return }
 
         let duplicates = entries.filter { $0.id != id && $0.isSameBooking(as: entry) }
 
         for duplicate in duplicates {
             entries.removeAll { $0.id == duplicate.id }
-            update(id) { $0.absorb(duplicate) }
+            update(id) {
+                $0.absorb(duplicate)
+                $0.doubts.remove(.time)
+            }
         }
     }
 
@@ -166,9 +173,17 @@ private extension ImportedEntry {
         return moment == other.moment && nameKey == other.nameKey
     }
 
+    func hasSameService(as other: ImportedEntry) -> Bool {
+        guard let service, let otherService = other.service else { return true }
+
+        return ImportReview.key(forName: service) == ImportReview.key(forName: otherService)
+    }
+
     mutating func absorb(_ other: ImportedEntry) {
+        if hasSameService(as: other) {
+            price = price ?? other.price
+        }
         service = service ?? other.service
-        price = price ?? other.price
         doubts.formUnion(other.doubts)
         isIncluded = isIncluded || other.isIncluded
 

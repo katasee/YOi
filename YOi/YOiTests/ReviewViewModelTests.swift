@@ -89,6 +89,18 @@ struct ReviewViewModelTests {
         #expect(model.canConfirm)
     }
 
+    @Test func anEventMergedWithABookingLeavesThePersonalList() {
+        var event = makeEntry("Катя манікюр", isIncluded: false)
+        let model = makeModel([makeEntry("Катя"), event])
+
+        event.name = "Катя"
+        event.isIncluded = true
+        model.save(event)
+
+        #expect(model.bookings.map(\.id) == [event.id])
+        #expect(model.personalEvents.isEmpty)
+    }
+
     @Test func withEveryEntryDeletedSheGoesOnWithoutBookings() {
         let entry = makeEntry("Катя", time: nil)
         let model = makeModel([entry])

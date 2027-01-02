@@ -12,7 +12,7 @@ final class ReviewViewModel {
     let profession: String?
 
     private var review: ImportReview
-    private let personalIds: Set<UUID>
+    private var personalIds: Set<UUID>
 
     init(review: ImportReview, profession: String?) {
         self.review = review
@@ -46,7 +46,13 @@ final class ReviewViewModel {
     }
 
     func save(_ entry: ImportedEntry) {
+        let count = review.entries.count
         review.save(entry)
+
+        if review.entries.count < count {
+            personalIds.remove(entry.id)
+        }
+
         refresh()
     }
 

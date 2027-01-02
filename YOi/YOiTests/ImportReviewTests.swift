@@ -237,6 +237,47 @@ struct ImportReviewTests {
         #expect(review.entries.map(\.source) == [.calendar(eventId: "1")])
     }
 
+    @Test func differentPeopleAtOneTimeAreNotMerged() {
+        var review = makeReview(["Катя", "Катя"])
+        review.answerNames(onePerson: [])
+
+        var moved = review.entries[1]
+        moved.time = review.entries[0].time
+        review.save(moved)
+
+        #expect(review.questions == [.sameTime(review.entries), .tellApart(review.entries)])
+        #expect(review.entries.count == 2)
+    }
+
+    @Test func aPriceOfAnotherServiceIsNotTaken() {
+        let haircut = makeEntry("Катя", service: "Стрижка")
+        let colouring = makeEntry("Катя", service: "Фарбування", price: 900)
+
+        let review = ImportReview(entries: [haircut, colouring])
+
+        #expect(review.entries == [haircut])
+    }
+
+    @Test func aTimeSheChoseIsNotDoubtfulAfterMerging() {
+        let doubtful = makeEntry("Катя", doubts: [.time])
+        let unread = makeEntry("Катя", time: nil)
+        var review = ImportReview(entries: [doubtful, unread])
+
+        review.chooseTime("10:00", for: unread.id)
+
+        #expect(review.entries.map(\.doubts) == [[]])
+    }
+
+    @Test func aConfirmedNameIsForgottenWithItsRepeat() {
+        var review = makeReview(["Катя", "Катя"])
+        review.answerNames(onePerson: ["катя"])
+        review.delete(review.entries[0].id)
+
+        review.save(makeEntry("Катя", time: "18:00"))
+
+        #expect(review.questions == [.repeatedNames([RepeatedName(id: "катя", name: "Катя", count: 2)])])
+    }
+
     private func makeReview(_ names: [String]) -> ImportReview {
         ImportReview(
             entries: names.enumerated().map { index, name in

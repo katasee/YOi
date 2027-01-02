@@ -1,5 +1,9 @@
 import SwiftUI
 
+private enum PopupScrollLayout {
+    static let shadowInset: CGFloat = 8
+}
+
 struct PopupScrollContent<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -8,7 +12,7 @@ struct PopupScrollContent<Content: View>: View {
     var body: some View {
         ScrollView {
             content
-                .padding(ScheduleMetrics.Spacing.scrollShadowInset)
+                .padding(PopupScrollLayout.shadowInset)
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.size.height
                 } action: { height in
@@ -19,6 +23,6 @@ struct PopupScrollContent<Content: View>: View {
         .opacity(contentHeight == nil ? 0 : 1)
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(.hidden)
-        .padding(-ScheduleMetrics.Spacing.scrollShadowInset)
+        .padding(-PopupScrollLayout.shadowInset)
     }
 }

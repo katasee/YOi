@@ -53,6 +53,12 @@ extension SetupGlow {
         diameter: 580,
         offset: CGSize(width: -90, height: -40)
     )
+    static let review = SetupGlow(
+        color: SetupPalette.peach,
+        opacity: 0.2,
+        diameter: 520,
+        offset: CGSize(width: 40, height: -220)
+    )
 }
 
 extension View {

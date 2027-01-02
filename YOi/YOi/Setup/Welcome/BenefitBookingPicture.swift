@@ -7,7 +7,7 @@ struct BenefitBookingPicture: View {
         HStack(spacing: WelcomeMetrics.Spacing.banner) {
             Image(systemName: "calendar")
                 .font(.elmsSans(.medium, WelcomeMetrics.FontSize.cardTitle))
-                .foregroundStyle(SetupPalette.onBookingIcon)
+                .foregroundStyle(SetupPalette.onPeach)
                 .frame(width: WelcomeMetrics.Size.bannerIcon, height: WelcomeMetrics.Size.bannerIcon)
                 .background(
                     SetupPalette.bookingIcon,
